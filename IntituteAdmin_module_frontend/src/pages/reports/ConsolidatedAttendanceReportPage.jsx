@@ -72,7 +72,7 @@ export const ConsolidatedAttendanceReportPage = () => {
   }, [report, minPct]);
 
   if (loadingOptions) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (optionsError) {
@@ -111,7 +111,7 @@ export const ConsolidatedAttendanceReportPage = () => {
               <input type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg" />
             </div>
           </div>
-          <button onClick={generate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">
+          <button onClick={generate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold">
             <RefreshCw className="w-3.5 h-3.5" /> Generate
           </button>
         </ReportConfigBox>
@@ -144,7 +144,7 @@ export const ConsolidatedAttendanceReportPage = () => {
       </div>
 
       {loadingReport ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : reportError ? (
         <ErrorState onRetry={generate} />
       ) : !report || report.rows.length === 0 ? (
@@ -176,7 +176,7 @@ export const ConsolidatedAttendanceReportPage = () => {
               <tbody>
                 {filteredRows.map((row) => (
                   <tr key={row.studentId}>
-                    <td className="p-2 border border-slate-200 dark:border-slate-700 font-mono font-bold text-indigo-600 sticky left-0 bg-white dark:bg-slate-900">{row.rollNumber || '—'}</td>
+                    <td className="p-2 border border-slate-200 dark:border-slate-700 font-mono font-bold text-brand-600 sticky left-0 bg-white dark:bg-slate-900">{row.rollNumber || '—'}</td>
                     <td className="p-2 border border-slate-200 dark:border-slate-700 font-semibold text-slate-900 dark:text-white sticky left-12 bg-white dark:bg-slate-900 whitespace-nowrap">{row.firstName} {row.lastName}</td>
                     {row.attendance.map((status, idx) => {
                       const style = status ? STATUS_STYLE[status] : null;

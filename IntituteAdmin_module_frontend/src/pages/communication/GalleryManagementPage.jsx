@@ -119,7 +119,7 @@ export const GalleryManagementPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -140,18 +140,18 @@ export const GalleryManagementPage = () => {
             <p className="text-xs text-slate-500 dark:text-slate-400">{openAlbum.album.description}</p>
           </div>
           <div className="flex items-center gap-2">
-            <label className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer">
+            <label className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold cursor-pointer">
               <Upload className="w-4 h-4" /> {uploading ? 'Uploading...' : 'Upload Photos'}
               <input type="file" accept="image/*" multiple hidden disabled={uploading} onChange={(e) => handleUploadPhotos(e.target.files)} />
             </label>
-            <button onClick={() => setDeleteAlbumTarget(openAlbum.album)} className="p-2 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-xl">
+            <button onClick={() => setDeleteAlbumTarget(openAlbum.album)} className="p-2 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-xl">
               <Trash2 className="w-4 h-4" />
             </button>
           </div>
         </div>
 
         {loadingPhotos ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
         ) : openAlbum.photos.length === 0 ? (
           <EmptyState title="No Photos Yet" description="Upload photos to this album." icon={Images} />
         ) : (
@@ -161,7 +161,7 @@ export const GalleryManagementPage = () => {
                 <img src={photo.imageData} alt={photo.caption || ''} className="w-full h-full object-cover" />
                 <button
                   onClick={() => setDeletePhotoTarget(photo.id)}
-                  className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-rose-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="absolute top-2 right-2 p-1.5 bg-black/60 hover:bg-danger-600 text-white rounded-lg opacity-0 group-hover:opacity-100 transition-opacity"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -203,7 +203,7 @@ export const GalleryManagementPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Photo Gallery</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Campus & event albums — visible to Staff and Students too</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold">
           <Plus className="w-4 h-4" /> New Album
         </button>
       </div>

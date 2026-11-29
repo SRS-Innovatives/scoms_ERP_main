@@ -1,81 +1,164 @@
 /**
  * Staff — SMS Broadcast Center & Message History
  *
- * A staff member may only broadcast to sections they actually teach (via real
+ * A staff member may only message parents of sections they actually teach (via real
  * SubjectTeacherMapping), and only ever sees their own sent history.
+ *
+ * Every SMS spends the school's credits, so:
+ *   - a parent can only be reached on a number that is on file for THAT student (the phone is never
+ *     taken from the request as-is),
+ *   - one number gets one message per broadcast (siblings share a parent),
+ *   - each person has a daily limit (STAFF_SMS_DAILY_LIMIT, default 300) and a broadcast that would go
+ *     over it is refused up front, not half-sent,
+ *   - the app can ask for a preview of exactly how many SMS a broadcast would send before it does.
  */
 const { prisma, sendSuccess, ValidationError, BusinessRuleError, sendSMSNotification } = require('../../../shared');
+const { getTaughtSectionIds } = require('../../../shared/academic/taughtSections');
+const { indiaToday } = require('../../../shared/utils/calendarDay');
 
-const getMySectionIds = async (staffId) => {
-  const mappings = await prisma.subjectTeacherMapping.findMany({
-    where: { staffId, sectionId: { not: null } },
-    select: { sectionId: true },
-    distinct: ['sectionId'],
+const MAX_LENGTH = 320; // two SMS segments
+const PARALLEL = 5; // gateway calls at once — a class of 60 is 12 rounds, not 60 in a row
+const dailyLimit = () => Math.max(1, Number(process.env.STAFF_SMS_DAILY_LIMIT) || 300);
+
+const PARENT_PHONES = { fatherPhone: true, motherPhone: true, guardianPhone: true };
+/** The one number a broadcast uses for a student: father, else mother, else guardian. */
+const primaryPhone = (parent) => parent?.fatherPhone || parent?.motherPhone || parent?.guardianPhone || null;
+/** Digits only, last 10 — so "+91 98765 43210" and "9876543210" are the same number. */
+const digits = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+
+/** How many SMS this person has already sent today (India time), failed ones not counted. */
+const sentToday = (staffId) =>
+  prisma.smsLog.count({
+    where: {
+      sentByStaffId: staffId,
+      purpose: 'STAFF_BROADCAST',
+      status: { not: 'FAILED' },
+      createdAt: { gte: new Date(`${indiaToday()}T00:00:00+05:30`) },
+    },
   });
-  return mappings.map((m) => m.sectionId);
+
+const cleanMessage = (value) => {
+  const message = typeof value === 'string' ? value.trim() : '';
+  if (!message) throw new ValidationError('A message is required');
+  if (message.length > MAX_LENGTH) throw new ValidationError(`A message can be at most ${MAX_LENGTH} characters`);
+  return message;
 };
 
-/** Sends a real SMS to every parent of every student in one of the staff member's own sections. */
-const broadcastToSection = async (req, res, next) => {
+/** The classes this staff member can message (for the picker), with their student counts. */
+const getMySections = async (req, res, next) => {
   try {
-    const { sectionId, message } = req.body;
-    if (!sectionId || !message?.trim()) throw new ValidationError('sectionId and message are required');
-
-    const sectionIds = await getMySectionIds(req.user.staffId);
-    if (!sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
-
-    const students = await prisma.student.findMany({
-      where: { sectionId, status: 'ACTIVE' },
-      select: {
-        firstName: true,
-        lastName: true,
-        parents: { include: { parent: { select: { fatherPhone: true, motherPhone: true, guardianPhone: true } } } },
-      },
+    const sectionIds = await getTaughtSectionIds(req.user.staffId);
+    if (sectionIds.length === 0) return sendSuccess(res, [], 'No assigned classes yet');
+    const sections = await prisma.section.findMany({
+      where: { id: { in: sectionIds } },
+      select: { id: true, name: true, _count: { select: { students: { where: { status: 'ACTIVE' } } } } },
+      orderBy: { name: 'asc' },
     });
-
-    let sentCount = 0;
-    let skippedCount = 0;
-    for (const student of students) {
-      const phone = student.parents[0]?.parent?.fatherPhone || student.parents[0]?.parent?.motherPhone || student.parents[0]?.parent?.guardianPhone;
-      if (!phone) {
-        skippedCount += 1;
-        continue;
-      }
-      const ok = await sendSMSNotification({
-        to: phone,
-        message: message.trim(),
-        institutionId: req.institutionId,
-        purpose: 'STAFF_BROADCAST',
-        sentByStaffId: req.user.staffId,
-      });
-      if (ok) sentCount += 1;
-    }
-
-    return sendSuccess(res, { sentCount, skippedCount, totalStudents: students.length }, `SMS sent to ${sentCount} parent(s)${skippedCount > 0 ? ` (${skippedCount} skipped — no phone on file)` : ''}`);
+    return sendSuccess(res, sections.map((s) => ({ id: s.id, name: s.name, students: s._count.students })), 'Classes retrieved');
   } catch (err) {
     next(err);
   }
 };
 
-/** Real parent/guardian contact directory for every student in the staff member's own
- * sections — there is no separate Parent portal in SCOMS, so a phone call/SMS is the real
- * contact channel rather than a fabricated in-app reply thread. */
+/** Who a class broadcast would reach — computed once, used by the preview and the send. */
+const audienceOf = async (sectionId) => {
+  const students = await prisma.student.findMany({
+    where: { sectionId, status: 'ACTIVE' },
+    select: { parents: { take: 1, select: { parent: { select: PARENT_PHONES } } } },
+  });
+  const phones = new Set();
+  let withoutPhone = 0;
+  for (const s of students) {
+    const phone = primaryPhone(s.parents[0]?.parent);
+    if (phone) phones.add(phone);
+    else withoutPhone += 1;
+  }
+  return { totalStudents: students.length, withoutPhone, phones: [...phones] };
+};
+
+/** GET /sms/preview?sectionId= — what a broadcast to this class would do, before it is sent. */
+const previewBroadcast = async (req, res, next) => {
+  try {
+    const { sectionId } = req.query;
+    if (!sectionId) throw new ValidationError('sectionId is required');
+    const sectionIds = await getTaughtSectionIds(req.user.staffId);
+    if (!sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
+
+    const [{ totalStudents, withoutPhone, phones }, used] = await Promise.all([audienceOf(sectionId), sentToday(req.user.staffId)]);
+    const limit = dailyLimit();
+    return sendSuccess(res, {
+      totalStudents,
+      recipients: phones.length,
+      skippedNoPhone: withoutPhone,
+      sentToday: used,
+      dailyLimit: limit,
+      remainingToday: Math.max(0, limit - used),
+      maxLength: MAX_LENGTH,
+    }, 'Broadcast preview');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Sends a real SMS to the parents of one of the staff member's own sections — one per phone number. */
+const broadcastToSection = async (req, res, next) => {
+  try {
+    const { sectionId } = req.body;
+    if (!sectionId) throw new ValidationError('sectionId and message are required');
+    const message = cleanMessage(req.body.message);
+
+    const sectionIds = await getTaughtSectionIds(req.user.staffId);
+    if (!sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
+
+    const { totalStudents, withoutPhone, phones } = await audienceOf(sectionId);
+    if (phones.length === 0) throw new BusinessRuleError('No parent in this class has a phone number on file');
+
+    const remaining = Math.max(0, dailyLimit() - (await sentToday(req.user.staffId)));
+    if (phones.length > remaining) {
+      throw new BusinessRuleError(`This would send ${phones.length} SMS but you can send ${remaining} more today (limit ${dailyLimit()} a day)`);
+    }
+
+    let sentCount = 0;
+    for (let i = 0; i < phones.length; i += PARALLEL) {
+      const results = await Promise.all(
+        phones.slice(i, i + PARALLEL).map((to) =>
+          sendSMSNotification({ to, message, institutionId: req.institutionId, purpose: 'STAFF_BROADCAST', sentByStaffId: req.user.staffId }).catch(() => false),
+        ),
+      );
+      sentCount += results.filter(Boolean).length;
+    }
+
+    return sendSuccess(
+      res,
+      { sentCount, failedCount: phones.length - sentCount, skippedCount: withoutPhone, totalStudents },
+      `SMS sent to ${sentCount} parent(s)${withoutPhone > 0 ? ` (${withoutPhone} student(s) skipped — no phone on file)` : ''}`,
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Parent/guardian contacts for students in the staff member's own sections (optionally one class). */
 const getParentContacts = async (req, res, next) => {
   try {
-    const sectionIds = await getMySectionIds(req.user.staffId);
+    const sectionIds = await getTaughtSectionIds(req.user.staffId);
     if (sectionIds.length === 0) return sendSuccess(res, [], 'No assigned classes yet');
+    const { sectionId } = req.query;
+    if (sectionId && !sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
 
     const students = await prisma.student.findMany({
-      where: { sectionId: { in: sectionIds }, status: 'ACTIVE' },
+      where: { sectionId: sectionId || { in: sectionIds }, status: 'ACTIVE' },
       select: {
         id: true,
         firstName: true,
         lastName: true,
         rollNumber: true,
         section: { select: { name: true } },
-        parents: { include: { parent: true } },
+        // only the contact fields — never the rest of the parent's record
+        parents: { take: 1, select: { parent: { select: { fatherName: true, motherName: true, guardianName: true, ...PARENT_PHONES } } } },
       },
       orderBy: { rollNumber: 'asc' },
+      take: 600,
     });
 
     const contacts = students.map((s) => {
@@ -100,20 +183,33 @@ const getParentContacts = async (req, res, next) => {
   }
 };
 
-/** Sends a real SMS to one specific parent phone number, for a student in the staff
- * member's own section. */
+/** Sends one SMS to a parent of a student in the staff member's own section — on a number that is on file for that student. */
 const sendToParent = async (req, res, next) => {
   try {
-    const { studentId, phone, message } = req.body;
-    if (!studentId || !phone || !message?.trim()) throw new ValidationError('studentId, phone and message are required');
+    const { studentId, phone } = req.body;
+    if (!studentId || !phone) throw new ValidationError('studentId, phone and message are required');
+    const message = cleanMessage(req.body.message);
 
-    const sectionIds = await getMySectionIds(req.user.staffId);
-    const student = await prisma.student.findFirst({ where: { id: studentId, sectionId: { in: sectionIds } } });
+    const sectionIds = await getTaughtSectionIds(req.user.staffId);
+    const student = await prisma.student.findFirst({
+      where: { id: studentId, sectionId: { in: sectionIds } },
+      select: { parents: { select: { parent: { select: PARENT_PHONES } } } },
+    });
     if (!student) throw new BusinessRuleError('You may only contact parents of students in your own assigned classes');
 
+    // The phone used to be taken from the request as it came, so a teacher could have the school's
+    // credits send a message to ANY number. It must be one of this student's parents' numbers.
+    const onFile = student.parents.flatMap((p) => [p.parent?.fatherPhone, p.parent?.motherPhone, p.parent?.guardianPhone]).filter(Boolean);
+    const match = onFile.find((p) => digits(p) === digits(phone));
+    if (!match || digits(phone).length < 10) throw new BusinessRuleError("That number is not on file for this student's parents");
+
+    if ((await sentToday(req.user.staffId)) >= dailyLimit()) {
+      throw new BusinessRuleError(`You have reached today's limit of ${dailyLimit()} SMS. Try again tomorrow.`);
+    }
+
     const ok = await sendSMSNotification({
-      to: phone,
-      message: message.trim(),
+      to: match,
+      message,
       institutionId: req.institutionId,
       purpose: 'STAFF_BROADCAST',
       sentByStaffId: req.user.staffId,
@@ -130,6 +226,7 @@ const getMyHistory = async (req, res, next) => {
   try {
     const logs = await prisma.smsLog.findMany({
       where: { sentByStaffId: req.user.staffId },
+      select: { id: true, recipientPhone: true, message: true, purpose: true, status: true, createdAt: true },
       orderBy: { createdAt: 'desc' },
       take: 50,
     });
@@ -139,4 +236,4 @@ const getMyHistory = async (req, res, next) => {
   }
 };
 
-module.exports = { broadcastToSection, sendToParent, getMyHistory, getParentContacts };
+module.exports = { broadcastToSection, sendToParent, getMyHistory, getParentContacts, getMySections, previewBroadcast, MAX_LENGTH };

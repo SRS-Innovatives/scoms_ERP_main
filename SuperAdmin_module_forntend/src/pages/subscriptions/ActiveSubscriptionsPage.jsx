@@ -16,9 +16,9 @@ export const ActiveSubscriptionsPage = () => {
   }, []);
 
   const columns = [
-    { header: 'Sub ID', key: 'id', render: (v) => <span className="font-mono font-bold text-indigo-600">{v.slice(0, 8)}</span> },
+    { header: 'Sub ID', key: 'id', render: (v) => <span className="font-mono font-bold text-brand-600">{v.slice(0, 8)}</span> },
     { header: 'Institution', key: 'institution', sortable: false, render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{v?.name}</span> },
-    { header: 'Plan Tier', key: 'plan', sortable: false, render: (v) => <span className="font-bold text-indigo-600">{v?.name}</span> },
+    { header: 'Plan Tier', key: 'plan', sortable: false, render: (v) => <span className="font-bold text-brand-600">{v?.name}</span> },
     { header: 'Start Date', key: 'startDate', render: (v) => new Date(v).toLocaleDateString() },
     { header: 'Renewal Date', key: 'endDate', render: (v) => new Date(v).toLocaleDateString() },
     { header: 'Monthly Price', key: 'plan', sortable: false, render: (v) => `₹${v?.priceMonthly?.toLocaleString()}` },
@@ -26,7 +26,7 @@ export const ActiveSubscriptionsPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   return (

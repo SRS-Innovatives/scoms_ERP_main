@@ -41,10 +41,10 @@ export const ExamSchedulePage = () => {
   }, [schedules]);
 
   const columns = [
-    { header: 'Subject Code', key: 'subject', sortable: false, render: (v) => <span className="font-mono font-bold text-indigo-600">{v?.code}</span> },
+    { header: 'Subject Code', key: 'subject', sortable: false, render: (v) => <span className="font-mono font-bold text-brand-600">{v?.code}</span> },
     { header: 'Subject Title', key: 'subject2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-slate-100">{row.subject?.name}</span> },
     { header: 'Exam', key: 'exam', sortable: false, render: (v) => v?.name },
-    { header: 'Date', key: 'examDate', render: (v) => <span className="font-bold text-rose-600">{new Date(v).toLocaleDateString('en-IN')}</span> },
+    { header: 'Date', key: 'examDate', render: (v) => <span className="font-bold text-danger-600">{new Date(v).toLocaleDateString('en-IN')}</span> },
     { header: 'Timings', key: 'startTime', sortable: false, render: (_, row) => `${row.startTime} - ${row.endTime}` },
     { header: 'Room', key: 'roomNumber', render: (v) => v || '—' },
     { header: 'Status', key: 'exam2', sortable: false, render: (_, row) => <StatusBadge status={row.exam?.status} size="sm" /> },
@@ -58,7 +58,7 @@ export const ExamSchedulePage = () => {
       />
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : schedules.length === 0 ? (
@@ -74,7 +74,7 @@ export const ExamSchedulePage = () => {
                 <button
                   key={e.id}
                   onClick={() => navigate(`/student/exams/${e.id}/hall-ticket`)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl"
                 >
                   <Ticket className="w-4 h-4" /> Download hall ticket — {e.name}
                 </button>

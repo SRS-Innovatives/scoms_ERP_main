@@ -99,7 +99,7 @@ export const PublishMarksPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -137,18 +137,18 @@ export const PublishMarksPage = () => {
           <p className="flex items-center gap-1.5">
             Status:{' '}
             {selected.isPublished ? (
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
+              <span className="flex items-center gap-1 text-success-600 dark:text-success-400 font-bold">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Published on {new Date(selected.publishedAt).toLocaleDateString()}
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-amber-600 dark:text-amber-400 font-bold">
+              <span className="flex items-center gap-1 text-warning-600 dark:text-warning-400 font-bold">
                 <Clock className="w-3.5 h-3.5" /> Not yet published
               </span>
             )}
           </p>
           <p>Review stage: <span className="font-bold">{status}</span></p>
           {status === 'DRAFT' && selected.reviewRemarks && (
-            <p className="text-rose-600">Returned by reviewer: {selected.reviewRemarks}</p>
+            <p className="text-danger-600">Returned by reviewer: {selected.reviewRemarks}</p>
           )}
         </div>
       )}
@@ -157,7 +157,7 @@ export const PublishMarksPage = () => {
         <button
           onClick={handleSubmitForReview}
           disabled={submitting || (selected?._count?.studentMarks ?? 0) === 0}
-          className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl disabled:opacity-50"
+          className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-warning-500 hover:bg-warning-600 rounded-xl disabled:opacity-50"
         >
           {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
           Submit for Verification
@@ -201,7 +201,7 @@ export const PublishMarksPage = () => {
       <button
         onClick={handlePublish}
         disabled={!selected || selected.isPublished || publishing || (selected?._count?.studentMarks ?? 0) === 0}
-        className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl disabled:opacity-50"
+        className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50"
       >
         {publishing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         {selected?.isPublished ? 'Already Published' : publishing ? 'Publishing...' : 'Publish Marks Live'}

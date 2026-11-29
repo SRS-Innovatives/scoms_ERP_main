@@ -50,7 +50,7 @@ export const StudentLeaveApprovalPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : leaves.length === 0 ? (
@@ -88,7 +88,7 @@ export const StudentLeaveApprovalPage = () => {
                         <button
                           onClick={() => handleDecision(lv, 'APPROVED')}
                           disabled={acting === lv.id}
-                          className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded-lg disabled:opacity-50"
+                          className="p-1.5 text-success-600 hover:bg-success-50 dark:hover:bg-success-950 rounded-lg disabled:opacity-50"
                           title="Approve"
                         >
                           <CheckCircle className="w-4 h-4" />
@@ -96,7 +96,7 @@ export const StudentLeaveApprovalPage = () => {
                         <button
                           onClick={() => handleDecision(lv, 'REJECTED')}
                           disabled={acting === lv.id}
-                          className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg disabled:opacity-50"
+                          className="p-1.5 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg disabled:opacity-50"
                           title="Reject"
                         >
                           <XCircle className="w-4 h-4" />

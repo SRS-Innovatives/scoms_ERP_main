@@ -83,7 +83,7 @@ export const QuestionPaperGeneratorPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -103,11 +103,11 @@ export const QuestionPaperGeneratorPage = () => {
       <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-500" /> Automated Question Paper Generator
+            <Sparkles className="w-5 h-5 text-warning-500" /> Automated Question Paper Generator
           </h2>
           <button
             onClick={handlePreview}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-xl"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 rounded-xl"
           >
             <Eye className="w-4 h-4" /> Preview Paper
           </button>
@@ -142,7 +142,7 @@ export const QuestionPaperGeneratorPage = () => {
           <button
             onClick={handleAutoGenerate}
             disabled={generating}
-            className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-xl disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-warning-500 hover:bg-warning-600 rounded-xl disabled:opacity-50"
           >
             {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Wand2 className="w-4 h-4" />} Auto-Generate
           </button>
@@ -163,13 +163,13 @@ export const QuestionPaperGeneratorPage = () => {
               {allQuestions.map((q) => (
                 <div key={q.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-2">
                   <div className="text-xs">
-                    <span className="font-bold text-sky-600">{q.type}</span> • <span className="text-slate-500">{q.chapter || 'General'}</span> • <span className="text-slate-500">{q.marks} Marks</span>
+                    <span className="font-bold text-brand-600">{q.type}</span> • <span className="text-slate-500">{q.chapter || 'General'}</span> • <span className="text-slate-500">{q.marks} Marks</span>
                     <p className="font-medium text-slate-800 dark:text-slate-200 mt-1">{q.questionText}</p>
                   </div>
                   <button
                     onClick={() => addQuestion(q)}
                     disabled={!!selectedQuestions.find((x) => x.id === q.id)}
-                    className="p-1.5 bg-sky-100 text-sky-700 rounded-lg hover:bg-sky-200 shrink-0 disabled:opacity-40"
+                    className="p-1.5 bg-brand-100 text-brand-700 rounded-lg hover:bg-brand-200 shrink-0 disabled:opacity-40"
                   >
                     <Plus className="w-4 h-4" />
                   </button>
@@ -192,12 +192,12 @@ export const QuestionPaperGeneratorPage = () => {
           ) : (
             <div className="space-y-2">
               {selectedQuestions.map((q, idx) => (
-                <div key={q.id} className="p-3 rounded-xl bg-sky-50/50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 flex items-start justify-between gap-2">
+                <div key={q.id} className="p-3 rounded-xl bg-brand-50/50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 flex items-start justify-between gap-2">
                   <div className="text-xs">
                     <span className="font-bold">Q{idx + 1}. [{q.type}, {q.marks} Marks]</span>
                     <p className="font-medium text-slate-800 dark:text-slate-200 mt-1">{q.questionText}</p>
                   </div>
-                  <button onClick={() => removeQuestion(q.id)} className="p-1.5 text-rose-500 hover:bg-rose-100 rounded-lg shrink-0">
+                  <button onClick={() => removeQuestion(q.id)} className="p-1.5 text-danger-500 hover:bg-danger-100 rounded-lg shrink-0">
                     <Trash2 className="w-4 h-4" />
                   </button>
                 </div>

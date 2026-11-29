@@ -21,9 +21,9 @@ export const AnnouncementsPage = () => {
       <PageHeader title="Campus Circulars & Announcements" subtitle="Official notices published for your institution, course, and section." />
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
-        <div className="glass-card p-8 rounded-3xl border border-rose-200 dark:border-rose-900 text-center text-xs text-rose-600 dark:text-rose-400">{error}</div>
+        <div className="glass-card p-8 rounded-3xl border border-danger-200 dark:border-danger-900 text-center text-xs text-danger-600 dark:text-danger-400">{error}</div>
       ) : announcements.length === 0 ? (
         <div className="glass-card p-8 rounded-3xl border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">No announcements posted yet.</div>
       ) : (
@@ -31,7 +31,7 @@ export const AnnouncementsPage = () => {
           {announcements.map((anc) => (
             <div key={anc.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3">
               <div className="flex justify-between items-start">
-                <span className="font-mono text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950">
+                <span className="font-mono text-xs font-bold text-brand-600 px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-950">
                   {anc.institution ? anc.institution.name : 'Platform'} • {new Date(anc.createdAt).toLocaleDateString('en-IN')}
                 </span>
                 <StatusBadge status={anc.priority} size="sm" />

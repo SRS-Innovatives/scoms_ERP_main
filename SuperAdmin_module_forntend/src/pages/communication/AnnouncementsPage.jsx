@@ -101,13 +101,13 @@ export const AnnouncementsPage = () => {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Type announcement details..."
-              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 dark:text-slate-200"
+              className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
             />
           </div>
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs flex items-center justify-center gap-2 disabled:opacity-50"
           >
             <Send className="w-4 h-4" /> {submitting ? 'Publishing...' : 'Broadcast Now'}
           </button>
@@ -116,7 +116,7 @@ export const AnnouncementsPage = () => {
         <div className="lg:col-span-2 space-y-3">
           {loading ? (
             <div className="flex justify-center items-center py-20">
-              <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+              <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
             </div>
           ) : announcements.length === 0 ? (
             <EmptyState title="No Announcements Yet" message="Broadcasts you publish will appear here for every institution to see." />
@@ -125,10 +125,10 @@ export const AnnouncementsPage = () => {
               <div key={a.id} className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex justify-between items-start gap-3">
                   <div className="flex items-center gap-2">
-                    <Megaphone className="w-4 h-4 text-indigo-600 shrink-0" />
+                    <Megaphone className="w-4 h-4 text-brand-600 shrink-0" />
                     <h4 className="font-bold text-sm text-slate-900 dark:text-slate-100">{a.title}</h4>
                   </div>
-                  <button onClick={() => handleDelete(a.id, a.title)} className="p-1 text-slate-400 hover:text-rose-500 shrink-0">
+                  <button onClick={() => handleDelete(a.id, a.title)} className="p-1 text-slate-400 hover:text-danger-500 shrink-0">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

@@ -13,43 +13,106 @@ const {
   resultLifecycle,
   attendanceRules,
   teachingScope,
+  findList,
 } = require('../../../shared');
 const ExcelJS = require('exceljs');
 const { buildMarksTemplate, parseMarksSheet } = require('../../../shared/exams/marksExcel');
 
+const QUESTION_TYPES = ['MCQ', 'MULTIPLE_CORRECT', 'TRUE_FALSE', 'FILL_BLANK', 'SHORT_ANSWER', 'LONG_ANSWER'];
+const DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'];
+const CHOICE_TYPES = ['MCQ', 'MULTIPLE_CORRECT'];
+const Q_LIMIT = { questionText: 2000, explanation: 1000, chapter: 150, topic: 150, correctAnswer: 2000, option: 300, maxOptions: 8, maxMarks: 100 };
+const PAPER_MAX_PER_LEVEL = 50;
+const QUESTION_SELECT = {
+  id: true, subjectId: true, chapter: true, topic: true, type: true, difficulty: true, questionText: true,
+  explanation: true, marks: true, options: true, correctAnswer: true, createdAt: true,
+};
+
+/** Fisher–Yates, so a generated paper is a different draw each time (it used to be the first N questions). */
+const shuffled = (list) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+const optionalText = (value, field, max) => {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== 'string') throw new ValidationError(`${field} must be text`);
+  const v = value.trim();
+  if (v.length > max) throw new ValidationError(`${field} can be at most ${max} characters`);
+  return v || null;
+};
+
+/** One question from a request body, cleaned and checked — it used to be saved exactly as sent. */
+const cleanQuestion = (body) => {
+  const questionText = typeof body.questionText === 'string' ? body.questionText.trim() : '';
+  if (!questionText) throw new ValidationError('questionText is required');
+  if (questionText.length > Q_LIMIT.questionText) throw new ValidationError(`The question can be at most ${Q_LIMIT.questionText} characters`);
+
+  const type = body.type || 'MCQ';
+  if (!QUESTION_TYPES.includes(type)) throw new ValidationError(`type must be one of ${QUESTION_TYPES.join(', ')}`);
+  const difficulty = body.difficulty || 'MEDIUM';
+  if (!DIFFICULTIES.includes(difficulty)) throw new ValidationError(`difficulty must be one of ${DIFFICULTIES.join(', ')}`);
+
+  const marks = body.marks === undefined || body.marks === '' ? 1 : Number(body.marks);
+  if (!Number.isFinite(marks) || marks <= 0 || marks > Q_LIMIT.maxMarks) throw new ValidationError(`marks must be more than 0 and at most ${Q_LIMIT.maxMarks}`);
+
+  let options;
+  if (CHOICE_TYPES.includes(type)) {
+    if (!Array.isArray(body.options)) throw new ValidationError('A multiple-choice question needs a list of options');
+    const seen = new Set();
+    options = [];
+    for (const raw of body.options) {
+      if (typeof raw !== 'string') throw new ValidationError('Options must be text');
+      const o = raw.trim();
+      if (!o) continue;
+      if (o.length > Q_LIMIT.option) throw new ValidationError(`An option can be at most ${Q_LIMIT.option} characters`);
+      if (seen.has(o.toLowerCase())) throw new ValidationError('Two options are the same');
+      seen.add(o.toLowerCase());
+      options.push(o);
+    }
+    if (options.length < 2 || options.length > Q_LIMIT.maxOptions) throw new ValidationError(`Give between 2 and ${Q_LIMIT.maxOptions} options`);
+  }
+
+  let correctAnswer = typeof body.correctAnswer === 'string' ? body.correctAnswer.trim() : '';
+  if (!correctAnswer) throw new ValidationError('correctAnswer is required');
+  if (correctAnswer.length > Q_LIMIT.correctAnswer) throw new ValidationError(`The answer can be at most ${Q_LIMIT.correctAnswer} characters`);
+  // the answer of a multiple-choice question is the exact text of one option (how the student practice test marks it)
+  if (type === 'MCQ' && !options.includes(correctAnswer)) throw new ValidationError('The correct answer must be one of the options');
+  if (type === 'TRUE_FALSE') {
+    if (!/^(true|false)$/i.test(correctAnswer)) throw new ValidationError('The answer to a true / false question is True or False');
+    correctAnswer = correctAnswer[0].toUpperCase() + correctAnswer.slice(1).toLowerCase();
+  }
+
+  return {
+    chapter: optionalText(body.chapter, 'chapter', Q_LIMIT.chapter),
+    topic: optionalText(body.topic, 'topic', Q_LIMIT.topic),
+    type,
+    difficulty,
+    questionText,
+    explanation: optionalText(body.explanation, 'explanation', Q_LIMIT.explanation),
+    marks,
+    options,
+    correctAnswer,
+  };
+};
+
 const createQuestion = async (req, res, next) => {
   try {
-    const {
-      subjectId,
-      chapter,
-      topic,
-      type,
-      difficulty,
-      questionText,
-      explanation,
-      marks,
-      options,
-      correctAnswer,
-    } = req.body;
+    const { subjectId } = req.body;
+    // an empty subjectId used to match ANY of the teacher's subjects (Prisma ignores an undefined filter)
+    if (!subjectId || typeof subjectId !== 'string') throw new ValidationError('subjectId is required');
+    const data = cleanQuestion(req.body);
 
-    const isAssigned = await prisma.subjectTeacherMapping.findFirst({ where: { staffId: req.user.staffId, subjectId } });
+    const isAssigned = await prisma.subjectTeacherMapping.findFirst({ where: { staffId: req.user.staffId, subjectId }, select: { id: true } });
     if (!isAssigned) throw new BusinessRuleError('You are not assigned to teach this subject');
 
     const question = await prisma.questionBank.create({
-      data: {
-        institutionId: req.institutionId,
-        subjectId,
-        chapter,
-        topic,
-        type: type || 'MCQ',
-        difficulty: difficulty || 'MEDIUM',
-        questionText,
-        explanation,
-        marks: Number(marks) || 1,
-        options,
-        correctAnswer,
-        createdById: req.user.staffId,
-      },
+      data: { institutionId: req.institutionId, subjectId, ...data, createdById: req.user.staffId },
+      select: QUESTION_SELECT,
     });
 
     return sendSuccess(res, question, 'Question added to question bank', 201);
@@ -59,9 +122,13 @@ const createQuestion = async (req, res, next) => {
 };
 
 /** Question bank entries for the subjects this staff member actually teaches. */
+/** Question bank entries for the subjects this staff member actually teaches. ?page=&limit= pages it (the app); ?q= searches the question text. */
 const getQuestions = async (req, res, next) => {
   try {
     const { subjectId, difficulty, type } = req.query;
+    if (difficulty && !DIFFICULTIES.includes(difficulty)) throw new ValidationError(`difficulty must be one of ${DIFFICULTIES.join(', ')}`);
+    if (type && !QUESTION_TYPES.includes(type)) throw new ValidationError(`type must be one of ${QUESTION_TYPES.join(', ')}`);
+    const term = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
 
     const mappings = await prisma.subjectTeacherMapping.findMany({
       where: { staffId: req.user.staffId },
@@ -75,24 +142,25 @@ const getQuestions = async (req, res, next) => {
       throw new BusinessRuleError('You are not assigned to teach this subject');
     }
 
-    const questions = await prisma.questionBank.findMany({
+    const { rows: questions, meta } = await findList(prisma.questionBank, {
       where: {
         institutionId: req.institutionId,
         subjectId: subjectId || { in: subjectIds },
         ...(difficulty && { difficulty }),
         ...(type && { type }),
+        ...(term.length >= 2 && { questionText: { contains: term, mode: 'insensitive' } }),
       },
       // A subject can now serve several classes — no single "course" to select, so the
       // mapped classes are joined into one label (e.g. "Class 9, Class 10") for display.
-      include: { subject: { select: { name: true, code: true, classMappings: { select: { course: { select: { name: true } } } } } } },
+      select: { ...QUESTION_SELECT, subject: { select: { name: true, code: true, classMappings: { select: { course: { select: { name: true } } } } } } },
       orderBy: { createdAt: 'desc' },
-    });
+    }, req);
     const withCourseLabel = questions.map((q) => ({
       ...q,
       subject: q.subject && { ...q.subject, course: { name: q.subject.classMappings.map((m) => m.course.name).join(', ') || null } },
     }));
 
-    return sendSuccess(res, withCourseLabel, 'Question bank retrieved successfully');
+    return sendSuccess(res, withCourseLabel, 'Question bank retrieved successfully', 200, meta);
   } catch (err) {
     next(err);
   }
@@ -116,38 +184,47 @@ const getMySubjects = async (req, res, next) => {
   }
 };
 
+/**
+ * A question paper drawn AT RANDOM from the bank: the requested number of easy / medium / hard questions
+ * of one subject (it used to be the first N stored, so every paper was the same). If the bank has fewer than
+ * asked for, the paper has what exists and `shortfall` says how many are missing per level.
+ */
 const generateQuestionPaper = async (req, res, next) => {
   try {
-    const { subjectId, totalMarks = 100, easyCount = 5, mediumCount = 5, hardCount = 2 } = req.body;
+    const { subjectId } = req.body;
+    if (!subjectId || typeof subjectId !== 'string') throw new ValidationError('subjectId is required');
+    const wanted = {};
+    for (const [level, field, fallback] of [['EASY', 'easyCount', 5], ['MEDIUM', 'mediumCount', 5], ['HARD', 'hardCount', 2]]) {
+      const n = req.body[field] === undefined ? fallback : Number(req.body[field]);
+      if (!Number.isInteger(n) || n < 0 || n > PAPER_MAX_PER_LEVEL) throw new ValidationError(`${field} must be a whole number from 0 to ${PAPER_MAX_PER_LEVEL}`);
+      wanted[level] = n;
+    }
+    if (wanted.EASY + wanted.MEDIUM + wanted.HARD === 0) throw new ValidationError('Ask for at least one question');
 
-    const isAssigned = await prisma.subjectTeacherMapping.findFirst({ where: { staffId: req.user.staffId, subjectId } });
+    const isAssigned = await prisma.subjectTeacherMapping.findFirst({ where: { staffId: req.user.staffId, subjectId }, select: { id: true } });
     if (!isAssigned) throw new BusinessRuleError('You are not assigned to teach this subject');
 
-    const [easyQuestions, mediumQuestions, hardQuestions] = await Promise.all([
-      prisma.questionBank.findMany({
-        where: { institutionId: req.institutionId, subjectId, difficulty: 'EASY' },
-        take: Number(easyCount),
-      }),
-      prisma.questionBank.findMany({
-        where: { institutionId: req.institutionId, subjectId, difficulty: 'MEDIUM' },
-        take: Number(mediumCount),
-      }),
-      prisma.questionBank.findMany({
-        where: { institutionId: req.institutionId, subjectId, difficulty: 'HARD' },
-        take: Number(hardCount),
-      }),
-    ]);
-
-    const generatedPaper = [...easyQuestions, ...mediumQuestions, ...hardQuestions];
-
-    if (generatedPaper.length === 0) {
-      throw new BusinessRuleError('Not enough questions in Question Bank for the requested criteria');
+    // ids only, then draw — two small queries however big the bank is, instead of three full reads
+    const pool = await prisma.questionBank.findMany({
+      where: { institutionId: req.institutionId, subjectId, difficulty: { in: DIFFICULTIES } },
+      select: { id: true, difficulty: true },
+      take: 5000,
+    });
+    const chosen = [];
+    const shortfall = {};
+    for (const level of DIFFICULTIES) {
+      const ids = shuffled(pool.filter((q) => q.difficulty === level).map((q) => q.id)).slice(0, wanted[level]);
+      chosen.push(...ids);
+      if (ids.length < wanted[level]) shortfall[level] = wanted[level] - ids.length;
     }
+    if (chosen.length === 0) throw new BusinessRuleError('Not enough questions in Question Bank for the requested criteria');
 
-    return sendSuccess(res, {
-      totalQuestions: generatedPaper.length,
-      questions: generatedPaper,
-    }, 'Question paper generated successfully');
+    const rows = await prisma.questionBank.findMany({ where: { id: { in: chosen } }, select: QUESTION_SELECT });
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const questions = chosen.map((id) => byId.get(id)).filter(Boolean); // easy, then medium, then hard
+    const totalMarks = questions.reduce((sum, q) => sum + (q.marks || 0), 0);
+
+    return sendSuccess(res, { totalQuestions: questions.length, totalMarks, questions, shortfall }, 'Question paper generated successfully');
   } catch (err) {
     next(err);
   }

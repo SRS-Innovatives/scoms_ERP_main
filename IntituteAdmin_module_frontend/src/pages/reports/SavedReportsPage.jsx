@@ -34,7 +34,7 @@ export const SavedReportsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -46,11 +46,11 @@ export const SavedReportsPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Bookmark className="w-5 h-5 text-indigo-500" /> Saved Reports
+            <Bookmark className="w-5 h-5 text-brand-500" /> Saved Reports
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Your saved filter presets, ready to re-run in one click.</p>
         </div>
-        <Link to="/admin/reports/center" className="text-xs font-semibold text-indigo-600 hover:underline">← Back to Reports</Link>
+        <Link to="/admin/reports/center" className="text-xs font-semibold text-brand-600 hover:underline">← Back to Reports</Link>
       </div>
 
       {saved.length === 0 ? (
@@ -66,13 +66,13 @@ export const SavedReportsPage = () => {
               <div className="flex items-center gap-2 mt-3">
                 <button
                   onClick={() => navigate(`/admin/reports/center?report=${s.report?.code}`)}
-                  className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white bg-indigo-600 rounded-lg"
+                  className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-white bg-brand-600 rounded-lg"
                 >
                   <Play className="w-3 h-3" /> Generate
                 </button>
                 <button
                   onClick={() => handleDelete(s.id)}
-                  className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 rounded-lg"
+                  className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-danger-600 bg-danger-50 dark:bg-danger-950/40 rounded-lg"
                 >
                   <Trash2 className="w-3 h-3" /> Delete
                 </button>

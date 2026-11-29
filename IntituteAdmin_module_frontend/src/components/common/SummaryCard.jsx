@@ -12,40 +12,40 @@ export const SummaryCard = ({
 }) => {
   const colorMap = {
     indigo: {
-      border: 'border-indigo-100 dark:border-indigo-900/60',
-      iconBg: 'bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-indigo-500/30',
-      glow: 'bg-indigo-400/25',
-      ring: 'group-hover:ring-indigo-200 dark:group-hover:ring-indigo-800'
+      border: 'border-brand-100 dark:border-brand-900/60',
+      iconBg: 'bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-brand-500/30',
+      glow: 'bg-brand-400/25',
+      ring: 'group-hover:ring-brand-200 dark:group-hover:ring-brand-800'
     },
     emerald: {
-      border: 'border-emerald-100 dark:border-emerald-900/60',
-      iconBg: 'bg-gradient-to-br from-emerald-500 to-emerald-700 text-white shadow-emerald-500/30',
-      glow: 'bg-emerald-400/25',
-      ring: 'group-hover:ring-emerald-200 dark:group-hover:ring-emerald-800'
+      border: 'border-success-100 dark:border-success-900/60',
+      iconBg: 'bg-gradient-to-br from-success-500 to-success-700 text-white shadow-success-500/30',
+      glow: 'bg-success-400/25',
+      ring: 'group-hover:ring-success-200 dark:group-hover:ring-success-800'
     },
     amber: {
-      border: 'border-amber-100 dark:border-amber-900/60',
-      iconBg: 'bg-gradient-to-br from-amber-500 to-amber-700 text-white shadow-amber-500/30',
-      glow: 'bg-amber-400/25',
-      ring: 'group-hover:ring-amber-200 dark:group-hover:ring-amber-800'
+      border: 'border-warning-100 dark:border-warning-900/60',
+      iconBg: 'bg-gradient-to-br from-warning-500 to-warning-700 text-white shadow-warning-500/30',
+      glow: 'bg-warning-400/25',
+      ring: 'group-hover:ring-warning-200 dark:group-hover:ring-warning-800'
     },
     rose: {
-      border: 'border-rose-100 dark:border-rose-900/60',
-      iconBg: 'bg-gradient-to-br from-rose-500 to-rose-700 text-white shadow-rose-500/30',
-      glow: 'bg-rose-400/25',
-      ring: 'group-hover:ring-rose-200 dark:group-hover:ring-rose-800'
+      border: 'border-danger-100 dark:border-danger-900/60',
+      iconBg: 'bg-gradient-to-br from-danger-500 to-danger-700 text-white shadow-danger-500/30',
+      glow: 'bg-danger-400/25',
+      ring: 'group-hover:ring-danger-200 dark:group-hover:ring-danger-800'
     },
     sky: {
-      border: 'border-sky-100 dark:border-sky-900/60',
-      iconBg: 'bg-gradient-to-br from-sky-500 to-sky-700 text-white shadow-sky-500/30',
-      glow: 'bg-sky-400/25',
-      ring: 'group-hover:ring-sky-200 dark:group-hover:ring-sky-800'
+      border: 'border-info-100 dark:border-info-900/60',
+      iconBg: 'bg-gradient-to-br from-info-500 to-info-700 text-white shadow-info-500/30',
+      glow: 'bg-info-400/25',
+      ring: 'group-hover:ring-info-200 dark:group-hover:ring-info-800'
     },
     purple: {
-      border: 'border-purple-100 dark:border-purple-900/60',
-      iconBg: 'bg-gradient-to-br from-purple-500 to-purple-700 text-white shadow-purple-500/30',
-      glow: 'bg-purple-400/25',
-      ring: 'group-hover:ring-purple-200 dark:group-hover:ring-purple-800'
+      border: 'border-brand-100 dark:border-brand-900/60',
+      iconBg: 'bg-gradient-to-br from-brand-500 to-brand-700 text-white shadow-brand-500/30',
+      glow: 'bg-brand-400/25',
+      ring: 'group-hover:ring-brand-200 dark:group-hover:ring-brand-800'
     }
   };
 
@@ -82,8 +82,8 @@ export const SummaryCard = ({
           <span
             className={`inline-flex items-center gap-0.5 font-semibold px-2 py-0.5 rounded-full shrink-0 ${
               trendType === 'up'
-                ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
-                : 'bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400'
+                ? 'bg-success-100 dark:bg-success-950 text-success-700 dark:text-success-400'
+                : 'bg-danger-100 dark:bg-danger-950 text-danger-700 dark:text-danger-400'
             }`}
           >
             {trendType === 'up' ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}

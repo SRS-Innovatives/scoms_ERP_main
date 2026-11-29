@@ -22,7 +22,7 @@ export const AbsentStudentsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -33,7 +33,7 @@ export const AbsentStudentsPage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div className="border-b border-slate-200 dark:border-slate-800 pb-3">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Users className="w-5 h-5 text-rose-500" /> Sessions With Absences
+          <Users className="w-5 h-5 text-danger-500" /> Sessions With Absences
         </h3>
         <p className="text-xs text-slate-500">Your last 30 attendance sessions that had at least one absent student. Parents were notified automatically by SMS at save time.</p>
       </div>
@@ -43,13 +43,13 @@ export const AbsentStudentsPage = () => {
       ) : (
         <div className="space-y-3">
           {sessions.map((s) => (
-            <div key={s.id} className="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 flex items-center justify-between">
+            <div key={s.id} className="p-4 rounded-xl bg-danger-50/50 dark:bg-danger-950/30 border border-danger-200 dark:border-danger-800 flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">{s.section} — {s.subject}</h4>
                 <p className="text-xs text-slate-500">{new Date(s.date).toLocaleDateString('en-IN')} • Period {s.periodNumber}</p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold text-rose-600">{s.absentCount} Absent</p>
+                <p className="text-sm font-bold text-danger-600">{s.absentCount} Absent</p>
                 <p className="text-[11px] text-slate-400">{s.presentCount} / {s.totalStudents} Present</p>
               </div>
             </div>

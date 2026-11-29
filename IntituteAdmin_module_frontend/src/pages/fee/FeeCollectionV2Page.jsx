@@ -180,22 +180,22 @@ export const FeeCollectionV2Page = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             placeholder="Enter Student Roll No, Admission No, or Name..."
-            className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="w-full pl-9 pr-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
-        <button onClick={handleSearch} disabled={searching} className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
+        <button onClick={handleSearch} disabled={searching} className="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
           {searching ? 'Searching...' : 'Search Student'}
         </button>
       </div>
 
       {matches.length > 0 && !selectedStudent && (
-        <div className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 text-xs">
-          <p className="font-bold text-amber-800 dark:text-amber-300 mb-2">
+        <div className="bg-white dark:bg-slate-900 border border-warning-200 dark:border-warning-800 rounded-2xl p-4 text-xs">
+          <p className="font-bold text-warning-800 dark:text-warning-300 mb-2">
             {matches.length === 20 ? 'More than 20' : matches.length} students match "{searchQuery.trim()}" — choose the right one{matches.length === 20 ? ', or type the roll / admission number' : ''}:
           </p>
           <div className="divide-y divide-slate-100 dark:divide-slate-800">
             {matches.map((s) => (
-              <button key={s.id} type="button" onClick={() => pickStudent(s)} className="w-full text-left py-2 px-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-slate-800 flex flex-wrap items-center gap-x-3">
+              <button key={s.id} type="button" onClick={() => pickStudent(s)} className="w-full text-left py-2 px-2 rounded-lg hover:bg-brand-50 dark:hover:bg-slate-800 flex flex-wrap items-center gap-x-3">
                 <span className="font-bold text-slate-900 dark:text-white">{s.firstName} {s.lastName}</span>
                 <span className="font-mono text-slate-500">Roll {s.rollNumber || '—'} · Adm {s.admissionNumber}</span>
                 <span className="text-slate-400">{[s.course?.name, s.section?.semester?.name, s.section?.name].filter(Boolean).join(' / ')}</span>
@@ -209,7 +209,7 @@ export const FeeCollectionV2Page = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div>
             <h3 className="font-bold text-sm text-slate-900 dark:text-white">{selectedStudent.firstName} {selectedStudent.lastName}</h3>
-            <p className="font-mono text-indigo-600 dark:text-indigo-400 font-semibold">Roll: {selectedStudent.rollNumber} | Adm: {selectedStudent.admissionNumber}</p>
+            <p className="font-mono text-brand-600 dark:text-brand-400 font-semibold">Roll: {selectedStudent.rollNumber} | Adm: {selectedStudent.admissionNumber}</p>
             <p className="text-slate-500">{selectedStudent.course?.name}</p>
           </div>
           <div>
@@ -218,7 +218,7 @@ export const FeeCollectionV2Page = () => {
           </div>
           <div>
             <p className="text-slate-400 font-semibold">Pending Fee Items</p>
-            <p className="font-bold text-rose-600">{items.length}</p>
+            <p className="font-bold text-danger-600">{items.length}</p>
           </div>
         </div>
       )}
@@ -248,8 +248,8 @@ export const FeeCollectionV2Page = () => {
                   <tr key={item.id}>
                     <td className="p-3 text-slate-500 border-r">{item.structureName}</td>
                     <td className="p-3 font-semibold text-slate-900 dark:text-white border-r">{item.feeHeadName}</td>
-                    <td className="p-3 text-right font-mono text-emerald-600 font-semibold border-r">₹{item.paidAmount.toLocaleString()}</td>
-                    <td className="p-3 text-right font-mono text-rose-600 font-semibold border-r">₹{item.dueAmount.toLocaleString()}</td>
+                    <td className="p-3 text-right font-mono text-success-600 font-semibold border-r">₹{item.paidAmount.toLocaleString()}</td>
+                    <td className="p-3 text-right font-mono text-danger-600 font-semibold border-r">₹{item.dueAmount.toLocaleString()}</td>
                     <td className="p-3 text-right">
                       <input
                         type="number"
@@ -265,14 +265,14 @@ export const FeeCollectionV2Page = () => {
               </tbody>
             </table>
 
-            <div className="p-4 bg-indigo-50 dark:bg-indigo-950/60 rounded-xl border border-indigo-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+            <div className="p-4 bg-brand-50 dark:bg-brand-950/60 rounded-xl border border-brand-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
               <div>
                 <p className="text-slate-500">Total Paying Amount Now:</p>
-                <p className="text-2xl font-black font-mono text-indigo-900 dark:text-indigo-200">₹{totalPaying.toLocaleString()}</p>
+                <p className="text-2xl font-black font-mono text-brand-900 dark:text-brand-200">₹{totalPaying.toLocaleString()}</p>
               </div>
               <div className="text-right">
                 <p className="text-slate-500">Remaining Outstanding Balance After Payment:</p>
-                <p className={`text-lg font-bold font-mono ${totalBalanceLeft > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>₹{totalBalanceLeft.toLocaleString()}</p>
+                <p className={`text-lg font-bold font-mono ${totalBalanceLeft > 0 ? 'text-danger-600' : 'text-success-600'}`}>₹{totalBalanceLeft.toLocaleString()}</p>
               </div>
             </div>
           </FormSection>
@@ -285,7 +285,7 @@ export const FeeCollectionV2Page = () => {
                   type="button"
                   onClick={() => setPaymentMode(mode)}
                   className={`p-3 rounded-xl border text-xs font-bold transition-all text-center ${
-                    paymentMode === mode ? 'bg-indigo-600 text-white border-indigo-600 shadow-md' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    paymentMode === mode ? 'bg-brand-600 text-white border-brand-600 shadow-md' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {mode.replace('_', ' ')}
@@ -324,7 +324,7 @@ export const FeeCollectionV2Page = () => {
           )}
 
           <div className="flex justify-end pt-2">
-            <button type="submit" disabled={collecting || totalPaying <= 0} className="flex items-center gap-2 px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-xl shadow-xl transition-all active:scale-95 disabled:opacity-50">
+            <button type="submit" disabled={collecting || totalPaying <= 0} className="flex items-center gap-2 px-8 py-3 bg-success-600 hover:bg-success-700 text-white font-extrabold text-xs rounded-xl shadow-xl transition-all active:scale-95 disabled:opacity-50">
               {collecting ? <Loader2 className="w-5 h-5 animate-spin" /> : <CheckCircle2 className="w-5 h-5" />}
               <span>{collecting ? 'Processing...' : 'Process Payment & Generate Receipt'}</span>
             </button>
@@ -339,9 +339,9 @@ export const FeeCollectionV2Page = () => {
       )}
 
       {receipt && (
-        <div className="pt-6 border-t-2 border-dashed border-indigo-300">
+        <div className="pt-6 border-t-2 border-dashed border-brand-300">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-base font-bold text-emerald-600 flex items-center gap-2">
+            <h3 className="text-base font-bold text-success-600 flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5" /> Official Fee Receipt Generated Successfully
             </h3>
             <button onClick={handleReprint} disabled={reprinting} className="flex items-center gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold disabled:opacity-50">

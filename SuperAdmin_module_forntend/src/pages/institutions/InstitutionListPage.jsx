@@ -85,7 +85,7 @@ export const InstitutionListPage = () => {
     {
       header: 'Code',
       key: 'code',
-      render: (val) => <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{val}</span>
+      render: (val) => <span className="font-mono font-bold text-brand-600 dark:text-brand-400">{val}</span>
     },
     {
       header: 'Institution Name',
@@ -110,7 +110,7 @@ export const InstitutionListPage = () => {
     {
       header: 'Plan',
       key: 'planName',
-      render: (val, row) => <span className="font-bold text-indigo-600 dark:text-indigo-400">{row.planName || val || 'N/A'}</span>
+      render: (val, row) => <span className="font-bold text-brand-600 dark:text-brand-400">{row.planName || val || 'N/A'}</span>
     },
     {
       header: 'Students',
@@ -131,7 +131,7 @@ export const InstitutionListPage = () => {
           <button
             onClick={() => navigate(`/super-admin/institutions/${id}`)}
             title="View Institution Details"
-            className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors"
+            className="p-1.5 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 rounded-lg transition-colors"
           >
             <Eye className="w-4 h-4" />
           </button>
@@ -139,7 +139,7 @@ export const InstitutionListPage = () => {
             <button
               onClick={() => openStatusConfirm(row)}
               title="Suspend Institution"
-              className="p-1.5 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 rounded-lg transition-colors"
+              className="p-1.5 text-warning-600 dark:text-warning-400 hover:bg-warning-50 dark:hover:bg-warning-950/50 rounded-lg transition-colors"
             >
               <ShieldAlert className="w-4 h-4" />
             </button>
@@ -147,7 +147,7 @@ export const InstitutionListPage = () => {
             <button
               onClick={() => openStatusConfirm(row)}
               title="Activate Institution"
-              className="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-lg transition-colors"
+              className="p-1.5 text-success-600 dark:text-success-400 hover:bg-success-50 dark:hover:bg-success-950/50 rounded-lg transition-colors"
             >
               <CheckCircle className="w-4 h-4" />
             </button>
@@ -169,7 +169,7 @@ export const InstitutionListPage = () => {
 
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : (
         <DataTable

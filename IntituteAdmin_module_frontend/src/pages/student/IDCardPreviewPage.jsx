@@ -15,8 +15,8 @@ const DIMENSIONS = {
 };
 
 const TEMPLATE_STYLES = {
-  CLASSIC: { cardClass: 'bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 text-white border-2 border-indigo-500', accentText: 'text-indigo-300', mutedText: 'text-slate-400', photoBorder: 'border-indigo-400', footerBorder: 'border-white/20' },
-  MODERN: { cardClass: 'bg-white text-slate-900 border-2 border-sky-500', accentText: 'text-sky-600', mutedText: 'text-slate-500', photoBorder: 'border-sky-500', footerBorder: 'border-slate-200' },
+  CLASSIC: { cardClass: 'bg-gradient-to-br from-brand-900 via-slate-900 to-brand-950 text-white border-2 border-brand-500', accentText: 'text-brand-300', mutedText: 'text-slate-400', photoBorder: 'border-brand-400', footerBorder: 'border-white/20' },
+  MODERN: { cardClass: 'bg-white text-slate-900 border-2 border-info-500', accentText: 'text-info-600', mutedText: 'text-slate-500', photoBorder: 'border-info-500', footerBorder: 'border-slate-200' },
   MINIMAL: { cardClass: 'bg-white text-slate-900 border border-slate-300', accentText: 'text-slate-600', mutedText: 'text-slate-400', photoBorder: 'border-slate-300', footerBorder: 'border-slate-200' },
 };
 
@@ -77,7 +77,7 @@ export const IDCardPreviewPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -100,7 +100,7 @@ export const IDCardPreviewPage = () => {
       {/* Institution-wide template picker */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 no-print space-y-4">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <LayoutGrid className="w-4 h-4 text-indigo-500" /> Institution Card Design
+          <LayoutGrid className="w-4 h-4 text-brand-500" /> Institution Card Design
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div>
@@ -112,7 +112,7 @@ export const IDCardPreviewPage = () => {
                   type="button"
                   onClick={() => setOrientation(o.value)}
                   className={`flex flex-col items-center gap-1.5 p-3 rounded-xl border-2 font-semibold transition-all ${
-                    orientation === o.value ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-slate-300'
+                    orientation === o.value ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-slate-300'
                   }`}
                 >
                   <o.icon className="w-5 h-5" />
@@ -130,7 +130,7 @@ export const IDCardPreviewPage = () => {
                   type="button"
                   onClick={() => setTemplate(t)}
                   className={`p-3 rounded-xl border-2 font-semibold capitalize transition-all ${
-                    template === t ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-slate-300'
+                    template === t ? 'border-brand-600 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-slate-300'
                   }`}
                 >
                   {t.toLowerCase()}
@@ -140,7 +140,7 @@ export const IDCardPreviewPage = () => {
           </div>
         </div>
         <div className="flex justify-end">
-          <button onClick={handleSaveTemplate} disabled={saving} className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow-md disabled:opacity-50">
+          <button onClick={handleSaveTemplate} disabled={saving} className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-xs shadow-md disabled:opacity-50">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
             {saving ? 'Saving...' : 'Save as Institution Design'}
           </button>
@@ -176,7 +176,7 @@ export const IDCardPreviewPage = () => {
                     <div className={`w-20 h-24 rounded-xl overflow-hidden border-2 ${style.photoBorder} bg-slate-100 flex items-center justify-center shrink-0`}>
                       {student.user?.avatar ? <img src={student.user.avatar} alt={fullName} className="w-full h-full object-cover" /> : <span className={`text-2xl font-black ${style.accentText}`}>{fullName.charAt(0)}</span>}
                     </div>
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                    <ShieldCheck className="w-4 h-4 text-success-500" />
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 mb-1">
@@ -199,14 +199,14 @@ export const IDCardPreviewPage = () => {
                       {institution?.logo ? (
                         <img src={institution.logo} alt="" className="w-7 h-7 rounded-lg object-cover shrink-0" />
                       ) : (
-                        <span className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center font-black text-xs text-white shrink-0">{institution?.code?.[0] || 'S'}</span>
+                        <span className="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center font-black text-xs text-white shrink-0">{institution?.code?.[0] || 'S'}</span>
                       )}
                       <div className="min-w-0">
                         <h3 className="font-extrabold text-xs tracking-tight truncate">{institution?.name}</h3>
                         <p className={`text-[9px] ${style.accentText}`}>STUDENT IDENTITY CARD</p>
                       </div>
                     </div>
-                    <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
+                    <ShieldCheck className="w-5 h-5 text-success-500 shrink-0" />
                   </div>
 
                   <div className="flex-1 flex flex-col items-center justify-center gap-2 py-2">
@@ -223,7 +223,7 @@ export const IDCardPreviewPage = () => {
 
                   <div className={`pt-2 border-t flex justify-between items-center text-[10px] ${style.footerBorder} ${style.mutedText}`}>
                     <span>Reg: {student.registerNumber || student.rollNumber || '—'}</span>
-                    <span className="font-bold text-emerald-500">ACTIVE</span>
+                    <span className="font-bold text-success-500">ACTIVE</span>
                   </div>
                 </>
               )}
@@ -231,7 +231,7 @@ export const IDCardPreviewPage = () => {
           </div>
 
           <div className="flex justify-center no-print">
-            <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all">
+            <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all">
               <Printer className="w-4 h-4" />
               <span>Print This Card</span>
             </button>

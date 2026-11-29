@@ -31,7 +31,7 @@ export const StudentProfilePage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -58,10 +58,10 @@ export const StudentProfilePage = () => {
             <img
               src={student.user.avatar}
               alt={fullName}
-              className="w-28 h-28 rounded-2xl object-cover border-4 border-indigo-100 dark:border-slate-800 shadow-md shrink-0"
+              className="w-28 h-28 rounded-2xl object-cover border-4 border-brand-100 dark:border-slate-800 shadow-md shrink-0"
             />
           ) : (
-            <div className="w-28 h-28 rounded-2xl bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 text-3xl font-bold shrink-0">
+            <div className="w-28 h-28 rounded-2xl bg-brand-100 dark:bg-brand-950 flex items-center justify-center text-brand-600 text-3xl font-bold shrink-0">
               {fullName.charAt(0)}
             </div>
           )}
@@ -70,7 +70,7 @@ export const StudentProfilePage = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{fullName}</h1>
-                <p className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
+                <p className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 mt-0.5">
                   Roll: {student.rollNumber || '—'} | Register No: {student.registerNumber || student.admissionNumber}
                 </p>
               </div>
@@ -86,9 +86,9 @@ export const StudentProfilePage = () => {
             </p>
 
             <div className="pt-3 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-100 dark:border-slate-800">
-              <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-indigo-500" /> {student.phone || '—'}</span>
-              <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5 text-indigo-500" /> {student.email}</span>
-              <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-indigo-500" /> {student.address || 'Not on file'}</span>
+              <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-brand-500" /> {student.phone || '—'}</span>
+              <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5 text-brand-500" /> {student.email}</span>
+              <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-brand-500" /> {student.address || 'Not on file'}</span>
               <SmsLanguageSelect studentId={student.id} value={student.smsLanguage} />
             </div>
           </div>
@@ -96,7 +96,7 @@ export const StudentProfilePage = () => {
           <div className="flex flex-col gap-2 shrink-0 w-full md:w-auto">
             <button
               onClick={() => navigate('/admin/fee/collect')}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold shadow-xs"
+              className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold shadow-xs"
             >
               Collect Fees
             </button>
@@ -120,7 +120,7 @@ export const StudentProfilePage = () => {
             <div className="flex justify-between"><span className="text-slate-400">Gender:</span> <span className="font-semibold">{student.gender}</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Blood Group:</span> <span className="font-semibold">{student.bloodGroup || '—'}</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Admission Date:</span> <span className="font-semibold">{new Date(student.admissionDate).toLocaleDateString()}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Scholarship:</span> <span className="font-bold text-emerald-700 dark:text-emerald-400">{student.scholarship}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Scholarship:</span> <span className="font-bold text-success-700 dark:text-success-400">{student.scholarship}</span></div>
           </div>
         </div>
 
@@ -135,7 +135,7 @@ export const StudentProfilePage = () => {
               <div className="flex justify-between"><span className="text-slate-400">Father's Name:</span> <span className="font-semibold">{father?.fatherName || '—'}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Occupation:</span> <span className="font-semibold">{father?.fatherOccupation || '—'}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Mother's Name:</span> <span className="font-semibold">{father?.motherName || mother?.motherName || '—'}</span></div>
-              <div className="flex justify-between"><span className="text-slate-400">Parent Mobile:</span> <span className="font-mono font-bold text-indigo-600">{father?.fatherPhone || mother?.guardianPhone || '—'}</span></div>
+              <div className="flex justify-between"><span className="text-slate-400">Parent Mobile:</span> <span className="font-mono font-bold text-brand-600">{father?.fatherPhone || mother?.guardianPhone || '—'}</span></div>
               <div className="flex justify-between"><span className="text-slate-400">Transport / Hostel:</span> <span className="font-semibold">{student.transport?.route?.routeName || 'None'} / {student.hostelBed?.hostel?.name || 'None'}</span></div>
             </div>
           )}

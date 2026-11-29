@@ -78,7 +78,7 @@ export const SuperAdminDashboardPage = () => {
   return (
     <div className="space-y-6">
       {/* Welcome Banner & Quick Action Header */}
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white relative overflow-hidden shadow-xl border-none">
+      <div className="p-6 rounded-3xl bg-gradient-to-r from-brand-600 via-brand-600 to-brand-700 text-white relative overflow-hidden shadow-xl border-none">
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
@@ -95,9 +95,9 @@ export const SuperAdminDashboardPage = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => navigate('/super-admin/institutions/new')}
-              className="px-4 py-2 text-xs font-bold text-indigo-900 bg-white hover:bg-indigo-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-brand-900 bg-white hover:bg-brand-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
             >
-              <Plus className="w-4 h-4 text-indigo-600" />
+              <Plus className="w-4 h-4 text-brand-600" />
               <span>Add Institution</span>
             </button>
 

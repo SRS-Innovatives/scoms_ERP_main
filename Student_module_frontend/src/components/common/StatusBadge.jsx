@@ -4,15 +4,15 @@ export const StatusBadge = ({ status, size = 'md' }) => {
   const getBadgeStyle = (val) => {
     const s = String(val).toLowerCase();
     if (['active', 'paid', 'present', 'passed', 'completed', 'submitted', 'approved', 'scheduled', 'eligible', 'o', 'a+'].includes(s)) {
-      return 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+      return 'bg-success-100 dark:bg-success-950/60 text-success-700 dark:text-success-300 border-success-200 dark:border-success-800';
     }
     if (['absent', 'failed', 'overdue', 'rejected', 'suspended', 'f', 'low'].includes(s)) {
-      return 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
+      return 'bg-danger-100 dark:bg-danger-950/60 text-danger-700 dark:text-danger-300 border-danger-200 dark:border-danger-800';
     }
     if (['pending', 'leave', 'upcoming', 'in progress', 'under review', 'due soon', 'b+'].includes(s)) {
-      return 'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+      return 'bg-warning-100 dark:bg-warning-950/60 text-warning-700 dark:text-warning-300 border-warning-200 dark:border-warning-800';
     }
-    return 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+    return 'bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border-brand-200 dark:border-brand-800';
   };
 
   const sizeClasses = size === 'sm' ? 'px-2 py-0.5 text-xs font-semibold' : 'px-2.5 py-1 text-xs font-bold';

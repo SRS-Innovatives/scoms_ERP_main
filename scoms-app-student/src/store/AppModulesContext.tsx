@@ -20,7 +20,7 @@ import { setModuleHiddenHandler } from '../services/api/client';
 import { fetchAppModules } from '../modules/appModules/services/appModulesService';
 import { AppModule } from '../types/appModules';
 import { AuthUser } from '../types/auth';
-import { LEGACY_REQUIRES, PARENT_ONLY_KEYS } from '../navigation/moduleKeys';
+import { LEGACY_REQUIRES, PARENT_ONLY_KEYS, STUDENT_ONLY_KEYS } from '../navigation/moduleKeys';
 
 interface AppModulesContextValue {
   modules: AppModule[];
@@ -34,6 +34,7 @@ const AppModulesContext = createContext<AppModulesContextValue | undefined>(unde
 
 function legacyVisible(user: AuthUser | null, key: string): boolean {
   if (PARENT_ONLY_KEYS.includes(key) && user?.role !== 'PARENT') return false;
+  if (STUDENT_ONLY_KEYS.includes(key) && user?.role === 'PARENT') return false;
   const requires = LEGACY_REQUIRES[key];
   if (requires === undefined || requires === null) return true;
   const enabled = user?.institution?.enabledModules;

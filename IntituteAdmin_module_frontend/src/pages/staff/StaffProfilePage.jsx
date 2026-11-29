@@ -78,7 +78,7 @@ export const StaffProfilePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -86,7 +86,7 @@ export const StaffProfilePage = () => {
   }
 
   if (!staff) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   return (
@@ -101,14 +101,14 @@ export const StaffProfilePage = () => {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs glass-card">
         <div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-          <div className="w-28 h-28 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-3xl font-black shrink-0">
+          <div className="w-28 h-28 rounded-2xl bg-brand-600 text-white flex items-center justify-center text-3xl font-black shrink-0">
             {staff.firstName?.[0]}{staff.lastName?.[0]}
           </div>
           <div className="flex-1 text-center md:text-left space-y-2">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{staff.firstName} {staff.lastName}</h1>
-                <p className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">Emp ID: {staff.employeeCode}</p>
+                <p className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 mt-0.5">Emp ID: {staff.employeeCode}</p>
               </div>
               <div className="flex items-center justify-center gap-2">
                 <StatusBadge status={staff.status} />
@@ -118,8 +118,8 @@ export const StaffProfilePage = () => {
             <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{staff.designation} - {staff.department?.name || 'No Department'}</p>
             <p className="text-xs text-slate-500">{staff.qualification || 'No qualification on file'}</p>
             <div className="pt-3 flex flex-wrap items-center justify-center md:justify-start gap-4 text-xs text-slate-500 border-t border-slate-100 dark:border-slate-800">
-              <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-indigo-500" /> {staff.user?.mobile || '—'}</span>
-              <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5 text-indigo-500" /> {staff.user?.email || '—'}</span>
+              <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-brand-500" /> {staff.user?.mobile || '—'}</span>
+              <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5 text-brand-500" /> {staff.user?.email || '—'}</span>
             </div>
           </div>
         </div>
@@ -128,8 +128,8 @@ export const StaffProfilePage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><Award className="w-4 h-4 text-indigo-600" /> Qualifications</h3>
-            <button onClick={() => setQualModalOpen(true)} className="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded-lg"><Plus className="w-4 h-4" /></button>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><Award className="w-4 h-4 text-brand-600" /> Qualifications</h3>
+            <button onClick={() => setQualModalOpen(true)} className="p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950 rounded-lg"><Plus className="w-4 h-4" /></button>
           </div>
           {staff.qualifications?.length === 0 ? (
             <p className="text-xs text-slate-400">No qualifications on record.</p>
@@ -147,8 +147,8 @@ export const StaffProfilePage = () => {
 
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><Briefcase className="w-4 h-4 text-indigo-600" /> Experience</h3>
-            <button onClick={() => setExpModalOpen(true)} className="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded-lg"><Plus className="w-4 h-4" /></button>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5"><Briefcase className="w-4 h-4 text-brand-600" /> Experience</h3>
+            <button onClick={() => setExpModalOpen(true)} className="p-1.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950 rounded-lg"><Plus className="w-4 h-4" /></button>
           </div>
           {staff.experiences?.length === 0 ? (
             <p className="text-xs text-slate-400">No prior experience on record.</p>

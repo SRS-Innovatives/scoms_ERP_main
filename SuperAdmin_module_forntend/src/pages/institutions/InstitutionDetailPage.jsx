@@ -43,14 +43,14 @@ const InstitutionUsersTab = ({ institutionId }) => {
 
   React.useEffect(() => { load(); }, [load]);
 
-  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={load} />;
   if (users.length === 0) return <p className="text-xs text-slate-500 py-4">No users found for this institution.</p>;
 
   return (
     <>
     {handOver && (
-      <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+      <div className="mb-3 rounded-xl border border-warning-300 bg-warning-50 p-3 text-xs text-warning-900 dark:border-warning-800 dark:bg-warning-950/30 dark:text-warning-200">
         <b>{handOver.name}</b> has no mobile or email on file — give them this yourself: login ID <b className="font-mono">{handOver.loginId}</b>, temporary password <b className="font-mono">{handOver.password}</b>. It must be changed at the first login.
         <button type="button" onClick={() => setHandOver(null)} className="ml-2 font-semibold underline">Done</button>
       </div>
@@ -67,7 +67,7 @@ const InstitutionUsersTab = ({ institutionId }) => {
             <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">{u.role}</td>
             <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">{u.phone}</td>
             <td className="py-2 pr-3"><StatusBadge status={u.status} size="sm" /></td>
-            <td className="py-2 text-right"><button type="button" onClick={() => sendPassword(u)} disabled={sending === u.id} className="whitespace-nowrap rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-700">{sending === u.id ? 'Sending…' : 'Send new password'}</button></td>
+            <td className="py-2 text-right"><button type="button" onClick={() => sendPassword(u)} disabled={sending === u.id} className="whitespace-nowrap rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-brand-600 hover:bg-brand-50 disabled:opacity-50 dark:border-slate-700">{sending === u.id ? 'Sending…' : 'Send new password'}</button></td>
           </tr>
         ))}
       </tbody>
@@ -93,7 +93,7 @@ const InstitutionBillingTab = ({ institutionId }) => {
 
   React.useEffect(() => { load(); }, [load]);
 
-  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={load} />;
   if (invoices.length === 0) return <p className="text-xs text-slate-500 py-4">No invoices raised for this institution yet.</p>;
 
@@ -133,7 +133,7 @@ const InstitutionActivityTab = ({ institutionId }) => {
 
   React.useEffect(() => { load(); }, [load]);
 
-  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={load} />;
   if (logs.length === 0) return <p className="text-xs text-slate-500 py-4">No recorded activity for this institution yet.</p>;
 
@@ -169,7 +169,7 @@ const InstitutionSubscriptionTab = ({ institutionId }) => {
 
   React.useEffect(() => { load(); }, [load]);
 
-  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={load} />;
   if (subscriptions.length === 0) return <p className="text-xs text-slate-500 py-4">No subscription history for this institution yet.</p>;
 
@@ -291,7 +291,7 @@ const InstitutionEditForm = ({ inst, onSaved }) => {
           <Select label="Institution Type" required value={type} onChange={setType} options={INSTITUTION_TYPE_OPTIONS} />
         </div>
         {typeChanged && (
-          <p className="flex items-start gap-1.5 p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 text-[11px] text-amber-800 dark:text-amber-300">
+          <p className="flex items-start gap-1.5 p-2.5 rounded-lg bg-warning-50 dark:bg-warning-950/40 border border-warning-200 dark:border-warning-900 text-[11px] text-warning-800 dark:text-warning-300">
             <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
             Changing the type keeps all existing departments, courses, students and records — only the structure, labels and regulations change.
             {(inst.type === 'COLLEGE' || inst.type === 'AUTONOMOUS_COLLEGE') && type !== 'COLLEGE' && type !== 'AUTONOMOUS_COLLEGE' && ' Its affiliated-university link will be removed.'}
@@ -301,7 +301,7 @@ const InstitutionEditForm = ({ inst, onSaved }) => {
       </div>
 
       <div className="flex justify-end pt-2">
-        <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50">
+        <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50">
           {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
           {saving ? 'Saving...' : 'Save Changes'}
         </button>
@@ -398,7 +398,7 @@ export const InstitutionDetailPage = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
       </div>
     );
   }
@@ -416,12 +416,12 @@ export const InstitutionDetailPage = () => {
       {/* Header Banner */}
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center border border-slate-200 dark:border-slate-700">
-             <Building2 className="w-8 h-8 text-indigo-600" />
+          <div className="w-16 h-16 rounded-2xl bg-brand-100 dark:bg-brand-900/50 flex items-center justify-center border border-slate-200 dark:border-slate-700">
+             <Building2 className="w-8 h-8 text-brand-600" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950">
+              <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950">
                 {inst.code}
               </span>
               <StatusBadge status={inst.status} size="sm" />
@@ -436,7 +436,7 @@ export const InstitutionDetailPage = () => {
             onClick={handleToggleStatus}
             disabled={updatingStatus}
             className={`px-4 py-2 text-xs font-bold text-white rounded-xl disabled:opacity-50 ${
-              inst.status === 'ACTIVE' ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'
+              inst.status === 'ACTIVE' ? 'bg-warning-600 hover:bg-warning-700' : 'bg-success-600 hover:bg-success-700'
             }`}
           >
             {updatingStatus ? 'Updating...' : inst.status === 'ACTIVE' ? 'Suspend Institution' : 'Activate Institution'}
@@ -452,7 +452,7 @@ export const InstitutionDetailPage = () => {
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all shrink-0 ${
               activeTab === tab
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'bg-brand-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -478,7 +478,7 @@ export const InstitutionDetailPage = () => {
               <p><span className="text-slate-500">Address:</span> <span className="font-semibold">{[inst.address, inst.city, inst.state].filter(Boolean).join(', ') || '—'}{inst.pincode ? ` - ${inst.pincode}` : ''}</span></p>
               <p><span className="text-slate-500">Principal / Director:</span> <span className="font-semibold">{inst.principalName || '—'}</span></p>
               <p><span className="text-slate-500">Website:</span> <span className="font-semibold">{inst.website || '—'}</span></p>
-              <p><span className="text-slate-500">Active Subscription:</span> <span className="font-bold text-indigo-600">{inst.planName || '—'}</span></p>
+              <p><span className="text-slate-500">Active Subscription:</span> <span className="font-bold text-brand-600">{inst.planName || '—'}</span></p>
             </div>
           </div>
         )}
@@ -495,7 +495,7 @@ export const InstitutionDetailPage = () => {
               <button
                 onClick={handleSaveModules}
                 disabled={savingModules}
-                className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all disabled:opacity-50 shrink-0"
+                className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all disabled:opacity-50 shrink-0"
               >
                 {savingModules ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 {savingModules ? 'Saving...' : 'Save Module Access'}
@@ -509,18 +509,18 @@ export const InstitutionDetailPage = () => {
                     key={mod.key}
                     className={`p-3 rounded-xl flex items-start gap-2.5 cursor-pointer border transition-colors ${
                       isEnabled
-                        ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800'
+                        ? 'bg-success-50 dark:bg-success-950/40 border-success-200 dark:border-success-800'
                         : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700'
                     }`}
                   >
                     <input
                       type="checkbox"
-                      className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                      className="mt-0.5 rounded border-slate-300 text-success-600 focus:ring-success-500"
                       checked={isEnabled}
                       onChange={() => toggleModule(mod.key)}
                     />
                     <span>
-                      <span className={`font-bold block ${isEnabled ? 'text-emerald-800 dark:text-emerald-200' : 'text-slate-600 dark:text-slate-300'}`}>{mod.label}</span>
+                      <span className={`font-bold block ${isEnabled ? 'text-success-800 dark:text-success-200' : 'text-slate-600 dark:text-slate-300'}`}>{mod.label}</span>
                       <span className="text-[11px] text-slate-400">{mod.description}</span>
                     </span>
                   </label>

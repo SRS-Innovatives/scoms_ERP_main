@@ -7,7 +7,7 @@ export const FormSection = ({ title, subtitle, icon: Icon, children, actions }) 
         <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             {Icon && (
-              <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400">
+              <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400">
                 <Icon className="w-5 h-5" />
               </div>
             )}

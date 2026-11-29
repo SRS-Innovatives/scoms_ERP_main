@@ -37,7 +37,7 @@ export const FineCollectionPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -47,7 +47,7 @@ export const FineCollectionPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <CircleDollarSign className="w-5 h-5 text-rose-500" /> Library Overdue Fine Collection
+        <CircleDollarSign className="w-5 h-5 text-danger-500" /> Library Overdue Fine Collection
       </h3>
       <p className="text-xs text-slate-500 -mt-2">Returned books with an outstanding overdue fine (₹5/day)</p>
 
@@ -72,11 +72,11 @@ export const FineCollectionPage = () => {
                   <td className="p-3 font-semibold">{f.student?.firstName} {f.student?.lastName} ({f.student?.rollNumber})</td>
                   <td className="p-3 text-slate-800 dark:text-slate-200">{f.book?.title}</td>
                   <td className="p-3">{new Date(f.returnedAt).toLocaleDateString('en-IN')}</td>
-                  <td className="p-3 font-bold text-rose-600">₹{f.fineAmount}</td>
+                  <td className="p-3 font-bold text-danger-600">₹{f.fineAmount}</td>
                   <td className="p-3"><StatusBadge status={f.finePaid ? 'PAID' : 'PENDING'} /></td>
                   <td className="p-3 text-right">
                     {!f.finePaid && (
-                      <button onClick={() => handleCollect(f.id)} disabled={busyId === f.id} className="px-3 py-1 text-xs font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 disabled:opacity-50">
+                      <button onClick={() => handleCollect(f.id)} disabled={busyId === f.id} className="px-3 py-1 text-xs font-bold text-white bg-success-600 rounded-lg hover:bg-success-700 disabled:opacity-50">
                         {busyId === f.id ? 'Collecting...' : 'Collect Fine'}
                       </button>
                     )}

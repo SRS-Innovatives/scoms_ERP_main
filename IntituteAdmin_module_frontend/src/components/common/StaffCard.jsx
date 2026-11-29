@@ -11,14 +11,14 @@ export const StaffCard = ({ staff, onViewDetails }) => {
         <img
           src={staff.photo}
           alt={staff.name}
-          className="w-16 h-16 rounded-xl object-cover border-2 border-indigo-100 dark:border-slate-700 shadow-xs shrink-0"
+          className="w-16 h-16 rounded-xl object-cover border-2 border-brand-100 dark:border-slate-700 shadow-xs shrink-0"
         />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-base font-bold text-slate-900 dark:text-white truncate">{staff.name}</h4>
             <StatusBadge status={staff.status} />
           </div>
-          <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">{staff.role}</p>
+          <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-0.5">{staff.role}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{staff.dept}</p>
         </div>
       </div>
@@ -46,7 +46,7 @@ export const StaffCard = ({ staff, onViewDetails }) => {
         <div className="mt-4 pt-3 flex items-center justify-end border-t border-slate-100 dark:border-slate-800">
           <button
             onClick={() => onViewDetails(staff)}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+            className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
           >
             View Staff Profile
           </button>

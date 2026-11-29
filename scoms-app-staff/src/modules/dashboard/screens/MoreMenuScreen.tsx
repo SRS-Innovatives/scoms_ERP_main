@@ -6,6 +6,7 @@ import { MoreStackParamList } from '../../../navigation/types';
 import { colors, moduleColor, radius, ROLE_LABELS, shadow, spacing, typography } from '../../../constants/theme';
 import { Avatar } from '../../../components/Avatar';
 import { MoreSection, SECTION_TITLES, useModuleLayout } from '../../../navigation/moduleRegistry';
+import { loose } from '../../../navigation/looseNavigation';
 import { useAuth } from '../../../store/AuthContext';
 import { useOfflineAttendanceQueue } from '../../attendance/offline/useOfflineAttendance';
 
@@ -71,7 +72,7 @@ export function MoreMenuScreen({ navigation }: Props) {
                   label={m.label}
                   icon={m.icon}
                   accent={moduleColor(m.accent)}
-                  onPress={() => navigation.navigate(m.screen)}
+                  onPress={() => loose(navigation).navigate(m.screen)}
                   last={i === items.length - 1}
                 />
               ))}

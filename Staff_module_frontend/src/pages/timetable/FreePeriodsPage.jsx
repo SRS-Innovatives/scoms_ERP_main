@@ -25,7 +25,7 @@ export const FreePeriodsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -43,7 +43,7 @@ export const FreePeriodsPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <Clock className="w-5 h-5 text-emerald-500" /> Free & Non-Teaching Periods Today
+        <Clock className="w-5 h-5 text-success-500" /> Free & Non-Teaching Periods Today
       </h3>
       {isWeekend ? (
         <p className="text-xs text-slate-500 text-center py-6">No scheduled periods today.</p>
@@ -52,9 +52,9 @@ export const FreePeriodsPage = () => {
       ) : (
         <div className="space-y-2 text-xs">
           {freePeriods.map((p) => (
-            <div key={p} className="p-3 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl flex justify-between font-semibold">
+            <div key={p} className="p-3 bg-success-50 dark:bg-success-950/40 rounded-xl flex justify-between font-semibold">
               <span>Period {p} ({PERIOD_TIMES[p][0]} - {PERIOD_TIMES[p][1]})</span>
-              <span className="text-emerald-700 dark:text-emerald-400">Free</span>
+              <span className="text-success-700 dark:text-success-400">Free</span>
             </div>
           ))}
         </div>

@@ -9,11 +9,14 @@ import { useModuleLayout } from './moduleRegistry';
 export function useOpenModule() {
   const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
   const { tabs, more } = useModuleLayout();
+  // With ~30 screens, TypeScript can no longer resolve navigate()'s overloads for a union of screen
+  // names. Every name passed here comes from the typed registry, so the loose call is safe.
+  const go = navigation as unknown as { navigate: (name: string, params?: { screen: string }) => void };
   return (key: ModuleKey) => {
     const tab = tabs.find((m) => m.key === key);
-    if (tab) return navigation.navigate(tab.screen);
+    if (tab) return go.navigate(tab.screen);
     const inMore = more.find((m) => m.key === key);
-    if (inMore) return navigation.navigate('More', { screen: inMore.screen });
+    if (inMore) return go.navigate('More', { screen: inMore.screen });
     return undefined;
   };
 }

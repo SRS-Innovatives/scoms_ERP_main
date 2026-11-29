@@ -35,7 +35,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string></string>
+	<string>Your location is shared with the school only while you run a bus trip, so parents can see where the bus is.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to add to a school photo album.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos from your library to add to a school photo album.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIRequiredDeviceCapabilities</key>

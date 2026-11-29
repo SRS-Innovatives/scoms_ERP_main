@@ -80,11 +80,11 @@ export const SubstituteRequestsPage = () => {
       <FormSection title="Requests" icon={UserCheck}>
         <div className="flex gap-2 mb-3">
           {['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'].map((s) => (
-            <button key={s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>{s}</button>
+            <button key={s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>{s}</button>
           ))}
         </div>
         {loading ? (
-          <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
         ) : error ? (
           <ErrorState onRetry={load} />
         ) : requests.length === 0 ? (
@@ -100,13 +100,13 @@ export const SubstituteRequestsPage = () => {
                   <p className="text-slate-600 dark:text-slate-300">
                     {r.entry?.subject?.name || '—'} · {sectionName(r.entry)} · Teacher: {personName(r.originalStaff)} · {r.reason}
                   </p>
-                  {r.substituteStaff && <p className="text-emerald-600">Covered by {personName(r.substituteStaff)}</p>}
+                  {r.substituteStaff && <p className="text-success-600">Covered by {personName(r.substituteStaff)}</p>}
                   {r.reviewRemarks && <p className="text-slate-500">Remarks: {r.reviewRemarks}</p>}
                 </div>
                 {r.status === 'PENDING' && (
                   <div className="flex gap-2">
-                    <button disabled={busyId === r.id} onClick={() => openAssign(r)} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white`}>Assign & Approve</button>
-                    <button disabled={busyId === r.id} onClick={() => { setRemarks(''); setRejectId(r.id); }} className={`${btn} bg-rose-600 hover:bg-rose-700 text-white`}>Reject</button>
+                    <button disabled={busyId === r.id} onClick={() => openAssign(r)} className={`${btn} bg-success-600 hover:bg-success-700 text-white`}>Assign & Approve</button>
+                    <button disabled={busyId === r.id} onClick={() => { setRemarks(''); setRejectId(r.id); }} className={`${btn} bg-danger-600 hover:bg-danger-700 text-white`}>Reject</button>
                   </div>
                 )}
               </div>
@@ -124,9 +124,9 @@ export const SubstituteRequestsPage = () => {
             </div>
             <p className="text-xs text-slate-500 mb-3">Teachers with no class, cover or approved leave in this period on that date.</p>
             {loadingAvailable ? (
-              <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-indigo-600" /></div>
+              <div className="flex justify-center py-6"><Loader2 className="w-5 h-5 animate-spin text-brand-600" /></div>
             ) : available.length === 0 ? (
-              <p className="text-xs text-rose-600">No teacher is free for this period.</p>
+              <p className="text-xs text-danger-600">No teacher is free for this period.</p>
             ) : (
               <select value={substituteStaffId} onChange={(e) => setSubstituteStaffId(e.target.value)} className="w-full p-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
                 <option value="">Select teacher</option>
@@ -138,7 +138,7 @@ export const SubstituteRequestsPage = () => {
               <button
                 disabled={!substituteStaffId || busyId === assigning.id}
                 onClick={() => review(assigning.id, { decision: 'APPROVE', substituteStaffId })}
-                className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50"
+                className="px-4 py-2 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-lg disabled:opacity-50"
               >
                 Approve
               </button>

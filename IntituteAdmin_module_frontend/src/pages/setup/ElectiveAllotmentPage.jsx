@@ -120,7 +120,7 @@ export const ElectiveAllotmentPage = () => {
       </div>
 
       {courseId && data && data.electives.length === 0 && (
-        <div className="p-4 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 text-xs text-amber-800 dark:text-amber-300">
+        <div className="p-4 rounded-xl border border-warning-200 dark:border-warning-900 bg-warning-50 dark:bg-warning-950/30 text-xs text-warning-800 dark:text-warning-300">
           This {unit.toLowerCase()} has no elective subjects. In Subject Setup, open a subject's mapping and tick <b>Elective</b> next to this {unit.toLowerCase()}.
         </div>
       )}
@@ -129,7 +129,7 @@ export const ElectiveAllotmentPage = () => {
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
           <div className="flex items-center justify-between gap-3 flex-wrap p-4 border-b border-slate-100 dark:border-slate-800">
             <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-slate-200">
-              <ListChecks className="w-4 h-4 text-indigo-600" /> {subject?.name}
+              <ListChecks className="w-4 h-4 text-brand-600" /> {subject?.name}
               <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {selected.size} of {students.length} selected</span>
             </div>
             <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export const ElectiveAllotmentPage = () => {
               </div>
               <button onClick={() => setAllVisible(true)} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Select all</button>
               <button onClick={() => setAllVisible(false)} className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Clear</button>
-              <button onClick={save} disabled={saving} className="flex items-center gap-1.5 px-4 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+              <button onClick={save} disabled={saving} className="flex items-center gap-1.5 px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
                 <Check className="w-3.5 h-3.5" /> {saving ? 'Saving…' : 'Save Allotment'}
               </button>
             </div>
@@ -152,7 +152,7 @@ export const ElectiveAllotmentPage = () => {
             <div className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[60vh] overflow-y-auto">
               {visible.map((s) => (
                 <label key={s.id} className="flex items-center gap-3 px-4 py-2.5 text-xs cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} className="w-4 h-4 rounded text-indigo-600" />
+                  <input type="checkbox" checked={selected.has(s.id)} onChange={() => toggle(s.id)} className="w-4 h-4 rounded text-brand-600" />
                   <span className="font-semibold text-slate-800 dark:text-slate-200 flex-1">{s.firstName} {s.lastName}</span>
                   <span className="text-slate-400 font-mono">{s.rollNumber || s.admissionNumber}</span>
                   <span className="text-slate-500 w-20 text-right">{s.section?.name ? `Sec ${s.section.name}` : '—'}</span>

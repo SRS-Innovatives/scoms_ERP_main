@@ -28,10 +28,10 @@ const floorLabel = (f) => f.name || (f.floorNumber === 0 ? 'Ground Floor' : `Flo
 
 const ActionButtons = ({ onEdit, onDelete }) => (
   <div className="flex items-center gap-2">
-    <button onClick={onEdit} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+    <button onClick={onEdit} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
       <Edit className="w-3.5 h-3.5" />
     </button>
-    <button onClick={onDelete} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+    <button onClick={onDelete} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
       <Trash2 className="w-3.5 h-3.5" />
     </button>
   </div>
@@ -130,7 +130,7 @@ export const CampusSetupPage = () => {
 
   const columns = {
     campus: [
-      { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+      { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
       { header: 'Campus Name', key: 'name', render: (val, row) => <span className="font-bold text-slate-900 dark:text-white">{val}{row.isMain ? ' (Main)' : ''}</span> },
       { header: 'Location', key: 'city', render: (val, row) => [row.address, val].filter(Boolean).join(', ') || '-' },
       { header: 'Student Capacity', key: 'capacity', render: (val) => (val ? `${val.toLocaleString()} Seats` : '-') },
@@ -139,7 +139,7 @@ export const CampusSetupPage = () => {
       { header: 'Actions', key: 'actions', sortable: false, render: (_, row) => <ActionButtons onEdit={() => openModal('campus', row)} onDelete={() => setDeleteTarget({ kind: 'campus', row })} /> },
     ],
     building: [
-      { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+      { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
       { header: 'Building', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
       { header: 'Campus', key: 'campus', sortable: false, render: (val) => val?.name || '-' },
       {
@@ -152,14 +152,14 @@ export const CampusSetupPage = () => {
               <span key={f.id} className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded bg-slate-100 dark:bg-slate-800">
                 {floorLabel(f)}
                 {f._count?.rooms === 0 && (
-                  <button title="Delete floor" onClick={() => setDeleteTarget({ kind: 'floor', row: f })} className="text-slate-400 hover:text-rose-600">×</button>
+                  <button title="Delete floor" onClick={() => setDeleteTarget({ kind: 'floor', row: f })} className="text-slate-400 hover:text-danger-600">×</button>
                 )}
               </span>
             ))}
             <button
               title="Add floor"
               onClick={() => setFloorForm({ buildingId: row.id, floorNumber: String((val || []).reduce((m, f) => Math.max(m, f.floorNumber + 1), 0)), name: '' })}
-              className="p-0.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded"
+              className="p-0.5 text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950 rounded"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -171,7 +171,7 @@ export const CampusSetupPage = () => {
       { header: 'Actions', key: 'actions', sortable: false, render: (_, row) => <ActionButtons onEdit={() => openModal('building', row)} onDelete={() => setDeleteTarget({ kind: 'building', row })} /> },
     ],
     room: [
-      { header: 'Room', key: 'roomNumber', render: (val, row) => <span className="font-mono font-bold text-indigo-600">{row.building?.code}-{val}</span> },
+      { header: 'Room', key: 'roomNumber', render: (val, row) => <span className="font-mono font-bold text-brand-600">{row.building?.code}-{val}</span> },
       { header: 'Name', key: 'name', render: (val) => val || '-' },
       { header: 'Type', key: 'type' },
       { header: 'Building', key: 'building', sortable: false, render: (val) => val?.name || '-' },
@@ -229,7 +229,7 @@ export const CampusSetupPage = () => {
           <button
             key={t.key}
             onClick={() => { setTab(t.key); setSearch(''); }}
-            className={`px-4 py-2 text-xs font-bold border-b-2 -mb-px ${tab === t.key ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            className={`px-4 py-2 text-xs font-bold border-b-2 -mb-px ${tab === t.key ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
           >
             {t.label}
           </button>

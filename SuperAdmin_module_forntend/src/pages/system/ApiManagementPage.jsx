@@ -6,8 +6,8 @@ import { Server, ShieldCheck, Key, Clock, Plug, Gauge, Globe, Loader2, RefreshCw
 import infraService from '../../services/infraService';
 
 const MODE_STYLE = {
-  LIVE: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300',
-  SIMULATED: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
+  LIVE: 'bg-success-50 text-success-700 dark:bg-success-950/60 dark:text-success-300',
+  SIMULATED: 'bg-warning-50 text-warning-700 dark:bg-warning-950/60 dark:text-warning-300',
   OFF: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
 };
 const INTEGRATION_LABEL = { email: 'Email (SMTP)', sms: 'SMS gateway', whatsapp: 'WhatsApp', payments: 'Online payments (Razorpay)', ai: 'AI tutor (OpenAI)', pushNotifications: 'Phone push notifications', dataEncryption: 'Data encryption (Aadhaar, bank, health)' };
@@ -18,7 +18,7 @@ const uptime = (s) => {
 
 const Card = ({ icon: Icon, title, children }) => (
   <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
-    <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2"><Icon className="w-4 h-4 text-indigo-500" /> {title}</h3>
+    <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2"><Icon className="w-4 h-4 text-brand-500" /> {title}</h3>
     {children}
   </div>
 );
@@ -45,13 +45,13 @@ export const ApiManagementPage = () => {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  if (loading && !data) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (loading && !data) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) {
     return (
-      <div className="glass-card p-10 rounded-2xl border border-rose-200 dark:border-rose-900 text-center space-y-3 text-xs">
-        <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
+      <div className="glass-card p-10 rounded-2xl border border-danger-200 dark:border-danger-900 text-center space-y-3 text-xs">
+        <ShieldAlert className="w-10 h-10 text-danger-400 mx-auto" />
         <p className="text-slate-700 dark:text-slate-300">{error}</p>
-        <button onClick={load} className="px-3.5 py-2 font-semibold text-white bg-indigo-600 rounded-xl">Try again</button>
+        <button onClick={load} className="px-3.5 py-2 font-semibold text-white bg-brand-600 rounded-xl">Try again</button>
       </div>
     );
   }
@@ -88,10 +88,10 @@ export const ApiManagementPage = () => {
             <li className="flex justify-between gap-3"><span className="text-slate-700 dark:text-slate-300">Sign-in lasts</span><span className="font-semibold">{data.tokens.accessExpires} (renewable for {data.tokens.refreshExpires})</span></li>
             <li className="flex justify-between gap-3">
               <span className="text-slate-700 dark:text-slate-300">Websites allowed to call the API (CORS)</span>
-              <span className={`font-semibold text-right ${data.cors.open ? 'text-amber-600' : ''}`}>{data.cors.open ? 'Any website' : data.cors.origins.join(', ')}</span>
+              <span className={`font-semibold text-right ${data.cors.open ? 'text-warning-600' : ''}`}>{data.cors.open ? 'Any website' : data.cors.origins.join(', ')}</span>
             </li>
           </ul>
-          {data.cors.open && <p className="text-[11px] text-amber-600">Tip: set CORS_ORIGINS on the server to your portal addresses so only your own websites can call the API.</p>}
+          {data.cors.open && <p className="text-[11px] text-warning-600">Tip: set CORS_ORIGINS on the server to your portal addresses so only your own websites can call the API.</p>}
         </Card>
 
         <Card icon={Plug} title="Integrations">
@@ -113,7 +113,7 @@ export const ApiManagementPage = () => {
               <li key={f.key} className="flex justify-between gap-3"><span className="text-slate-700 dark:text-slate-300">{f.name}</span><span className={`px-2 py-0.5 rounded text-[10px] font-bold ${f.enabled ? MODE_STYLE.LIVE : MODE_STYLE.OFF}`}>{f.enabled ? 'On' : 'Off'}</span></li>
             ))}
           </ul>
-          <p className="text-[11px] text-slate-400">Change these on <Link to="/super-admin/maintenance" className="text-indigo-600 hover:underline">Maintenance Mode</Link> and <Link to="/super-admin/feature-flags" className="text-indigo-600 hover:underline">Feature Flags</Link>.</p>
+          <p className="text-[11px] text-slate-400">Change these on <Link to="/super-admin/maintenance" className="text-brand-600 hover:underline">Maintenance Mode</Link> and <Link to="/super-admin/feature-flags" className="text-brand-600 hover:underline">Feature Flags</Link>.</p>
         </Card>
       </div>
 

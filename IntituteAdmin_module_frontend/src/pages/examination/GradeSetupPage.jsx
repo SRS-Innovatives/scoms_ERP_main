@@ -99,7 +99,7 @@ export const GradeSetupPage = () => {
   };
 
   const columns = [
-    { header: 'Letter Grade', key: 'grade', render: (val) => <span className="font-bold text-lg text-indigo-600 font-mono">{val}</span> },
+    { header: 'Letter Grade', key: 'grade', render: (val) => <span className="font-bold text-lg text-brand-600 font-mono">{val}</span> },
     { header: 'Grade Point (10 Scale)', key: 'gradePoint', render: (val) => <span className="font-mono font-bold text-slate-900 dark:text-white">{val} Points</span> },
     { header: 'Percentage Range', key: 'minPercentage', sortable: false, render: (_, row) => <span className="font-mono">{row.minPercentage}% – {row.maxPercentage}%</span> },
     { header: 'Description', key: 'description', render: (val) => <span className="font-semibold text-slate-700 dark:text-slate-300">{val || '—'}</span> },
@@ -107,10 +107,10 @@ export const GradeSetupPage = () => {
       header: 'Actions', key: 'id', sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
             <Edit className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -119,7 +119,7 @@ export const GradeSetupPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -134,7 +134,7 @@ export const GradeSetupPage = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">Real, editable grade-point mapping — drives every letter grade and SGPA/CGPA shown on marksheets</p>
         </div>
         {scale.length > 0 && (
-          <button onClick={openAddModal} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold">
+          <button onClick={openAddModal} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold">
             <Plus className="w-4 h-4" /> Add Grade
           </button>
         )}

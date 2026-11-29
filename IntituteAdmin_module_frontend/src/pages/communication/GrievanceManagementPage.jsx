@@ -7,9 +7,9 @@ import { ShieldAlert, CheckCircle2 } from 'lucide-react';
 import grievanceService from '../../services/grievanceService';
 
 const STATUS_STYLES = {
-  SUBMITTED: 'bg-amber-100 text-amber-800',
-  UNDER_REVIEW: 'bg-sky-100 text-sky-800',
-  RESOLVED: 'bg-emerald-100 text-emerald-800',
+  SUBMITTED: 'bg-warning-100 text-warning-800',
+  UNDER_REVIEW: 'bg-info-100 text-info-800',
+  RESOLVED: 'bg-success-100 text-success-800',
 };
 
 const STATUS_LABELS = { SUBMITTED: 'Submitted', UNDER_REVIEW: 'Under Review', RESOLVED: 'Resolved' };
@@ -71,7 +71,7 @@ export const GrievanceManagementPage = () => {
       key: 'id',
       sortable: false,
       render: (_id, row) => (
-        <button onClick={() => openResolve(row)} className="flex items-center gap-1 px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900 rounded-lg">
+        <button onClick={() => openResolve(row)} className="flex items-center gap-1 px-3 py-1 text-xs font-semibold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 dark:hover:bg-brand-900 rounded-lg">
           <CheckCircle2 className="w-3.5 h-3.5" /> {row.status === 'RESOLVED' ? 'Update' : 'Review'}
         </button>
       ),

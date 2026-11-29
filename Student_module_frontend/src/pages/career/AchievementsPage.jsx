@@ -52,7 +52,7 @@ export const AchievementsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -65,7 +65,7 @@ export const AchievementsPage = () => {
 
       <button
         onClick={() => setFormOpen((v) => !v)}
-        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 rounded-xl"
+        className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 rounded-xl"
       >
         {formOpen ? <X className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
         {formOpen ? 'Cancel' : 'Add Achievement'}
@@ -81,7 +81,7 @@ export const AchievementsPage = () => {
             </select>
             <input required type="date" value={form.awardedDate} onChange={(e) => setForm({ ...form, awardedDate: e.target.value })} className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl" />
           </div>
-          <button type="submit" disabled={submitting} className="w-full py-2.5 font-bold text-white bg-indigo-600 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={submitting} className="w-full py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50">
             {submitting ? 'Adding...' : 'Add to Portfolio'}
           </button>
         </form>
@@ -96,7 +96,7 @@ export const AchievementsPage = () => {
           {achievements.map((a) => (
             <div key={a.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
               <div className="flex items-center gap-3">
-                <Trophy className="w-8 h-8 text-amber-500 shrink-0" />
+                <Trophy className="w-8 h-8 text-warning-500 shrink-0" />
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-slate-100">{a.title}</h3>
                   {a.description && <p className="text-slate-500">{a.description}</p>}

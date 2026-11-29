@@ -59,7 +59,7 @@ export const InstitutionReportAssignmentPage = () => {
   };
 
   if (loadingInstitutions) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-amber-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-warning-600" /></div>;
   }
 
   if (institutionsError) {
@@ -71,11 +71,11 @@ export const InstitutionReportAssignmentPage = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-amber-500" /> Institution Report Assignment
+            <Building2 className="w-5 h-5 text-warning-500" /> Institution Report Assignment
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Which reports each institution can see and generate.</p>
         </div>
-        <Link to="/super-admin/reports" className="text-xs font-semibold text-amber-600 hover:underline">← Back to Report Catalog</Link>
+        <Link to="/super-admin/reports" className="text-xs font-semibold text-warning-600 hover:underline">← Back to Report Catalog</Link>
       </div>
 
       <select
@@ -87,7 +87,7 @@ export const InstitutionReportAssignmentPage = () => {
       </select>
 
       {loadingReports ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-amber-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-warning-600" /></div>
       ) : reportsError ? (
         <ErrorState title="Failed to load report configuration" onRetry={loadReports} />
       ) : (
@@ -100,7 +100,7 @@ export const InstitutionReportAssignmentPage = () => {
               </div>
               <button
                 onClick={() => handleToggle(r)}
-                className={`w-10 h-6 rounded-full transition-colors relative shrink-0 ${r.enabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}
+                className={`w-10 h-6 rounded-full transition-colors relative shrink-0 ${r.enabled ? 'bg-success-500' : 'bg-slate-300 dark:bg-slate-700'}`}
               >
                 <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${r.enabled ? 'translate-x-4' : 'translate-x-0'}`} />
               </button>

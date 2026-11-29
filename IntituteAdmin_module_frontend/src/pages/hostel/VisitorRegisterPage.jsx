@@ -63,7 +63,7 @@ export const VisitorRegisterPage = () => {
   };
 
   const columns = [
-    { header: 'Gate Pass No', key: 'gatePassNo', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Gate Pass No', key: 'gatePassNo', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Visitor Name', key: 'visitorName', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Relationship', key: 'relationship', render: (val) => val || '—' },
     { header: 'Visiting Student', key: 'student', sortable: false, render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val?.firstName} {val?.lastName} ({val?.rollNumber})</span> },
@@ -73,7 +73,7 @@ export const VisitorRegisterPage = () => {
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (id, row) => !row.checkOutAt && (
-        <button onClick={() => handleCheckOut(id)} disabled={busyId === id} className="flex items-center gap-1 px-2.5 py-1 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg text-xs font-semibold disabled:opacity-50">
+        <button onClick={() => handleCheckOut(id)} disabled={busyId === id} className="flex items-center gap-1 px-2.5 py-1 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg text-xs font-semibold disabled:opacity-50">
           <LogOut className="w-3.5 h-3.5" /> Check Out
         </button>
       ),
@@ -91,7 +91,7 @@ export const VisitorRegisterPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Hostel Visitor & Parent Gate Pass Register</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Security gate entry log for visiting parents & local guardians</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">
           <UserCheck className="w-4 h-4" /> Check In Visitor
         </button>
       </div>

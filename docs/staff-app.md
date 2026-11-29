@@ -128,3 +128,57 @@ list — `/exams/my-schedules` won't work for them since it's scoped to
 
 `src/constants/config.ts` — same `API_BASE_URL` pattern as the student app, pointed
 at `/api/v1/mobile/staff`. See `docs/deployment.md`.
+
+
+## Added modules (Batch A): My Attendance, Events & Clubs, Research
+
+| Module | Roles | Screen | API | Notes |
+|---|---|---|---|---|
+| My Attendance | all staff | Month calendar with present / late / absent / leave days, punctuality %, tap a day for check-in / out | `GET /attendance/self?year=&month=` | `month` is **0-based** (0 = January); a bad month or year is a 400. Finished months are cached longer than the current one. |
+| Events & Clubs | all staff | Events (upcoming first, then recent), registrations per event, clubs tab | `GET /events?window=recent`, `GET /events/:id/registrations`, `POST /events/:id/attendance`, `GET /clubs` | `window=recent` = from 120 days ago onward (the web portal still gets every event). Marking attendance needs `events.manage` (Teacher, HOD); other roles see who registered and who attended, read-only. Only the students whose mark changed are sent, as two bulk updates. |
+| Research & Publications | Teacher, HOD | Own publications: add, edit, delete, open link | `GET/POST /research`, `PATCH/DELETE /research/:id` | Limits: title 300, venue 200, link 300, co-authors 300, summary 1000. Dates must exist (no 30 Feb). A link is only opened if it is `http(s)://` or a DOI; `javascript:`, `file:`, `data:` and similar are refused by the server. |
+
+`AuthUser.permissions` (from `GET /auth/me`) lets a screen hide an action the role cannot use instead of letting the server refuse it.
+
+
+## Added modules (Batch B): Counselling Appointments, Student Achievements, Scholarship Approvals
+
+| Module | Roles | Screen | API | Notes |
+|---|---|---|---|---|
+| Counselling Appointments | Teacher, HOD, Principal, VP | Requests booked with me: "Needs your answer", Approved, Earlier | `GET /appointments`, `PATCH /appointments/:id` | **Teachers were missing from this module and lacked `appointments.manage`**, although students book with their class teachers — both fixed. Only requests booked with the signed-in person are listed / answerable. Steps: pending → approved or declined; approved → done or cancelled; finished ones are final; answering the same way twice is a no-op. The student and linked parents are notified. |
+| Student Achievements | Teacher, HOD | List (paged, 30) + "Record an achievement" with a student picker | `GET/POST /achievements`, `GET /achievements/students?search=` | Only for students of classes the person teaches. Date typed as DD-MM-YYYY, a real day, never in the future. Title ≤ 150, details ≤ 500. The student is notified. |
+| Scholarship Approvals | Teacher, HOD (class teachers) | Pending / Approved / Rejected, with the fee position of each | `GET /scholarship-approvals?status=`, `POST /scholarship-approvals/:id/review` | Only the student's **class teacher** decides (the server enforces it; anyone else sees an explanation). Approving takes the amount off the fee at once, so the app asks first; rejecting needs a reason (≤ 500) shown to the student. |
+
+**Student picker** (`src/components/StudentPicker.tsx`): type a name or roll number, tap the match. One small server search (`searchMyStudents`: only the staff member's classes, at most 30), debounced, cached per search text. Reused by the Lab Equipment screen.
+
+**Navigation typing:** with ~30 screens TypeScript can no longer resolve `navigate()` for a union of screen names. `src/navigation/looseNavigation.ts` is the one place that casts; only names from the typed registry go through it.
+
+
+## Added modules (Batch C): SMS to Parents, Question Bank & Paper Generator, Photo Gallery
+
+| Module | Roles | Screen | API | Notes |
+|---|---|---|---|---|
+| SMS to Parents | Teacher, HOD | Send (whole class or one parent) and History | `GET /sms/sections`, `GET /sms/preview?sectionId=`, `POST /sms/broadcast`, `GET /sms/parent-contacts?sectionId=`, `POST /sms/send-to-parent`, `GET /sms/history` | **Hidden by default** (it spends the school's SMS credits). Before a class broadcast the app shows how many SMS it will send, how many students have no number, and how many are left today; sending asks for confirmation. One SMS per phone number (brothers and sisters share a parent). Limit per person per day: `STAFF_SMS_DAILY_LIMIT` (default 300), checked **before** sending — a broadcast that would go over is refused whole. A message is at most 320 characters (2 SMS parts). **A single-parent SMS only goes to a number on file for that student** — the phone used to be taken from the request, so any number could be messaged. Principal / VP are not offered it: SMS is limited to classes you are assigned to, and they have none. |
+| Question Bank & Paper | Teacher, HOD | Questions (search, filter, add, tap for the answer) and Make a paper | `GET /questions?page=&q=`, `GET /questions/my-subjects`, `POST /questions`, `POST /questions/generate-paper` | Works from the subjects you are assigned to teach — so the **Exam Admin is not offered it** (they teach none). The app creates multiple-choice (the answer is the exact option text, as on the web), true / false and short-answer questions. A paper is a **random draw** of the asked-for number of easy / medium / hard questions (not the first N), with `shortfall` when the bank has fewer; it is shared as plain text, with or without answers. HOD gained `questions.generate_paper`. |
+| Photo Gallery | Teacher, HOD, Principal, VP | Albums grid, album photo grid (paged), full-screen view, add photos | `GET /gallery/albums`, `GET /gallery/albums/:id/photos?page=`, `POST /gallery/albums/:id/photos` | Add photos to an existing album: take one or pick up to 5; they are shrunk to 1600 px on the phone and uploaded one at a time with progress (anything that fails stays to retry). Covers and photos are links, not inline images. The server accepts **PNG, JPEG and WebP only** (an SVG can carry script). Needs `react-native-image-picker` — see below. |
+
+### Camera and photo picker (native change)
+
+`react-native-image-picker` is a new native dependency, so the app must be **rebuilt** (`npx react-native run-android` / a new release build); a JS reload is not enough.
+
+- Android: the `CAMERA` permission and an optional `android.hardware.camera` feature are in `AndroidManifest.xml`; choosing from the gallery uses the system photo picker and needs no permission. The camera permission is requested when "Take a photo" is first used.
+- iOS: `NSCameraUsageDescription` and `NSPhotoLibraryUsageDescription` are in `Info.plist` (and `NSLocationWhenInUseUsageDescription`, which was empty — Apple rejects an empty one — now explains the bus-trip location sharing). Run `pod install` in `ios/` on a Mac.
+
+
+## Added modules (Batch D): Lab Equipment, Expense Logging
+
+| Module | Roles | Screen | API | Notes |
+|---|---|---|---|---|
+| Lab Equipment | Teacher, HOD | Equipment (search, stock, calibration, issue) and Issued (still out / returned) | `GET/POST /lab/assets`, `GET /lab/students?search=`, `GET /lab/issues?status=out|returned`, `POST /lab/issue`, `PATCH /lab/issues/:id/return` | **Stock is real:** each item shows "3 of 5 free" (quantity minus what is still out), and you cannot issue more than is free. Only lab gear can be issued (the whole school's assets used to be issuable), never damaged or disposed items, and only to students of classes you teach (the shared student picker). A return is recorded once. Calibration shows overdue (red) / due within 30 days (amber). A duplicate asset tag is a clear message. |
+| Expense Logging | Accountant | Totals by status, filterable list, "Log an expense" | `GET /expenses?status=&page=`, `GET /expenses/summary`, `POST /expenses`, `DELETE /expenses/:id` | **It is the Accountant's bottom tab** (their desk). The amount must be a real positive number with at most 2 decimals (letters used to slip through), the date must exist and not be in the future, and an unknown status / category is a 400, not a database error. The summary is one grouped query. **Delete is only on your own entry while it is still pending** (it used to be any pending entry); the server repeats the check inside the delete, so an expense approved a moment ago is not erased. Approving, rejecting and paying stay with the school office (Institute Admin). No receipt photo or vendor picker yet. |
+
+## All 30 staff modules now have a screen
+
+Teaching: Attendance (+ corrections), Homework, Exams, Study Materials, Student Leave, Students at Risk, Scholarship Approvals, Question Bank, Timetable · Communication: Notices, Calendar, Events & Clubs, PTM Notes, SMS, Photo Gallery, Messages · Student life: Achievements, Appointments · Desks: Library, Transport, Hostel, Exam Setup, Placement, Lab, Expenses, Research, Bus Driver · My work: My Leave, My Attendance, Exam Duties.
+
+Roles are the intersection of the catalog and what the server lets the role do (see `moduleRegistry.tsx` and `test/staffNavPermissionCoverage.test.js`, which now lists every added module's permissions per role). The Exam Admin is not offered the Question Bank, and the Principal / VP are not offered SMS, because both work from classes or subjects you are assigned to teach.

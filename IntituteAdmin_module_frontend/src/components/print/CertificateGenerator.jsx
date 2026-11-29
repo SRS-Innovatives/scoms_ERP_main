@@ -59,7 +59,7 @@ export const CertificateGenerator = ({ type, title, subtitle, extraFields = [] }
           </div>
         ))}
         <div className="md:col-span-3 flex justify-end">
-          <button onClick={handleGenerate} disabled={!studentId || generating} className="flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
+          <button onClick={handleGenerate} disabled={!studentId || generating} className="flex items-center gap-1.5 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
             <FileCheck className="w-4 h-4" /> {generating ? 'Generating...' : 'Generate Certificate'}
           </button>
         </div>

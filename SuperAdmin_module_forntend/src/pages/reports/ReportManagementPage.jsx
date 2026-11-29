@@ -54,7 +54,7 @@ export const ReportManagementPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-amber-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-warning-600" /></div>;
   }
 
   if (error) {
@@ -66,11 +66,11 @@ export const ReportManagementPage = () => {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <FileBarChart className="w-5 h-5 text-amber-500" /> Report Catalog Management
+            <FileBarChart className="w-5 h-5 text-warning-500" /> Report Catalog Management
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Every report defined in SCOMS — {reports.length} total.</p>
         </div>
-        <Link to="/super-admin/reports/requests" className="text-xs font-semibold text-amber-600 hover:underline flex items-center gap-1">
+        <Link to="/super-admin/reports/requests" className="text-xs font-semibold text-warning-600 hover:underline flex items-center gap-1">
           <LinkIcon className="w-3.5 h-3.5" /> Custom Report Requests
         </Link>
       </div>
@@ -96,12 +96,12 @@ export const ReportManagementPage = () => {
                 <td className="p-3 font-semibold text-slate-900 dark:text-white">{r.name}</td>
                 <td className="p-3 text-slate-600 dark:text-slate-300">{r.category}</td>
                 <td className="p-3">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.visibility === 'SYSTEM' ? 'bg-indigo-100 text-indigo-700' : 'bg-purple-100 text-purple-700'}`}>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.visibility === 'SYSTEM' ? 'bg-brand-100 text-brand-700' : 'bg-brand-100 text-brand-700'}`}>
                     {r.visibility}
                   </span>
                 </td>
                 <td className="p-3">
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-700' : r.status === 'DRAFT' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600'}`}>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${r.status === 'ACTIVE' ? 'bg-success-100 text-success-700' : r.status === 'DRAFT' ? 'bg-warning-100 text-warning-700' : 'bg-slate-200 text-slate-600'}`}>
                     {r.status}
                   </span>
                 </td>
@@ -109,10 +109,10 @@ export const ReportManagementPage = () => {
                 <td className="p-3 text-slate-600 dark:text-slate-300">{r._count.runs}</td>
                 <td className="p-3">
                   <div className="flex justify-end gap-1.5">
-                    <button onClick={() => handleClone(r)} title="Clone" className="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded-lg">
+                    <button onClick={() => handleClone(r)} title="Clone" className="p-1.5 text-slate-500 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950 rounded-lg">
                       <Copy className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => handleArchiveToggle(r)} title={r.status === 'ARCHIVED' ? 'Restore' : 'Archive'} className="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg">
+                    <button onClick={() => handleArchiveToggle(r)} title={r.status === 'ARCHIVED' ? 'Restore' : 'Archive'} className="p-1.5 text-slate-500 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg">
                       {r.status === 'ARCHIVED' ? <ArchiveRestore className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
                     </button>
                   </div>

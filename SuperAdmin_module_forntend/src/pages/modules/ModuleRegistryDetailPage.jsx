@@ -66,7 +66,7 @@ const AddVersionModal = ({ open, onClose, onSubmit, submitting }) => {
 
         <div className="flex items-center justify-between mb-2">
           <label className="block font-semibold text-slate-700 dark:text-slate-300 text-xs">Config Fields (optional — what institutions can configure)</label>
-          <button onClick={() => setConfigFields((f) => [...f, { ...emptyConfigField }])} className="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline">
+          <button onClick={() => setConfigFields((f) => [...f, { ...emptyConfigField }])} className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline">
             <Plus className="w-3 h-3" /> Add Field
           </button>
         </div>
@@ -91,7 +91,7 @@ const AddVersionModal = ({ open, onClose, onSubmit, submitting }) => {
                     <input placeholder="options, comma-separated" value={field.options} onChange={(e) => updateField(idx, { options: e.target.value })}
                       className="flex-1 p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] text-slate-900 dark:text-white" />
                   )}
-                  <button onClick={() => removeField(idx)} className="ml-auto text-slate-400 hover:text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => removeField(idx)} className="ml-auto text-slate-400 hover:text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
               </div>
             ))}
@@ -103,7 +103,7 @@ const AddVersionModal = ({ open, onClose, onSubmit, submitting }) => {
           <button
             onClick={handleSubmit}
             disabled={submitting || !version.trim()}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
+            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
           >
             {submitting ? 'Adding...' : 'Add Version'}
           </button>
@@ -140,7 +140,7 @@ const EditModuleModal = ({ open, module, onClose, onSubmit, submitting }) => {
           <button
             onClick={() => form.name.trim() && onSubmit(form)}
             disabled={submitting || !form.name.trim()}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
+            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
           >
             {submitting ? 'Saving...' : 'Save Changes'}
           </button>
@@ -171,7 +171,7 @@ const AddDependencyModal = ({ open, onClose, onSubmit, submitting, options }) =>
           <button
             onClick={() => dependsOnModuleId && onSubmit(dependsOnModuleId)}
             disabled={submitting || !dependsOnModuleId}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
+            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
           >
             {submitting ? 'Adding...' : 'Add Dependency'}
           </button>
@@ -209,7 +209,7 @@ const AssignInstitutionModal = ({ open, onClose, onSubmit, submitting, instituti
           <button
             onClick={() => institutionId && onSubmit({ institutionId, status })}
             disabled={submitting || !institutionId}
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
+            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
           >
             {submitting ? 'Assigning...' : 'Assign'}
           </button>
@@ -360,7 +360,7 @@ export const ModuleRegistryDetailPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>;
   }
   if (error) {
     return <ErrorState onRetry={fetchAll} />;
@@ -375,7 +375,7 @@ export const ModuleRegistryDetailPage = () => {
 
   return (
     <div className="space-y-6">
-      <button onClick={() => navigate('/super-admin/modules')} className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600">
+      <button onClick={() => navigate('/super-admin/modules')} className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-brand-600">
         <ArrowLeft className="w-3.5 h-3.5" /> Back to Module Registry
       </button>
 
@@ -409,7 +409,7 @@ export const ModuleRegistryDetailPage = () => {
 
       <Card
         title="Versions"
-        action={<button onClick={() => setModal('version')} className="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"><Plus className="w-3.5 h-3.5" /> Add Version</button>}
+        action={<button onClick={() => setModal('version')} className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"><Plus className="w-3.5 h-3.5" /> Add Version</button>}
       >
         {module.versions.length === 0 ? (
           <p className="text-xs text-slate-400">No versions yet.</p>
@@ -435,7 +435,7 @@ export const ModuleRegistryDetailPage = () => {
 
       <Card
         title="Dependencies"
-        action={<button onClick={() => setModal('dependency')} className="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"><Plus className="w-3.5 h-3.5" /> Add Dependency</button>}
+        action={<button onClick={() => setModal('dependency')} className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"><Plus className="w-3.5 h-3.5" /> Add Dependency</button>}
       >
         {module.dependencies.length === 0 ? (
           <p className="text-xs text-slate-400">This module has no prerequisites.</p>
@@ -448,7 +448,7 @@ export const ModuleRegistryDetailPage = () => {
                   <span className="text-xs font-semibold text-slate-900 dark:text-white">{d.dependsOnModule.name}</span>
                   <span className="text-[10px] font-mono text-slate-400">{d.dependsOnModule.key}</span>
                 </div>
-                <button onClick={() => handleRemoveDependency(d.id)} disabled={busy} className="text-slate-400 hover:text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                <button onClick={() => handleRemoveDependency(d.id)} disabled={busy} className="text-slate-400 hover:text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>
               </div>
             ))}
           </div>
@@ -457,7 +457,7 @@ export const ModuleRegistryDetailPage = () => {
 
       <Card
         title="Institution Assignments"
-        action={<button onClick={() => setModal('assign')} className="flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline"><Plus className="w-3.5 h-3.5" /> Assign to Institution</button>}
+        action={<button onClick={() => setModal('assign')} className="flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline"><Plus className="w-3.5 h-3.5" /> Assign to Institution</button>}
       >
         {module.assignments.length === 0 ? (
           <p className="text-xs text-slate-400">Not assigned to any institution yet.</p>
@@ -481,7 +481,7 @@ export const ModuleRegistryDetailPage = () => {
                   >
                     {ASSIGNMENT_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <button onClick={() => handleRemoveAssignment(a.id)} disabled={busy} className="text-slate-400 hover:text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => handleRemoveAssignment(a.id)} disabled={busy} className="text-slate-400 hover:text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
               </div>
             ))}

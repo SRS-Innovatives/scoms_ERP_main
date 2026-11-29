@@ -91,11 +91,11 @@ export const PayrollPage = () => {
     { header: 'Period', key: 'month', render: (val, row) => `${MONTHS[val - 1]} ${row.year}` },
     { header: 'Basic', key: 'basicPay', render: (val) => `₹${val.toLocaleString('en-IN')}` },
     { header: 'Deductions', key: 'deductions', render: (val, row) => `₹${(val + row.leaveDeduction).toLocaleString('en-IN')}` },
-    { header: 'Net Pay', key: 'netPay', render: (val) => <span className="font-bold text-emerald-600">₹{val.toLocaleString('en-IN')}</span> },
+    { header: 'Net Pay', key: 'netPay', render: (val) => <span className="font-bold text-success-600">₹{val.toLocaleString('en-IN')}</span> },
     {
       header: 'Status', key: 'status', sortable: false,
       render: (val) => (
-        <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${val === 'PAID' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'}`}>
+        <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${val === 'PAID' ? 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400' : 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400'}`}>
           {val}
         </span>
       ),
@@ -105,12 +105,12 @@ export const PayrollPage = () => {
       render: (_, row) => (
         <div className="flex items-center gap-2">
           {row.status !== 'PAID' && (
-            <button onClick={() => handleMarkPaid(row)} title="Mark Paid" className="p-1.5 text-slate-500 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950">
+            <button onClick={() => handleMarkPaid(row)} title="Mark Paid" className="p-1.5 text-slate-500 hover:text-success-600 rounded-lg hover:bg-success-50 dark:hover:bg-success-950">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </button>
           )}
           {row.status !== 'PAID' && (
-            <button onClick={() => setDeleteTarget(row)} title="Delete" className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+            <button onClick={() => setDeleteTarget(row)} title="Delete" className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           )}

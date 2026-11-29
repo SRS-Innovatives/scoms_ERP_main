@@ -27,7 +27,7 @@ export const SystemHealthPage = () => {
   useEffect(() => { load(); }, []);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   const dbUpCount = health?.services?.filter((s) => s.database?.status === 'UP').length || 0;
@@ -39,7 +39,7 @@ export const SystemHealthPage = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <PageHeader title="System & Health" subtitle="Real service reachability, database latency, and integration mode — measured live, not simulated numbers." />
-        <button onClick={load} className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-950 rounded-xl">
+        <button onClick={load} className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-brand-600 bg-brand-50 dark:bg-brand-950 rounded-xl">
           <RefreshCw className="w-3.5 h-3.5" /> Refresh
         </button>
       </div>
@@ -67,7 +67,7 @@ export const SystemHealthPage = () => {
                   {s.reachable ? `Uptime: ${formatUptime(s.uptimeSeconds)} • DB: ${s.database?.status} (${s.database?.latencyMs ?? '—'}ms) • Mem: ${s.memory?.rssMB ?? '—'} MB` : `Unreachable — ${s.error}`}
                 </p>
               </div>
-              <span className={`px-2.5 py-0.5 rounded-full font-bold text-xs ${s.reachable && s.database?.status === 'UP' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700' : 'bg-rose-100 dark:bg-rose-950 text-rose-700'}`}>
+              <span className={`px-2.5 py-0.5 rounded-full font-bold text-xs ${s.reachable && s.database?.status === 'UP' ? 'bg-success-100 dark:bg-success-950 text-success-700' : 'bg-danger-100 dark:bg-danger-950 text-danger-700'}`}>
                 {s.reachable && s.database?.status === 'UP' ? 'Healthy' : s.reachable ? 'Degraded' : 'Down'}
               </span>
             </div>
@@ -82,7 +82,7 @@ export const SystemHealthPage = () => {
           {Object.entries(health?.integrations || {}).map(([key, mode]) => (
             <div key={key} className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
               <p className="font-bold text-slate-700 dark:text-slate-300">{INTEGRATION_LABELS[key] || key}</p>
-              <span className={`inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${mode === 'LIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
+              <span className={`inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${mode === 'LIVE' ? 'bg-success-100 text-success-800' : 'bg-warning-100 text-warning-800'}`}>
                 {mode === 'LIVE' ? 'Live' : mode === 'OFF' ? 'Off' : 'Simulated'}
               </span>
             </div>

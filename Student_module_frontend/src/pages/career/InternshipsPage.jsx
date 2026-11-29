@@ -40,7 +40,7 @@ export const InternshipsPage = ({ postingType = 'INTERNSHIP', title = 'Campus In
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -69,20 +69,20 @@ export const InternshipsPage = ({ postingType = 'INTERNSHIP', title = 'Campus In
                 {item.myApplication && <StatusBadge status={STATUS_LABELS[item.myApplication.status] || item.myApplication.status} size="sm" />}
               </div>
 
-              {item.compensation && <p className="font-bold text-xs text-emerald-600">{item.compensation}</p>}
+              {item.compensation && <p className="font-bold text-xs text-success-600">{item.compensation}</p>}
               {item.description && <p className="text-xs text-slate-500">{item.description}</p>}
               {item.eligibility && <p className="text-[11px] text-slate-400">Eligibility: {item.eligibility}</p>}
               {item.applicationDeadline && <p className="text-[11px] text-slate-400">Apply before {new Date(item.applicationDeadline).toLocaleDateString()}</p>}
 
               {item.myApplication ? (
-                <button disabled className="w-full py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl">
+                <button disabled className="w-full py-2 text-xs font-bold text-success-700 dark:text-success-300 bg-success-50 dark:bg-success-950/60 border border-success-200 dark:border-success-800 rounded-xl">
                   {STATUS_LABELS[item.myApplication.status] || item.myApplication.status}
                 </button>
               ) : (
                 <button
                   onClick={() => handleApply(item)}
                   disabled={applying === item.id}
-                  className="w-full py-2 text-xs font-bold text-white bg-indigo-600 rounded-xl disabled:opacity-50"
+                  className="w-full py-2 text-xs font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"
                 >
                   {applying === item.id ? 'Applying...' : 'Submit Application'}
                 </button>

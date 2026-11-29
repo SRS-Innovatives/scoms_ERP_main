@@ -88,15 +88,15 @@ export const UnifiedForgotPasswordFlow = ({ defaultRole = 'INSTITUTE_ADMIN' }) =
         <h2 className="text-xl font-bold">Reset {activeModule.name} Password</h2>
 
         {errorMessage && (
-          <div className="p-3 rounded-xl bg-red-950/60 border border-red-900 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-red-300">{errorMessage}</p>
+          <div className="p-3 rounded-xl bg-danger-950/60 border border-danger-900 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-danger-400 shrink-0 mt-0.5" />
+            <p className="text-xs text-danger-300">{errorMessage}</p>
           </div>
         )}
         {infoMessage && (
-          <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-900 flex items-start gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-            <p className="text-xs text-emerald-300">{infoMessage}</p>
+          <div className="p-3 rounded-xl bg-success-950/60 border border-success-900 flex items-start gap-2">
+            <CheckCircle2 className="w-4 h-4 text-success-400 shrink-0 mt-0.5" />
+            <p className="text-xs text-success-300">{infoMessage}</p>
           </div>
         )}
 
@@ -177,7 +177,7 @@ export const UnifiedForgotPasswordFlow = ({ defaultRole = 'INSTITUTE_ADMIN' }) =
 
         {step === 'DONE' && (
           <div className="text-center space-y-4 py-2">
-            <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
+            <CheckCircle2 className="w-10 h-10 text-success-400 mx-auto" />
             <p className="text-sm text-slate-300">Your password has been reset. You've been logged out of all sessions for security — please log in with your new password.</p>
             <button onClick={() => navigate(activeModule.forgotPasswordUrl.replace('/forgot-password', '/login'))} className={`w-full py-2.5 font-bold text-white rounded-xl ${activeModule.buttonColor}`}>
               Go to Login
@@ -188,7 +188,7 @@ export const UnifiedForgotPasswordFlow = ({ defaultRole = 'INSTITUTE_ADMIN' }) =
         {step !== 'DONE' && (
           <button
             onClick={() => navigate(activeModule.forgotPasswordUrl.replace('/forgot-password', '/login'))}
-            className="inline-flex items-center gap-1 text-xs text-indigo-400 hover:underline"
+            className="inline-flex items-center gap-1 text-xs text-brand-400 hover:underline"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
           </button>

@@ -5,7 +5,7 @@ import ChartCard from '../../components/common/ChartCard';
 import { DollarSign, TrendingUp, CreditCard, Building2, Loader2 } from 'lucide-react';
 import analyticsService from '../../services/analyticsService';
 
-const TIER_COLORS = ['bg-indigo-600', 'bg-purple-600', 'bg-amber-600', 'bg-emerald-600', 'bg-sky-600'];
+const TIER_COLORS = ['bg-brand-600', 'bg-brand-600', 'bg-warning-600', 'bg-success-600', 'bg-info-600'];
 
 const formatLakhs = (amount) => `₹${(amount / 100000).toFixed(2)} Lakhs`;
 
@@ -20,7 +20,7 @@ export const RevenueAnalyticsPage = () => {
   }, []);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (!analytics) return null;

@@ -55,7 +55,7 @@ export const AiConfigPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -79,14 +79,14 @@ export const AiConfigPage = () => {
       </div>
 
       {!config.apiKeyConfigured && (
-        <div className="glass-card p-4 rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300">
+        <div className="glass-card p-4 rounded-2xl border border-warning-200 dark:border-warning-900 bg-warning-50/60 dark:bg-warning-950/30 text-warning-800 dark:text-warning-300">
           No real API key is set yet — every institution's AI Study Tutor is currently returning a clearly-labeled simulated placeholder instead of a real answer. Add a real OpenAI key below to switch it on for everyone.
         </div>
       )}
 
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-w-2xl">
         <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-          <Key className="w-5 h-5 text-indigo-500" />
+          <Key className="w-5 h-5 text-brand-500" />
           <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200">OpenAI Provider Details</h3>
         </div>
         <form onSubmit={handleSave} className="space-y-4">
@@ -98,7 +98,7 @@ export const AiConfigPage = () => {
           </div>
           <div>
             <label className="block font-bold text-slate-600 dark:text-slate-400 mb-1">
-              OpenAI API Key {config.apiKeyConfigured && <span className="text-emerald-600 font-normal">(a key is already set — leave blank to keep it)</span>}
+              OpenAI API Key {config.apiKeyConfigured && <span className="text-success-600 font-normal">(a key is already set — leave blank to keep it)</span>}
             </label>
             <input
               type="password"
@@ -115,7 +115,7 @@ export const AiConfigPage = () => {
             <p className="text-[10px] font-normal text-slate-400 mt-1">Lower = more focused/consistent answers (recommended for a study tutor). Higher = more creative/varied.</p>
           </div>
           <div className="pt-2">
-            <button type="submit" disabled={saving} className="flex items-center gap-2 px-5 py-2.5 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex items-center gap-2 px-5 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50">
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
               {saving ? 'Saving...' : 'Save Configuration'}
             </button>

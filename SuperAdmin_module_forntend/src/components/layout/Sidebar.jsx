@@ -2,6 +2,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { navigationConfig } from '../../routes/navigationConfig';
 import { ChevronDown, ChevronRight, Search, ShieldCheck, X } from 'lucide-react';
+import { ScomsMark } from '../../../../shared/components/ScomsLogo';
 import { useAuth } from '../../context/AuthContext';
 import { can } from '../../utils/permissions';
 import supportService from '../../services/supportService';
@@ -86,13 +87,11 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
         {/* Header Branding — the logo badge always stays visible, even collapsed to a rail */}
         <div className={`h-16 flex items-center border-b border-slate-200 dark:border-slate-800 shrink-0 ${isOpen ? 'justify-between px-5' : 'justify-center px-2'}`}>
           <div className={`flex items-center gap-3 min-w-0 ${isOpen ? '' : 'justify-center'}`}>
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-600 flex items-center justify-center text-white font-black text-lg shadow-md shrink-0">
-              S
-            </div>
+            <ScomsMark className="w-9 h-9" />
             {isOpen && (
               <div className="min-w-0">
                 <h2 className="text-sm font-black text-slate-900 dark:text-slate-100 tracking-tight truncate">SCOMS SaaS</h2>
-                <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Super Admin</span>
+                <span className="text-[10px] font-bold text-brand-600 dark:text-brand-400 uppercase tracking-widest">Super Admin</span>
               </div>
             )}
           </div>
@@ -116,7 +115,7 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
                 value={navSearch}
                 onChange={(e) => setNavSearch(e.target.value)}
                 placeholder="Search platform modules..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 text-slate-800 dark:text-slate-200"
               />
             </div>
           </div>
@@ -140,7 +139,7 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
                   className={({ isActive }) =>
                     `flex items-center rounded-xl text-xs font-semibold transition-all ${isOpen ? 'justify-between px-3 py-2.5' : 'justify-center py-2.5'} ${
                       isActive
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                        ? 'bg-brand-600 text-white shadow-sm shadow-brand-500/30'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`
                   }
@@ -150,7 +149,7 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
                     {isOpen && <span>{item.title}</span>}
                   </div>
                   {isOpen && badgeOf(item) && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500 text-white font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-danger-500 text-white font-bold">
                       {badgeOf(item)}
                     </span>
                   )}
@@ -165,18 +164,18 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
                   title={!isOpen ? item.title : undefined}
                   className={`w-full flex items-center rounded-xl text-xs font-semibold transition-all ${isOpen ? 'justify-between px-3 py-2.5' : 'justify-center py-2.5'} ${
                     isParentActive
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
+                      ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className={`flex items-center ${isOpen ? 'gap-3' : ''}`}>
-                    <Icon className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <Icon className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
                     {isOpen && <span>{item.title}</span>}
                   </div>
                   {isOpen && (
                     <div className="flex items-center gap-1.5">
                       {badgeOf(item) && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-warning-500 text-white font-bold">
                           {badgeOf(item)}
                         </span>
                       )}
@@ -200,7 +199,7 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
                         className={({ isActive }) =>
                           `block px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
                             isActive
-                              ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                              ? 'bg-brand-600 text-white font-bold shadow-xs'
                               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
                           }`
                         }
@@ -220,7 +219,7 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
           <div className="p-3 border-t border-slate-200 dark:border-slate-800 text-center shrink-0">
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
               <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 flex items-center justify-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" /> Multi-Tenant Control
+                <ShieldCheck className="w-3.5 h-3.5 text-brand-500" /> Multi-Tenant Control
               </p>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">SCOMS SaaS v4.2 Platform</p>
             </div>

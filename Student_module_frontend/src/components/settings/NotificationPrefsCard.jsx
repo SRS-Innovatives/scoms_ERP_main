@@ -21,7 +21,7 @@ const Toggle = ({ on, onClick, label }) => (
     aria-checked={on}
     aria-label={label}
     onClick={onClick}
-    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'}`}
+    className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${on ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-700'}`}
   >
     <span className={`inline-block h-4 w-4 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-4' : 'translate-x-0.5'}`} />
   </button>
@@ -62,12 +62,12 @@ export const NotificationPrefsCard = () => {
   return (
     <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
       <div>
-        <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><Bell className="w-4 h-4 text-indigo-500" /> SMS & WhatsApp Notifications</h4>
+        <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><Bell className="w-4 h-4 text-brand-500" /> SMS & WhatsApp Notifications</h4>
         <p className="text-[11px] text-slate-400 mt-0.5">Choose which school messages you get on each.</p>
       </div>
 
       {failed ? (
-        <p className="text-[11px] text-rose-500">Could not load your preferences. Please try again later.</p>
+        <p className="text-[11px] text-danger-500">Could not load your preferences. Please try again later.</p>
       ) : !prefs ? (
         <div className="flex items-center gap-2 text-slate-400"><Loader2 className="w-4 h-4 animate-spin" /> Loading...</div>
       ) : (
@@ -98,7 +98,7 @@ export const NotificationPrefsCard = () => {
           </div>
 
           <div className="flex justify-end">
-            <button onClick={save} disabled={!dirty || saving} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold disabled:opacity-50">
+            <button onClick={save} disabled={!dirty || saving} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold disabled:opacity-50">
               {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save preferences
             </button>
           </div>

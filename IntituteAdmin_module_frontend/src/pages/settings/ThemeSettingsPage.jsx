@@ -17,9 +17,9 @@ export const ThemeSettingsPage = () => {
         <div className="flex items-center gap-4">
           <button
             onClick={toggleTheme}
-            className="flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold text-xs shadow-md"
+            className="flex items-center gap-2 px-6 py-3 bg-brand-600 text-white rounded-xl font-bold text-xs shadow-md"
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-warning-300" /> : <Moon className="w-4 h-4" />}
             <span>Switch to {theme === 'light' ? 'Dark Mode' : 'Light Mode'} (Currently {theme.toUpperCase()})</span>
           </button>
         </div>

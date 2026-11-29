@@ -105,7 +105,7 @@ export const TeacherAssignmentsPage = () => {
   const sectionLabel = (s) => `${s.semester?.course?.name || ''} • ${s.semester?.name || ''} • ${s.name}`;
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -128,7 +128,7 @@ export const TeacherAssignmentsPage = () => {
             onClick={() => setTab(t.key)}
             className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold border-b-2 -mb-px transition-colors ${
               tab === t.key
-                ? 'border-indigo-600 text-indigo-600'
+                ? 'border-brand-600 text-brand-600'
                 : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
@@ -178,7 +178,7 @@ export const TeacherAssignmentsPage = () => {
         <div className="space-y-4">
           <div className="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
             <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-indigo-500" /> Select a Section
+              <Users className="w-3.5 h-3.5 text-brand-500" /> Select a Section
             </label>
             <select
               value={selectedSectionId}
@@ -237,7 +237,7 @@ export const TeacherAssignmentsPage = () => {
                             <button
                               onClick={() => handleRemoveSubjectTeacher(existing.id)}
                               disabled={busyKey === `remove-${existing.id}`}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-semibold disabled:opacity-50"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/40 font-semibold disabled:opacity-50"
                             >
                               <X className="w-3.5 h-3.5" /> Remove
                             </button>

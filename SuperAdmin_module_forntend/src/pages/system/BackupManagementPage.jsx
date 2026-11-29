@@ -26,13 +26,13 @@ export const BackupManagementPage = () => {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  if (loading && !data) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (loading && !data) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) {
     return (
-      <div className="glass-card p-10 rounded-2xl border border-rose-200 dark:border-rose-900 text-center space-y-3 text-xs">
-        <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
+      <div className="glass-card p-10 rounded-2xl border border-danger-200 dark:border-danger-900 text-center space-y-3 text-xs">
+        <ShieldAlert className="w-10 h-10 text-danger-400 mx-auto" />
         <p className="text-slate-700 dark:text-slate-300">{error}</p>
-        <button onClick={load} className="px-3.5 py-2 font-semibold text-white bg-indigo-600 rounded-xl">Try again</button>
+        <button onClick={load} className="px-3.5 py-2 font-semibold text-white bg-brand-600 rounded-xl">Try again</button>
       </div>
     );
   }
@@ -49,11 +49,11 @@ export const BackupManagementPage = () => {
         <StatCard title="Backups" value={data.backups.managedBy || 'Your host'} subtitle="Taken by the database host" icon={ShieldCheck} color="emerald" />
       </div>
 
-      <div className="glass-card p-5 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/20 text-xs space-y-2">
-        <p className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-indigo-600" /> Backups &amp; restore</p>
+      <div className="glass-card p-5 rounded-2xl border border-brand-200 dark:border-brand-900 bg-brand-50/50 dark:bg-brand-950/20 text-xs space-y-2">
+        <p className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-brand-600" /> Backups &amp; restore</p>
         <p className="text-slate-700 dark:text-slate-300">{data.backups.note}</p>
         {data.backups.dashboardUrl && (
-          <a href={data.backups.dashboardUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">
+          <a href={data.backups.dashboardUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg">
             Open the Supabase dashboard <ExternalLink className="w-3.5 h-3.5" />
           </a>
         )}
@@ -62,7 +62,7 @@ export const BackupManagementPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
           <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2"><HardDrive className="w-4 h-4 text-indigo-500" /> Largest tables</h3>
+            <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2"><HardDrive className="w-4 h-4 text-brand-500" /> Largest tables</h3>
             <button onClick={load} title="Refresh" className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><RefreshCw className="w-4 h-4" /></button>
           </div>
           <table className="w-full text-left">
@@ -75,7 +75,7 @@ export const BackupManagementPage = () => {
                   <td className="py-1.5 pr-3 font-mono">{t.name}</td>
                   <td className="py-1.5 pr-3">
                     <div className="flex items-center gap-2">
-                      <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-1.5 rounded-full bg-indigo-500" style={{ width: `${Math.max(2, (t.bytes / maxBytes) * 100)}%` }} /></div>
+                      <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-1.5 rounded-full bg-brand-500" style={{ width: `${Math.max(2, (t.bytes / maxBytes) * 100)}%` }} /></div>
                       <span className="w-16 text-right">{formatBytes(t.bytes)}</span>
                     </div>
                   </td>
@@ -88,7 +88,7 @@ export const BackupManagementPage = () => {
         </div>
 
         <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 text-xs">
-          <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2"><Layers className="w-4 h-4 text-indigo-500" /> Latest database changes</h3>
+          <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200 flex items-center gap-2"><Layers className="w-4 h-4 text-brand-500" /> Latest database changes</h3>
           <ul className="space-y-2">
             {data.migrations.latest.map((m) => (
               <li key={m.name}>

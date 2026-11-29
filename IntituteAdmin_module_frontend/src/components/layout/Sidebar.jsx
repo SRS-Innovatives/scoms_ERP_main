@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, X, Building2, Lock } from 'lucide-react';
+import { ChevronDown, ChevronRight, X, Lock } from 'lucide-react';
+import { ScomsMark } from '../../../../shared/components/ScomsLogo';
 import usePlanStatus from '../plan/usePlanStatus';
 import { navigationConfig } from '../../routes/navigationConfig';
 import { useInstitution } from '../../context/InstitutionContext';
@@ -79,9 +80,7 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-10 h-10 rounded-xl bg-linear-to-tr from-indigo-600 to-indigo-400 flex items-center justify-center text-white font-bold shadow-md shrink-0">
-              <Building2 className="w-5 h-5" />
-            </div>
+            <ScomsMark className="w-10 h-10" />
             {!isCollapsed && (
               <div className="flex flex-col truncate">
                 <span className="font-extrabold text-sm text-slate-900 dark:text-white tracking-tight truncate">
@@ -116,7 +115,7 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
                   className={({ isActive }) =>
                     `flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
                       isActive
-                        ? 'bg-indigo-600 text-white shadow-sm'
+                        ? 'bg-brand-600 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                     }`
                   }
@@ -127,7 +126,7 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
                     {!isCollapsed && <span className="truncate">{item.title}</span>}
                   </div>
                   {!isCollapsed && item.badge && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                       {item.badge}
                     </span>
                   )}
@@ -141,7 +140,7 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
                   onClick={() => toggleSubmenu(item.key)}
                   className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
                     isChildActive
-                      ? 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400'
+                      ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-600 dark:text-brand-400'
                       : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title={isCollapsed ? item.title : ''}
@@ -168,7 +167,7 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
                         className={({ isActive }) =>
                           `block px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                             isActive
-                              ? 'text-indigo-600 dark:text-indigo-400 font-bold bg-indigo-50/50 dark:bg-indigo-950/30'
+                              ? 'text-brand-600 dark:text-brand-400 font-bold bg-brand-50/50 dark:bg-brand-950/30'
                               : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                           }`
                         }

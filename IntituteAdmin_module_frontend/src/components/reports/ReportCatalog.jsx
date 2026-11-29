@@ -57,7 +57,7 @@ export const ReportCatalog = ({ reports, onSelect }) => {
             onClick={() => setCategory(c)}
             className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-colors ${
               category === c
-                ? 'bg-indigo-600 text-white'
+                ? 'bg-brand-600 text-white'
                 : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700'
             }`}
           >

@@ -10,9 +10,9 @@ export const PlanCard = () => {
   const s = usePlanStatus();
   if (!s?.onPlan) return null;
   return (
-    <Link to="/admin/plan" className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs transition hover:shadow-md ${s.nearLimit ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}>
+    <Link to="/admin/plan" className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-xs transition hover:shadow-md ${s.nearLimit ? 'border-warning-300 bg-warning-50 dark:border-warning-800 dark:bg-warning-950/30' : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}>
       <div className="flex items-center gap-3">
-        <div className="rounded-xl bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-950/50"><BadgeCheck className="h-5 w-5" /></div>
+        <div className="rounded-xl bg-brand-50 p-2 text-brand-600 dark:bg-brand-950/50"><BadgeCheck className="h-5 w-5" /></div>
         <div>
           <p className="font-bold text-slate-900 dark:text-white">{s.plan.name} plan{s.addOns.length ? ` + ${s.addOns.map((a) => a.name).join(', ')}` : ''}</p>
           <p className="text-slate-500">
@@ -22,9 +22,9 @@ export const PlanCard = () => {
         </div>
       </div>
       {s.nearLimit ? (
-        <span className="flex items-center gap-1 font-semibold text-amber-800 dark:text-amber-300"><AlertTriangle className="h-4 w-4" /> {s.overLimit ? 'Over' : 'Near'} your student limit ({s.usagePercent}%)</span>
+        <span className="flex items-center gap-1 font-semibold text-warning-800 dark:text-warning-300"><AlertTriangle className="h-4 w-4" /> {s.overLimit ? 'Over' : 'Near'} your student limit ({s.usagePercent}%)</span>
       ) : (
-        <span className="flex items-center gap-1 font-semibold text-indigo-600">Your plan <ArrowRight className="h-3.5 w-3.5" /></span>
+        <span className="flex items-center gap-1 font-semibold text-brand-600">Your plan <ArrowRight className="h-3.5 w-3.5" /></span>
       )}
     </Link>
   );
@@ -35,7 +35,7 @@ export const StudentLimitBanner = () => {
   const s = usePlanStatus();
   if (!s?.onPlan || !s.nearLimit) return null;
   return (
-    <div className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200 no-print">
+    <div className="flex items-start gap-2 rounded-xl border border-warning-300 bg-warning-50 p-3 text-xs text-warning-900 dark:border-warning-800 dark:bg-warning-950/30 dark:text-warning-200 no-print">
       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
       <span>
         {s.overLimit ? 'You are over' : 'You are close to'} your plan's limit: <b>{s.students.toLocaleString('en-IN')} of {s.studentLimit.toLocaleString('en-IN')}</b> students ({s.usagePercent}%).

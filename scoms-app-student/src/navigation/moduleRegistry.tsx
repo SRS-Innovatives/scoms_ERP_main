@@ -23,6 +23,19 @@ import { PtmNotesScreen } from '../modules/parent/screens/PtmNotesScreen';
 import { MaterialsScreen } from '../modules/materials/screens/MaterialsScreen';
 import { GalleryScreen } from '../modules/gallery/screens/GalleryScreen';
 import { TransportScreen } from '../modules/transport/screens/TransportScreen';
+import { SubjectsScreen } from '../modules/profile/screens/SubjectsScreen';
+import { IdCardScreen } from '../modules/profile/screens/IdCardScreen';
+import { HouseScreen } from '../modules/profile/screens/HouseScreen';
+import { DocumentsScreen } from '../modules/profile/screens/DocumentsScreen';
+import { DegreesScreen } from '../modules/profile/screens/DegreesScreen';
+import { LibraryScreen } from '../modules/campus/screens/LibraryScreen';
+import { HostelScreen } from '../modules/campus/screens/HostelScreen';
+import { EventsClubsScreen } from '../modules/campus/screens/EventsClubsScreen';
+import { MessagesScreen } from '../modules/communication/screens/MessagesScreen';
+import { GrievanceFeedbackScreen } from '../modules/services/screens/GrievanceFeedbackScreen';
+import { AppointmentsScreen } from '../modules/services/screens/AppointmentsScreen';
+import { PlacementsScreen } from '../modules/career/screens/PlacementsScreen';
+import { CareerPortfolioScreen } from '../modules/career/screens/CareerPortfolioScreen';
 import { ModuleUnavailableView } from '../components/ModuleUnavailableView';
 import { useAppModules } from '../store/AppModulesContext';
 import { ModuleKey } from './moduleKeys';
@@ -76,6 +89,19 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   entry('materials', 'Materials', 'Study Materials', 'library-books', false, MaterialsScreen),
   entry('transport', 'Transport', 'Transport', 'directions-bus', false, TransportScreen),
   entry('gallery', 'Gallery', 'Gallery', 'photo-library', false, GalleryScreen),
+  entry('subjects', 'Subjects', 'My Subjects', 'menu-book', false, SubjectsScreen),
+  entry('id_card', 'IdCard', 'ID Card', 'badge', false, IdCardScreen),
+  entry('house', 'House', 'My House', 'emoji-events', false, HouseScreen),
+  entry('documents', 'Documents', 'My Documents', 'folder', false, DocumentsScreen),
+  entry('degrees', 'Degrees', 'Degrees', 'workspace-premium', false, DegreesScreen),
+  entry('library', 'Library', 'Library', 'local-library', false, LibraryScreen),
+  entry('hostel', 'Hostel', 'Hostel', 'hotel', false, HostelScreen),
+  entry('events_clubs', 'EventsClubs', 'Events & Clubs', 'event', false, EventsClubsScreen),
+  entry('messages', 'Messages', 'Messages', 'chat', false, MessagesScreen),
+  entry('grievance_feedback', 'GrievanceFeedback', 'Grievance & Feedback', 'feedback', false, GrievanceFeedbackScreen),
+  entry('appointments', 'Appointments', 'Appointments', 'event-available', false, AppointmentsScreen),
+  entry('placements', 'Placements', 'Placements', 'work', false, PlacementsScreen),
+  entry('career_portfolio', 'CareerPortfolio', 'Resume & Achievements', 'workspace-premium', false, CareerPortfolioScreen),
   // Parent Corner — parent-only (catalog roles: [PARENT]); never bottom tabs
   { ...entry('discipline', 'Discipline', 'Discipline', 'gavel', false, DisciplineScreen), section: 'parent' },
   { ...entry('health', 'Health', 'Health', 'favorite', false, HealthRecordsScreen), section: 'parent' },

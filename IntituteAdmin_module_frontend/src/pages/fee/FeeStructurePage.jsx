@@ -48,15 +48,15 @@ export const FeeStructurePage = () => {
     { header: 'Fee Category', key: 'category', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">{val?.replace('_', ' ')}</span> },
     { header: 'Academic Year', key: 'academicYear', sortable: false, render: (val) => val?.yearName },
     { header: 'Assignments', key: '_count', sortable: false, render: (val) => `${val?.assignments ?? 0} students` },
-    { header: 'Amount (₹)', key: 'totalAmount', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
-    { header: 'Due Date', key: 'dueDate', render: (val) => <span className="font-mono text-rose-600 font-semibold">{new Date(val).toLocaleDateString('en-IN')}</span> },
+    { header: 'Amount (₹)', key: 'totalAmount', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
+    { header: 'Due Date', key: 'dueDate', render: (val) => <span className="font-mono text-danger-600 font-semibold">{new Date(val).toLocaleDateString('en-IN')}</span> },
     { header: 'Late Fine / Day', key: 'lateFeePerDay', render: (val) => <span className="font-mono">₹{val}/day</span> },
     {
       header: 'Actions',
       key: 'id',
       sortable: false,
       render: (id) => (
-        <button onClick={() => handleDelete(id)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+        <button onClick={() => handleDelete(id)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       ),
@@ -72,9 +72,9 @@ export const FeeStructurePage = () => {
         <p className="text-xs text-slate-500 dark:text-slate-400">Existing single-amount fee structures — view and manage only</p>
       </div>
 
-      <div className="flex items-start gap-3 p-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
-        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-800 dark:text-amber-300">
+      <div className="flex items-start gap-3 p-4 rounded-2xl border border-warning-200 dark:border-warning-800 bg-warning-50 dark:bg-warning-950/30">
+        <AlertTriangle className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
+        <p className="text-xs text-warning-800 dark:text-warning-300">
           This legacy fee system no longer accepts new structures — two fee systems running side by side risked double-billing students.
           Existing structures below remain viewable and their assignments stay collectible. For any new fee, use{' '}
           <button onClick={() => navigate('/admin/fee/structure-builder')} className="font-bold underline">Fee Structure Builder</button>.

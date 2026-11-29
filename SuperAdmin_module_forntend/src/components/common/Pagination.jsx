@@ -26,7 +26,7 @@ export const Pagination = ({ currentPage = 1, totalPages = 5, onPageChange }) =>
               onClick={() => onPageChange && onPageChange(pageNum)}
               className={`w-7 h-7 text-xs font-semibold rounded-lg border transition-all ${
                 currentPage === pageNum
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  ? 'bg-brand-600 text-white border-brand-600 shadow-xs'
                   : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
               }`}
             >

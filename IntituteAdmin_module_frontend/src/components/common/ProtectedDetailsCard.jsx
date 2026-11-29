@@ -36,11 +36,11 @@ export const ProtectedDetailsCard = ({ student }) => {
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
       <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-2 dark:border-slate-800">
-        <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-emerald-600" /> Protected Details</h3>
+        <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-4 w-4 text-success-600" /> Protected Details</h3>
         {full ? (
           <button type="button" onClick={() => setFull(null)} className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-slate-800"><EyeOff className="h-3.5 w-3.5" /> Hide</button>
         ) : (
-          <button type="button" onClick={show} disabled={loading} className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:underline disabled:opacity-60">
+          <button type="button" onClick={show} disabled={loading} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:underline disabled:opacity-60">
             {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />} Show
           </button>
         )}

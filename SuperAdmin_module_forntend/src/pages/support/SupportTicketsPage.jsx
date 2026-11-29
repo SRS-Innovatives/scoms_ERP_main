@@ -18,10 +18,10 @@ export const SupportTicketsPage = () => {
   }, []);
 
   const columns = [
-    { header: 'Ticket #', key: 'ticketNumber', render: (v) => <span className="font-mono font-bold text-indigo-600">{v}</span> },
+    { header: 'Ticket #', key: 'ticketNumber', render: (v) => <span className="font-mono font-bold text-brand-600">{v}</span> },
     { header: 'Institution', key: 'institution', sortable: false, render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{v?.name || 'Unassigned'}</span> },
     { header: 'Category', key: 'category', render: (v) => v || '—' },
-    { header: 'Priority', key: 'priority', render: (v) => <span className="font-bold text-rose-600">{v}</span> },
+    { header: 'Priority', key: 'priority', render: (v) => <span className="font-bold text-danger-600">{v}</span> },
     { header: 'Subject', key: 'subject' },
     { header: 'Assigned Agent', key: 'assignedTo', render: (v) => v || 'Unassigned' },
     { header: 'Status', key: 'status', render: (v) => <StatusBadge status={v} size="sm" /> },
@@ -30,7 +30,7 @@ export const SupportTicketsPage = () => {
       key: 'id',
       sortable: false,
       render: (id) => (
-        <button onClick={() => navigate(`/super-admin/tickets/${id}`)} className="p-1.5 text-indigo-600 font-bold text-xs flex items-center gap-1">
+        <button onClick={() => navigate(`/super-admin/tickets/${id}`)} className="p-1.5 text-brand-600 font-bold text-xs flex items-center gap-1">
           <MessageCircle className="w-4 h-4" /> Open
         </button>
       )
@@ -38,7 +38,7 @@ export const SupportTicketsPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   return (

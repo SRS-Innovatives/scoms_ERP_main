@@ -11,12 +11,12 @@ import { useAcademic } from '../../context/InstitutionContext';
 const sectionLabel = (s) => `${s.semester?.course?.name || ''} — ${s.semester?.name || ''} — ${s.name}`;
 
 const STATUS_META = {
-  PRESENT: { label: 'Present', icon: Check, className: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' },
-  LATE: { label: 'Late', icon: Clock, className: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400' },
-  ABSENT: { label: 'Absent', icon: X, className: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400' },
-  LEAVE: { label: 'Leave', icon: Clock, className: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400' },
-  HALF_DAY: { label: 'Half Day', icon: Clock, className: 'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-400' },
-  ON_DUTY: { label: 'On Duty', icon: Clock, className: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-400' },
+  PRESENT: { label: 'Present', icon: Check, className: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400' },
+  LATE: { label: 'Late', icon: Clock, className: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400' },
+  ABSENT: { label: 'Absent', icon: X, className: 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400' },
+  LEAVE: { label: 'Leave', icon: Clock, className: 'bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-400' },
+  HALF_DAY: { label: 'Half Day', icon: Clock, className: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400' },
+  ON_DUTY: { label: 'On Duty', icon: Clock, className: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400' },
   NOT_MARKED: { label: 'Not Marked', icon: Clock, className: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400' },
 };
 
@@ -64,7 +64,7 @@ export const DateWiseAttendanceReportPage = () => {
   const selectedSection = sections.find((s) => s.id === sectionId);
 
   if (loadingOptions) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (optionsError) {
@@ -95,7 +95,7 @@ export const DateWiseAttendanceReportPage = () => {
             <label className="block text-slate-500 mb-1">Date</label>
             <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg" />
           </div>
-          <button onClick={generate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">
+          <button onClick={generate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold">
             <RefreshCw className="w-3.5 h-3.5" /> Generate
           </button>
         </ReportConfigBox>
@@ -122,7 +122,7 @@ export const DateWiseAttendanceReportPage = () => {
       </div>
 
       {loadingReport ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : reportError ? (
         <ErrorState onRetry={generate} />
       ) : !report || report.rows.length === 0 ? (
@@ -136,7 +136,7 @@ export const DateWiseAttendanceReportPage = () => {
               {selectedSection && sectionLabel(selectedSection)} — {new Date(date).toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </h2>
             {report.percentage !== null && (
-              <span className="text-xs font-bold text-indigo-600">{report.percentage}% Present ({report.totalStudents - report.summary.NOT_MARKED} marked of {report.totalStudents})</span>
+              <span className="text-xs font-bold text-brand-600">{report.percentage}% Present ({report.totalStudents - report.summary.NOT_MARKED} marked of {report.totalStudents})</span>
             )}
           </div>
           <table className="w-full text-left text-xs">
@@ -155,7 +155,7 @@ export const DateWiseAttendanceReportPage = () => {
                 const Icon = meta.icon;
                 return (
                   <tr key={row.studentId}>
-                    <td className="p-3 font-mono font-bold text-indigo-600">{row.rollNumber || '—'}</td>
+                    <td className="p-3 font-mono font-bold text-brand-600">{row.rollNumber || '—'}</td>
                     <td className="p-3 font-semibold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</td>
                     <td className="p-3 font-mono text-slate-500">{row.admissionNumber}</td>
                     <td className="p-3">

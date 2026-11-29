@@ -61,7 +61,7 @@ export const ClassDetailsPage = () => {
   useEffect(() => { loadRoster(); }, [loadRoster]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -82,7 +82,7 @@ export const ClassDetailsPage = () => {
     <div className="space-y-6">
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="w-full md:w-auto">
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
             Subject Teacher: {profile?.firstName} {profile?.lastName}
           </span>
           <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 mt-1">{classLabel} • {selectedMapping?.subject?.name}</h2>
@@ -103,7 +103,7 @@ export const ClassDetailsPage = () => {
           </select>
           <button
             onClick={() => navigate('/staff/attendance/take')}
-            className="px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm whitespace-nowrap"
+            className="px-4 py-2 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-xl shadow-sm whitespace-nowrap"
           >
             Take Class Attendance
           </button>
@@ -111,7 +111,7 @@ export const ClassDetailsPage = () => {
       </div>
 
       {loadingRoster ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : rosterError ? (
         <ErrorState onRetry={loadRoster} />
       ) : (

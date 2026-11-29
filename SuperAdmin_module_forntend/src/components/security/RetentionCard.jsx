@@ -46,7 +46,7 @@ export const RetentionCard = () => {
   return (
     <div className="glass-card space-y-4 rounded-2xl border border-slate-200 p-6 text-xs dark:border-slate-800">
       <div>
-        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><Archive className="h-4 w-4 text-indigo-500" /> Data Retention (DPDP Act)</h3>
+        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><Archive className="h-4 w-4 text-brand-500" /> Data Retention (DPDP Act)</h3>
         <p className="mt-1 text-[11px] text-slate-500">Personal data is kept only as long as needed. Former students keep their admission register entry, marks and fee records (required by law); their documents, health / discipline / counselling notes, Aadhaar, bank, community, income, contact details and logins are removed. Bus positions are kept 30 days.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -58,14 +58,14 @@ export const RetentionCard = () => {
             <input type="checkbox" checked={form.autoApply} onChange={(e) => setForm({ ...form, autoApply: e.target.checked })} className="mt-0.5" />
             <span><b>Apply automatically every night</b> — off = the nightly run only counts (preview). Turn on after checking the preview and taking a backup.</span>
           </label>
-          <div className="flex justify-end"><button type="button" onClick={save} disabled={!!busy} className="flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Save className="h-3.5 w-3.5" /> Save</button></div>
+          <div className="flex justify-end"><button type="button" onClick={save} disabled={!!busy} className="flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Save className="h-3.5 w-3.5" /> Save</button></div>
         </div>
         <div className="space-y-1.5 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
           <p className="font-bold text-slate-700 dark:text-slate-200">Would remove now</p>
           {ROWS.map(([k, l]) => <div key={k} className="flex justify-between"><span className="text-slate-500">{l}</span><span className="font-mono font-bold">{data.preview[k] ?? 0}</span></div>)}
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => runNow(false)} disabled={!!busy} className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold dark:border-slate-700">{busy === 'preview' ? '…' : 'Preview'}</button>
-            <button type="button" onClick={() => runNow(true)} disabled={!!busy} className="flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Play className="h-3.5 w-3.5" /> Remove now</button>
+            <button type="button" onClick={() => runNow(true)} disabled={!!busy} className="flex items-center gap-1 rounded-lg bg-danger-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Play className="h-3.5 w-3.5" /> Remove now</button>
           </div>
         </div>
       </div>

@@ -85,9 +85,9 @@ export const SessionsPage = () => {
 
       {stats && Object.keys(stats.byPortal).length > 0 && (
         <div className="flex flex-wrap gap-2 text-xs">
-          <button onClick={() => setPortal('')} className={`px-3 py-1.5 rounded-xl font-semibold border ${portal === '' ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700'}`}>All ({fmt(stats.active)})</button>
+          <button onClick={() => setPortal('')} className={`px-3 py-1.5 rounded-xl font-semibold border ${portal === '' ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700'}`}>All ({fmt(stats.active)})</button>
           {Object.entries(stats.byPortal).sort((a, b) => b[1] - a[1]).map(([k, n]) => (
-            <button key={k} onClick={() => setPortal(k)} className={`px-3 py-1.5 rounded-xl font-semibold border ${portal === k ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700'}`}>
+            <button key={k} onClick={() => setPortal(k)} className={`px-3 py-1.5 rounded-xl font-semibold border ${portal === k ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700'}`}>
               {PORTAL_LABEL[k] || k} ({fmt(n)})
             </button>
           ))}
@@ -100,17 +100,17 @@ export const SessionsPage = () => {
             <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
             <input value={search} onChange={(e) => setSearch(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && load(1)} placeholder="Search by email, institution or IP…" className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
           </div>
-          <button onClick={() => load(1)} className="px-3.5 py-2 font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Search</button>
+          <button onClick={() => load(1)} className="px-3.5 py-2 font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Search</button>
           <button onClick={() => load(meta.page)} title="Refresh" className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><RefreshCw className="w-4 h-4" /></button>
         </div>
 
         {loading && !data ? (
-          <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
         ) : loadError ? (
           <div className="text-center py-8 space-y-2">
-            <ShieldAlert className="w-9 h-9 text-rose-400 mx-auto" />
+            <ShieldAlert className="w-9 h-9 text-danger-400 mx-auto" />
             <p className="text-slate-600 dark:text-slate-300">{loadError}</p>
-            <button onClick={() => load(meta.page)} className="px-3 py-1.5 font-semibold text-white bg-indigo-600 rounded-lg">Try again</button>
+            <button onClick={() => load(meta.page)} className="px-3 py-1.5 font-semibold text-white bg-brand-600 rounded-lg">Try again</button>
           </div>
         ) : !data?.sessions.length ? (
           <p className="text-center text-slate-500 py-10">{search || portal ? 'No sessions match.' : 'Nobody is signed in.'}</p>
@@ -125,7 +125,7 @@ export const SessionsPage = () => {
                   {data.sessions.map((s) => (
                     <tr key={s.id}>
                       <td className="py-2 pr-3">
-                        <p className="font-bold text-slate-900 dark:text-white">{s.user.email}{s.current && <span className="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold">YOU</span>}</p>
+                        <p className="font-bold text-slate-900 dark:text-white">{s.user.email}{s.current && <span className="ml-1.5 px-1.5 py-0.5 rounded bg-success-100 text-success-700 text-[9px] font-bold">YOU</span>}</p>
                         <p className="text-slate-400">{s.user.role.replace(/_/g, ' ').toLowerCase()}{s.user.institution ? ` · ${s.user.institution.name}` : ''}</p>
                       </td>
                       <td className="py-2 pr-3">{PORTAL_LABEL[s.portal || 'UNKNOWN']}</td>
@@ -134,7 +134,7 @@ export const SessionsPage = () => {
                       <td className="py-2 pr-3 whitespace-nowrap">{new Date(s.createdAt).toLocaleString('en-IN')}</td>
                       <td className="py-2 pr-3 whitespace-nowrap">{ago(s.lastUsedAt)}</td>
                       <td className="py-2 text-right whitespace-nowrap">
-                        <button onClick={() => revoke(s)} disabled={busy === s.id} title="Sign this device out" className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-40">
+                        <button onClick={() => revoke(s)} disabled={busy === s.id} title="Sign this device out" className="p-1.5 rounded-lg text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 disabled:opacity-40">
                           {busy === s.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                         </button>
                         <button onClick={() => revokeUser(s)} disabled={busy === `u:${s.user.id}`} title="Sign this person out everywhere" className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40">

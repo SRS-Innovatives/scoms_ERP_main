@@ -44,7 +44,7 @@ export const InvoicesPage = () => {
   };
 
   const columns = [
-    { header: 'Invoice No', key: 'invoiceNumber', render: (v) => <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{v}</span> },
+    { header: 'Invoice No', key: 'invoiceNumber', render: (v) => <span className="font-mono font-bold text-brand-600 dark:text-brand-400">{v}</span> },
     { header: 'Institution', key: 'institution', sortable: false, render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{v?.name}</span> },
     { header: 'GSTIN', key: 'institutionGstin', render: (v) => <span className="font-mono text-xs">{v || '—'}</span> },
     { header: 'Base Amount', key: 'baseAmount', render: (v) => `₹${v.toLocaleString('en-IN')}` },
@@ -61,7 +61,7 @@ export const InvoicesPage = () => {
             <button
               onClick={() => handleMarkPaid(row)}
               title="Mark as Paid"
-              className="p-1.5 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 rounded-lg transition-colors flex items-center gap-1 font-bold text-xs"
+              className="p-1.5 text-success-600 dark:text-success-400 hover:bg-success-50 dark:hover:bg-success-950/50 rounded-lg transition-colors flex items-center gap-1 font-bold text-xs"
             >
               <CheckCircle2 className="w-4 h-4" /> Mark Paid
             </button>
@@ -69,7 +69,7 @@ export const InvoicesPage = () => {
           <button
             onClick={() => navigate(`/super-admin/invoices/${id}`)}
             title="View & Print GST Invoice"
-            className="p-1.5 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 rounded-lg transition-colors flex items-center gap-1 font-bold text-xs"
+            className="p-1.5 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 rounded-lg transition-colors flex items-center gap-1 font-bold text-xs"
           >
             <Printer className="w-4 h-4" /> Print PDF
           </button>

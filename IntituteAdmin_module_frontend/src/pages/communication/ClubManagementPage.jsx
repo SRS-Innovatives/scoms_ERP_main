@@ -61,16 +61,16 @@ export const ClubManagementPage = () => {
   };
 
   const columns = [
-    { header: 'Club Name', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Sparkles className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Club Name', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Sparkles className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'Description', key: 'description', sortable: false, render: (val) => <span className="line-clamp-1 max-w-xs inline-block">{val || '—'}</span> },
     { header: `${academic.label('teacher')} In-charge`, key: 'inchargeName', render: (val) => val || '—' },
-    { header: 'Members', key: '_count', sortable: false, render: (val) => <span className="flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300"><Users className="w-3.5 h-3.5" /> {val?.members ?? 0}</span> },
+    { header: 'Members', key: '_count', sortable: false, render: (val) => <span className="flex items-center gap-1 font-semibold text-brand-700 dark:text-brand-300"><Users className="w-3.5 h-3.5" /> {val?.members ?? 0}</span> },
     {
       header: 'Actions',
       key: 'id',
       sortable: false,
       render: (id, row) => (
-        <button onClick={() => handleDelete(id, row.name)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+        <button onClick={() => handleDelete(id, row.name)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       ),
@@ -84,7 +84,7 @@ export const ClubManagementPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Clubs & Societies</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Co-curricular clubs students can join from their portal</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl shadow-xs">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs">
           <Plus className="w-4 h-4" />
           <span>New Club</span>
         </button>

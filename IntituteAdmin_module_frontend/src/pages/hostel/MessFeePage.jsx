@@ -24,7 +24,7 @@ export const MessFeePage = () => {
   useEffect(() => { load(); }, [load]);
 
   const columns = [
-    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-indigo-600">{val?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-brand-600">{val?.rollNumber}</span> },
     { header: 'Hosteler Name', key: 'student2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.student?.firstName} {row.student?.lastName}</span> },
     { header: 'Hostel Block', key: 'hostel', sortable: false, render: (val) => val?.name },
     { header: 'Mess Type', key: 'hostel2', sortable: false, render: (_, row) => row.hostel?.messType || '—' },
@@ -32,7 +32,7 @@ export const MessFeePage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

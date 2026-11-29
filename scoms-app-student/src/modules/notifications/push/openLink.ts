@@ -23,6 +23,18 @@ const RULES: [RegExp, ModuleKey][] = [
   [/^\/student\/discipline/, 'discipline'],
   [/^\/student\/health/, 'health'],
   [/^\/student\/ptm/, 'ptm'],
+  [/^\/student\/messages/, 'messages'],
+  [/^\/student\/(appointments|counselling)/, 'appointments'],
+  [/^\/student\/(grievances|feedback)/, 'grievance_feedback'],
+  [/^\/student\/library/, 'library'],
+  [/^\/student\/hostel/, 'hostel'],
+  [/^\/student\/(events|clubs)/, 'events_clubs'],
+  [/^\/student\/house/, 'house'],
+  [/^\/student\/documents/, 'documents'],
+  [/^\/student\/(id-card|profile\/id-card)/, 'id_card'],
+  [/^\/student\/subjects/, 'subjects'],
+  [/^\/student\/(placements|internships|postings|applications)/, 'placements'],
+  [/^\/student\/(resume|achievements)/, 'career_portfolio'],
 ];
 
 export const moduleForLink = (link?: string | null): ModuleKey | null => {

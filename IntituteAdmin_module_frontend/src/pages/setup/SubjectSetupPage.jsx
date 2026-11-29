@@ -38,7 +38,7 @@ const ClassMappingModal = ({ subject, courses, onClose, onSave, submitting, unit
       <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400"><LayoutGrid className="w-5 h-5" /></div>
+            <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400"><LayoutGrid className="w-5 h-5" /></div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Map "{subject.name}" to {unit}s</h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">Select every {unit.toLowerCase()} that teaches this subject</p>
@@ -54,13 +54,13 @@ const ClassMappingModal = ({ subject, courses, onClose, onSave, submitting, unit
             {courses.map((c) => (
               <div key={c.id} className="flex items-center gap-2.5 p-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60 text-xs">
                 <label className="flex items-center gap-2.5 flex-1 cursor-pointer">
-                  <input type="checkbox" checked={selected.includes(c.id)} onChange={() => toggle(c.id)} className="w-4 h-4 rounded text-indigo-600" />
+                  <input type="checkbox" checked={selected.includes(c.id)} onChange={() => toggle(c.id)} className="w-4 h-4 rounded text-brand-600" />
                   <span className="font-semibold text-slate-800 dark:text-slate-200">{c.name}</span>
                   <span className="text-[10px] text-slate-400 font-mono">{c.code}</span>
                 </label>
                 {selected.includes(c.id) && (
-                  <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-amber-700 dark:text-amber-400" title="Only the students you allot under Elective Allotment take it">
-                    <input type="checkbox" checked={electives.includes(c.id)} onChange={() => toggleElective(c.id)} className="w-3.5 h-3.5 rounded text-amber-600" />
+                  <label className="flex items-center gap-1.5 cursor-pointer text-[11px] text-warning-700 dark:text-warning-400" title="Only the students you allot under Elective Allotment take it">
+                    <input type="checkbox" checked={electives.includes(c.id)} onChange={() => toggleElective(c.id)} className="w-3.5 h-3.5 rounded text-warning-600" />
                     Elective
                   </label>
                 )}
@@ -74,7 +74,7 @@ const ClassMappingModal = ({ subject, courses, onClose, onSave, submitting, unit
           <span className="text-[11px] text-slate-400">{selected.length} {unit.toLowerCase()}(s) selected</span>
           <div className="flex items-center gap-2">
             <button onClick={onClose} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold text-xs">Cancel</button>
-            <button onClick={() => onSave(selected, electives.filter((id) => selected.includes(id)))} disabled={submitting} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+            <button onClick={() => onSave(selected, electives.filter((id) => selected.includes(id)))} disabled={submitting} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
               <Check className="w-3.5 h-3.5" /> {submitting ? 'Saving...' : 'Save Mapping'}
             </button>
           </div>
@@ -196,19 +196,19 @@ export const SubjectSetupPage = () => {
   };
 
   const columns = [
-    { header: 'Subject Code', key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Subject Code', key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Subject Title', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     {
       header: `Mapped ${unit}s`, key: 'classMappings', sortable: false,
       render: (val) => val?.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {val.map((m) => (
-            <span key={m.course?.id} className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${m.isElective ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400' : 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400'}`}>
+            <span key={m.course?.id} className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${m.isElective ? 'bg-warning-50 dark:bg-warning-950/40 text-warning-700 dark:text-warning-400' : 'bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400'}`}>
               {m.course?.name}{m.isElective ? ' (elective)' : ''}
             </span>
           ))}
         </div>
-      ) : <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Not mapped to any {unit.toLowerCase()}</span>,
+      ) : <span className="text-[10px] font-semibold text-warning-600 dark:text-warning-400">Not mapped to any {unit.toLowerCase()}</span>,
     },
     { header: 'Type', key: 'type', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">{val}</span> },
     ...(showCredits ? [{ header: 'Credits', key: 'credits', render: (val) => <span className="font-bold font-mono">{val} Credits</span> }] : []),
@@ -218,13 +218,13 @@ export const SubjectSetupPage = () => {
       sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button onClick={() => setMappingSubject(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950" title={`Map to ${unit}s`}>
+          <button onClick={() => setMappingSubject(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950" title={`Map to ${unit}s`}>
             <LayoutGrid className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950" title="Edit">
+          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950" title="Edit">
             <Edit className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950" title="Delete">
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950" title="Delete">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -268,14 +268,14 @@ export const SubjectSetupPage = () => {
             <button onClick={() => setUploadResult(null)} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
           </div>
           {uploadResult.failures.length > 0 && (
-            <div className="text-rose-600 dark:text-rose-400">
+            <div className="text-danger-600 dark:text-danger-400">
               <p className="font-bold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-3.5 h-3.5" /> {uploadResult.failures.length} row(s) failed:</p>
               <ul className="list-disc list-inside space-y-0.5">
                 {uploadResult.failures.map((f, i) => <li key={i}>Row {f.rowNumber}{f.code ? ` (${f.code})` : ''}: {f.reason}</li>)}
               </ul>
             </div>
           )}
-          <p className="text-indigo-600 dark:text-indigo-400 font-semibold">Now use the mapping icon on each new subject below to map it to the {unit.toLowerCase()}s that teach it.</p>
+          <p className="text-brand-600 dark:text-brand-400 font-semibold">Now use the mapping icon on each new subject below to map it to the {unit.toLowerCase()}s that teach it.</p>
         </div>
       )}
 

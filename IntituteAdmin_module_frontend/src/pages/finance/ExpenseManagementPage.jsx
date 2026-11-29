@@ -128,13 +128,13 @@ export const ExpenseManagementPage = () => {
         <div className="flex items-center gap-1.5">
           {row.status === 'PENDING' && (
             <>
-              <button onClick={() => handleApprove(id)} className="p-1.5 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg text-emerald-600" title="Approve"><CheckCircle2 className="w-3.5 h-3.5" /></button>
-              <button onClick={() => handleReject(id)} className="p-1.5 bg-rose-50 dark:bg-rose-950/40 rounded-lg text-rose-600" title="Reject"><XCircle className="w-3.5 h-3.5" /></button>
+              <button onClick={() => handleApprove(id)} className="p-1.5 bg-success-50 dark:bg-success-950/40 rounded-lg text-success-600" title="Approve"><CheckCircle2 className="w-3.5 h-3.5" /></button>
+              <button onClick={() => handleReject(id)} className="p-1.5 bg-danger-50 dark:bg-danger-950/40 rounded-lg text-danger-600" title="Reject"><XCircle className="w-3.5 h-3.5" /></button>
               <button onClick={() => handleDeleteExpense(id)} className="p-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-500" title="Delete"><Trash2 className="w-3.5 h-3.5" /></button>
             </>
           )}
           {row.status === 'APPROVED' && (
-            <button onClick={() => handlePay(id)} className="p-1.5 bg-indigo-50 dark:bg-indigo-950/40 rounded-lg text-indigo-600" title="Mark Paid"><IndianRupee className="w-3.5 h-3.5" /></button>
+            <button onClick={() => handlePay(id)} className="p-1.5 bg-brand-50 dark:bg-brand-950/40 rounded-lg text-brand-600" title="Mark Paid"><IndianRupee className="w-3.5 h-3.5" /></button>
           )}
         </div>
       ),
@@ -148,7 +148,7 @@ export const ExpenseManagementPage = () => {
     { header: 'Notes', key: 'notes', render: (val) => val || '—' },
     {
       header: 'Actions', key: 'id', sortable: false,
-      render: (id) => <button onClick={() => handleDeleteBudget(id)} className="p-1.5 bg-rose-50 dark:bg-rose-950/40 rounded-lg text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>,
+      render: (id) => <button onClick={() => handleDeleteBudget(id)} className="p-1.5 bg-danger-50 dark:bg-danger-950/40 rounded-lg text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>,
     },
   ];
 

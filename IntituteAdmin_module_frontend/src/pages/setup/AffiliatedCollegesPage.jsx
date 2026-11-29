@@ -42,7 +42,7 @@ export const AffiliatedCollegesPage = () => {
         <p className="text-[10px] text-slate-400 font-mono">{row.code}</p>
       </div>
     ) },
-    { header: 'Type', key: 'type', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">{TYPE_LABELS[val] || val}</span> },
+    { header: 'Type', key: 'type', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">{TYPE_LABELS[val] || val}</span> },
     { header: 'Location', key: 'city', render: (val, row) => [val, row.state].filter(Boolean).join(', ') || '—' },
     { header: 'Students', key: '_count', sortable: false, render: (val) => val?.students ?? 0 },
     { header: 'Staff', key: '_countStaff', sortable: false, render: (_, row) => row._count?.staff ?? 0 },
@@ -50,7 +50,7 @@ export const AffiliatedCollegesPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -74,7 +74,7 @@ export const AffiliatedCollegesPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Affiliated Colleges</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Colleges and Autonomous Colleges that named this university as their affiliation, real institutions onboarded in SCOMS</p>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
           {colleges.length} Affiliated
         </span>
       </div>

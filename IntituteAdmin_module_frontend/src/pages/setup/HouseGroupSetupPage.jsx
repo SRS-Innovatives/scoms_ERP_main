@@ -81,7 +81,7 @@ const HouseDetail = ({ house, sections, onClose, onChanged }) => {
 
         <div className="flex gap-2 mb-4">
           {[['members', 'Members', Users], ['points', 'Points Log', Trophy]].map(([key, label, Icon]) => (
-            <button key={key} onClick={() => setTab(key)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold ${tab === key ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+            <button key={key} onClick={() => setTab(key)} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold ${tab === key ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
               <Icon className="w-3.5 h-3.5" /> {label}
             </button>
           ))}
@@ -95,14 +95,14 @@ const HouseDetail = ({ house, sections, onClose, onChanged }) => {
                   <option value="">Add a whole {academic.label('course').toLowerCase()} / {academic.label('section').toLowerCase()}…</option>
                   {sections.map((s) => <option key={s.id} value={s.id}>{[s.semester?.course?.name, s.name].filter(Boolean).join(' - ')}</option>)}
                 </select>
-                <button disabled={!sectionId || busy} onClick={addSection} className="px-3 py-2 bg-indigo-600 text-white rounded-lg font-semibold disabled:opacity-50">Add all</button>
+                <button disabled={!sectionId || busy} onClick={addSection} className="px-3 py-2 bg-brand-600 text-white rounded-lg font-semibold disabled:opacity-50">Add all</button>
               </div>
               <div className="relative">
                 <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="…or search one student by name / admission no" className={`${inputCls} w-full`} />
                 {results.length > 0 && (
                   <div className="absolute z-10 mt-1 w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-56 overflow-y-auto">
                     {results.map((s) => (
-                      <button key={s.id} onClick={() => addStudent(s)} className="w-full text-left px-3 py-2 hover:bg-indigo-50 dark:hover:bg-slate-800">
+                      <button key={s.id} onClick={() => addStudent(s)} className="w-full text-left px-3 py-2 hover:bg-brand-50 dark:hover:bg-slate-800">
                         <span className="font-semibold">{fullName(s)}</span> <span className="font-mono text-slate-400">{s.admissionNumber}</span>
                       </button>
                     ))}
@@ -123,7 +123,7 @@ const HouseDetail = ({ house, sections, onClose, onChanged }) => {
                       <td className="font-mono">{m.admissionNumber}</td>
                       <td>{[m.section?.semester?.course?.name, m.section?.name].filter(Boolean).join(' - ')}</td>
                       <td className="text-right">
-                        <button title="Remove from house" disabled={busy} onClick={() => act(() => houseService.removeMember(house.id, m.id), `${fullName(m)} removed`)} className="text-slate-400 hover:text-rose-600"><UserMinus className="w-3.5 h-3.5" /></button>
+                        <button title="Remove from house" disabled={busy} onClick={() => act(() => houseService.removeMember(house.id, m.id), `${fullName(m)} removed`)} className="text-slate-400 hover:text-danger-600"><UserMinus className="w-3.5 h-3.5" /></button>
                       </td>
                     </tr>
                   ))}
@@ -136,8 +136,8 @@ const HouseDetail = ({ house, sections, onClose, onChanged }) => {
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 flex flex-wrap gap-2">
               <input type="number" min="1" value={award.points} onChange={(e) => setAward((a) => ({ ...a, points: e.target.value }))} placeholder="Points" className={`${inputCls} w-24`} />
               <input value={award.reason} onChange={(e) => setAward((a) => ({ ...a, reason: e.target.value }))} placeholder="Reason, e.g. Inter-house football — 1st place" className={`${inputCls} flex-1 min-w-[180px]`} />
-              <button disabled={busy} onClick={() => submitPoints(1)} className="flex items-center gap-1 px-3 py-2 bg-emerald-600 text-white rounded-lg font-semibold disabled:opacity-50"><Plus className="w-3.5 h-3.5" /> Award</button>
-              <button disabled={busy} onClick={() => submitPoints(-1)} className="flex items-center gap-1 px-3 py-2 bg-rose-600 text-white rounded-lg font-semibold disabled:opacity-50"><Minus className="w-3.5 h-3.5" /> Deduct</button>
+              <button disabled={busy} onClick={() => submitPoints(1)} className="flex items-center gap-1 px-3 py-2 bg-success-600 text-white rounded-lg font-semibold disabled:opacity-50"><Plus className="w-3.5 h-3.5" /> Award</button>
+              <button disabled={busy} onClick={() => submitPoints(-1)} className="flex items-center gap-1 px-3 py-2 bg-danger-600 text-white rounded-lg font-semibold disabled:opacity-50"><Minus className="w-3.5 h-3.5" /> Deduct</button>
             </div>
             {points.length === 0 ? (
               <p className="text-center text-slate-500 py-6">No points recorded yet.</p>
@@ -149,7 +149,7 @@ const HouseDetail = ({ house, sections, onClose, onChanged }) => {
                       <p className="font-semibold text-slate-900 dark:text-white">{p.reason}</p>
                       <p className="text-slate-400">{new Date(p.createdAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                     </div>
-                    <span className={`font-mono font-bold ${p.points > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{p.points > 0 ? '+' : ''}{p.points}</span>
+                    <span className={`font-mono font-bold ${p.points > 0 ? 'text-success-600' : 'text-danger-600'}`}>{p.points > 0 ? '+' : ''}{p.points}</span>
                   </li>
                 ))}
               </ul>
@@ -239,14 +239,14 @@ export const HouseGroupSetupPage = () => {
     },
     { header: `${academic.label('teacher')} Mentor`, key: 'mentor', sortable: false, render: (val) => fullName(val) || <span className="text-slate-400">Not assigned</span> },
     { header: 'Members', key: 'members', render: (val) => `${val} students` },
-    { header: 'Points', key: 'points', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Points', key: 'points', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-3 text-xs">
-          <button onClick={() => setSelected(row)} className="flex items-center gap-1 text-indigo-600 font-bold hover:underline"><Users className="w-3.5 h-3.5" /> Manage</button>
-          <button onClick={() => openEdit(row)} title="Edit" className="text-slate-500 hover:text-indigo-600"><Pencil className="w-3.5 h-3.5" /></button>
-          <button onClick={() => setToDelete(row)} title="Delete" className="text-slate-500 hover:text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setSelected(row)} className="flex items-center gap-1 text-brand-600 font-bold hover:underline"><Users className="w-3.5 h-3.5" /> Manage</button>
+          <button onClick={() => openEdit(row)} title="Edit" className="text-slate-500 hover:text-brand-600"><Pencil className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setToDelete(row)} title="Delete" className="text-slate-500 hover:text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },

@@ -58,7 +58,7 @@ const CorrectionDialog = ({ record, onClose, onSent }) => {
         <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} rows={3} required placeholder="Explain what happened — e.g. I was in class, the wrong roll number was marked" className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200" />
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">Cancel</button>
-          <button type="submit" disabled={sending || reason.trim().length < 5} className="flex items-center gap-1 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold disabled:opacity-50">
+          <button type="submit" disabled={sending || reason.trim().length < 5} className="flex items-center gap-1 px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold disabled:opacity-50">
             {sending && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Send request
           </button>
         </div>
@@ -89,11 +89,11 @@ export const AttendanceDashboardPage = () => {
   }, [loadCorrections]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
-    return <div className="glass-card p-8 rounded-3xl border border-rose-200 dark:border-rose-900 text-center text-xs text-rose-600 dark:text-rose-400">{error}</div>;
+    return <div className="glass-card p-8 rounded-3xl border border-danger-200 dark:border-danger-900 text-center text-xs text-danger-600 dark:text-danger-400">{error}</div>;
   }
 
   const lowSubjects = (data.subjectBreakdown || []).filter((s) => s.percentage < 75);
@@ -121,11 +121,11 @@ export const AttendanceDashboardPage = () => {
       </div>
 
       {lowSubjects.length > 0 && (
-        <div className="glass-card p-4 rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/70 dark:bg-amber-950/30 flex items-start gap-3 text-xs">
-          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="glass-card p-4 rounded-2xl border border-warning-200 dark:border-warning-900 bg-warning-50/70 dark:bg-warning-950/30 flex items-start gap-3 text-xs">
+          <AlertTriangle className="w-5 h-5 text-warning-600 shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-bold text-amber-900 dark:text-amber-200">Attendance Alert Notice</h4>
-            <p className="text-amber-800 dark:text-amber-300 mt-0.5">
+            <h4 className="font-bold text-warning-900 dark:text-warning-200">Attendance Alert Notice</h4>
+            <p className="text-warning-800 dark:text-warning-300 mt-0.5">
               Your attendance in <span className="font-bold">{lowSubjects.map((s) => `${s.subject} (${s.percentage}%)`).join(', ')}</span> is below the 75% eligibility threshold.
             </p>
           </div>
@@ -143,7 +143,7 @@ export const AttendanceDashboardPage = () => {
                 <h4 className="font-bold text-slate-900 dark:text-slate-100">{sub.subject}</h4>
                 <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
                   <div className="text-right">
-                    <p className={`font-black text-sm ${sub.percentage < 75 ? 'text-rose-600' : 'text-emerald-600'}`}>{sub.percentage}%</p>
+                    <p className={`font-black text-sm ${sub.percentage < 75 ? 'text-danger-600' : 'text-success-600'}`}>{sub.percentage}%</p>
                     <p className="text-[10px] text-slate-400">{sub.present}/{sub.total} classes</p>
                   </div>
                   <StatusBadge status={sub.percentage < 75 ? 'Low' : 'Good'} size="sm" />
@@ -157,7 +157,7 @@ export const AttendanceDashboardPage = () => {
       {correctionsOn && (
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
         <div>
-          <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2"><MessageSquareWarning className="w-4 h-4 text-indigo-500" /> Marked wrongly?</h3>
+          <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2"><MessageSquareWarning className="w-4 h-4 text-brand-500" /> Marked wrongly?</h3>
           <p className="text-[11px] text-slate-500">Classes in the last {REQUEST_WINDOW_DAYS} days where you were not marked present. If a mark is wrong, request a correction — your Principal / HOD decides it and you will be notified.</p>
         </div>
         {missed.length === 0 ? (
@@ -171,9 +171,9 @@ export const AttendanceDashboardPage = () => {
                   <p className="text-[11px] text-slate-500">Marked {statusText(r.status)}{r.remarks ? ` · ${r.remarks}` : ''}</p>
                 </div>
                 {pendingFor.has(r.sessionId) ? (
-                  <span className="text-[11px] font-semibold text-amber-600 shrink-0">Request pending</span>
+                  <span className="text-[11px] font-semibold text-warning-600 shrink-0">Request pending</span>
                 ) : (
-                  <button onClick={() => setAsking(r)} className="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-semibold text-[11px] hover:bg-indigo-100">Request correction</button>
+                  <button onClick={() => setAsking(r)} className="shrink-0 px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300 font-semibold text-[11px] hover:bg-brand-100">Request correction</button>
                 )}
               </li>
             ))}

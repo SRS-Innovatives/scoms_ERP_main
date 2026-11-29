@@ -31,10 +31,10 @@ export const FeeDashboardPage = () => {
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
 
   const columns = [
-    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-rose-600">{val?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-danger-600">{val?.rollNumber}</span> },
     { header: 'Student Name', key: 'student2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.student?.firstName} {row.student?.lastName}</span> },
     { header: 'Fee Structure', key: 'feeStructure', sortable: false, render: (val) => val?.name },
-    { header: 'Pending (₹)', key: 'dueAmount', render: (val) => <span className="font-mono font-bold text-rose-600">₹{val.toLocaleString()}</span> },
+    { header: 'Pending (₹)', key: 'dueAmount', render: (val) => <span className="font-mono font-bold text-danger-600">₹{val.toLocaleString()}</span> },
   ];
 
   const recoveryRate = summary && summary.totalPrescribed > 0
@@ -42,7 +42,7 @@ export const FeeDashboardPage = () => {
     : 0;
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -58,7 +58,7 @@ export const FeeDashboardPage = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => navigate('/admin/fee/collect')} className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">
+          <button onClick={() => navigate('/admin/fee/collect')} className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md transition-all">
             <CreditCard className="w-4 h-4" />
             <span>Collect Fee</span>
           </button>
@@ -87,7 +87,7 @@ export const FeeDashboardPage = () => {
         </div>
         <div>
           <p className="text-slate-500">Total Scholarships / Discounts</p>
-          <p className="font-mono font-bold text-lg text-emerald-600">₹{summary.totalDiscount.toLocaleString()}</p>
+          <p className="font-mono font-bold text-lg text-success-600">₹{summary.totalDiscount.toLocaleString()}</p>
         </div>
       </div>
 

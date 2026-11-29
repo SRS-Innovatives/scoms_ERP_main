@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,8 @@ import { useAuth } from '../../../store/AuthContext';
 import { AuthStackParamList } from '../../../navigation/types';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+
+const scomsMark = require('../../../assets/scoms-mark.png'); // the SCOMS logo (branding/scoms-mark.svg)
 
 export function LoginScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
@@ -44,7 +46,7 @@ export function LoginScreen({ navigation }: Props) {
           <View style={[styles.blob, styles.blobA]} />
           <View style={[styles.blob, styles.blobB]} />
           <View style={styles.logo}>
-            <Icon name="school" size={36} color={colors.primary} />
+            <Image source={scomsMark} style={styles.logoMark} accessibilityLabel="SCOMS" />
           </View>
           <Text style={styles.brand}>SCOMS Staff</Text>
           <Text style={styles.tagline}>Your classes, attendance and desk — in one place</Text>
@@ -105,6 +107,7 @@ const styles = StyleSheet.create({
   blob: { position: 'absolute', borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.10)' },
   blobA: { width: 260, height: 260, top: -110, right: -80 },
   blobB: { width: 170, height: 170, bottom: -70, left: -50, backgroundColor: 'rgba(255,255,255,0.07)' },
+  logoMark: { width: 50, height: 50 },
   logo: { width: 72, height: 72, borderRadius: radius.xl, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', ...shadow(2) },
   brand: { ...typography.display, color: '#fff', marginTop: spacing.md },
   tagline: { ...typography.body, color: colors.textOnDarkMuted, marginTop: spacing.xs, textAlign: 'center' },

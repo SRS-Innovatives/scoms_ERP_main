@@ -18,9 +18,9 @@ export const StepperForm = ({ steps = [], currentStep = 1 }) => {
               <div
                 className={`w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 ${
                   isCompleted
-                    ? 'bg-emerald-600 text-white shadow-md'
+                    ? 'bg-success-600 text-white shadow-md'
                     : isCurrent
-                    ? 'bg-indigo-600 text-white ring-4 ring-indigo-100 dark:ring-indigo-950 shadow-md'
+                    ? 'bg-brand-600 text-white ring-4 ring-brand-100 dark:ring-brand-950 shadow-md'
                     : 'bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 text-slate-500'
                 }`}
               >
@@ -29,9 +29,9 @@ export const StepperForm = ({ steps = [], currentStep = 1 }) => {
               <span
                 className={`mt-2 text-xs font-semibold max-w-[100px] text-center truncate ${
                   isCurrent
-                    ? 'text-indigo-600 dark:text-indigo-400 font-bold'
+                    ? 'text-brand-600 dark:text-brand-400 font-bold'
                     : isCompleted
-                    ? 'text-emerald-700 dark:text-emerald-400'
+                    ? 'text-success-700 dark:text-success-400'
                     : 'text-slate-400'
                 }`}
               >

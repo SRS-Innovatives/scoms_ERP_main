@@ -37,7 +37,7 @@ export const ClubsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -60,18 +60,18 @@ export const ClubsPage = () => {
               {club.description && <p className="text-xs text-slate-500">{club.description}</p>}
               <p className="text-xs text-slate-500 flex items-center gap-3 flex-wrap">
                 {club.inchargeName && <span>Faculty In-charge: {club.inchargeName}</span>}
-                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-indigo-500" /> {club._count?.members ?? 0} members</span>
+                <span className="flex items-center gap-1"><Users className="w-3.5 h-3.5 text-brand-500" /> {club._count?.members ?? 0} members</span>
               </p>
 
               {club.isMember ? (
-                <button disabled className="w-full py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-center gap-1.5">
+                <button disabled className="w-full py-2.5 text-xs font-bold text-success-700 dark:text-success-300 bg-success-50 dark:bg-success-950/60 border border-success-200 dark:border-success-800 rounded-xl flex items-center justify-center gap-1.5">
                   <UserCheck className="w-4 h-4" /> Member
                 </button>
               ) : (
                 <button
                   onClick={() => handleJoin(club)}
                   disabled={joining === club.id}
-                  className="w-full py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50"
+                  className="w-full py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50"
                 >
                   {joining === club.id ? 'Joining...' : 'Join Club'}
                 </button>

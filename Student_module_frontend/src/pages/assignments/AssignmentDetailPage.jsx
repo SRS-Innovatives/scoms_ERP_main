@@ -74,7 +74,7 @@ export const AssignmentDetailPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -85,7 +85,7 @@ export const AssignmentDetailPage = () => {
     return (
       <div className="glass-card p-8 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-2xl text-center text-xs text-slate-500">
         Assignment not found.
-        <button onClick={() => navigate('/student/assignments')} className="mt-3 flex items-center gap-1 mx-auto text-indigo-600 font-semibold">
+        <button onClick={() => navigate('/student/assignments')} className="mt-3 flex items-center gap-1 mx-auto text-brand-600 font-semibold">
           <ArrowLeft className="w-4 h-4" /> Back to Assignments
         </button>
       </div>
@@ -110,7 +110,7 @@ export const AssignmentDetailPage = () => {
       <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="flex items-center justify-between">
           <StatusBadge status={status} />
-          <button onClick={() => navigate('/student/assignments')} className="flex items-center gap-1 text-xs font-semibold text-indigo-600">
+          <button onClick={() => navigate('/student/assignments')} className="flex items-center gap-1 text-xs font-semibold text-brand-600">
             <ArrowLeft className="w-4 h-4" /> Back
           </button>
         </div>
@@ -146,7 +146,7 @@ export const AssignmentDetailPage = () => {
               <a
                 href={asn.attachmentUrl}
                 download={`${asn.title.replace(/[^a-z0-9]+/gi, '_')}.${attachmentExt}`}
-                className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/40"
               >
                 <FileText className="w-4 h-4" /> Download Attachment ({attachmentExt.toUpperCase()})
                 <Download className="w-3.5 h-3.5" />
@@ -156,7 +156,7 @@ export const AssignmentDetailPage = () => {
         )}
 
         {asn.mySubmission && (
-          <div className="p-4 bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900 rounded-xl text-xs space-y-2">
+          <div className="p-4 bg-brand-50/60 dark:bg-brand-950/40 border border-brand-100 dark:border-brand-900 rounded-xl text-xs space-y-2">
             <p className="font-semibold text-slate-700 dark:text-slate-300">Your Submission</p>
             <p className="text-slate-600 dark:text-slate-300 whitespace-pre-wrap">{asn.mySubmission.content || '—'}</p>
             <p className="text-slate-400">Submitted: {new Date(asn.mySubmission.submittedAt).toLocaleString()}</p>
@@ -164,8 +164,8 @@ export const AssignmentDetailPage = () => {
         )}
 
         {asn.mySubmission?.feedback && (
-          <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/40 border border-emerald-100 dark:border-emerald-900 rounded-xl text-xs space-y-1">
-            <p className="font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1"><MessageSquare className="w-3.5 h-3.5" /> Teacher Feedback</p>
+          <div className="p-4 bg-success-50/60 dark:bg-success-950/40 border border-success-100 dark:border-success-900 rounded-xl text-xs space-y-1">
+            <p className="font-semibold text-success-700 dark:text-success-300 flex items-center gap-1"><MessageSquare className="w-3.5 h-3.5" /> Teacher Feedback</p>
             <p className="text-slate-600 dark:text-slate-300">{asn.mySubmission.feedback}</p>
           </div>
         )}
@@ -183,7 +183,7 @@ export const AssignmentDetailPage = () => {
               className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-900 dark:text-white"
             />
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-indigo-600 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-950/40">
+              <label className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-brand-600 cursor-pointer hover:bg-brand-50 dark:hover:bg-brand-950/40">
                 <Paperclip className="w-3.5 h-3.5" /> Attach File
                 <input type="file" className="hidden" onChange={handleFileSelect} />
               </label>
@@ -192,7 +192,7 @@ export const AssignmentDetailPage = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-lg disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-lg disabled:opacity-50"
             >
               <Send className="w-3.5 h-3.5" /> {submitting ? 'Submitting...' : (asn.mySubmission ? 'Resubmit' : 'Submit')}
             </button>

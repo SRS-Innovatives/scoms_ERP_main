@@ -29,8 +29,8 @@ export const DriverManagementPage = () => {
   const columns = [
     { header: 'Driver Name & Phone', key: 'driverName', render: (val, row) => <span className="font-bold text-slate-900 dark:text-white">{val} <span className="font-mono text-slate-500 font-normal">({row.driverPhone || '—'})</span></span> },
     { header: 'License No', key: 'driverLicenseNumber', render: (val) => <span className="font-mono text-xs font-bold">{val || '—'}</span> },
-    { header: 'License Expiry', key: 'licenseExpiryDate', render: (val) => val ? <span className={`font-mono ${isExpired(val) ? 'text-rose-600 font-bold' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}</span> : '—' },
-    { header: 'Assigned Bus', key: 'vehicleNumber', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'License Expiry', key: 'licenseExpiryDate', render: (val) => val ? <span className={`font-mono ${isExpired(val) ? 'text-danger-600 font-bold' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}</span> : '—' },
+    { header: 'Assigned Bus', key: 'vehicleNumber', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Duty Status', key: 'id', sortable: false, render: () => <StatusBadge status="Active" text="On Route Duty" /> },
   ];
 
@@ -42,7 +42,7 @@ export const DriverManagementPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : vehicles.length === 0 ? (

@@ -20,7 +20,7 @@ export const MyHousePage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (error) return <ErrorState onRetry={load} />;
-  if (data === undefined) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (data === undefined) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (data === null) {
     return (
       <div className="space-y-6">
@@ -81,11 +81,11 @@ export const MyHousePage = () => {
             <ul className="space-y-2">
               {recentPoints.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 text-xs">
-                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${p.points >= 0 ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40' : 'bg-rose-50 text-rose-600 dark:bg-rose-950/40'}`}>
+                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${p.points >= 0 ? 'bg-success-50 text-success-600 dark:bg-success-950/40' : 'bg-danger-50 text-danger-600 dark:bg-danger-950/40'}`}>
                     {p.points >= 0 ? <Plus className="w-3.5 h-3.5" /> : <Minus className="w-3.5 h-3.5" />}
                   </span>
                   <span className="flex-1 min-w-0 text-slate-700 dark:text-slate-300">{p.reason}</span>
-                  <span className={`font-mono font-bold ${p.points >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{p.points > 0 ? `+${p.points}` : p.points}</span>
+                  <span className={`font-mono font-bold ${p.points >= 0 ? 'text-success-600' : 'text-danger-600'}`}>{p.points > 0 ? `+${p.points}` : p.points}</span>
                   <span className="text-slate-400 w-24 text-right">{fmt(p.createdAt)}</span>
                 </li>
               ))}

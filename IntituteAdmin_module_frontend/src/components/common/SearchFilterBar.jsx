@@ -23,7 +23,7 @@ export const SearchFilterBar = ({
           value={searchQuery}
           onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+          className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500 transition-all"
         />
       </div>
 
@@ -34,7 +34,7 @@ export const SearchFilterBar = ({
             <select
               value={f.value}
               onChange={(e) => onFilterChange && onFilterChange(f.key, e.target.value)}
-              className="pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 appearance-none cursor-pointer"
+              className="pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-brand-500 appearance-none cursor-pointer"
             >
               <option value="">{f.label}: All</option>
               {f.options.map((opt) => (
@@ -84,7 +84,7 @@ export const SearchFilterBar = ({
         {onAddClick && (
           <button
             onClick={onAddClick}
-            className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all duration-200 active:scale-95"
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all duration-200 active:scale-95"
           >
             <Plus className="w-4 h-4" />
             <span>{addLabel}</span>

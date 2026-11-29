@@ -24,6 +24,11 @@ export function MoreMenuScreen({ navigation }: Props) {
   const { isParent, activeChild, children, openSwitcher } = useParent();
   const { logout } = useAuth();
 
+  // With ~30 screens in the stack, TypeScript can no longer resolve navigate()'s overloads for a
+  // union of screen names. Every name here comes from the typed registry / account list above,
+  // so the loosely-typed call is safe.
+  const go = (screen: MenuItem['screen']) => (navigation as unknown as { navigate: (name: string) => void }).navigate(screen);
+
   const toItem = (m: (typeof more)[number]): MenuItem => ({ key: m.key, label: m.label, icon: m.icon, screen: m.screen });
   const moduleItems = more.filter((m) => m.section !== 'parent').map(toItem);
   const parentItems = more.filter((m) => m.section === 'parent').map(toItem);
@@ -55,9 +60,9 @@ export function MoreMenuScreen({ navigation }: Props) {
         </TouchableOpacity>
       ) : null}
 
-      {parentItems.length > 0 && <MenuSection title="Parent Corner" items={parentItems} onPress={(s) => navigation.navigate(s)} />}
-      {moduleItems.length > 0 && <MenuSection title="Modules" items={moduleItems} onPress={(s) => navigation.navigate(s)} />}
-      <MenuSection title="Account" items={accountItems} onPress={(s) => navigation.navigate(s)} />
+      {parentItems.length > 0 && <MenuSection title="Parent Corner" items={parentItems} onPress={go} />}
+      {moduleItems.length > 0 && <MenuSection title="Modules" items={moduleItems} onPress={go} />}
+      <MenuSection title="Account" items={accountItems} onPress={go} />
 
       <TouchableOpacity style={styles.logout} onPress={logout} accessibilityRole="button">
         <Icon name="logout" size={20} color={colors.danger} />

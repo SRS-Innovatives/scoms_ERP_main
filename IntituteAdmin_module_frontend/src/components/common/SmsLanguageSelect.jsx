@@ -33,7 +33,7 @@ export const SmsLanguageSelect = ({ studentId, value }) => {
 
   return (
     <label className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-      <Languages className="h-3.5 w-3.5 text-indigo-500" /> SMS language
+      <Languages className="h-3.5 w-3.5 text-brand-500" /> SMS language
       <select
         aria-label="Family SMS language"
         value={lang}

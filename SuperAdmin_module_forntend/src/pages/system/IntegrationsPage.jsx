@@ -72,7 +72,7 @@ const RegisterModal = ({ open, onClose, onRegistered }) => {
         </div>
         <div className="flex items-center justify-end gap-2 mt-5">
           <button onClick={onClose} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold text-xs">Cancel</button>
-          <button onClick={handleSubmit} disabled={submitting} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+          <button onClick={handleSubmit} disabled={submitting} className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
             {submitting ? 'Registering...' : 'Register'}
           </button>
         </div>
@@ -123,7 +123,7 @@ const EditProviderModal = ({ provider, onClose, onSaved }) => {
         </div>
         <div className="flex items-center justify-end gap-2 mt-5">
           <button onClick={onClose} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold text-xs">Cancel</button>
-          <button onClick={handleSubmit} disabled={submitting} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+          <button onClick={handleSubmit} disabled={submitting} className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
             {submitting ? 'Saving...' : 'Save Changes'}
           </button>
         </div>
@@ -168,7 +168,7 @@ export const IntegrationsPage = () => {
       />
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchAll} />
       ) : (
@@ -180,7 +180,7 @@ export const IntegrationsPage = () => {
               <div key={channel} className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="p-3 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                    <div className="p-3 rounded-xl bg-brand-100 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
                       <Icon className="w-6 h-6" />
                     </div>
                     <div>
@@ -191,7 +191,7 @@ export const IntegrationsPage = () => {
                   <div className="flex items-center gap-1.5">
                     <StatusBadge status={statusLabel(status)} size="sm" />
                     {active && (
-                      <button onClick={() => setEditingProvider(active)} title="Edit" className="p-1 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950 rounded-lg">
+                      <button onClick={() => setEditingProvider(active)} title="Edit" className="p-1 text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950 rounded-lg">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
                     )}
@@ -209,7 +209,7 @@ export const IntegrationsPage = () => {
                           key={alt.id}
                           onClick={() => setEditingProvider(alt)}
                           title="Click to edit"
-                          className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-indigo-100 dark:hover:bg-indigo-950 hover:text-indigo-700 dark:hover:text-indigo-300"
+                          className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-brand-100 dark:hover:bg-brand-950 hover:text-brand-700 dark:hover:text-brand-300"
                         >
                           {alt.providerName}
                         </button>

@@ -27,12 +27,12 @@ export const DayBookPage = () => {
   }, [fetchDay]);
 
   const columns = [
-    { header: 'Receipt No', key: 'receipt', sortable: false, render: (val) => <span className="font-mono font-bold text-indigo-600">{val?.receiptNumber || '—'}</span> },
+    { header: 'Receipt No', key: 'receipt', sortable: false, render: (val) => <span className="font-mono font-bold text-brand-600">{val?.receiptNumber || '—'}</span> },
     { header: 'Time', key: 'paidAt', render: (val) => <span className="font-mono">{new Date(val).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}</span> },
-    { header: 'Payment Mode', key: 'paymentMode', render: (val) => <span className="font-semibold text-purple-600">{val.replace('_', ' ')}</span> },
+    { header: 'Payment Mode', key: 'paymentMode', render: (val) => <span className="font-semibold text-brand-600">{val.replace('_', ' ')}</span> },
     { header: 'Student', key: 'student', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.firstName} {val?.lastName}</span> },
     { header: 'Remarks', key: 'remarks', render: (val) => val || '—' },
-    { header: 'Amount (₹)', key: 'amountPaid', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
+    { header: 'Amount (₹)', key: 'amountPaid', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
   ];
 
   return (
@@ -46,7 +46,7 @@ export const DayBookPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchDay} />
       ) : !dayBook || dayBook.payments.length === 0 ? (
@@ -63,9 +63,9 @@ export const DayBookPage = () => {
               <p className="text-slate-500">Bank / Digital</p>
               <p className="font-mono font-bold text-lg text-slate-900 dark:text-white">₹{dayBook.bankTotal.toLocaleString()}</p>
             </div>
-            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 rounded-xl">
+            <div className="p-4 bg-success-50 dark:bg-success-950/60 border border-success-100 rounded-xl">
               <p className="text-slate-500">Grand Total</p>
-              <p className="font-mono font-bold text-lg text-emerald-700">₹{dayBook.grandTotal.toLocaleString()}</p>
+              <p className="font-mono font-bold text-lg text-success-700">₹{dayBook.grandTotal.toLocaleString()}</p>
             </div>
           </div>
         </>

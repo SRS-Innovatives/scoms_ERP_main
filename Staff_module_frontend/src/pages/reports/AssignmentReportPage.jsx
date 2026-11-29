@@ -24,7 +24,7 @@ export const AssignmentReportPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -59,7 +59,7 @@ export const AssignmentReportPage = () => {
                   <td className="p-3">{a.className}</td>
                   <td className="p-3">{a.subjectName}</td>
                   <td className="p-3">{new Date(a.dueDate).toLocaleDateString()}</td>
-                  <td className="p-3 font-bold text-sky-600">{a._count?.submissions ?? 0}</td>
+                  <td className="p-3 font-bold text-brand-600">{a._count?.submissions ?? 0}</td>
                   <td className="p-3">{a.status}</td>
                 </tr>
               ))}

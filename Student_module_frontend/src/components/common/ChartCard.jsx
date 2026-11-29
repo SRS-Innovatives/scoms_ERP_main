@@ -30,7 +30,7 @@ export const ChartCard = ({ title, subtitle, data = [], height = 180 }) => {
 
                 <div className="w-full max-w-[32px] bg-slate-100 dark:bg-slate-800 rounded-t-lg overflow-hidden flex items-end h-full">
                   <div
-                    className="w-full bg-gradient-to-t from-indigo-600 to-purple-500 rounded-t-lg transition-all duration-700 ease-out group-hover:brightness-110"
+                    className="w-full bg-gradient-to-t from-brand-600 to-brand-500 rounded-t-lg transition-all duration-700 ease-out group-hover:brightness-110"
                     style={{ height: `${hPct}%` }}
                   ></div>
                 </div>

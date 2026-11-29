@@ -56,12 +56,12 @@ export const FeatureFlagsPage = () => {
 
       <div className="glass-card rounded-2xl border border-slate-200 dark:border-slate-800 text-xs">
         {loading ? (
-          <div className="flex justify-center py-12"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-12"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
         ) : loadError ? (
           <div className="text-center py-10 space-y-2">
-            <ShieldAlert className="w-9 h-9 text-rose-400 mx-auto" />
+            <ShieldAlert className="w-9 h-9 text-danger-400 mx-auto" />
             <p className="text-slate-600 dark:text-slate-300">{loadError}</p>
-            <button onClick={load} className="px-3 py-1.5 font-semibold text-white bg-indigo-600 rounded-lg">Try again</button>
+            <button onClick={load} className="px-3 py-1.5 font-semibold text-white bg-brand-600 rounded-lg">Try again</button>
           </div>
         ) : (
           <ul className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -70,7 +70,7 @@ export const FeatureFlagsPage = () => {
                 <div className="flex-1 space-y-1">
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-bold text-slate-900 dark:text-white">{f.name}</p>
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${f.enabled ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300'}`}>{f.enabled ? 'ON' : 'OFF'}</span>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${f.enabled ? 'bg-success-50 text-success-700 dark:bg-success-950/60 dark:text-success-300' : 'bg-danger-50 text-danger-700 dark:bg-danger-950/60 dark:text-danger-300'}`}>{f.enabled ? 'ON' : 'OFF'}</span>
                   </div>
                   <p className="text-slate-600 dark:text-slate-300">{f.description}</p>
                   <p className="text-slate-400"><b>When off:</b> {f.whenOff}</p>
@@ -79,7 +79,7 @@ export const FeatureFlagsPage = () => {
                 <button
                   onClick={() => toggle(f)}
                   disabled={busy === f.key}
-                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-white disabled:opacity-50 ${f.enabled ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-xl font-bold text-white disabled:opacity-50 ${f.enabled ? 'bg-danger-600 hover:bg-danger-700' : 'bg-success-600 hover:bg-success-700'}`}
                 >
                   {busy === f.key ? <Loader2 className="w-4 h-4 animate-spin" /> : f.enabled ? <ToggleLeft className="w-4 h-4" /> : <ToggleRight className="w-4 h-4" />}
                   {f.enabled ? 'Switch off' : 'Switch on'}

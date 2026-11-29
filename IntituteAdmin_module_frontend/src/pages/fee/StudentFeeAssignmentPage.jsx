@@ -51,12 +51,12 @@ export const StudentFeeAssignmentPage = () => {
   }, [fetchAll]);
 
   const columns = [
-    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-indigo-600">{val?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-brand-600">{val?.rollNumber}</span> },
     { header: 'Student Name', key: 'student2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.student?.firstName} {row.student?.lastName}</span> },
     { header: academic.label('course'), key: 'student3', sortable: false, render: (_, row) => row.student?.course?.name },
     { header: 'Fee Structure', key: 'feeStructure', sortable: false, render: (val) => val?.name },
     { header: 'Total (₹)', key: 'totalAmount', render: (val) => <span className="font-mono">₹{val.toLocaleString()}</span> },
-    { header: 'Scholarship / Discount (₹)', key: 'discountAmount', render: (val) => <span className="font-semibold text-emerald-700">{val > 0 ? `₹${val.toLocaleString()}` : '—'}</span> },
+    { header: 'Scholarship / Discount (₹)', key: 'discountAmount', render: (val) => <span className="font-semibold text-success-700">{val > 0 ? `₹${val.toLocaleString()}` : '—'}</span> },
     { header: 'Net Payable (₹)', key: 'dueAmount', render: (val, row) => <span className="font-mono font-bold text-slate-900 dark:text-white">₹{(row.totalAmount - row.discountAmount).toLocaleString()}</span> },
     { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
   ];
@@ -68,9 +68,9 @@ export const StudentFeeAssignmentPage = () => {
         <p className="text-xs text-slate-500 dark:text-slate-400">Existing individual fee assignments — view only</p>
       </div>
 
-      <div className="flex items-start gap-3 p-4 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30">
-        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-800 dark:text-amber-300">
+      <div className="flex items-start gap-3 p-4 rounded-2xl border border-warning-200 dark:border-warning-800 bg-warning-50 dark:bg-warning-950/30">
+        <AlertTriangle className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
+        <p className="text-xs text-warning-800 dark:text-warning-300">
           This legacy fee system no longer accepts new assignments. Existing assignments below remain viewable and collectible.
           To assign a fee to a student, publish a structure in{' '}
           <button onClick={() => navigate('/admin/fee/structure-builder')} className="font-bold underline">Fee Structure Builder</button> and assign it from there.

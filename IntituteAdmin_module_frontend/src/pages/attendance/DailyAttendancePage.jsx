@@ -5,12 +5,12 @@ import { Check, X, Clock, Loader2, Calendar } from 'lucide-react';
 import attendanceService from '../../services/attendanceService';
 
 const STATUS_META = {
-  PRESENT: { icon: Check, className: 'bg-emerald-100 text-emerald-700' },
-  LATE: { icon: Clock, className: 'bg-amber-100 text-amber-700' },
-  ABSENT: { icon: X, className: 'bg-rose-100 text-rose-700' },
-  LEAVE: { icon: Clock, className: 'bg-sky-100 text-sky-700' },
+  PRESENT: { icon: Check, className: 'bg-success-100 text-success-700' },
+  LATE: { icon: Clock, className: 'bg-warning-100 text-warning-700' },
+  ABSENT: { icon: X, className: 'bg-danger-100 text-danger-700' },
+  LEAVE: { icon: Clock, className: 'bg-info-100 text-info-700' },
   HALF_DAY: { icon: Clock, className: 'bg-slate-100 text-slate-700' },
-  ON_DUTY: { icon: Clock, className: 'bg-indigo-100 text-indigo-700' },
+  ON_DUTY: { icon: Clock, className: 'bg-brand-100 text-brand-700' },
 };
 
 export const DailyAttendancePage = () => {
@@ -54,7 +54,7 @@ export const DailyAttendancePage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : sessions.length === 0 ? (
         <EmptyState title="No Attendance Recorded" message={`No staff have taken attendance for ${date} yet.`} />
       ) : (
@@ -69,7 +69,7 @@ export const DailyAttendancePage = () => {
                   <p className="text-xs text-slate-500">Period {s.periodNumber} • Taken by {s.takenBy?.user?.email || 'Staff'}</p>
                   {s.offlineTakenAt && (
                     // staff app, no network in the classroom: saved on the phone and sent later
-                    <p className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                    <p className="mt-1 inline-flex rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-semibold text-warning-800 dark:bg-warning-900/40 dark:text-warning-300">
                       Taken offline at {new Date(s.offlineTakenAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · received at {new Date(s.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
                     </p>
                   )}

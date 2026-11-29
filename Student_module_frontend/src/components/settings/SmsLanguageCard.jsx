@@ -34,7 +34,7 @@ export const SmsLanguageCard = () => {
   return (
     <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
       <div>
-        <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><Languages className="w-4 h-4 text-indigo-500" /> SMS Language</h4>
+        <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><Languages className="w-4 h-4 text-brand-500" /> SMS Language</h4>
         <p className="text-[11px] text-slate-400 mt-0.5">The language of the school&apos;s SMS to you — absence alerts, fee reminders and login codes.</p>
       </div>
       {!data ? (
@@ -46,7 +46,7 @@ export const SmsLanguageCard = () => {
               const on = data.smsLanguage === o.code;
               return (
                 <button key={o.code} type="button" onClick={() => choose(o.code)} disabled={!!saving} aria-pressed={on}
-                  className={`rounded-2xl border p-3 text-left transition ${on ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500 dark:bg-indigo-950/30' : 'border-slate-200 hover:border-indigo-300 dark:border-slate-700'}`}>
+                  className={`rounded-2xl border p-3 text-left transition ${on ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500 dark:bg-brand-950/30' : 'border-slate-200 hover:border-brand-300 dark:border-slate-700'}`}>
                   <span className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-white">{saving === o.code && <Loader2 className="w-3.5 h-3.5 animate-spin" />}{o.label}</span>
                   <span className="mt-1 block text-[11px] leading-snug text-slate-500 dark:text-slate-400">{o.sample}</span>
                 </button>
@@ -56,7 +56,7 @@ export const SmsLanguageCard = () => {
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
             <span>Now: <b className="text-slate-700 dark:text-slate-200">{label(data.effective)}</b>{data.smsLanguage ? '' : ' (the school\'s default)'}</span>
             {data.smsLanguage && (
-              <button type="button" onClick={() => choose(null)} disabled={!!saving} className="font-semibold text-indigo-600 hover:underline">
+              <button type="button" onClick={() => choose(null)} disabled={!!saving} className="font-semibold text-brand-600 hover:underline">
                 Use the school&apos;s default ({label(data.schoolDefault)})
               </button>
             )}

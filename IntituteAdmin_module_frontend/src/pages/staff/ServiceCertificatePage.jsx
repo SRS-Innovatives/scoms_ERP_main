@@ -31,7 +31,7 @@ export const ServiceCertificatePage = () => {
   const staff = staffList.find((s) => s.id === staffId);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -62,7 +62,7 @@ export const ServiceCertificatePage = () => {
                 This is to certify that <span className="font-bold underline uppercase">{staff.firstName} {staff.lastName}</span> (Emp ID: <span className="font-mono font-bold">{staff.employeeCode}</span>) has been working in this institution as <span className="font-bold">{staff.designation}</span> in the {academic.label('department')} of <span className="font-bold">{staff.department?.name || '—'}</span> since <span className="font-bold">{new Date(staff.joiningDate).toLocaleDateString('en-IN')}</span>.
               </p>
               <p className="text-justify text-base">
-                During his / her tenure{staff.experience ? ` of ${staff.experience}` : ''}, his / her performance in teaching, academic research, laboratory supervision and institutional administration has been <span className="font-bold text-emerald-800 uppercase">HIGHLY SATISFACTORY</span>.
+                During his / her tenure{staff.experience ? ` of ${staff.experience}` : ''}, his / her performance in teaching, academic research, laboratory supervision and institutional administration has been <span className="font-bold text-success-800 uppercase">HIGHLY SATISFACTORY</span>.
               </p>
               <p className="text-xs font-sans text-slate-600 pt-4">We wish him / her all success in future endeavors.</p>
             </div>
@@ -78,7 +78,7 @@ export const ServiceCertificatePage = () => {
           </div>
 
           <div className="flex justify-center no-print">
-            <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl font-semibold text-xs shadow-md">
+            <button onClick={() => window.print()} className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 text-white rounded-xl font-semibold text-xs shadow-md">
               <Printer className="w-4 h-4" />
               <span>Print Service Certificate</span>
             </button>

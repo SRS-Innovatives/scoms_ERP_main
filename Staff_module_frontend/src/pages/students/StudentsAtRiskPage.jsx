@@ -5,9 +5,9 @@ import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 
 const LEVEL = {
-  AT_RISK: { label: 'At risk', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' },
-  WATCH: { label: 'Watch', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' },
-  OK: { label: 'OK', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' },
+  AT_RISK: { label: 'At risk', cls: 'bg-danger-100 text-danger-700 dark:bg-danger-900/40 dark:text-danger-300' },
+  WATCH: { label: 'Watch', cls: 'bg-warning-100 text-warning-800 dark:bg-warning-900/40 dark:text-warning-300' },
+  OK: { label: 'OK', cls: 'bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300' },
 };
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) : '—');
 const fmtTime = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : 'not yet');
@@ -37,12 +37,12 @@ export const StudentsAtRiskPage = () => {
   const rows = (data?.items || []).filter((i) => !cls || i.className === cls);
 
   if (failed && !data) return <ErrorState onRetry={load} />;
-  if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-indigo-600" /></div>;
+  if (!data) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-brand-600" /></div>;
 
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white"><AlertTriangle className="h-6 w-6 text-rose-500" /> Students at Risk</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white"><AlertTriangle className="h-6 w-6 text-danger-500" /> Students at Risk</h1>
         <p className="mt-1 max-w-3xl text-sm text-slate-500">
           {data.wholeSchool ? 'The whole school' : 'Your class'} — checked every night from attendance, marks, homework and discipline. Parents are not told automatically: open a student to record what you did or send the parents a message.
         </p>
@@ -63,7 +63,7 @@ export const StudentsAtRiskPage = () => {
           {rows.length ? (
             <div className="grid gap-3 md:grid-cols-2">
               {rows.map((r) => (
-                <button key={r.studentId} type="button" onClick={() => setOpen(r.studentId)} className="flex flex-col items-stretch justify-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-indigo-300 dark:border-slate-800 dark:bg-slate-900">
+                <button key={r.studentId} type="button" onClick={() => setOpen(r.studentId)} className="flex flex-col items-stretch justify-start rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-brand-300 dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex items-start justify-between gap-2">
                     <div><p className="font-semibold text-slate-900 dark:text-white">{r.name}</p><p className="text-xs text-slate-500">{r.className}{r.rollNumber ? ` · Roll ${r.rollNumber}` : ''}</p></div>
                     <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${LEVEL[r.level]?.cls}`}>{LEVEL[r.level]?.label}</span>
@@ -113,7 +113,7 @@ const StudentPanel = ({ studentId, onClose, onChanged }) => {
           <div><h2 className="text-lg font-bold text-slate-900 dark:text-white">{r?.name || 'Student'}</h2><p className="text-xs text-slate-500">{r ? `${r.admissionNumber} · ${r.className}` : ''}</p></div>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-5 w-5" /></button>
         </div>
-        {!d ? <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-indigo-600" /> : (
+        {!d ? <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-brand-600" /> : (
           <div className="mt-5 space-y-6">
             {r && (
               <section>
@@ -137,7 +137,7 @@ const StudentPanel = ({ studentId, onClose, onChanged }) => {
                 <form onSubmit={send} className="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                   <p className="text-xs text-slate-500">To: {d.parents.map((p) => p.name).join(', ')}</p>
                   <textarea aria-label="Message" rows={3} maxLength={500} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="e.g. Please meet me on Monday at 10 AM." className={input} />
-                  <button type="submit" disabled={saving === 'msg'} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">Send</button>
+                  <button type="submit" disabled={saving === 'msg'} className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">Send</button>
                 </form>
               ) : <p className="text-xs text-slate-500">No parent login is linked to this student — please ask the office to contact them.</p>}
             </section>

@@ -10,9 +10,9 @@ const emptyForm = { title: '', company: '', type: 'INTERNSHIP', location: '', co
 
 const APP_STATUS_STYLES = {
   APPLIED: 'bg-slate-100 text-slate-700',
-  SHORTLISTED: 'bg-amber-100 text-amber-800',
-  SELECTED: 'bg-emerald-100 text-emerald-800',
-  REJECTED: 'bg-rose-100 text-rose-800',
+  SHORTLISTED: 'bg-warning-100 text-warning-800',
+  SELECTED: 'bg-success-100 text-success-800',
+  REJECTED: 'bg-danger-100 text-danger-800',
 };
 
 export const PlacementPostingsPage = () => {
@@ -90,20 +90,20 @@ export const PlacementPostingsPage = () => {
   };
 
   const columns = [
-    { header: 'Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Briefcase className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Briefcase className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'Company', key: 'company' },
-    { header: 'Type', key: 'type', render: (val) => <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'PLACEMENT' ? 'bg-purple-100 text-purple-800' : 'bg-sky-100 text-sky-800'}`}>{val}</span> },
-    { header: 'Applications', key: '_count', sortable: false, render: (val) => <span className="flex items-center gap-1 font-semibold text-indigo-700 dark:text-indigo-300"><Users className="w-3.5 h-3.5" /> {val?.applications ?? 0}</span> },
-    { header: 'Status', key: 'status', render: (val) => <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'OPEN' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{val}</span> },
+    { header: 'Type', key: 'type', render: (val) => <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'PLACEMENT' ? 'bg-brand-100 text-brand-800' : 'bg-info-100 text-info-800'}`}>{val}</span> },
+    { header: 'Applications', key: '_count', sortable: false, render: (val) => <span className="flex items-center gap-1 font-semibold text-brand-700 dark:text-brand-300"><Users className="w-3.5 h-3.5" /> {val?.applications ?? 0}</span> },
+    { header: 'Status', key: 'status', render: (val) => <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'OPEN' ? 'bg-success-100 text-success-800' : 'bg-slate-100 text-slate-600'}`}>{val}</span> },
     {
       header: 'Actions',
       key: 'id',
       sortable: false,
       render: (id, row) => (
         <div className="flex items-center gap-2">
-          <button onClick={() => openApplications(row)} className="text-xs font-semibold text-indigo-600 hover:underline">View Applications</button>
+          <button onClick={() => openApplications(row)} className="text-xs font-semibold text-brand-600 hover:underline">View Applications</button>
           {row.status === 'OPEN' && (
-            <button onClick={() => handleClose(id, row.title)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950" title="Close posting">
+            <button onClick={() => handleClose(id, row.title)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950" title="Close posting">
               <XCircle className="w-3.5 h-3.5" />
             </button>
           )}
@@ -119,7 +119,7 @@ export const PlacementPostingsPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Placement Cell — Job Postings</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Publish internship and placement openings for students to apply to.</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl shadow-xs">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs">
           <Plus className="w-4 h-4" />
           <span>New Posting</span>
         </button>
@@ -178,12 +178,12 @@ export const PlacementPostingsPage = () => {
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${APP_STATUS_STYLES[app.status]}`}>{app.status}</span>
                       {app.status === 'APPLIED' && (
                         <>
-                          <button onClick={() => handleAppDecision(app.id, 'SHORTLISTED')} disabled={actingAppId === app.id} className="px-2 py-1 text-[10px] font-bold text-white bg-amber-500 hover:bg-amber-600 rounded-lg disabled:opacity-50">Shortlist</button>
-                          <button onClick={() => handleAppDecision(app.id, 'REJECTED')} disabled={actingAppId === app.id} className="px-2 py-1 text-[10px] font-bold text-white bg-rose-500 hover:bg-rose-600 rounded-lg disabled:opacity-50">Reject</button>
+                          <button onClick={() => handleAppDecision(app.id, 'SHORTLISTED')} disabled={actingAppId === app.id} className="px-2 py-1 text-[10px] font-bold text-white bg-warning-500 hover:bg-warning-600 rounded-lg disabled:opacity-50">Shortlist</button>
+                          <button onClick={() => handleAppDecision(app.id, 'REJECTED')} disabled={actingAppId === app.id} className="px-2 py-1 text-[10px] font-bold text-white bg-danger-500 hover:bg-danger-600 rounded-lg disabled:opacity-50">Reject</button>
                         </>
                       )}
                       {app.status === 'SHORTLISTED' && (
-                        <button onClick={() => handleAppDecision(app.id, 'SELECTED')} disabled={actingAppId === app.id} className="flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50">
+                        <button onClick={() => handleAppDecision(app.id, 'SELECTED')} disabled={actingAppId === app.id} className="flex items-center gap-1 px-2 py-1 text-[10px] font-bold text-white bg-success-600 hover:bg-success-700 rounded-lg disabled:opacity-50">
                           <CheckCircle2 className="w-3 h-3" /> Select
                         </button>
                       )}

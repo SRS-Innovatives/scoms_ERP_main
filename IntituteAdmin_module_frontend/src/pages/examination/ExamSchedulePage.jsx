@@ -112,7 +112,7 @@ export const ExamSchedulePage = () => {
       key: 'id',
       sortable: false,
       render: (id) => (
-        <button onClick={() => handleDelete(id)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+        <button onClick={() => handleDelete(id)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       ),
@@ -130,14 +130,14 @@ export const ExamSchedulePage = () => {
           <select value={examId} onChange={(e) => setExamId(e.target.value)} className="p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold text-slate-800 dark:text-slate-200">
             {exams.map((ex) => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
           </select>
-          <button onClick={() => setModalOpen(true)} disabled={!examId} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+          <button onClick={() => setModalOpen(true)} disabled={!examId} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
             <Plus className="w-4 h-4" /> Add Subject Schedule
           </button>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchInitial} />
       ) : !examId ? (

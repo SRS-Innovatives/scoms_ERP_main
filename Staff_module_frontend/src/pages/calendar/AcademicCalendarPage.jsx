@@ -6,10 +6,10 @@ import ErrorState from '../../components/common/ErrorState';
 import academicCalendarService from '../../services/academicCalendarService';
 
 const TYPE_STYLES = {
-  HOLIDAY: 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400',
-  EXAM: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400',
-  EVENT: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-400',
-  DEADLINE: 'bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-400',
+  HOLIDAY: 'bg-danger-100 text-danger-800 dark:bg-danger-950/40 dark:text-danger-400',
+  EXAM: 'bg-warning-100 text-warning-800 dark:bg-warning-950/40 dark:text-warning-400',
+  EVENT: 'bg-brand-100 text-brand-800 dark:bg-brand-950/40 dark:text-brand-400',
+  DEADLINE: 'bg-brand-100 text-brand-800 dark:bg-brand-950/40 dark:text-brand-400',
   OTHER: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300',
 };
 
@@ -34,13 +34,13 @@ export const AcademicCalendarPage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div>
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <CalendarDays className="w-5 h-5 text-sky-500" /> Academic Calendar
+          <CalendarDays className="w-5 h-5 text-brand-500" /> Academic Calendar
         </h3>
         <p className="text-xs text-slate-500 mt-1">Holidays, exam windows, events and deadlines set by your Institute Admin</p>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : events.length === 0 ? (

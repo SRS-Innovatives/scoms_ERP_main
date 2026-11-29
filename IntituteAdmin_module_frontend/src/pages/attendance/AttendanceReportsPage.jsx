@@ -17,7 +17,7 @@ export const AttendanceReportsPage = () => {
   }, [notifyError]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   const chartData = (data?.trend || []).map((d) => ({ day: d.date.slice(5), rate: d.rate }));
@@ -32,7 +32,7 @@ export const AttendanceReportsPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <p className="text-xs text-slate-500 mb-1">Overall Attendance Rate (14d)</p>
-          <p className="text-2xl font-bold text-emerald-600">{data?.overallRate ?? 0}%</p>
+          <p className="text-2xl font-bold text-success-600">{data?.overallRate ?? 0}%</p>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <p className="text-xs text-slate-500 mb-1">Total Attendance Records</p>

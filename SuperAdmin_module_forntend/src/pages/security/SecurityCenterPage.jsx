@@ -19,7 +19,7 @@ export const SecurityCenterPage = () => {
 
   const columns = [
     { header: 'Outcome', key: 'action', render: (val) => (
-      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'LOGIN_SUCCESS' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}`}>
+      <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'LOGIN_SUCCESS' ? 'bg-success-100 text-success-800' : 'bg-danger-100 text-danger-800'}`}>
         {val === 'LOGIN_SUCCESS' ? 'Success' : 'Failed'}
       </span>
     ) },
@@ -31,7 +31,7 @@ export const SecurityCenterPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   return (

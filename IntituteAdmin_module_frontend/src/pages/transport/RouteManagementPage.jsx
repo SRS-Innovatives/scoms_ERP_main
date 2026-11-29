@@ -52,11 +52,11 @@ export const RouteManagementPage = () => {
   };
 
   const columns = [
-    { header: 'Route Corridor Name', key: 'routeName', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Bus className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Route Corridor Name', key: 'routeName', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Bus className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'Corridor', key: 'startPoint', sortable: false, render: (_, row) => `${row.startPoint} → ${row.endPoint}` },
     { header: 'Assigned Bus', key: 'vehicle', sortable: false, render: (val) => val ? <span className="font-mono font-bold">{val.vehicleNumber}</span> : <span className="text-slate-400">Unassigned</span> },
     { header: 'Students Mapped', key: '_count', sortable: false, render: (val) => `${val?.mappings ?? 0} students` },
-    { header: 'Monthly Fee (₹)', key: 'monthlyFare', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
+    { header: 'Monthly Fee (₹)', key: 'monthlyFare', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
   ];
 
   const filtered = routes.filter((r) => r.routeName.toLowerCase().includes(search.toLowerCase()));

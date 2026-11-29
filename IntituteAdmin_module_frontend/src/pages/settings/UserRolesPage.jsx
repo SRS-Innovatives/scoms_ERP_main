@@ -39,15 +39,15 @@ export const UserRolesPage = () => {
   useEffect(() => { load(); }, [load]);
 
   const columns = [
-    { header: 'Role Title', key: 'role', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-indigo-600" />{ROLE_LABELS[val] || val}</span> },
-    { header: 'Role Code', key: 'role2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-indigo-600">{row.role}</span> },
+    { header: 'Role Title', key: 'role', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-brand-600" />{ROLE_LABELS[val] || val}</span> },
+    { header: 'Role Code', key: 'role2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-brand-600">{row.role}</span> },
     { header: 'Active Users', key: 'usersCount', render: (val) => `${val} User${val === 1 ? '' : 's'}` },
     { header: 'Granted Permissions', key: 'permissionCount', render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val} permissions</span> },
     { header: 'Status', key: 'usersCount2', sortable: false, render: (_, row) => <StatusBadge status={row.usersCount > 0 ? 'Active' : 'Inactive'} text={row.usersCount > 0 ? 'IN USE' : 'UNUSED'} /> },
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

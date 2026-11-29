@@ -37,7 +37,7 @@ export const MaintenanceModePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -49,9 +49,9 @@ export const MaintenanceModePage = () => {
       <PageHeader title="Platform Maintenance Mode Control" subtitle="Take the Institute Admin, Staff and Student portals (web and mobile) offline while you work on the platform." />
 
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
-        <div className="flex items-center justify-between p-4 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-xl">
+        <div className="flex items-center justify-between p-4 bg-warning-50 dark:bg-warning-950/40 border border-warning-200 dark:border-warning-800 rounded-xl">
           <div className="flex items-center gap-3">
-            <ShieldAlert className="w-6 h-6 text-amber-600" />
+            <ShieldAlert className="w-6 h-6 text-warning-600" />
             <div>
               <h4 className="font-bold text-slate-900 dark:text-slate-100">Maintenance Status</h4>
               <p className="text-slate-500">{config.maintenanceMode ? 'ACTIVE — every portal except Super Admin shows "Under maintenance"' : 'OFF — platform operating normally'}</p>
@@ -61,7 +61,7 @@ export const MaintenanceModePage = () => {
             onClick={toggleMaintenance}
             disabled={toggling}
             className={`px-4 py-2 font-bold text-white rounded-xl transition-all flex items-center gap-1.5 disabled:opacity-50 ${
-              config.maintenanceMode ? 'bg-rose-600 hover:bg-rose-700' : 'bg-emerald-600 hover:bg-emerald-700'
+              config.maintenanceMode ? 'bg-danger-600 hover:bg-danger-700' : 'bg-success-600 hover:bg-success-700'
             }`}
           >
             <Power className="w-4 h-4" /> {toggling ? 'Updating...' : config.maintenanceMode ? 'Turn Off Maintenance' : 'Enable Maintenance'}

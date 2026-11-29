@@ -42,10 +42,10 @@ export const StudentTable = ({ students = [], onViewProfile, onContactParent }) 
                       <div
                         className={`h-full rounded-full ${
                           student.attendancePercent < 75
-                            ? 'bg-rose-500'
+                            ? 'bg-danger-500'
                             : student.attendancePercent < 85
-                            ? 'bg-amber-500'
-                            : 'bg-emerald-500'
+                            ? 'bg-warning-500'
+                            : 'bg-success-500'
                         }`}
                         style={{ width: `${student.attendancePercent}%` }}
                       ></div>
@@ -71,7 +71,7 @@ export const StudentTable = ({ students = [], onViewProfile, onContactParent }) 
                     <button
                       onClick={() => onContactParent && onContactParent(student)}
                       title="Contact Parent"
-                      className="p-1.5 text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50 rounded-lg transition-colors"
+                      className="p-1.5 text-brand-600 dark:text-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/50 rounded-lg transition-colors"
                     >
                       <PhoneCall className="w-4 h-4" />
                     </button>

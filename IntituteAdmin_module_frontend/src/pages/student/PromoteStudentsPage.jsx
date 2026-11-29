@@ -61,7 +61,7 @@ export const PromoteStudentsPage = () => {
   useEffect(() => { loadStudents(); }, [loadStudents]);
 
   const columns = [
-    { header: 'Roll No', key: 'rollNumber', render: (val) => <span className="font-mono font-bold text-indigo-600">{val || '—'}</span> },
+    { header: 'Roll No', key: 'rollNumber', render: (val) => <span className="font-mono font-bold text-brand-600">{val || '—'}</span> },
     { header: 'Student Name', key: 'firstName', sortable: false, render: (_v, row) => <span className="font-bold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</span> },
     { header: `Current ${academic.label('section')}`, key: 'section', sortable: false, render: (val) => val?.name || '—' },
   ];
@@ -102,7 +102,7 @@ export const PromoteStudentsPage = () => {
   const sectionLabel = (s) => `${s.semester?.course?.name || ''} — ${s.semester?.name || ''} — ${s.name} (${s._count?.students ?? 0} students)`;
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -139,7 +139,7 @@ export const PromoteStudentsPage = () => {
                 <button
                   onClick={handlePromote}
                   disabled={promoting || selectedIds.length === 0}
-                  className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-md disabled:opacity-50"
+                  className="w-full flex items-center justify-center gap-2 px-5 py-2.5 bg-success-600 hover:bg-success-700 text-white rounded-xl font-bold text-xs shadow-md disabled:opacity-50"
                 >
                   <ArrowUpRight className="w-4 h-4" />
                   <span>{promoting ? 'Promoting...' : `Promote ${selectedIds.length} of ${students.length} Student(s)`}</span>
@@ -149,7 +149,7 @@ export const PromoteStudentsPage = () => {
           </FormSection>
 
           {loadingStudents ? (
-            <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+            <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
           ) : studentsError ? (
             <ErrorState onRetry={loadStudents} />
           ) : students.length === 0 ? (
@@ -189,7 +189,7 @@ export const PromoteStudentsPage = () => {
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Students with unpaid fees">
             <div className="mb-3 flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 dark:bg-amber-950/50"><AlertTriangle className="h-5 w-5" /></div>
+                <div className="rounded-xl bg-warning-50 p-2.5 text-warning-600 dark:bg-warning-950/50"><AlertTriangle className="h-5 w-5" /></div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">Students with unpaid fees</h3>
               </div>
               <button type="button" onClick={() => setDues(null)} disabled={promoting} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
@@ -199,7 +199,7 @@ export const PromoteStudentsPage = () => {
               {(dues.students || []).map((s) => (
                 <li key={s.studentId} className="flex items-center justify-between px-3 py-2">
                   <span><b>{s.name}</b> <span className="font-mono text-[10px] text-slate-400">{s.admissionNumber}</span></span>
-                  <span className="font-bold text-rose-600">{inr(s.due)}</span>
+                  <span className="font-bold text-danger-600">{inr(s.due)}</span>
                 </li>
               ))}
             </ul>
@@ -211,14 +211,14 @@ export const PromoteStudentsPage = () => {
             <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
               <button type="button" onClick={() => setDues(null)} disabled={promoting} className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">Cancel</button>
               {selectedIds.length > (dues.students || []).length && (
-                <button type="button" onClick={() => runPromote({ duesAction: 'SKIP' })} disabled={promoting} className="rounded-lg border border-emerald-300 px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-800 dark:text-emerald-300">
+                <button type="button" onClick={() => runPromote({ duesAction: 'SKIP' })} disabled={promoting} className="rounded-lg border border-success-300 px-4 py-2 text-xs font-bold text-success-700 hover:bg-success-50 disabled:opacity-50 dark:border-success-800 dark:text-success-300">
                   Promote only the other {selectedIds.length - (dues.students || []).length}
                 </button>
               )}
               {dues.rule === 'BLOCK' ? (
-                <button type="button" onClick={() => runPromote({ duesAction: 'OVERRIDE', overrideReason: reason })} disabled={promoting || reason.trim().length < 5} className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50">Override and promote all</button>
+                <button type="button" onClick={() => runPromote({ duesAction: 'OVERRIDE', overrideReason: reason })} disabled={promoting || reason.trim().length < 5} className="rounded-lg bg-danger-600 px-4 py-2 text-xs font-bold text-white hover:bg-danger-700 disabled:opacity-50">Override and promote all</button>
               ) : (
-                <button type="button" onClick={() => runPromote({ duesAction: 'CONFIRM' })} disabled={promoting} className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50">Promote everyone</button>
+                <button type="button" onClick={() => runPromote({ duesAction: 'CONFIRM' })} disabled={promoting} className="rounded-lg bg-success-600 px-4 py-2 text-xs font-bold text-white hover:bg-success-700 disabled:opacity-50">Promote everyone</button>
               )}
             </div>
           </div>

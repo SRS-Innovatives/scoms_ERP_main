@@ -129,15 +129,15 @@ export const BulkAdmissionPage = () => {
       </div>
 
       <FormSection title="Download Excel Template" subtitle="Required column schema for batch import" icon={FileSpreadsheet}>
-        <div className="flex items-center justify-between p-4 bg-indigo-50 dark:bg-indigo-950/50 rounded-xl border border-indigo-100 dark:border-indigo-900 text-xs">
+        <div className="flex items-center justify-between p-4 bg-brand-50 dark:bg-brand-950/50 rounded-xl border border-brand-100 dark:border-brand-900 text-xs">
           <div>
-            <p className="font-bold text-indigo-900 dark:text-indigo-200">SCOMS_Bulk_Student_Admission_Template.xlsx</p>
+            <p className="font-bold text-brand-900 dark:text-brand-200">SCOMS_Bulk_Student_Admission_Template.xlsx</p>
             <p className="text-slate-500 dark:text-slate-400 text-[11px]">First Name, Last Name, Gender, DOB, Blood Group, Email, Phone, Roll Number, Father/Mother Name, Parent Phone/Email, Address, City, State, Pincode</p>
           </div>
           <button
             onClick={handleDownloadTemplate}
             disabled={isDownloading}
-            className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-xs transition-colors disabled:opacity-50 shrink-0"
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold shadow-xs transition-colors disabled:opacity-50 shrink-0"
           >
             <Download className="w-4 h-4" />
             <span>{isDownloading ? 'Preparing...' : 'Download Sample Excel'}</span>
@@ -217,7 +217,7 @@ export const BulkAdmissionPage = () => {
               <button
                 onClick={handleUpload}
                 disabled={isProcessing}
-                className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition-all disabled:opacity-50"
+                className="flex items-center gap-2 px-6 py-2.5 bg-success-600 hover:bg-success-700 text-white font-bold text-xs rounded-xl shadow-md transition-all disabled:opacity-50"
               >
                 <CheckCircle className="w-4 h-4" />
                 <span>{isProcessing ? 'Validating & Importing...' : 'Import Students Batch'}</span>
@@ -237,11 +237,11 @@ export const BulkAdmissionPage = () => {
                   <span><b>Import undone</b> — {undone[result.importId].removed} student(s) removed{undone[result.importId].kept.length ? `, ${undone[result.importId].kept.length} kept because they already have records` : ''}.</span>
                 </div>
               ) : (
-                <div className="p-3 rounded-xl bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-rose-800 dark:text-rose-300">Wrong file or wrong class? You can undo this import — students nobody has used yet are removed.</span>
+                <div className="p-3 rounded-xl bg-danger-50/60 dark:bg-danger-950/20 border border-danger-200 dark:border-danger-900 flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-danger-800 dark:text-danger-300">Wrong file or wrong class? You can undo this import — students nobody has used yet are removed.</span>
                   <button
                     onClick={() => setUndoTarget(result.importId)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-slate-900 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-lg font-bold shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white dark:bg-slate-900 border border-danger-300 dark:border-danger-800 text-danger-700 dark:text-danger-300 hover:bg-danger-50 dark:hover:bg-danger-950/40 rounded-lg font-bold shrink-0"
                   >
                     <Undo2 className="w-4 h-4" /> Undo this import
                   </button>
@@ -253,19 +253,19 @@ export const BulkAdmissionPage = () => {
                 <p className="text-lg font-bold text-slate-900 dark:text-white">{result.total}</p>
                 <p className="text-[10px] text-slate-500">Total Rows</p>
               </div>
-              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center">
-                <p className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{result.successCount}</p>
-                <p className="text-[10px] text-emerald-600 dark:text-emerald-400">Admitted</p>
+              <div className="p-3 rounded-xl bg-success-50 dark:bg-success-950/40 border border-success-200 dark:border-success-800 text-center">
+                <p className="text-lg font-bold text-success-700 dark:text-success-300">{result.successCount}</p>
+                <p className="text-[10px] text-success-600 dark:text-success-400">Admitted</p>
               </div>
-              <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-center">
-                <p className="text-lg font-bold text-rose-700 dark:text-rose-300">{result.failedCount}</p>
-                <p className="text-[10px] text-rose-600 dark:text-rose-400">Failed</p>
+              <div className="p-3 rounded-xl bg-danger-50 dark:bg-danger-950/40 border border-danger-200 dark:border-danger-800 text-center">
+                <p className="text-lg font-bold text-danger-700 dark:text-danger-300">{result.failedCount}</p>
+                <p className="text-[10px] text-danger-600 dark:text-danger-400">Failed</p>
               </div>
             </div>
 
             {result.successCount > 0 && (
-              <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
-                <p className="font-bold text-amber-800 dark:text-amber-300">Login credentials for these {result.successCount} student(s)</p>
+              <div className="p-3 rounded-xl bg-warning-50 dark:bg-warning-950/40 border border-warning-200 dark:border-warning-800">
+                <p className="font-bold text-warning-800 dark:text-warning-300">Login credentials for these {result.successCount} student(s)</p>
                 <p className="text-slate-600 dark:text-slate-400 mt-1">
                   Every student (and parent) got their own temporary password by SMS / email and chooses their own at the first login. Where a row shows a password, there was no mobile or email — give it to that student yourself.
                 </p>
@@ -273,7 +273,7 @@ export const BulkAdmissionPage = () => {
                   {(result.created || []).filter((c) => c.loginSent).length} of {result.successCount} login(s) sent by SMS / email.
                 </p>
                 {(result.created || []).some((c) => !c.loginSent && c.temporaryPassword) && (
-                  <div className="mt-2 max-h-56 overflow-y-auto rounded-lg border border-amber-200 bg-white dark:border-amber-900 dark:bg-slate-900">
+                  <div className="mt-2 max-h-56 overflow-y-auto rounded-lg border border-warning-200 bg-white dark:border-warning-900 dark:bg-slate-900">
                     <table className="w-full text-left text-[11px]">
                       <thead className="text-slate-500"><tr><th className="p-1.5">Student</th><th className="p-1.5">Login ID</th><th className="p-1.5">Temporary password</th></tr></thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -290,16 +290,16 @@ export const BulkAdmissionPage = () => {
             {result.failures.length > 0 && (
               <div className="space-y-2">
                 <p className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-500" /> Rows that need correction:
+                  <AlertTriangle className="w-3.5 h-3.5 text-warning-500" /> Rows that need correction:
                 </p>
                 <div className="max-h-64 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
                   {result.failures.map((f) => (
                     <div key={f.rowNumber} className="p-2.5 flex items-start gap-2">
-                      <XCircle className="w-3.5 h-3.5 text-rose-500 shrink-0 mt-0.5" />
+                      <XCircle className="w-3.5 h-3.5 text-danger-500 shrink-0 mt-0.5" />
                       <div>
                         <span className="font-mono font-bold text-slate-700 dark:text-slate-300">Row {f.rowNumber}</span>
                         <span className="text-slate-500"> — {f.name}: </span>
-                        <span className="text-rose-600 dark:text-rose-400">{f.reason}</span>
+                        <span className="text-danger-600 dark:text-danger-400">{f.reason}</span>
                       </div>
                     </div>
                   ))}
@@ -329,16 +329,16 @@ export const BulkAdmissionPage = () => {
                   <tr key={i.id}>
                     <td className="py-2.5 pr-3 whitespace-nowrap text-slate-600 dark:text-slate-300">{fmt(i.importedAt)}</td>
                     <td className="py-2.5 pr-3 max-w-[14rem] truncate font-medium text-slate-800 dark:text-slate-200" title={i.file || ''}>{i.file || '—'}</td>
-                    <td className="py-2.5 pr-3 text-right tabular-nums">{i.admitted ?? '—'}{i.failed ? <span className="text-rose-500"> (+{i.failed} failed)</span> : null}</td>
+                    <td className="py-2.5 pr-3 text-right tabular-nums">{i.admitted ?? '—'}{i.failed ? <span className="text-danger-500"> (+{i.failed} failed)</span> : null}</td>
                     <td className="py-2.5 pr-3 text-right tabular-nums">{i.remaining ?? '—'}</td>
                     <td className="py-2.5 pr-3">
-                      {i.status === 'ACTIVE' && <span className="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold">Can be undone</span>}
+                      {i.status === 'ACTIVE' && <span className="px-2 py-0.5 rounded-md bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300 font-semibold">Can be undone</span>}
                       {i.status === 'UNDONE' && <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold" title={i.note || ''}>Undone — {i.note}</span>}
                       {(i.status === 'EXPIRED' || i.status === 'NOT_AVAILABLE') && <span className="text-slate-400">{i.note}</span>}
                     </td>
                     <td className="py-2.5 text-right">
                       {i.canUndo && (
-                        <button onClick={() => setUndoTarget(i.id)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold">
+                        <button onClick={() => setUndoTarget(i.id)} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-danger-200 dark:border-danger-900 text-danger-700 dark:text-danger-300 hover:bg-danger-50 dark:hover:bg-danger-950/40 font-bold">
                           <Undo2 className="w-3.5 h-3.5" /> Undo
                         </button>
                       )}

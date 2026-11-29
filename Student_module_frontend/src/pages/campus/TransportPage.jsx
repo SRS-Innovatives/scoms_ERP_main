@@ -25,7 +25,7 @@ export const TransportPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -44,7 +44,7 @@ export const TransportPage = () => {
         <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 max-w-2xl">
           <div className="flex justify-between items-start">
             <div className="flex items-center gap-3">
-              <div className="p-3 bg-indigo-100 text-indigo-600 rounded-2xl">
+              <div className="p-3 bg-brand-100 text-brand-600 rounded-2xl">
                 <Bus className="w-6 h-6" />
               </div>
               <div>

@@ -51,7 +51,7 @@ export const MarksheetTemplatePage = () => {
   const combinedWeight = (sheet?.subjects || []).find((s) => s.internalWeight !== undefined)?.internalWeight;
 
   if (loadingOptions) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -66,7 +66,7 @@ export const MarksheetTemplatePage = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">Real per-student marks with SGPA/CGPA from your configured Grade Scale</p>
         </div>
         {sheet?.sgpa !== null && sheet && (
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md">
+          <button onClick={() => window.print()} className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs shadow-md">
             <Printer className="w-4 h-4" /> Print
           </button>
         )}
@@ -88,7 +88,7 @@ export const MarksheetTemplatePage = () => {
       <ClassMarksheetsPdf examId={examId} examName={exams.find((x) => x.id === examId)?.name} />
 
       {loadingSheet ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : !sheet || sheet.subjects.length === 0 ? (
         <EmptyState title="No Marks Entered Yet" description="This student has no marks entered for the selected exam yet." icon={FileText} />
       ) : (
@@ -98,8 +98,8 @@ export const MarksheetTemplatePage = () => {
           <div className="grid grid-cols-2 gap-4 text-xs border-b pb-4 mb-4">
             <div>
               <p><span className="text-slate-500">Student Name:</span> <span className="font-bold">{sheet.student.firstName} {sheet.student.lastName}</span></p>
-              <p><span className="text-slate-500">Admission No:</span> <span className="font-mono font-bold text-indigo-900">{sheet.student.admissionNumber}</span></p>
-              <p><span className="text-slate-500">Roll No:</span> <span className="font-mono font-bold text-indigo-900">{sheet.student.rollNumber || '—'}</span></p>
+              <p><span className="text-slate-500">Admission No:</span> <span className="font-mono font-bold text-brand-900">{sheet.student.admissionNumber}</span></p>
+              <p><span className="text-slate-500">Roll No:</span> <span className="font-mono font-bold text-brand-900">{sheet.student.rollNumber || '—'}</span></p>
             </div>
             <div className="text-right">
               <p><span className="text-slate-500">{academic.label('course')}:</span> <span className="font-bold">{sheet.student.section?.semester?.course?.name || '—'}</span></p>
@@ -133,18 +133,18 @@ export const MarksheetTemplatePage = () => {
                   {combined && <td className="p-2 border-r text-center font-mono">{m.internalPercent ?? '—'}</td>}
                   {combined && <td className="p-2 border-r text-center font-mono">{m.externalPercent ?? '—'}</td>}
                   {combined && <td className="p-2 border-r text-center font-mono font-bold">{m.finalPercent ?? '—'}</td>}
-                  <td className="p-2 border-r text-center font-mono font-bold text-indigo-900">{m.grade || '—'}</td>
+                  <td className="p-2 border-r text-center font-mono font-bold text-brand-900">{m.grade || '—'}</td>
                   <td className="p-2 border-r text-center font-mono">{m.gradePoint ?? '—'}</td>
-                  <td className={`p-2 text-center font-bold ${m.result === 'PASS' ? 'text-emerald-700' : 'text-rose-700'}`}>{m.result}</td>
+                  <td className={`p-2 text-center font-bold ${m.result === 'PASS' ? 'text-success-700' : 'text-danger-700'}`}>{m.result}</td>
                 </tr>
               ))}
             </tbody>
           </table>
 
           <div className="bg-slate-50 p-4 rounded-xl border flex items-center justify-between text-xs font-bold mb-6 flex-wrap gap-2">
-            <span>{academic.label('semester')} GPA (SGPA): <span className="text-indigo-900 font-mono text-sm">{sheet.sgpa !== null ? `${sheet.sgpa} / 10.0` : 'No grade scale configured'}</span></span>
-            <span>Cumulative GPA (CGPA): <span className="text-indigo-900 font-mono text-sm">{sheet.cgpa !== null ? `${sheet.cgpa} / 10.0` : '—'}</span></span>
-            {sheet.classification && <span className="text-emerald-700 uppercase">{sheet.classification}</span>}
+            <span>{academic.label('semester')} GPA (SGPA): <span className="text-brand-900 font-mono text-sm">{sheet.sgpa !== null ? `${sheet.sgpa} / 10.0` : 'No grade scale configured'}</span></span>
+            <span>Cumulative GPA (CGPA): <span className="text-brand-900 font-mono text-sm">{sheet.cgpa !== null ? `${sheet.cgpa} / 10.0` : '—'}</span></span>
+            {sheet.classification && <span className="text-success-700 uppercase">{sheet.classification}</span>}
           </div>
 
           <div className="pt-12 flex justify-between text-xs">

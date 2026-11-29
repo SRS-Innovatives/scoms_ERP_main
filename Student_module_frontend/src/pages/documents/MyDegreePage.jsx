@@ -22,7 +22,7 @@ export const MyDegreePage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -48,17 +48,17 @@ export const MyDegreePage = () => {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="text-base font-black text-slate-900 dark:text-slate-100">{d.degreeName}</h2>
-                  {d.degreeNumber && <p className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">Registry No: {d.degreeNumber}</p>}
+                  {d.degreeNumber && <p className="text-[11px] font-mono text-brand-600 dark:text-brand-400 mt-0.5">Registry No: {d.degreeNumber}</p>}
                   <p className="text-[11px] text-slate-400 mt-0.5">Issued by {d.issuingInstitution?.name || 'this institution'}</p>
                 </div>
                 {d.status === 'ISSUED' ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-success-100 dark:bg-success-950 text-success-700 dark:text-success-400">
                     <CheckCircle2 className="w-3 h-3" /> Issued
                   </span>
                 ) : d.status === 'REVOKED' ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400">Revoked</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-danger-100 dark:bg-danger-950 text-danger-700 dark:text-danger-400">Revoked</span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-warning-100 dark:bg-warning-950 text-warning-700 dark:text-warning-400">
                     <Clock className="w-3 h-3" /> Pending
                   </span>
                 )}

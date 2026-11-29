@@ -32,7 +32,7 @@ export const FeeReceiptsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -44,7 +44,7 @@ export const FeeReceiptsPage = () => {
       <div className="flex justify-between items-center no-print">
         <PageHeader title="Official Fee Payment Receipts" subtitle="Every payment you've made, with its official receipt number." />
         {receipts.length > 0 && (
-          <button onClick={() => window.print()} className="px-4 py-2 font-bold text-white bg-indigo-600 rounded-xl text-xs flex items-center gap-1.5">
+          <button onClick={() => window.print()} className="px-4 py-2 font-bold text-white bg-brand-600 rounded-xl text-xs flex items-center gap-1.5">
             <Printer className="w-4 h-4" /> Print Receipts
           </button>
         )}
@@ -61,7 +61,7 @@ export const FeeReceiptsPage = () => {
               <div>
                 <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">{student?.institution}</h2>
                 <p className="text-xs text-slate-500">Official Payment Voucher Receipt — {p.feeStructureName}</p>
-                <p className="text-xs font-mono font-bold text-indigo-600 mt-1">Receipt No: {p.receipt.receiptNumber}</p>
+                <p className="text-xs font-mono font-bold text-brand-600 mt-1">Receipt No: {p.receipt.receiptNumber}</p>
               </div>
               <div className="text-right text-xs">
                 <StatusBadge status={p.paymentStatus} />
@@ -82,10 +82,10 @@ export const FeeReceiptsPage = () => {
               </div>
             </div>
 
-            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200 flex justify-between items-center text-xs">
+            <div className="p-4 bg-success-50 dark:bg-success-950/40 rounded-2xl border border-success-200 flex justify-between items-center text-xs">
               <div>
                 <p className="text-slate-500">Paid Amount:</p>
-                <p className="text-2xl font-black text-emerald-600">₹{p.amountPaid.toLocaleString()}</p>
+                <p className="text-2xl font-black text-success-600">₹{p.amountPaid.toLocaleString()}</p>
               </div>
               <div className="flex items-center gap-2">
                 <QrCode className="w-12 h-12 text-slate-700 dark:text-slate-200" />

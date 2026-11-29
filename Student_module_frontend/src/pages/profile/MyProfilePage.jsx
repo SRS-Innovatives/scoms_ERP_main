@@ -88,7 +88,7 @@ export const MyProfilePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -106,9 +106,9 @@ export const MyProfilePage = () => {
       <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center gap-6">
         <div className="relative shrink-0">
           {profile.user?.avatar ? (
-            <img src={profile.user.avatar} alt={fullName} className="w-24 h-24 rounded-3xl object-cover border-4 border-indigo-500 shadow-md" />
+            <img src={profile.user.avatar} alt={fullName} className="w-24 h-24 rounded-3xl object-cover border-4 border-brand-500 shadow-md" />
           ) : (
-            <div className="w-24 h-24 rounded-3xl bg-indigo-100 dark:bg-indigo-950 border-4 border-indigo-500 shadow-md flex items-center justify-center text-indigo-600 dark:text-indigo-300">
+            <div className="w-24 h-24 rounded-3xl bg-brand-100 dark:bg-brand-950 border-4 border-brand-500 shadow-md flex items-center justify-center text-brand-600 dark:text-brand-300">
               <User className="w-10 h-10" />
             </div>
           )}
@@ -117,7 +117,7 @@ export const MyProfilePage = () => {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             title="Change photo"
-            className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
+            className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
           >
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
           </button>
@@ -126,7 +126,7 @@ export const MyProfilePage = () => {
         <div className="text-center sm:text-left space-y-1">
           <div className="flex items-center justify-center sm:justify-start gap-2">
             <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">{fullName}</h2>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
               {profile.admissionNumber}
             </span>
           </div>
@@ -143,7 +143,7 @@ export const MyProfilePage = () => {
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-2.5 text-xs font-bold rounded-t-xl transition-all shrink-0 ${
               activeTab === tab
-                ? 'bg-indigo-600 text-white shadow-xs'
+                ? 'bg-brand-600 text-white shadow-xs'
                 : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
@@ -210,7 +210,7 @@ export const MyProfilePage = () => {
 
         {activeTab === 'Contact' && (
           <div className="flex justify-end pt-4 border-t border-slate-200 dark:border-slate-800">
-            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50">
               <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Contact Details'}
             </button>
           </div>

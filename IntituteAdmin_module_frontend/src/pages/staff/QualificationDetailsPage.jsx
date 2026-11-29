@@ -32,14 +32,14 @@ export const QualificationDetailsPage = () => {
 
   const columns = [
     { header: 'Staff Name', key: 'staffName', render: (val, row) => <span className="font-bold text-slate-900 dark:text-white">{val} <span className="font-mono text-[10px] text-slate-400">({row.empId})</span></span> },
-    { header: 'Degree / Diploma', key: 'degree', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><GraduationCap className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Degree / Diploma', key: 'degree', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><GraduationCap className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'University / Board', key: 'institutionName' },
     { header: 'Year of Passing', key: 'yearOfPassing', render: (val) => <span className="font-mono">{val}</span> },
-    { header: 'Grade / Class', key: 'grade', render: (val) => <span className="font-semibold text-emerald-700">{val || '—'}</span> },
+    { header: 'Grade / Class', key: 'grade', render: (val) => <span className="font-semibold text-success-700">{val || '—'}</span> },
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

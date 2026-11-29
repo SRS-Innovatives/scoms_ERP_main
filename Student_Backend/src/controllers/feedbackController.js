@@ -39,9 +39,19 @@ const getFeedbackSubjects = async (req, res, next) => {
 
 const submitFeedback = async (req, res, next) => {
   try {
-    const { subjectId, rating, comments } = req.body;
-    if (!subjectId || !rating) throw new ValidationError('subjectId and rating are required');
-    if (rating < 1 || rating > 5) throw new ValidationError('rating must be between 1 and 5');
+    const { subjectId } = req.body;
+    const rating = Number(req.body.rating);
+    const comments = typeof req.body.comments === 'string' ? req.body.comments.trim().slice(0, 1000) || null : null;
+    if (!subjectId || !req.body.rating) throw new ValidationError('subjectId and rating are required');
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new ValidationError('rating must be a whole number from 1 to 5');
+
+    // Only a subject this student actually studies — same rule as the list above. Without it a
+    // student could post feedback against any subject id, including another school's.
+    const me = await prisma.student.findUnique({ where: { id: req.user.studentId }, select: { courseId: true } });
+    const mine = me?.courseId
+      ? await prisma.subject.findFirst({ where: { id: subjectId, ...studentSubjectWhere({ id: req.user.studentId, courseId: me.courseId }) }, select: { id: true } })
+      : null;
+    if (!mine) throw new ValidationError('You can only give feedback on your own subjects');
 
     const existing = await prisma.courseFeedback.findUnique({
       where: { studentId_subjectId: { studentId: req.user.studentId, subjectId } },
@@ -49,7 +59,7 @@ const submitFeedback = async (req, res, next) => {
     if (existing) throw new ValidationError('Feedback already submitted for this subject');
 
     await prisma.courseFeedback.create({
-      data: { studentId: req.user.studentId, subjectId, rating: Number(rating), comments },
+      data: { studentId: req.user.studentId, subjectId, rating, comments },
     });
 
     // Never return the created row — reinforces that nothing identity-linked comes back.

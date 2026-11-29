@@ -22,7 +22,7 @@ export const MarksEntryReportPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -54,7 +54,7 @@ export const MarksEntryReportPage = () => {
                   <td className="p-3 font-semibold">{s.exam?.name}</td>
                   <td className="p-3">{s.subject?.name}</td>
                   <td className="p-3">{new Date(s.examDate).toLocaleDateString()}</td>
-                  <td className="p-3 font-bold text-sky-600">{s._count?.studentMarks ?? 0}</td>
+                  <td className="p-3 font-bold text-brand-600">{s._count?.studentMarks ?? 0}</td>
                 </tr>
               ))}
             </tbody>

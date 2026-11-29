@@ -114,7 +114,7 @@ export const EditAttendancePage = () => {
   }));
 
   if (loadingClasses) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (classesError) {
@@ -126,7 +126,7 @@ export const EditAttendancePage = () => {
       <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <Edit3 className="w-5 h-5 text-amber-500" /> Edit Past Attendance Record
+            <Edit3 className="w-5 h-5 text-warning-500" /> Edit Past Attendance Record
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Select class, date, and period to modify an already-recorded attendance log.</p>
         </div>
@@ -144,7 +144,7 @@ export const EditAttendancePage = () => {
       </div>
 
       {loadingSession ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : selectedMapping && !session ? (
         <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 text-xs text-slate-500 text-center">
           No attendance recorded yet for this class, date, and period — use <b>Take Attendance</b> instead.
@@ -156,8 +156,8 @@ export const EditAttendancePage = () => {
             onStatusChange={(studentId, status) => setStatusMap((prev) => ({ ...prev, [studentId]: status }))}
           />
           {session.locked && (
-            <div className="glass-card p-4 rounded-2xl border border-amber-200 dark:border-amber-900 text-xs space-y-2">
-              <p className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400">
+            <div className="glass-card p-4 rounded-2xl border border-warning-200 dark:border-warning-900 text-xs space-y-2">
+              <p className="flex items-center gap-1.5 font-bold text-warning-700 dark:text-warning-400">
                 <Lock className="w-4 h-4" /> {correctionsOn ? 'This session is locked. Changes are sent to your HOD / admin as correction requests.' : 'This session is locked. Contact the office to change it.'}
               </p>
               {correctionsOn && <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for correction (required)" className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />}
@@ -167,7 +167,7 @@ export const EditAttendancePage = () => {
             <button
               onClick={handleSave}
               disabled={saving || changedRecords.length === 0 || (session.locked && !correctionsOn)}
-              className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               {saving ? 'Saving...' : session.locked ? `Request ${changedRecords.length} Correction(s)` : `Save Modifications (${changedRecords.length})`}

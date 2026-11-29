@@ -55,7 +55,7 @@ export const DynamicReportFilters = ({ filters, values, onChange }) => {
           <div key={f.fieldKey}>
             <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
               {f.label}
-              {f.required && <span className="text-rose-500"> *</span>}
+              {f.required && <span className="text-danger-500"> *</span>}
             </label>
 
             {(f.inputType === 'DATE') && (

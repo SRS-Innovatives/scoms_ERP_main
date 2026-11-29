@@ -49,7 +49,7 @@ export const ScheduledNotificationsPage = () => {
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (id, row) => row.status === 'PENDING'
-        ? <button onClick={() => handleCancel(id)} className="p-1.5 bg-rose-50 dark:bg-rose-950/40 rounded-lg text-rose-600" title="Cancel"><XCircle className="w-3.5 h-3.5" /></button>
+        ? <button onClick={() => handleCancel(id)} className="p-1.5 bg-danger-50 dark:bg-danger-950/40 rounded-lg text-danger-600" title="Cancel"><XCircle className="w-3.5 h-3.5" /></button>
         : null,
     },
   ];
@@ -63,7 +63,7 @@ export const ScheduledNotificationsPage = () => {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md"
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md"
         >
           <Send className="w-4 h-4" />
           <span>Schedule Notification</span>
@@ -71,7 +71,7 @@ export const ScheduledNotificationsPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchAll} />
       ) : scheduled.length === 0 ? (

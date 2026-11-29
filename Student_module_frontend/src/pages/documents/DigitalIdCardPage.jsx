@@ -15,17 +15,17 @@ const DIMENSIONS = {
 
 const TEMPLATE_STYLES = {
   CLASSIC: {
-    cardClass: 'bg-gradient-to-br from-indigo-900 via-slate-900 to-purple-950 text-white border-2 border-indigo-500',
-    accentText: 'text-indigo-300',
+    cardClass: 'bg-gradient-to-br from-brand-900 via-slate-900 to-brand-950 text-white border-2 border-brand-500',
+    accentText: 'text-brand-300',
     mutedText: 'text-slate-400',
-    photoBorder: 'border-indigo-400',
+    photoBorder: 'border-brand-400',
     footerBorder: 'border-white/20',
   },
   MODERN: {
-    cardClass: 'bg-white text-slate-900 border-2 border-sky-500 shadow-sky-500/20',
-    accentText: 'text-sky-600',
+    cardClass: 'bg-white text-slate-900 border-2 border-info-500 shadow-info-500/20',
+    accentText: 'text-info-600',
     mutedText: 'text-slate-500',
-    photoBorder: 'border-sky-500',
+    photoBorder: 'border-info-500',
     footerBorder: 'border-slate-200',
   },
   MINIMAL: {
@@ -56,7 +56,7 @@ export const DigitalIdCardPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -90,7 +90,7 @@ export const DigitalIdCardPage = () => {
           <button onClick={() => setSide(side === 'Front' ? 'Back' : 'Front')} className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-bold flex items-center gap-1">
             <RefreshCw className="w-3.5 h-3.5" /> Flip ({side})
           </button>
-          <button onClick={() => window.print()} className="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-bold flex items-center gap-1">
+          <button onClick={() => window.print()} className="px-3 py-1.5 bg-brand-600 text-white rounded-xl text-xs font-bold flex items-center gap-1">
             <Printer className="w-3.5 h-3.5" /> Print
           </button>
         </div>
@@ -112,7 +112,7 @@ export const DigitalIdCardPage = () => {
                       <span className={`text-2xl font-black ${style.accentText}`}>{fullName.charAt(0)}</span>
                     )}
                   </div>
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                  <ShieldCheck className="w-4 h-4 text-success-500" />
                 </div>
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-center gap-2 mb-1">
@@ -135,7 +135,7 @@ export const DigitalIdCardPage = () => {
                     {student.institution?.logo ? (
                       <img src={student.institution.logo} alt="" className="w-7 h-7 rounded-lg object-cover shrink-0" />
                     ) : (
-                      <span className="w-7 h-7 rounded-lg bg-indigo-500 flex items-center justify-center font-black text-xs text-white shrink-0">
+                      <span className="w-7 h-7 rounded-lg bg-brand-500 flex items-center justify-center font-black text-xs text-white shrink-0">
                         {student.institution?.code?.[0] || 'S'}
                       </span>
                     )}
@@ -144,7 +144,7 @@ export const DigitalIdCardPage = () => {
                       <p className={`text-[9px] ${style.accentText}`}>STUDENT IDENTITY CARD</p>
                     </div>
                   </div>
-                  <ShieldCheck className="w-5 h-5 text-emerald-500 shrink-0" />
+                  <ShieldCheck className="w-5 h-5 text-success-500 shrink-0" />
                 </div>
 
                 <div className="flex-1 flex flex-col items-center justify-center gap-2 py-2">
@@ -165,7 +165,7 @@ export const DigitalIdCardPage = () => {
 
                 <div className={`pt-2 border-t flex justify-between items-center text-[10px] ${style.footerBorder} ${style.mutedText}`}>
                   <span>Reg: {student.registerNumber || student.rollNumber || '—'}</span>
-                  <span className="font-bold text-emerald-500">ACTIVE</span>
+                  <span className="font-bold text-success-500">ACTIVE</span>
                 </div>
               </>
             )

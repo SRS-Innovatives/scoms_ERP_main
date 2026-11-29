@@ -17,10 +17,10 @@ const EVENT_TYPES = [
 ];
 
 const TYPE_STYLES = {
-  HOLIDAY: 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400',
-  EXAM: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400',
-  EVENT: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/40 dark:text-indigo-400',
-  DEADLINE: 'bg-violet-100 text-violet-800 dark:bg-violet-950/40 dark:text-violet-400',
+  HOLIDAY: 'bg-danger-100 text-danger-800 dark:bg-danger-950/40 dark:text-danger-400',
+  EXAM: 'bg-warning-100 text-warning-800 dark:bg-warning-950/40 dark:text-warning-400',
+  EVENT: 'bg-brand-100 text-brand-800 dark:bg-brand-950/40 dark:text-brand-400',
+  DEADLINE: 'bg-brand-100 text-brand-800 dark:bg-brand-950/40 dark:text-brand-400',
   OTHER: 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300',
 };
 
@@ -81,7 +81,7 @@ export const AcademicCalendarPage = () => {
     { header: 'Description', key: 'description', render: (val) => val || '—' },
     {
       header: 'Actions', key: 'id', sortable: false,
-      render: (id) => <button onClick={() => handleDelete(id)} className="p-1.5 bg-rose-50 dark:bg-rose-950/40 rounded-lg text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>,
+      render: (id) => <button onClick={() => handleDelete(id)} className="p-1.5 bg-danger-50 dark:bg-danger-950/40 rounded-lg text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>,
     },
   ];
 

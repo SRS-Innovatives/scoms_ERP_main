@@ -52,12 +52,12 @@ export const StudentRouteMappingPage = () => {
   };
 
   const columns = [
-    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-indigo-600">{val?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-brand-600">{val?.rollNumber}</span> },
     { header: 'Student Name', key: 'student2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.student?.firstName} {row.student?.lastName}</span> },
     { header: academic.label('course'), key: 'student3', sortable: false, render: (_, row) => row.student?.course?.name },
     { header: 'Assigned Route', key: 'route', sortable: false, render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val?.routeName}</span> },
     { header: 'Pickup Point', key: 'pickupPoint' },
-    { header: 'Monthly Fee (₹)', key: 'route2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-emerald-600">₹{row.route?.monthlyFare.toLocaleString()}</span> },
+    { header: 'Monthly Fee (₹)', key: 'route2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-success-600">₹{row.route?.monthlyFare.toLocaleString()}</span> },
   ];
 
   return (
@@ -67,7 +67,7 @@ export const StudentRouteMappingPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Student Bus Route Mapping</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Map students to bus pickup stops and routes</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">
           <MapPin className="w-4 h-4" /> Map Student to Route
         </button>
       </div>

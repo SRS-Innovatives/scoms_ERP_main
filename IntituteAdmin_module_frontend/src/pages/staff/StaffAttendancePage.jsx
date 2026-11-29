@@ -59,14 +59,14 @@ export const StaffAttendancePage = () => {
         </div>
         <div className="flex items-center gap-3">
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono" />
-          <button onClick={handleSave} disabled={saving || roster.length === 0} className="flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving || roster.length === 0} className="flex items-center gap-1.5 px-5 py-2.5 bg-success-600 hover:bg-success-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
             <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Attendance'}
           </button>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchRoster} />
       ) : roster.length === 0 ? (
@@ -85,7 +85,7 @@ export const StaffAttendancePage = () => {
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {roster.map((r) => (
                 <tr key={r.id}>
-                  <td className="p-3 font-mono font-bold text-indigo-600">{r.employeeCode}</td>
+                  <td className="p-3 font-mono font-bold text-brand-600">{r.employeeCode}</td>
                   <td className="p-3 font-semibold text-slate-900 dark:text-white">{r.firstName} {r.lastName}</td>
                   <td className="p-3 text-slate-500">{r.designation} • {r.department?.name || '—'}</td>
                   <td className="p-3">

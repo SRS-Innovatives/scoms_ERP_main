@@ -68,7 +68,7 @@ export const ModuleSettingsPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchAll} />
       ) : modules.length === 0 ? (
@@ -92,7 +92,7 @@ export const ModuleSettingsPage = () => {
               <button
                 onClick={() => openConfig(mod)}
                 disabled={!mod.configurable}
-                className="mt-auto flex items-center justify-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-100 disabled:dark:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-semibold text-xs rounded-xl"
+                className="mt-auto flex items-center justify-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 disabled:bg-slate-100 disabled:dark:bg-slate-800 disabled:text-slate-400 disabled:cursor-not-allowed text-white font-semibold text-xs rounded-xl"
               >
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 {mod.configurable ? 'Configure' : 'No settings available'}

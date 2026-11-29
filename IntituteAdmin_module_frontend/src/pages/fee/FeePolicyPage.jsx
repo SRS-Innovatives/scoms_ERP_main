@@ -20,8 +20,8 @@ const TABS = [['rules', 'Rules'], ['recalc', 'Recalculate fees'],['holds', 'Held
 const Choice = ({ value, onChange, options }) => (
   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
     {options.map(([v, title, hint]) => (
-      <button key={v} type="button" onClick={() => onChange(v)} className={`text-left p-3 rounded-xl border text-xs ${value === v ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50' : 'border-slate-200 dark:border-slate-700'}`}>
-        <p className={`font-bold ${value === v ? 'text-indigo-700 dark:text-indigo-300' : 'text-slate-800 dark:text-slate-200'}`}>{title}</p>
+      <button key={v} type="button" onClick={() => onChange(v)} className={`text-left p-3 rounded-xl border text-xs ${value === v ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50' : 'border-slate-200 dark:border-slate-700'}`}>
+        <p className={`font-bold ${value === v ? 'text-brand-700 dark:text-brand-300' : 'text-slate-800 dark:text-slate-200'}`}>{title}</p>
         {hint && <p className="text-[11px] text-slate-500 mt-0.5">{hint}</p>}
       </button>
     ))}
@@ -30,7 +30,7 @@ const Choice = ({ value, onChange, options }) => (
 
 const Toggle = ({ checked, onChange, title, hint }) => (
   <label className="flex items-start gap-2.5 text-xs cursor-pointer">
-    <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-4 h-4 rounded text-indigo-600" />
+    <input type="checkbox" checked={!!checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 w-4 h-4 rounded text-brand-600" />
     <span><span className="font-semibold text-slate-800 dark:text-slate-200">{title}</span>{hint && <span className="block text-[11px] text-slate-500">{hint}</span>}</span>
   </label>
 );
@@ -38,7 +38,7 @@ const Toggle = ({ checked, onChange, title, hint }) => (
 const Section = ({ icon: Icon, title, hint, children }) => (
   <div className={box}>
     <div className="flex items-start gap-2.5">
-      <div className="p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600"><Icon className="w-4 h-4" /></div>
+      <div className="p-2 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600"><Icon className="w-4 h-4" /></div>
       <div><h2 className="text-sm font-bold text-slate-900 dark:text-white">{title}</h2>{hint && <p className="text-[11px] text-slate-500">{hint}</p>}</div>
     </div>
     {children}
@@ -104,7 +104,7 @@ export const FeePolicyPage = () => {
   };
 
   if (error) return <ErrorState onRetry={load} />;
-  if (!policy) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (!policy) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   const toggleHold = (h) => set('holds', policy.holds.includes(h) ? policy.holds.filter((x) => x !== h) : [...policy.holds, h]);
 
   return (
@@ -115,7 +115,7 @@ export const FeePolicyPage = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">Your institution's rules for payments, extra money, holds and reminders. A fee can override the payment rules in the Fee Structure Builder.</p>
         </div>
         {tab === 'rules' && (
-          <button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-60">
+          <button onClick={save} disabled={saving} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-60">
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save policy
           </button>
         )}
@@ -123,7 +123,7 @@ export const FeePolicyPage = () => {
 
       <div className="flex flex-wrap gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold w-fit">
         {TABS.map(([k, l]) => (
-          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-lg ${tab === k ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-sm' : 'text-slate-500'}`}>{l}</button>
+          <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded-lg ${tab === k ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-sm' : 'text-slate-500'}`}>{l}</button>
         ))}
       </div>
 
@@ -333,7 +333,7 @@ export const FeePolicyPage = () => {
       {tab === 'recalc' && <RecalcTab />}
 
       {tab !== 'rules' && tab !== 'recalc' && (listLoading || !list ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : (
         <ListTab tab={tab} list={list} options={options} reload={loadList} />
       ))}
@@ -365,8 +365,8 @@ const ListTab = ({ tab, list, options, reload }) => {
           <tr key={r.studentId}>
             <td className="p-3 font-bold">{name(r.student)}<p className="font-mono text-[10px] text-slate-500">{r.student?.admissionNumber}</p></td>
             <td className="p-3">{r.student?.course?.name} {r.student?.section?.name}</td>
-            <td className="p-3 text-rose-600">{r.holds.map((h) => list.labels[h]).join(', ') || '—'}</td>
-            <td className="p-3 text-amber-600">{r.exemptTypes.map((h) => list.labels[h]).join(', ') || '—'}</td>
+            <td className="p-3 text-danger-600">{r.holds.map((h) => list.labels[h]).join(', ') || '—'}</td>
+            <td className="p-3 text-warning-600">{r.exemptTypes.map((h) => list.labels[h]).join(', ') || '—'}</td>
             <td className="p-3 font-mono">{inr(r.overdue)}{r.lateFeeDue > 0 && <span className="text-slate-500"> + {inr(r.lateFeeDue)} late</span>}</td>
             <td className="p-3 font-mono font-bold">{inr(r.amountToClear)}</td>
           </tr>
@@ -380,7 +380,7 @@ const ListTab = ({ tab, list, options, reload }) => {
     };
     return (
       <div className="space-y-3">
-        <button onClick={() => setAdding(true)} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Exempt a student</button>
+        <button onClick={() => setAdding(true)} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Exempt a student</button>
         {list.length === 0 ? empty('No exemptions yet.') : (
           <Table head={['Student', 'Exempt from', 'Reason', 'Until', 'Status', '']}>
             {list.map((r) => (
@@ -389,7 +389,7 @@ const ListTab = ({ tab, list, options, reload }) => {
                 <td className="p-3">{Array.isArray(r.holdTypes) ? r.holdTypes.map((h) => options.holds[h]).join(', ') : 'All holds'}</td>
                 <td className="p-3">{r.reason}</td>
                 <td className="p-3">{r.expiresAt ? new Date(r.expiresAt).toLocaleDateString('en-IN') : 'No end date'}</td>
-                <td className="p-3">{r.active ? <span className="text-emerald-600 font-bold">Active</span> : <span className="text-slate-400">{r.revokedAt ? 'Revoked' : 'Expired'}</span>}</td>
+                <td className="p-3">{r.active ? <span className="text-success-600 font-bold">Active</span> : <span className="text-slate-400">{r.revokedAt ? 'Revoked' : 'Expired'}</span>}</td>
                 <td className="p-3 text-right">{r.active && <button onClick={() => revoke(r.id)} className="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 rounded-lg">Revoke</button>}</td>
               </tr>
             ))}
@@ -406,7 +406,7 @@ const ListTab = ({ tab, list, options, reload }) => {
     return (
       <div className="space-y-3">
         <p className="text-[11px] text-slate-500">Students listed here may pay a later year's fee although previous-year dues are unpaid (Rules → Previous year dues), until the end date.</p>
-        <button onClick={() => setAdding(true)} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Allow a student</button>
+        <button onClick={() => setAdding(true)} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Allow a student</button>
         {list.length === 0 ? empty('No dues exceptions yet.') : (
           <Table head={['Student', 'Reason', 'Until', 'Status', '']}>
             {list.map((r) => (
@@ -414,7 +414,7 @@ const ListTab = ({ tab, list, options, reload }) => {
                 <td className="p-3 font-bold">{name(r.student)}<p className="font-mono text-[10px] text-slate-500">{r.student?.admissionNumber}</p></td>
                 <td className="p-3">{r.reason}</td>
                 <td className="p-3">{new Date(r.validUntil).toLocaleDateString('en-IN')}</td>
-                <td className="p-3">{r.active ? <span className="text-emerald-600 font-bold">Active</span> : <span className="text-slate-400">{r.revokedAt ? 'Revoked' : 'Expired'}</span>}</td>
+                <td className="p-3">{r.active ? <span className="text-success-600 font-bold">Active</span> : <span className="text-slate-400">{r.revokedAt ? 'Revoked' : 'Expired'}</span>}</td>
                 <td className="p-3 text-right">{r.active && <button onClick={() => revoke(r.id)} className="px-2.5 py-1 text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 rounded-lg">Revoke</button>}</td>
               </tr>
             ))}
@@ -434,7 +434,7 @@ const ListTab = ({ tab, list, options, reload }) => {
             <tr key={r.student?.id}>
               <td className="p-3 font-bold">{name(r.student)}<p className="font-mono text-[10px] text-slate-500">{r.student?.admissionNumber}</p></td>
               <td className="p-3">{r.student?.course?.name}</td>
-              <td className="p-3 font-mono font-bold text-emerald-600">{inr(r.balance)}</td>
+              <td className="p-3 font-mono font-bold text-success-600">{inr(r.balance)}</td>
             </tr>
           ))}
         </Table>
@@ -524,7 +524,7 @@ const RecalcTab = () => {
             </Table>
           )}
           {preview.affected > 0 && (
-            <button onClick={() => run(true)} disabled={busy} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50">
+            <button onClick={() => run(true)} disabled={busy} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50">
               {busy ? 'Applying…' : 'Apply to all'}
             </button>
           )}
@@ -566,7 +566,7 @@ const DuesExceptionModal = ({ onClose, onSaved }) => {
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 space-y-4 shadow-2xl">
         <h3 className="text-base font-bold text-slate-900 dark:text-white">Allow paying later fees despite previous-year dues</h3>
         {student ? (
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-xs">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-xs">
             <span className="font-bold">{name(student)} <span className="font-mono text-slate-500">{student.admissionNumber}</span></span>
             <button type="button" onClick={() => setStudent(null)}><X className="w-4 h-4" /></button>
           </div>
@@ -587,7 +587,7 @@ const DuesExceptionModal = ({ onClose, onSaved }) => {
         <label className={label}>Until (required)<input required type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} className={field} /></label>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
-          <button type="submit" disabled={busy} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-60">{busy ? 'Saving…' : 'Allow'}</button>
+          <button type="submit" disabled={busy} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-60">{busy ? 'Saving…' : 'Allow'}</button>
         </div>
       </form>
     </div>
@@ -628,7 +628,7 @@ const ExemptionModal = ({ holds, onClose, onSaved }) => {
       <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl p-6 space-y-4 shadow-2xl">
         <h3 className="text-base font-bold text-slate-900 dark:text-white">Exempt a student from fee holds</h3>
         {student ? (
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 text-xs">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/50 text-xs">
             <span className="font-bold">{name(student)} <span className="font-mono text-slate-500">{student.admissionNumber}</span></span>
             <button type="button" onClick={() => setStudent(null)}><X className="w-4 h-4" /></button>
           </div>
@@ -655,7 +655,7 @@ const ExemptionModal = ({ holds, onClose, onSaved }) => {
         <label className={label}>Until (optional)<input type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} className={field} /></label>
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
-          <button type="submit" disabled={busy} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-60">{busy ? 'Saving…' : 'Exempt'}</button>
+          <button type="submit" disabled={busy} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-60">{busy ? 'Saving…' : 'Exempt'}</button>
         </div>
       </form>
     </div>

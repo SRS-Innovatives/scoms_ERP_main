@@ -139,7 +139,7 @@ export const DashboardPage = () => {
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-white/90 border border-white/20">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-300" /> SCOMS Institute Admin Portal
+                  <Sparkles className="w-3.5 h-3.5 text-warning-300" /> SCOMS Institute Admin Portal
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[11px] font-medium text-white/90 border border-white/20">
                   <CalendarDays className="w-3.5 h-3.5" /> {TODAY_LABEL}
@@ -150,7 +150,7 @@ export const DashboardPage = () => {
               </h1>
               <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
                 Here is your daily operational summary for <span className="font-bold">{data.institution?.name}</span>. You have{' '}
-                <span className="font-bold text-amber-300">{data.totalStudents - data.todayAttendance.present} absent students</span> and{' '}
+                <span className="font-bold text-warning-300">{data.totalStudents - data.todayAttendance.present} absent students</span> and{' '}
                 <span className="font-bold text-white">₹{(data.pendingFees.amount / 100000).toFixed(2)} Lakhs</span> pending fees today.
               </p>
             </div>
@@ -161,7 +161,7 @@ export const DashboardPage = () => {
             {isModuleEnabled('fee') && (
             <button
               onClick={() => navigate(isPathAllowed('/admin/fee/collect') ? '/admin/fee/collect' : '/admin/fee/collect-v2')}
-              className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#4a3bb0] hover:bg-violet-50 font-bold text-xs rounded-xl shadow-md transition-all active:scale-95"
+              className="flex items-center gap-2 px-4 py-2.5 bg-white text-[#4a3bb0] hover:bg-brand-50 font-bold text-xs rounded-xl shadow-md transition-all active:scale-95"
             >
               <CreditCard className="w-4 h-4" />
               <span>Collect Fees</span>
@@ -268,7 +268,7 @@ export const DashboardPage = () => {
             </div>
             <button
               onClick={() => navigate('/admin/student/list')}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1"
+              className="text-xs font-semibold text-brand-600 hover:text-brand-700 flex items-center gap-1"
             >
               <span>View All Students</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -283,7 +283,7 @@ export const DashboardPage = () => {
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">Notice Board & Announcements</h3>
             <button
               onClick={() => navigate('/admin/communication/announcements')}
-              className="text-[11px] font-semibold text-indigo-600 hover:underline"
+              className="text-[11px] font-semibold text-brand-600 hover:underline"
             >
               Post Notice
             </button>
@@ -296,7 +296,7 @@ export const DashboardPage = () => {
               data.announcements.map((item) => (
                 <div key={item.id} className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
                   <div className="flex items-center justify-between mb-1">
-                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                    <span className="px-2 py-0.5 rounded text-[9px] font-bold uppercase bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                       {item.targetRole}
                     </span>
                     <span className="text-[10px] text-slate-400 font-mono">{new Date(item.createdAt).toLocaleDateString('en-IN')}</span>

@@ -13,14 +13,14 @@ export const StudentCard = ({ student, onViewDetails, onPrintCard }) => {
         <img
           src={student.photo}
           alt={student.name}
-          className="w-16 h-16 rounded-xl object-cover border-2 border-indigo-100 dark:border-slate-700 shadow-xs shrink-0"
+          className="w-16 h-16 rounded-xl object-cover border-2 border-brand-100 dark:border-slate-700 shadow-xs shrink-0"
         />
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-base font-bold text-slate-900 dark:text-white truncate">{student.name}</h4>
             <StatusBadge status={student.status} />
           </div>
-          <p className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">
+          <p className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 mt-0.5">
             Roll: {student.rollNo} | Reg: {student.regNo}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">{student.course}</p>
@@ -61,7 +61,7 @@ export const StudentCard = ({ student, onViewDetails, onPrintCard }) => {
         {onViewDetails && (
           <button
             onClick={() => onViewDetails(student)}
-            className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
+            className="px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
           >
             View Profile
           </button>

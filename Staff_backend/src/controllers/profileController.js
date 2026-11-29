@@ -168,23 +168,31 @@ const getMyAttendance = async (req, res, next) => {
   try {
     const { month, year } = req.query;
     const now = new Date();
-    const y = Number(year) || now.getFullYear();
+    const y = year !== undefined ? Number(year) : now.getFullYear();
+    // month is 0-based (0 = January), as it always was for this route
     const m = month !== undefined ? Number(month) : now.getMonth();
+    // a bad value used to build an Invalid Date and fail as a server error
+    if (!Number.isInteger(y) || y < 2000 || y > 2100) throw new ValidationError('year must be between 2000 and 2100');
+    if (!Number.isInteger(m) || m < 0 || m > 11) throw new ValidationError('month must be 0 (January) to 11 (December)');
 
     const start = new Date(Date.UTC(y, m, 1));
     const end = new Date(Date.UTC(y, m + 1, 0, 23, 59, 59));
 
     const records = await prisma.staffAttendance.findMany({
       where: { staffId: req.user.staffId, date: { gte: start, lte: end } },
+      select: { id: true, date: true, status: true, checkInTime: true, checkOutTime: true },
       orderBy: { date: 'asc' },
     });
 
     const presentCount = records.filter((r) => r.status === 'PRESENT' || r.status === 'LATE').length;
     const lateCount = records.filter((r) => r.status === 'LATE').length;
+    const absentCount = records.filter((r) => r.status === 'ABSENT').length;
+    const halfDayCount = records.filter((r) => r.status === 'HALF_DAY').length;
+    const leaveCount = records.filter((r) => r.status === 'LEAVE').length;
     const totalMarked = records.length;
     const punctualityRate = totalMarked > 0 ? Number((((totalMarked - lateCount) / totalMarked) * 100).toFixed(1)) : 100;
 
-    return sendSuccess(res, { records, presentCount, lateCount, totalMarked, punctualityRate }, 'Attendance retrieved successfully');
+    return sendSuccess(res, { records, presentCount, lateCount, absentCount, halfDayCount, leaveCount, totalMarked, punctualityRate }, 'Attendance retrieved successfully');
   } catch (err) {
     next(err);
   }

@@ -16,7 +16,7 @@ export const StateWiseAnalyticsPage = () => {
   }, []);
 
   const columns = [
-    { header: 'Rank', key: 'rank', render: (v) => <span className="font-black text-indigo-600">#{v}</span> },
+    { header: 'Rank', key: 'rank', render: (v) => <span className="font-black text-brand-600">#{v}</span> },
     { header: 'State / Union Territory', key: 'state', render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{v}</span> },
     { header: 'Registered Institutions', key: 'institutions', render: (v) => <span className="font-bold">{v}</span> },
     { header: 'Active Student Population', key: 'activeStudents', render: (v) => v.toLocaleString() },
@@ -24,7 +24,7 @@ export const StateWiseAnalyticsPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   return (

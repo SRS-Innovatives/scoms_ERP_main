@@ -82,7 +82,7 @@ export const AttendanceCorrectionsPage = () => {
             <span className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Lock sessions older than (days)</span>
             <input type="number" min="0" max="365" value={lockDays} onChange={(e) => setLockDays(e.target.value)} placeholder="Empty = never lock" className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
           </label>
-          <button onClick={saveLock} disabled={savingLock} className={`${btn} px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white`}>{savingLock ? 'Saving...' : 'Save'}</button>
+          <button onClick={saveLock} disabled={savingLock} className={`${btn} px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white`}>{savingLock ? 'Saving...' : 'Save'}</button>
         </div>
         <p className="text-xs text-slate-500 mt-2">Once locked, staff can't edit or back-fill those sessions; they raise correction requests that appear below.</p>
       </FormSection>
@@ -90,11 +90,11 @@ export const AttendanceCorrectionsPage = () => {
       <FormSection title="Correction Requests" icon={ClipboardCheck}>
         <div className="flex gap-2 mb-3">
           {['PENDING', 'APPROVED', 'REJECTED'].map((s) => (
-            <button key={s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>{s}</button>
+            <button key={s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>{s}</button>
           ))}
         </div>
         {loading ? (
-          <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
         ) : error ? (
           <ErrorState onRetry={load} />
         ) : requests.length === 0 ? (
@@ -115,8 +115,8 @@ export const AttendanceCorrectionsPage = () => {
                 </div>
                 {c.status === 'PENDING' && (
                   <div className="flex gap-2">
-                    <button disabled={busyId === c.id} onClick={() => review(c.id, 'APPROVE')} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white`}>Approve</button>
-                    <button disabled={busyId === c.id} onClick={() => { setRemarks(''); setRejectId(c.id); }} className={`${btn} bg-rose-600 hover:bg-rose-700 text-white`}>Reject</button>
+                    <button disabled={busyId === c.id} onClick={() => review(c.id, 'APPROVE')} className={`${btn} bg-success-600 hover:bg-success-700 text-white`}>Approve</button>
+                    <button disabled={busyId === c.id} onClick={() => { setRemarks(''); setRejectId(c.id); }} className={`${btn} bg-danger-600 hover:bg-danger-700 text-white`}>Reject</button>
                   </div>
                 )}
               </div>

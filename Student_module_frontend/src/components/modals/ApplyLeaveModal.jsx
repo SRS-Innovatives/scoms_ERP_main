@@ -79,7 +79,7 @@ export const ApplyLeaveModal = ({ isOpen, onClose, onSubmitted }) => {
           <button type="button" onClick={onClose} className="px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl">
             Cancel
           </button>
-          <button type="submit" disabled={submitting} className="px-5 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50">
+          <button type="submit" disabled={submitting} className="px-5 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50">
             {submitting ? 'Submitting...' : 'Submit Leave Request'}
           </button>
         </div>

@@ -32,7 +32,7 @@ export const MyHouseCard = () => {
       </span>
       <span className="text-right shrink-0">
         <span className="flex items-center justify-end gap-1 text-xl font-black text-slate-900 dark:text-white">
-          <Trophy className="w-4 h-4 text-amber-500" /> {house.points}
+          <Trophy className="w-4 h-4 text-warning-500" /> {house.points}
         </span>
         <span className="block text-xs font-semibold text-slate-500">Rank {house.rank} of {house.totalHouses}</span>
       </span>

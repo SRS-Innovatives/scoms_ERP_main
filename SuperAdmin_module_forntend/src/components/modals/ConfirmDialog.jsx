@@ -18,16 +18,16 @@ export const ConfirmDialog = ({
 
   const theme = {
     danger: {
-      iconBg: 'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800',
-      confirmBtn: 'bg-rose-600 hover:bg-rose-700',
+      iconBg: 'bg-danger-100 dark:bg-danger-950/60 text-danger-600 dark:text-danger-400 border-danger-200 dark:border-danger-800',
+      confirmBtn: 'bg-danger-600 hover:bg-danger-700',
     },
     warning: {
-      iconBg: 'bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800',
-      confirmBtn: 'bg-amber-600 hover:bg-amber-700',
+      iconBg: 'bg-warning-100 dark:bg-warning-950/60 text-warning-600 dark:text-warning-400 border-warning-200 dark:border-warning-800',
+      confirmBtn: 'bg-warning-600 hover:bg-warning-700',
     },
     info: {
-      iconBg: 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800',
-      confirmBtn: 'bg-indigo-600 hover:bg-indigo-700',
+      iconBg: 'bg-brand-100 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-800',
+      confirmBtn: 'bg-brand-600 hover:bg-brand-700',
     },
   }[type] || {};
 

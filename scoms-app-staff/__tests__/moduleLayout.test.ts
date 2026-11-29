@@ -27,6 +27,17 @@ jest.mock('../src/modules/messages/screens/MessagesScreen', () => ({ MessagesScr
 jest.mock('../src/modules/driver/screens/DriverScreen', () => ({ DriverScreen: () => null }));
 jest.mock('../src/modules/driver/useIsDriver', () => ({ useIsDriver: () => false }));
 jest.mock('../src/modules/atRisk/screens/AtRiskScreen', () => ({ AtRiskScreen: () => null }));
+jest.mock('../src/modules/selfAttendance/screens/MyAttendanceScreen', () => ({ MyAttendanceScreen: () => null }));
+jest.mock('../src/modules/events/screens/EventsClubsScreen', () => ({ EventsClubsScreen: () => null }));
+jest.mock('../src/modules/research/screens/ResearchScreen', () => ({ ResearchScreen: () => null }));
+jest.mock('../src/modules/appointments/screens/AppointmentsScreen', () => ({ AppointmentsScreen: () => null }));
+jest.mock('../src/modules/achievements/screens/AchievementsScreen', () => ({ AchievementsScreen: () => null }));
+jest.mock('../src/modules/scholarship/screens/ScholarshipApprovalsScreen', () => ({ ScholarshipApprovalsScreen: () => null }));
+jest.mock('../src/modules/sms/screens/SmsScreen', () => ({ SmsScreen: () => null }));
+jest.mock('../src/modules/questionBank/screens/QuestionBankScreen', () => ({ QuestionBankScreen: () => null }));
+jest.mock('../src/modules/gallery/screens/GalleryScreen', () => ({ GalleryScreen: () => null }));
+jest.mock('../src/modules/lab/screens/LabScreen', () => ({ LabScreen: () => null }));
+jest.mock('../src/modules/expenses/screens/ExpensesScreen', () => ({ ExpensesScreen: () => null }));
 
 import { buildModuleLayout, MAX_MODULE_TABS, MODULE_REGISTRY } from '../src/navigation/moduleRegistry';
 import { LEGACY_REQUIRES, MODULE_KEYS } from '../src/navigation/moduleKeys';
@@ -38,7 +49,15 @@ const CATALOG: { key: string; roles: string[]; requires: string | null }[] = APP
 const all = () => true;
 const without = (...keys: string[]) => (key: string) => !keys.includes(key);
 const screens = (list: { screen: string }[]) => list.map((m) => m.screen);
-const COMMON_MORE = ['Leave', 'ExamDuties', 'Notices', 'AcademicCalendar'];
+// every role: My Leave, My Attendance, Exam Duties, Notices, Calendar, Events & Clubs (in registry order)
+const COMMON_MORE = ['Leave', 'MyAttendance', 'ExamDuties', 'Notices', 'AcademicCalendar', 'EventsClubs'];
+// Teacher and HOD also have Research, right after My Attendance
+// Teacher / HOD also review scholarships (class teacher), log achievements and answer appointments, after Materials
+const TEACHING_DESK = ['QuestionBank', 'ScholarshipApprovals', 'Achievements', 'Appointments', 'Lab'];
+// after My Calendar & Events: PTM notes, then SMS (Teacher / HOD only) and the Photo Gallery, then Messages
+const TEACHING_TAIL = ['PtmNotes', 'Sms', 'Gallery', 'Messages'];
+const LEADER_TAIL = ['PtmNotes', 'Gallery', 'Messages'];
+const TEACHING_MORE = ['Leave', 'MyAttendance', 'Research', 'ExamDuties', 'Notices', 'AcademicCalendar', 'EventsClubs'];
 
 test('general Staff: Timetable tab; study materials and messages in More', () => {
   expect(screens(buildModuleLayout('STAFF', all).tabs)).toEqual(['Timetable']);
@@ -48,21 +67,21 @@ test('general Staff: Timetable tab; study materials and messages in More', () =>
 test('Teacher: Attendance · Homework · Exams tabs; approvals, timetable, notices in More', () => {
   const { tabs, more } = buildModuleLayout('TEACHER', all);
   expect(screens(tabs)).toEqual(['Attendance', 'Homework', 'Examination']);
-  expect(screens(more)).toEqual(['StudentLeave', 'AtRisk', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
+  expect(screens(more)).toEqual(['StudentLeave', 'AtRisk', 'Materials', ...TEACHING_DESK, 'Timetable', ...TEACHING_MORE, ...TEACHING_TAIL]);
   expect(tabs.length).toBeLessThanOrEqual(MAX_MODULE_TABS);
 });
 
 test('HOD also reviews attendance corrections (in More)', () => {
   const { tabs, more } = buildModuleLayout('HOD', all);
   expect(screens(tabs)).toEqual(['Attendance', 'Homework', 'Examination']);
-  expect(screens(more)).toEqual(['StudentLeave', 'AttendanceCorrections', 'AtRisk', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
+  expect(screens(more)).toEqual(['StudentLeave', 'AttendanceCorrections', 'AtRisk', 'Materials', ...TEACHING_DESK, 'Timetable', ...TEACHING_MORE, ...TEACHING_TAIL]);
 });
 
 test('Principal / VP: Leave Approvals, Corrections and Students at Risk are their tabs; no teacher screens or own timetable', () => {
   for (const role of ['PRINCIPAL', 'VICE_PRINCIPAL']) {
     const { tabs, more } = buildModuleLayout(role, all);
     expect(screens(tabs)).toEqual(['StudentLeave', 'AttendanceCorrections', 'AtRisk']);
-    expect(screens(more)).toEqual([...COMMON_MORE, 'PtmNotes', 'Messages']);
+    expect(screens(more)).toEqual(['Appointments', ...COMMON_MORE, ...LEADER_TAIL]);
   }
 });
 
@@ -72,18 +91,18 @@ test('desk roles get their desk and Timetable as tabs; Notices and Calendar for 
   expect(screens(buildModuleLayout('HOSTEL_WARDEN', all).tabs)).toEqual(['Hostel', 'Timetable']);
   expect(screens(buildModuleLayout('EXAM_ADMIN', all).tabs)).toEqual(['ExamSetup', 'Timetable']);
   expect(screens(buildModuleLayout('PLACEMENT_OFFICER', all).tabs)).toEqual(['Placement', 'Timetable']);
-  expect(screens(buildModuleLayout('ACCOUNTANT', all).tabs)).toEqual(['Timetable']);
+  expect(screens(buildModuleLayout('ACCOUNTANT', all).tabs)).toEqual(['Expenses', 'Timetable']); // their desk: logging expenses
   expect(screens(buildModuleLayout('LIBRARIAN', all).more)).toEqual(COMMON_MORE);
 });
 
 test('a hidden module disappears and the next tab-eligible one takes its slot', () => {
   const t = buildModuleLayout('TEACHER', without('attendance'));
   expect(screens(t.tabs)).toEqual(['Homework', 'Examination', 'StudentLeave']);
-  expect(screens(t.more)).toEqual(['AtRisk', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
+  expect(screens(t.more)).toEqual(['AtRisk', 'Materials', ...TEACHING_DESK, 'Timetable', ...TEACHING_MORE, ...TEACHING_TAIL]);
   // hiding `attendance` also removes the corrections screen it backs
   expect(screens(buildModuleLayout('PRINCIPAL', without('attendance')).tabs)).toEqual(['StudentLeave', 'AtRisk']);
   expect(screens(buildModuleLayout('LIBRARIAN', without('timetable', 'announcements')).tabs)).toEqual(['Library']);
-  expect(screens(buildModuleLayout('LIBRARIAN', without('timetable', 'announcements')).more)).toEqual(['Leave', 'ExamDuties', 'AcademicCalendar']);
+  expect(screens(buildModuleLayout('LIBRARIAN', without('timetable', 'announcements')).more)).toEqual(['Leave', 'MyAttendance', 'ExamDuties', 'AcademicCalendar', 'EventsClubs']);
 });
 
 test('Bus Driver: only for staff linked to a bus, and then the first tab', () => {

@@ -96,7 +96,7 @@ export const RoomAllocationPage = () => {
   }
 
   const columns = [
-    { header: 'Room / Bed', key: 'roomNumber', sortable: false, render: (val, row) => <span className="font-mono font-bold text-indigo-600">{val} / {row.bedNumber}</span> },
+    { header: 'Room / Bed', key: 'roomNumber', sortable: false, render: (val, row) => <span className="font-mono font-bold text-brand-600">{val} / {row.bedNumber}</span> },
     { header: 'Hostel Block', key: 'hostel', sortable: false, render: (val) => `${val?.name} (${val?.type})` },
     { header: 'Monthly Fee (₹)', key: 'monthlyFee', render: (val) => <span className="font-mono">₹{val.toLocaleString()}</span> },
     { header: 'Occupant', key: 'student', sortable: false, render: (val) => val ? <span className="font-bold text-slate-900 dark:text-white">{val.firstName} {val.lastName} ({val.rollNumber})</span> : <span className="text-slate-400">Vacant</span> },
@@ -104,7 +104,7 @@ export const RoomAllocationPage = () => {
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (id, row) => row.isOccupied && (
-        <button onClick={() => handleVacate(id)} disabled={busyId === id} className="flex items-center gap-1 px-2.5 py-1 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg text-xs font-semibold disabled:opacity-50">
+        <button onClick={() => handleVacate(id)} disabled={busyId === id} className="flex items-center gap-1 px-2.5 py-1 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg text-xs font-semibold disabled:opacity-50">
           <LogOut className="w-3.5 h-3.5" /> Vacate
         </button>
       ),
@@ -122,7 +122,7 @@ export const RoomAllocationPage = () => {
           <button onClick={() => setBedModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold">
             <Plus className="w-4 h-4" /> Add Bed
           </button>
-          <button onClick={() => setAllocModalOpen(true)} disabled={vacantBeds.length === 0} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+          <button onClick={() => setAllocModalOpen(true)} disabled={vacantBeds.length === 0} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
             <BedDouble className="w-4 h-4" /> Allocate Bed
           </button>
         </div>

@@ -18,7 +18,7 @@ export const ConfirmDialog = ({
       <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 animate-scale-up">
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+            <div className="p-3 rounded-xl bg-danger-50 dark:bg-danger-950/60 text-danger-600 dark:text-danger-400">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
@@ -42,10 +42,10 @@ export const ConfirmDialog = ({
             onClick={onConfirm}
             className={`px-4 py-2 text-white rounded-lg text-xs font-semibold shadow-sm transition-all ${
               type === 'danger'
-                ? 'bg-rose-600 hover:bg-rose-700'
+                ? 'bg-danger-600 hover:bg-danger-700'
                 : type === 'warning'
-                ? 'bg-amber-600 hover:bg-amber-700'
-                : 'bg-indigo-600 hover:bg-indigo-700'
+                ? 'bg-warning-600 hover:bg-warning-700'
+                : 'bg-brand-600 hover:bg-brand-700'
             }`}
           >
             {confirmText}

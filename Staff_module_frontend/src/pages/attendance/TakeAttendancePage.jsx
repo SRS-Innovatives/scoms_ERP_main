@@ -116,7 +116,7 @@ export const TakeAttendancePage = () => {
   }));
 
   if (loadingClasses) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (classesError) {
@@ -136,19 +136,19 @@ export const TakeAttendancePage = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-sky-500" /> Attendance Date
+                <Calendar className="w-3.5 h-3.5 text-brand-500" /> Attendance Date
               </label>
               <input
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 text-slate-800 dark:text-slate-200"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
               />
             </div>
 
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-indigo-500" /> Period
+                <Clock className="w-3.5 h-3.5 text-brand-500" /> Period
               </label>
               {isDaily ? (
                 <p className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500">Whole day</p>
@@ -156,7 +156,7 @@ export const TakeAttendancePage = () => {
               <select
                 value={periodNumber}
                 onChange={(e) => setPeriodNumber(Number(e.target.value))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 text-slate-800 dark:text-slate-200"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
               >
                 {[1, 2, 3, 4, 5, 6, 7].map((p) => <option key={p} value={p}>Period {p}</option>)}
               </select>
@@ -165,12 +165,12 @@ export const TakeAttendancePage = () => {
 
             <div>
               <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
-                <BookOpen className="w-3.5 h-3.5 text-purple-500" /> {academic.label('course')} / {academic.label('section')} & Subject
+                <BookOpen className="w-3.5 h-3.5 text-brand-500" /> {academic.label('course')} / {academic.label('section')} & Subject
               </label>
               <select
                 value={selectedMappingId}
                 onChange={(e) => setSelectedMappingId(e.target.value)}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 text-slate-800 dark:text-slate-200"
+                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
               >
                 <option value="">Select...</option>
                 {myClasses.map((m) => (
@@ -185,9 +185,9 @@ export const TakeAttendancePage = () => {
       </div>
 
       {loadingRoster ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : selectedMapping && alreadyRecorded ? (
-        <div className="glass-card p-6 rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20 text-xs text-amber-700 dark:text-amber-400">
+        <div className="glass-card p-6 rounded-2xl border border-warning-200 dark:border-warning-900 bg-warning-50/50 dark:bg-warning-950/20 text-xs text-warning-700 dark:text-warning-400">
           Attendance for this class, date, and period is already recorded. Use <b>Edit Attendance</b> to make changes.
         </div>
       ) : selectedMapping ? (
@@ -200,8 +200,8 @@ export const TakeAttendancePage = () => {
               : showError('Your Institute Admin has turned off automatic absence SMS for staff. Marks will still be recorded.', 'SMS Disabled')}
           />
 
-          <div className={`glass-card p-4 rounded-2xl border flex items-center justify-between ${smsEnabled ? 'border-slate-200 dark:border-slate-800' : 'border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20'}`}>
-            <span className={`text-xs ${smsEnabled ? 'text-slate-500 dark:text-slate-400' : 'text-amber-700 dark:text-amber-400'}`}>
+          <div className={`glass-card p-4 rounded-2xl border flex items-center justify-between ${smsEnabled ? 'border-slate-200 dark:border-slate-800' : 'border-warning-200 dark:border-warning-900 bg-warning-50/50 dark:bg-warning-950/20'}`}>
+            <span className={`text-xs ${smsEnabled ? 'text-slate-500 dark:text-slate-400' : 'text-warning-700 dark:text-warning-400'}`}>
               {smsEnabled
                 ? "Absent students' parents receive an SMS automatically when you save."
                 : 'Automatic absence SMS is currently turned off by your Institute Admin.'}
@@ -209,7 +209,7 @@ export const TakeAttendancePage = () => {
             <button
               onClick={handleSaveAttendance}
               disabled={saving}
-              className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md transition-all disabled:opacity-50"
+              className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-xl shadow-md transition-all disabled:opacity-50"
             >
               <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Attendance Log'}
             </button>

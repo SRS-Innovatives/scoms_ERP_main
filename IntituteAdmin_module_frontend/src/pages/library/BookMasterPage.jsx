@@ -48,12 +48,12 @@ export const BookMasterPage = () => {
   };
 
   const columns = [
-    { header: 'Book Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><BookOpen className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Book Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><BookOpen className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'Author(s)', key: 'author' },
     { header: 'ISBN Code', key: 'isbn', render: (val) => <span className="font-mono text-xs">{val || '—'}</span> },
     { header: 'Category', key: 'category', render: (val) => val || '—' },
     { header: 'Total Copies', key: 'totalCopies', render: (val) => `${val} Copies` },
-    { header: 'Available Copies', key: 'availableCopies', render: (val) => <span className={`font-bold ${val > 0 ? 'text-emerald-600' : 'text-rose-600'}`}>{val} Available</span> },
+    { header: 'Available Copies', key: 'availableCopies', render: (val) => <span className={`font-bold ${val > 0 ? 'text-success-600' : 'text-danger-600'}`}>{val} Available</span> },
   ];
 
   const filtered = books.filter((b) => b.title.toLowerCase().includes(search.toLowerCase()) || b.author.toLowerCase().includes(search.toLowerCase()));

@@ -40,7 +40,7 @@ export const SubjectAttendancePage = () => {
   }, [fetchRegister]);
 
   const columns = [
-    { header: 'Roll No', key: 'rollNo', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Roll No', key: 'rollNo', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Student Name', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Subject', key: 'subjectTitle', render: (val) => <span className="font-semibold">{val}</span> },
     { header: 'Period', key: 'period', render: (val) => <span className="font-mono">{val}</span> },
@@ -61,7 +61,7 @@ export const SubjectAttendancePage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : rows.length === 0 ? (
         <EmptyState title="No Attendance Recorded" message={`No sessions recorded for ${date}.`} />
       ) : (

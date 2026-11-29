@@ -40,7 +40,7 @@ export const AttendanceCorrectionsPage = () => {
     }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
 
   if (forbidden) {
     return (
@@ -53,7 +53,7 @@ export const AttendanceCorrectionsPage = () => {
   return (
     <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <ClipboardCheck className="w-5 h-5 text-sky-600" /> Attendance Correction Requests ({requests.length})
+        <ClipboardCheck className="w-5 h-5 text-brand-600" /> Attendance Correction Requests ({requests.length})
       </h3>
       {requests.length === 0 ? (
         <p className="text-xs text-slate-500">No pending correction requests.</p>
@@ -67,7 +67,7 @@ export const AttendanceCorrectionsPage = () => {
                     {c.student?.firstName} {c.student?.lastName} ({c.student?.rollNumber || '-'}) · {c.session?.section?.name}
                     {c.session?.subject?.name ? ` / ${c.session.subject.name}` : ''}
                     {(c.requestedByRole === 'STUDENT' || c.requestedByRole === 'PARENT') && (
-                      <span className="ml-2 align-middle text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-semibold">
+                      <span className="ml-2 align-middle text-[10px] px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-semibold">
                         Asked by {c.requestedByRole === 'PARENT' ? 'parent' : 'student'}
                       </span>
                     )}
@@ -77,8 +77,8 @@ export const AttendanceCorrectionsPage = () => {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button disabled={busyId === c.id} onClick={() => review(c.id, 'APPROVE')} className="px-3 py-2 font-bold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50">Approve</button>
-                  <button disabled={busyId === c.id} onClick={() => { setRejecting(c.id); setRemarks(''); }} className="px-3 py-2 font-bold rounded-xl bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50">Reject</button>
+                  <button disabled={busyId === c.id} onClick={() => review(c.id, 'APPROVE')} className="px-3 py-2 font-bold rounded-xl bg-success-600 hover:bg-success-700 text-white disabled:opacity-50">Approve</button>
+                  <button disabled={busyId === c.id} onClick={() => { setRejecting(c.id); setRemarks(''); }} className="px-3 py-2 font-bold rounded-xl bg-danger-600 hover:bg-danger-700 text-white disabled:opacity-50">Reject</button>
                 </div>
               </div>
               {rejecting === c.id && (

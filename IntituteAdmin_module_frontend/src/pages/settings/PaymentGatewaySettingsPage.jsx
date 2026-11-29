@@ -39,7 +39,7 @@ export const PaymentGatewaySettingsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -66,7 +66,7 @@ export const PaymentGatewaySettingsPage = () => {
         </div>
         <p className="text-[11px] text-slate-400 mt-3 flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5" /> The merchant secret key is never entered or stored here — it stays in the server's own environment configuration.</p>
         <div className="mt-6 flex justify-end">
-          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
             <ShieldCheck className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save Merchant Identification'}</span>
           </button>

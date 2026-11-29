@@ -7,9 +7,9 @@ import apiCall from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
 
 const LEVEL = {
-  AT_RISK: { label: 'At risk', cls: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', dot: 'bg-rose-500' },
-  WATCH: { label: 'Watch', cls: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300', dot: 'bg-amber-500' },
-  OK: { label: 'OK', cls: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300', dot: 'bg-emerald-500' },
+  AT_RISK: { label: 'At risk', cls: 'bg-danger-100 text-danger-700 dark:bg-danger-900/40 dark:text-danger-300', dot: 'bg-danger-500' },
+  WATCH: { label: 'Watch', cls: 'bg-warning-100 text-warning-800 dark:bg-warning-900/40 dark:text-warning-300', dot: 'bg-warning-500' },
+  OK: { label: 'OK', cls: 'bg-success-100 text-success-700 dark:bg-success-900/40 dark:text-success-300', dot: 'bg-success-500' },
 };
 const SIGNAL = { ATTENDANCE: 'Attendance', MARKS: 'Marks', HOMEWORK: 'Homework', DISCIPLINE: 'Discipline', FEES: 'Fees' };
 const fmtDate = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
@@ -71,8 +71,8 @@ export const StudentsAtRiskPage = () => {
       exportValue: (r) => r.reasons.map((x) => x.text).join('; '),
     },
     { header: 'Last action', key: 'lastAction', render: (_v, r) => (r.lastAction ? <div className="text-xs"><p className="font-medium">{r.lastAction.label}</p><p className="text-slate-400">{fmtDate(r.lastAction.at)} · {r.lastAction.by}</p></div> : <span className="text-xs text-slate-400">None yet</span>), exportValue: (r) => (r.lastAction ? `${r.lastAction.label} ${fmtDate(r.lastAction.at)}` : '') },
-    { header: 'Follow-up', key: 'followUpAt', render: (v) => (v ? <span className={`text-xs font-medium ${new Date(v) <= new Date() ? 'text-rose-600' : 'text-slate-600'}`}>{fmtDate(v)}</span> : <span className="text-xs text-slate-400">—</span>), exportValue: (r) => fmtDate(r.followUpAt) },
-    { header: '', key: 'open', exportable: false, render: (_v, r) => <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(r.studentId); }} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 dark:border-slate-700"><Eye className="h-3.5 w-3.5" /> Open</button> },
+    { header: 'Follow-up', key: 'followUpAt', render: (v) => (v ? <span className={`text-xs font-medium ${new Date(v) <= new Date() ? 'text-danger-600' : 'text-slate-600'}`}>{fmtDate(v)}</span> : <span className="text-xs text-slate-400">—</span>), exportValue: (r) => fmtDate(r.followUpAt) },
+    { header: '', key: 'open', exportable: false, render: (_v, r) => <button type="button" onClick={(e) => { e.stopPropagation(); setOpen(r.studentId); }} className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-brand-600 hover:bg-brand-50 dark:border-slate-700"><Eye className="h-3.5 w-3.5" /> Open</button> },
   ];
 
   if (error && !data) return <ErrorState onRetry={load} />;
@@ -81,20 +81,20 @@ export const StudentsAtRiskPage = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white"><AlertTriangle className="h-6 w-6 text-rose-500" /> Students at Risk</h1>
+          <h1 className="flex items-center gap-2 text-2xl font-bold text-slate-900 dark:text-white"><AlertTriangle className="h-6 w-6 text-danger-500" /> Students at Risk</h1>
           <p className="mt-1 max-w-3xl text-sm text-slate-500">Checked every night from attendance, marks, homework, discipline and overdue fees. Teachers see their own class without fee information. Parents are never told automatically — open a student to record what was done or send a message.</p>
           <p className="mt-1 text-xs text-slate-400">Last calculated: {fmtTime(data?.lastRunAt)}</p>
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => setShowSettings(true)} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"><Settings className="h-4 w-4" /> Settings</button>
-          <button type="button" onClick={recalc} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Recalculate now</button>
+          <button type="button" onClick={recalc} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Recalculate now</button>
         </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <button type="button" onClick={() => { setLevel('AT_RISK'); setFollowUpDue(false); }} className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-left text-rose-800 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-200"><p className="text-xs font-bold uppercase">At risk</p><p className="mt-1 text-3xl font-bold tabular-nums">{data?.summary?.AT_RISK ?? '…'}</p></button>
-        <button type="button" onClick={() => { setLevel('WATCH'); setFollowUpDue(false); }} className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-left text-amber-800 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200"><p className="text-xs font-bold uppercase">Watch</p><p className="mt-1 text-3xl font-bold tabular-nums">{data?.summary?.WATCH ?? '…'}</p></button>
-        <button type="button" onClick={() => setFollowUpDue(true)} className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-left text-indigo-800 dark:border-indigo-900 dark:bg-indigo-950/30 dark:text-indigo-200"><p className="text-xs font-bold uppercase">Follow-up due</p><p className="mt-1 text-3xl font-bold tabular-nums">{followUpDue ? rows.length : dueCount}</p></button>
+        <button type="button" onClick={() => { setLevel('AT_RISK'); setFollowUpDue(false); }} className="rounded-xl border border-danger-200 bg-danger-50 p-4 text-left text-danger-800 dark:border-danger-900 dark:bg-danger-950/30 dark:text-danger-200"><p className="text-xs font-bold uppercase">At risk</p><p className="mt-1 text-3xl font-bold tabular-nums">{data?.summary?.AT_RISK ?? '…'}</p></button>
+        <button type="button" onClick={() => { setLevel('WATCH'); setFollowUpDue(false); }} className="rounded-xl border border-warning-200 bg-warning-50 p-4 text-left text-warning-800 dark:border-warning-900 dark:bg-warning-950/30 dark:text-warning-200"><p className="text-xs font-bold uppercase">Watch</p><p className="mt-1 text-3xl font-bold tabular-nums">{data?.summary?.WATCH ?? '…'}</p></button>
+        <button type="button" onClick={() => setFollowUpDue(true)} className="rounded-xl border border-brand-200 bg-brand-50 p-4 text-left text-brand-800 dark:border-brand-900 dark:bg-brand-950/30 dark:text-brand-200"><p className="text-xs font-bold uppercase">Follow-up due</p><p className="mt-1 text-3xl font-bold tabular-nums">{followUpDue ? rows.length : dueCount}</p></button>
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -156,7 +156,7 @@ const StudentPanel = ({ studentId, onClose, onChanged }) => {
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"><X className="h-5 w-5" /></button>
         </div>
-        {!d ? <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-indigo-600" /> : (
+        {!d ? <Loader2 className="mx-auto mt-10 h-6 w-6 animate-spin text-brand-600" /> : (
           <div className="mt-5 space-y-6">
             {r ? (
               <section>
@@ -168,7 +168,7 @@ const StudentPanel = ({ studentId, onClose, onChanged }) => {
               </section>
             ) : <p className="text-sm text-slate-500">This student is not flagged.</p>}
 
-            <button type="button" onClick={() => navigate(`/admin/student/profile?id=${studentId}`)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600"><UserRound className="h-4 w-4" /> Open student profile</button>
+            <button type="button" onClick={() => navigate(`/admin/student/profile?id=${studentId}`)} className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600"><UserRound className="h-4 w-4" /> Open student profile</button>
 
             <section>
               <h3 className="mb-2 text-sm font-bold text-slate-800 dark:text-slate-100">What was done</h3>
@@ -189,7 +189,7 @@ const StudentPanel = ({ studentId, onClose, onChanged }) => {
                   <p className="text-xs text-slate-500">To: {d.parents.map((p) => p.name).join(', ')}</p>
                   <textarea aria-label="Message" rows={3} maxLength={500} value={msg.message} onChange={(e) => setMsg({ ...msg, message: e.target.value })} placeholder="e.g. Please meet the class teacher on Monday at 10 AM." className={input} />
                   <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300"><input type="checkbox" checked={msg.sms} onChange={(e) => setMsg({ ...msg, sms: e.target.checked })} disabled={!d.parents.some((p) => p.hasPhone)} /> Also send by SMS (uses SMS credits; first 300 characters)</label>
-                  <button type="submit" disabled={saving === 'msg'} className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">Send</button>
+                  <button type="submit" disabled={saving === 'msg'} className="rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-60">Send</button>
                 </form>
               ) : <p className="text-xs text-slate-500">No parent is linked to this student.</p>}
             </section>
@@ -263,7 +263,7 @@ const SettingsModal = ({ onClose }) => {
             </>)}
             <div className="flex justify-end gap-2 pt-2">
               <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-700">Cancel</button>
-              <button type="button" onClick={save} disabled={saving} className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">Save</button>
+              <button type="button" onClick={save} disabled={saving} className="rounded-lg bg-brand-600 px-3 py-2 text-sm font-semibold text-white disabled:opacity-60">Save</button>
             </div>
           </div>
         )}

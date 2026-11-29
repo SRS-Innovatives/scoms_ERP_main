@@ -42,7 +42,7 @@ const SettleFeesBox = ({ studentId, onDone }) => {
 
   if (!plan) return null;
   return (
-    <div className="p-3 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/30 space-y-2">
+    <div className="p-3 rounded-xl border border-brand-200 dark:border-brand-900 bg-brand-50/60 dark:bg-brand-950/30 space-y-2">
       <p className="font-bold text-slate-900 dark:text-white">Settle fees on leaving</p>
       <select value={mode || ''} onChange={(e) => setMode(e.target.value)} className="w-full p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
         {MODES.map(([v, l]) => <option key={v} value={v}>{l}{v === plan.policyMode ? ' (your Fee Policy)' : ''}</option>)}
@@ -55,7 +55,7 @@ const SettleFeesBox = ({ studentId, onDone }) => {
       {mode !== 'KEEP' && plan.totalWaive > 0 && (
         <>
           <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason (required — recorded in the audit log)" className="w-full p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg" />
-          <button onClick={apply} disabled={busy || !reason.trim()} className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold disabled:opacity-50">
+          <button onClick={apply} disabled={busy || !reason.trim()} className="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50">
             {busy ? 'Applying…' : `Apply — ₹${plan.remaining.toLocaleString('en-IN')} stays due`}
           </button>
         </>
@@ -165,7 +165,7 @@ const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
               <div key={item.field} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">{item.label}</p>
-                  <p className={`text-[11px] ${item.ok ? 'text-emerald-600' : 'text-amber-600'}`}>{item.info}</p>
+                  <p className={`text-[11px] ${item.ok ? 'text-success-600' : 'text-warning-600'}`}>{item.info}</p>
                 </div>
                 <label className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300">
                   <input
@@ -173,7 +173,7 @@ const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
                     checked={!!record[item.field]}
                     disabled={busy || ['COMPLETED', 'CANCELLED'].includes(record.status)}
                     onChange={(e) => toggleClearance(item.field, e.target.checked)}
-                    className="w-4 h-4 rounded text-indigo-600"
+                    className="w-4 h-4 rounded text-brand-600"
                   />
                   Cleared
                 </label>
@@ -190,10 +190,10 @@ const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
             <button onClick={handleCancel} disabled={busy} className="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold flex items-center gap-1.5"><XCircle className="w-3.5 h-3.5" />Cancel Request</button>
           )}
           {['REQUESTED', 'CLEARANCE_PENDING'].includes(record.status) && (
-            <button onClick={handleApprove} disabled={busy} className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"><CheckCircle2 className="w-3.5 h-3.5" />Approve</button>
+            <button onClick={handleApprove} disabled={busy} className="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"><CheckCircle2 className="w-3.5 h-3.5" />Approve</button>
           )}
           {record.status === 'APPROVED' && (
-            <button onClick={handleComplete} disabled={busy} className="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"><ArrowRightCircle className="w-3.5 h-3.5" />Complete Exit</button>
+            <button onClick={handleComplete} disabled={busy} className="px-3 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"><ArrowRightCircle className="w-3.5 h-3.5" />Complete Exit</button>
           )}
         </div>
       </div>
@@ -249,7 +249,7 @@ export const StudentExitPage = () => {
     { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
     {
       header: 'Actions', key: 'id', sortable: false,
-      render: (_, row) => <button onClick={() => setActiveRecord(row)} className="text-indigo-600 font-semibold hover:underline">Manage</button>,
+      render: (_, row) => <button onClick={() => setActiveRecord(row)} className="text-brand-600 font-semibold hover:underline">Manage</button>,
     },
   ];
 
@@ -260,7 +260,7 @@ export const StudentExitPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Student Withdrawal / Transfer</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Real exit workflow with clearance computed against library, fee and hostel records</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md">
           <LogOut className="w-4 h-4" /><span>New Exit Request</span>
         </button>
       </div>

@@ -33,7 +33,7 @@ export const AssignmentsListPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -56,7 +56,7 @@ export const AssignmentsListPage = () => {
               <div key={asn.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-2">
-                    <span className="font-mono text-xs font-bold text-indigo-600 px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 flex items-center gap-1">
+                    <span className="font-mono text-xs font-bold text-brand-600 px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950 flex items-center gap-1">
                       <FileText className="w-3 h-3" /> {asn.subjectName}
                     </span>
                     <StatusBadge status={status} />
@@ -67,7 +67,7 @@ export const AssignmentsListPage = () => {
                   {asn.description && <p className="text-xs text-slate-600 dark:text-slate-300 mt-2 leading-relaxed line-clamp-2">{asn.description}</p>}
                   {/* the list carries only hasAttachment; the file itself loads on the detail page */}
                   {(asn.hasAttachment || asn.attachmentUrl) && (
-                    <span className="inline-flex items-center gap-1 mt-2 text-[10px] font-semibold text-sky-600 dark:text-sky-400">
+                    <span className="inline-flex items-center gap-1 mt-2 text-[10px] font-semibold text-info-600 dark:text-info-400">
                       <Paperclip className="w-3 h-3" /> Attachment included
                     </span>
                   )}
@@ -76,7 +76,7 @@ export const AssignmentsListPage = () => {
                 <div className="space-y-3 pt-3 border-t border-slate-100 dark:border-slate-800">
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-500">Due Date:</span>
-                    <span className="font-bold text-rose-600">{new Date(asn.dueDate).toLocaleDateString()}</span>
+                    <span className="font-bold text-danger-600">{new Date(asn.dueDate).toLocaleDateString()}</span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-slate-500">Marks:</span>
@@ -88,14 +88,14 @@ export const AssignmentsListPage = () => {
                   {!asn.mySubmission ? (
                     <button
                       onClick={() => setSelectedAsn(asn)}
-                      className="w-full py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5"
+                      className="w-full py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-all shadow-xs flex items-center justify-center gap-1.5"
                     >
                       <Upload className="w-4 h-4" /> Submit Homework Now
                     </button>
                   ) : (
                     <button
                       onClick={() => navigate(`/student/assignments/${asn.id}`)}
-                      className="w-full py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-center gap-1"
+                      className="w-full py-2 text-xs font-bold text-success-700 dark:text-success-300 bg-success-50 dark:bg-success-950/60 border border-success-200 dark:border-success-800 rounded-xl flex items-center justify-center gap-1"
                     >
                       <CheckCircle2 className="w-4 h-4" /> View Feedback
                     </button>

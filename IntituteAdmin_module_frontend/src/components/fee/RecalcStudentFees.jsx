@@ -44,25 +44,25 @@ export const RecalcStudentFees = ({ studentId, onChanged }) => {
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Recalculate fees — {plan.student?.firstName} {plan.student?.lastName}</h3>
             {nothing && !plan.deferred.length && <p className="text-slate-500">Fees already match the fee rules. Nothing to change.</p>}
             {plan.assign.map((a) => (
-              <div key={a.structureId} className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30">
-                <p className="font-bold text-emerald-700 dark:text-emerald-300">Assign {a.name} — {inr(a.total)}{a.scale < 1 ? ` (part year, full ${inr(a.fullTotal)})` : ''}</p>
+              <div key={a.structureId} className="p-3 rounded-xl bg-success-50 dark:bg-success-950/30">
+                <p className="font-bold text-success-700 dark:text-success-300">Assign {a.name} — {inr(a.total)}{a.scale < 1 ? ` (part year, full ${inr(a.fullTotal)})` : ''}</p>
                 <p className="text-slate-600 dark:text-slate-400">{a.items.map((i) => `${i.feeHeadName} ${inr(i.amount)}`).join(', ')}</p>
               </div>
             ))}
             {plan.adjust.map((a) => (
-              <div key={a.assignmentId} className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30">
-                <p className="font-bold text-indigo-700 dark:text-indigo-300">{a.name}: {inr(a.totalFrom)} → {inr(a.totalTo)}</p>
+              <div key={a.assignmentId} className="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/30">
+                <p className="font-bold text-brand-700 dark:text-brand-300">{a.name}: {inr(a.totalFrom)} → {inr(a.totalTo)}</p>
                 {a.changes.map((c) => (
                   <p key={c.feeHeadId} className="text-slate-600 dark:text-slate-400">{c.feeHeadName}: {inr(c.from)} → {inr(c.to)}{c.note ? ` — ${c.note}` : ''}</p>
                 ))}
               </div>
             ))}
-            {plan.deferred.length > 0 && <p className="text-amber-700 dark:text-amber-400">Deferred to next term: {plan.deferred.map((d) => d.name).join(', ')}</p>}
+            {plan.deferred.length > 0 && <p className="text-warning-700 dark:text-warning-400">Deferred to next term: {plan.deferred.map((d) => d.name).join(', ')}</p>}
             {!nothing && <p className="text-slate-500">Mid-year changes are charged {MODE[plan.mode] || plan.mode} (Fee Policy). Nothing already paid is reduced.</p>}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setPlan(null)} className="px-4 py-2 font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Close</button>
               {!nothing && (
-                <button type="button" onClick={apply} disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-60">
+                <button type="button" onClick={apply} disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-60">
                   {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Apply
                 </button>
               )}

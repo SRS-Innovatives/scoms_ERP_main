@@ -68,7 +68,7 @@ export const PracticeTestSimulatorPage = () => {
   const score = useMemo(() => quiz.reduce((sum, q, idx) => sum + (selectedAnswers[idx] === q.correctAnswer ? 1 : 0), 0), [quiz, selectedAnswers]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -111,7 +111,7 @@ export const PracticeTestSimulatorPage = () => {
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">Practice Test — {quiz[currentQ]?.subject?.name || 'Mixed'}</h2>
               <p className="text-xs text-slate-500">Question {currentQ + 1} of {quiz.length}</p>
             </div>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-800 font-mono font-bold text-xs">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-warning-100 dark:bg-warning-950 text-warning-800 font-mono font-bold text-xs">
               <Clock className="w-4 h-4" /> Untimed Practice
             </div>
           </div>
@@ -130,7 +130,7 @@ export const PracticeTestSimulatorPage = () => {
                     onClick={() => handleOptionSelect(opt)}
                     className={`w-full text-left p-4 rounded-2xl border font-semibold transition-all ${
                       isSelected
-                        ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
+                        ? 'bg-brand-600 text-white border-brand-600 shadow-md'
                         : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -153,14 +153,14 @@ export const PracticeTestSimulatorPage = () => {
             {currentQ < quiz.length - 1 ? (
               <button
                 onClick={() => setCurrentQ((prev) => prev + 1)}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs"
+                className="px-6 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs"
               >
                 Next Question
               </button>
             ) : (
               <button
                 onClick={handleSubmit}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md"
+                className="px-6 py-2.5 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-xl shadow-md"
               >
                 Submit Practice Test
               </button>
@@ -169,27 +169,27 @@ export const PracticeTestSimulatorPage = () => {
         </div>
       ) : (
         <div className="glass-card p-8 rounded-3xl border border-slate-200 dark:border-slate-800 text-center space-y-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-full bg-success-100 dark:bg-success-950 text-success-600 flex items-center justify-center mx-auto">
             <Trophy className="w-10 h-10" />
           </div>
           <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">Practice Test Result Report</h2>
 
           <div className="grid grid-cols-3 gap-4 max-w-md mx-auto text-xs">
-            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl border border-emerald-200">
+            <div className="p-4 bg-success-50 dark:bg-success-950/40 rounded-2xl border border-success-200">
               <p className="text-slate-500 uppercase text-[10px]">Score</p>
-              <p className="text-2xl font-black text-emerald-600">{score} / {quiz.length}</p>
+              <p className="text-2xl font-black text-success-600">{score} / {quiz.length}</p>
             </div>
-            <div className="p-4 bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl border border-indigo-200">
+            <div className="p-4 bg-brand-50 dark:bg-brand-950/40 rounded-2xl border border-brand-200">
               <p className="text-slate-500 uppercase text-[10px]">Percentage</p>
-              <p className="text-2xl font-black text-indigo-600">{((score / quiz.length) * 100).toFixed(0)}%</p>
+              <p className="text-2xl font-black text-brand-600">{((score / quiz.length) * 100).toFixed(0)}%</p>
             </div>
-            <div className="p-4 bg-sky-50 dark:bg-sky-950/40 rounded-2xl border border-sky-200">
+            <div className="p-4 bg-info-50 dark:bg-info-950/40 rounded-2xl border border-info-200">
               <p className="text-slate-500 uppercase text-[10px]">Time Taken</p>
-              <p className="text-2xl font-black text-sky-600">{minutes}m {seconds}s</p>
+              <p className="text-2xl font-black text-info-600">{minutes}m {seconds}s</p>
             </div>
           </div>
 
-          <button onClick={handleRetake} className="px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 rounded-xl">
+          <button onClick={handleRetake} className="px-6 py-2.5 text-xs font-bold text-white bg-brand-600 rounded-xl">
             Retake Practice Test
           </button>
         </div>

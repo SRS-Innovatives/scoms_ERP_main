@@ -83,9 +83,9 @@ export const AiTutorContentPage = () => {
   };
 
   const columns = [
-    { header: academic.label('course'), key: 'classGrade', render: (val) => <span className="font-mono font-bold text-indigo-600">{academic.label('course')} {val}</span> },
+    { header: academic.label('course'), key: 'classGrade', render: (val) => <span className="font-mono font-bold text-brand-600">{academic.label('course')} {val}</span> },
     { header: 'Subject', key: 'subject', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
-    { header: 'Language', key: 'language', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">{val}</span> },
+    { header: 'Language', key: 'language', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">{val}</span> },
     { header: 'Chapter', key: 'chapterTitle' },
     { header: 'Length', key: 'content', sortable: false, render: (val) => `${val?.length.toLocaleString() || 0} chars` },
     { header: 'Uploaded By', key: 'uploadedBy', sortable: false, render: (val) => val ? `${val.firstName} ${val.lastName}` : '—' },
@@ -93,8 +93,8 @@ export const AiTutorContentPage = () => {
       header: 'Actions', key: 'actions', sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button onClick={() => openEdit(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950"><Edit className="w-3.5 h-3.5" /></button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950"><Trash2 className="w-3.5 h-3.5" /></button>
+          <button onClick={() => openEdit(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950"><Edit className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950"><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },

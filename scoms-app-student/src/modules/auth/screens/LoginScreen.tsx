@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -10,6 +10,8 @@ import { useAuth } from '../../../store/AuthContext';
 import { AuthStackParamList } from '../../../navigation/types';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
+
+const scomsMark = require('../../../assets/scoms-mark.png'); // the SCOMS logo (branding/scoms-mark.svg)
 
 export function LoginScreen({ navigation }: Props) {
   const { login } = useAuth();
@@ -45,7 +47,7 @@ export function LoginScreen({ navigation }: Props) {
           <View style={[styles.blob, styles.blobB]} />
           <View style={[styles.blob, styles.blobC]} />
           <View style={styles.logo}>
-            <Icon name="school" size={34} color={colors.primary} />
+            <Image source={scomsMark} style={styles.logoMark} accessibilityLabel="SCOMS" />
           </View>
           <Text style={styles.brand}>SCOMS</Text>
           <Text style={styles.tagline}>Your school, in your pocket</Text>
@@ -119,6 +121,7 @@ const styles = StyleSheet.create({
   blobA: { width: 260, height: 260, top: -110, right: -80, backgroundColor: 'rgba(255,255,255,0.10)' },
   blobB: { width: 180, height: 180, bottom: -70, left: -50, backgroundColor: 'rgba(124,58,237,0.45)' },
   blobC: { width: 90, height: 90, top: 60, left: 30, backgroundColor: 'rgba(6,182,212,0.35)' },
+  logoMark: { width: 50, height: 50 },
   logo: {
     width: 70,
     height: 70,

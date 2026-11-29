@@ -109,11 +109,11 @@ export const InstitutionModuleAccessPage = () => {
     return (
       <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2" onClick={(e) => e.stopPropagation()}>
         <p className="text-[10px] text-slate-500"><span className="font-bold">Always included:</span> {group.core}</p>
-        {!moduleOn && <p className="text-[10px] font-semibold text-amber-600">The module is off, so all of these are off too. Switch the module on to choose sub-modules.</p>}
+        {!moduleOn && <p className="text-[10px] font-semibold text-warning-600">The module is off, so all of these are off too. Switch the module on to choose sub-modules.</p>}
         <div className="flex items-center justify-between">
           <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">{onCount} of {group.features.length} sub-modules on</span>
           <span className="flex gap-2 text-[10px] font-semibold">
-            <button type="button" disabled={!moduleOn} onClick={() => setAllFeatures(moduleKey, true)} className="text-indigo-600 disabled:opacity-40">All on</button>
+            <button type="button" disabled={!moduleOn} onClick={() => setAllFeatures(moduleKey, true)} className="text-brand-600 disabled:opacity-40">All on</button>
             <button type="button" disabled={!moduleOn} onClick={() => setAllFeatures(moduleKey, false)} className="text-slate-500 disabled:opacity-40">All off</button>
           </span>
         </div>
@@ -122,7 +122,7 @@ export const InstitutionModuleAccessPage = () => {
             const on = moduleOn && !disabledFeatures.includes(f.key);
             return (
               <label key={f.key} className={`flex items-start gap-2 p-1.5 rounded-lg ${moduleOn ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60' : 'opacity-50 cursor-not-allowed'}`}>
-                <input type="checkbox" className="mt-0.5 w-3.5 h-3.5 rounded text-emerald-600" disabled={!moduleOn} checked={on} onChange={() => toggleFeature(f.key)} />
+                <input type="checkbox" className="mt-0.5 w-3.5 h-3.5 rounded text-success-600" disabled={!moduleOn} checked={on} onChange={() => toggleFeature(f.key)} />
                 <span>
                   <span className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">{f.label}</span>
                   <span className="block text-[10px] text-slate-500">{f.description}</span>
@@ -205,7 +205,7 @@ export const InstitutionModuleAccessPage = () => {
 
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -219,7 +219,7 @@ export const InstitutionModuleAccessPage = () => {
                 placeholder="Search by name, code..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -237,17 +237,17 @@ export const InstitutionModuleAccessPage = () => {
                       onClick={() => selectInstitution(inst)}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all duration-200 flex flex-col gap-1.5 ${
                         isSelected
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/10'
+                          ? 'bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-600/10'
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="flex justify-between items-start w-full">
                         <span className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                          isSelected ? 'bg-indigo-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                          isSelected ? 'bg-brand-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                         }`}>
                           {inst.code}
                         </span>
-                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-indigo-200' : 'text-slate-500'}`}>
+                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-brand-200' : 'text-slate-500'}`}>
                           {inst.type}
                         </span>
                       </div>
@@ -255,7 +255,7 @@ export const InstitutionModuleAccessPage = () => {
                         {inst.name}
                       </h4>
                       <div className="flex justify-between items-center w-full mt-1">
-                        <span className={`text-[10px] font-bold ${isSelected ? 'text-indigo-200' : 'text-indigo-600 dark:text-indigo-400'}`}>
+                        <span className={`text-[10px] font-bold ${isSelected ? 'text-brand-200' : 'text-brand-600 dark:text-brand-400'}`}>
                           {activeModulesCount} / {catalog.length} Active Modules
                         </span>
                         <StatusBadge status={inst.status} size="sm" />
@@ -274,14 +274,14 @@ export const InstitutionModuleAccessPage = () => {
                 {/* Panel Header */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-slate-200 dark:border-slate-800 pb-4 gap-3">
                   <div>
-                    <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 border border-indigo-200/40">
+                    <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 px-2.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950 border border-brand-200/40">
                       Active Target: {selectedInst.code}
                     </span>
                     <h2 className="text-lg font-black text-slate-950 dark:text-slate-50 mt-1">{selectedInst.name}</h2>
                     <p className="text-xs text-slate-500">{selectedInst.city}, {selectedInst.state} • Plan: {selectedInst.planName || 'Free'}</p>
                   </div>
                   {hasChanges && (
-                    <div className="animate-pulse bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-bold px-3 py-1 rounded-full border border-amber-500/30">
+                    <div className="animate-pulse bg-warning-500/10 text-warning-700 dark:text-warning-400 text-[10px] font-bold px-3 py-1 rounded-full border border-warning-500/30">
                       Pending Changes Detected
                     </div>
                   )}
@@ -291,7 +291,7 @@ export const InstitutionModuleAccessPage = () => {
                 <div className="space-y-3">
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">Core Platform Access</h3>
-                    <span className="text-[10px] bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 px-2 py-0.2 rounded font-bold">Always Included</span>
+                    <span className="text-[10px] bg-brand-500/10 text-brand-700 dark:text-brand-400 px-2 py-0.2 rounded font-bold">Always Included</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     {[
@@ -300,7 +300,7 @@ export const InstitutionModuleAccessPage = () => {
                       { title: 'Platform Settings', desc: 'Roles, permissions, and institute-level settings.' },
                     ].map((core, idx) => (
                       <div key={idx} className="p-3 bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-xl flex items-start gap-2.5 opacity-80">
-                        <div className="mt-0.5 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 p-0.5 rounded-full">
+                        <div className="mt-0.5 bg-success-100 dark:bg-success-950/60 text-success-600 p-0.5 rounded-full">
                           <Check className="w-3.5 h-3.5" />
                         </div>
                         <div>
@@ -314,7 +314,7 @@ export const InstitutionModuleAccessPage = () => {
                     <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
                       <button type="button" onClick={() => toggleExpanded('setup')} className="w-full flex items-center justify-between text-left">
                         <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Institution Setup — sub-modules</span>
-                        <span className="flex items-center gap-1 text-[10px] font-bold text-indigo-600">
+                        <span className="flex items-center gap-1 text-[10px] font-bold text-brand-600">
                           {featureCountLabel('setup', true)} {expanded.setup ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                         </span>
                       </button>
@@ -338,13 +338,13 @@ export const InstitutionModuleAccessPage = () => {
                           onClick={() => handleToggleModule(mod.key)}
                           className={`p-4 rounded-xl border cursor-pointer transition-all duration-200 flex gap-3 select-none ${
                             isEnabled
-                              ? 'bg-emerald-500/5 border-emerald-500 dark:border-emerald-600/60 shadow-xs'
+                              ? 'bg-success-500/5 border-success-500 dark:border-success-600/60 shadow-xs'
                               : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                           }`}
                         >
                           <div className={`p-2 rounded-xl shrink-0 flex items-center justify-center border ${
                             isEnabled
-                              ? 'bg-emerald-500/10 text-emerald-600 border-emerald-200 dark:border-emerald-800/40'
+                              ? 'bg-success-500/10 text-success-600 border-success-200 dark:border-success-800/40'
                               : 'bg-slate-50 dark:bg-slate-800 text-slate-500 border-slate-200 dark:border-slate-700'
                           }`}>
                             <IconComp className="w-5 h-5" />
@@ -353,7 +353,7 @@ export const InstitutionModuleAccessPage = () => {
                             <div className="flex justify-between items-center">
                               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">{mod.label}</h4>
                               <div className={`w-8 h-4.5 rounded-full p-0.5 transition-colors duration-200 ${
-                                isEnabled ? 'bg-emerald-600' : 'bg-slate-200 dark:bg-slate-700'
+                                isEnabled ? 'bg-success-600' : 'bg-slate-200 dark:bg-slate-700'
                               }`}>
                                 <div className={`w-3.5 h-3.5 bg-white rounded-full transition-transform duration-200 ${
                                   isEnabled ? 'transform translate-x-3.5' : ''
@@ -365,7 +365,7 @@ export const InstitutionModuleAccessPage = () => {
                               <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); toggleExpanded(mod.key); }}
-                                className="flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 pt-1"
+                                className="flex items-center gap-1 text-[10px] font-bold text-brand-600 dark:text-brand-400 pt-1"
                               >
                                 {featureCountLabel(mod.key, isEnabled)}
                                 {expanded[mod.key] ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -383,7 +383,7 @@ export const InstitutionModuleAccessPage = () => {
                 {hasChanges && (
                   <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl animate-fade-in shadow-lg">
                     <div className="flex items-center gap-2">
-                      <Info className="w-4 h-4 text-amber-500 shrink-0" />
+                      <Info className="w-4 h-4 text-warning-500 shrink-0" />
                       <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         You have modified the module mapping of {selectedInst.name}.
                       </span>
@@ -400,7 +400,7 @@ export const InstitutionModuleAccessPage = () => {
                       <button
                         onClick={handleSaveChanges}
                         disabled={saving}
-                        className="px-4 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl flex items-center gap-1.5 shadow-md shadow-indigo-600/10 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 shadow-md shadow-brand-600/10 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {saving ? (
                           <>

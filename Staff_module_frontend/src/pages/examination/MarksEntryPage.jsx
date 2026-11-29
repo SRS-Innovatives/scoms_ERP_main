@@ -132,13 +132,13 @@ export const MarksEntryPage = () => {
   }
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       {isLocked && (
-        <div className="flex items-center gap-2 px-4 py-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-xl text-amber-800 dark:text-amber-300 text-xs font-semibold">
+        <div className="flex items-center gap-2 px-4 py-3 bg-warning-50 dark:bg-warning-950/30 border border-warning-200 dark:border-warning-900/50 rounded-xl text-warning-800 dark:text-warning-300 text-xs font-semibold">
           <Lock className="w-4 h-4" /> Published — locked. Ask your Institute Admin to unlock this subject if a correction is needed.
         </div>
       )}
@@ -162,18 +162,18 @@ export const MarksEntryPage = () => {
             onClick={() => fileInputRef.current?.click()}
             disabled={isLocked || importing}
             title="Upload the filled Excel (.xlsx) or CSV — the marks fill the grid for you to check; nothing is saved until you click Save"
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/50 hover:bg-sky-100 dark:hover:bg-sky-900/50 rounded-xl disabled:opacity-40"
+            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/50 hover:bg-brand-100 dark:hover:bg-brand-900/50 rounded-xl disabled:opacity-40"
           >
             <Upload className="w-4 h-4" /> {importing ? 'Reading…' : 'Upload Excel'}
           </button>
-          <button onClick={handleSave} disabled={saving || isLocked} className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving || isLocked} className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-xl disabled:opacity-50">
             <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Marks Log'}
           </button>
         </div>
       </div>
 
       {importSummary && pendingImport > 0 && (
-        <div className="p-3 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 rounded-xl text-xs text-sky-800 dark:text-sky-300 flex items-center justify-between gap-3 flex-wrap">
+        <div className="p-3 bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-900/50 rounded-xl text-xs text-brand-800 dark:text-brand-300 flex items-center justify-between gap-3 flex-wrap">
           <span>
             <b>{importSummary.file}</b>: {importSummary.read} student(s) filled{importSummary.absent ? ` (${importSummary.absent} absent)` : ''}
             {importSummary.skipped ? `, ${importSummary.skipped} left blank` : ''}{importSummary.errors ? `, ${importSummary.errors} need fixing (below)` : ''}.
@@ -184,7 +184,7 @@ export const MarksEntryPage = () => {
       )}
 
       {importErrors.length > 0 && (
-        <div className="p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 rounded-xl text-xs text-rose-700 dark:text-rose-400">
+        <div className="p-3 bg-danger-50 dark:bg-danger-950/20 border border-danger-200 dark:border-danger-900/40 rounded-xl text-xs text-danger-700 dark:text-danger-400">
           <p className="font-bold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-3.5 h-3.5" /> {importErrors.length} row(s) in the file need fixing — correct them in Excel and upload again, or type them in below:</p>
           <ul className="list-disc list-inside space-y-0.5 max-h-40 overflow-y-auto">
             {importErrors.map((e, i) => <li key={i}>Row {e.rowNumber} ({e.roll}): {e.reason}</li>)}
@@ -207,7 +207,7 @@ export const MarksEntryPage = () => {
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
             {roster.map((s) => (
-              <tr key={s.id} className={imported[s.id] ? 'bg-sky-50/70 dark:bg-sky-950/30' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}>
+              <tr key={s.id} className={imported[s.id] ? 'bg-brand-50/70 dark:bg-brand-950/30' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}>
                 <td className="p-3 font-bold">{s.rollNumber}</td>
                 <td className="p-3 font-semibold">{s.firstName} {s.lastName}</td>
                 <td className="p-3 text-slate-500">{s.section?.name}</td>
@@ -232,10 +232,10 @@ export const MarksEntryPage = () => {
                       setAbsentMap((prev) => ({ ...prev, [s.id]: checked }));
                       if (checked) setMarksMap((prev) => ({ ...prev, [s.id]: '' }));
                     }}
-                    className="w-4 h-4 rounded text-rose-600 disabled:opacity-50"
+                    className="w-4 h-4 rounded text-danger-600 disabled:opacity-50"
                   />
                 </td>
-                <td className="p-3 font-bold text-sky-600">{absentMap[s.id] ? 'AB' : (s.mark?.grade || '—')}</td>
+                <td className="p-3 font-bold text-brand-600">{absentMap[s.id] ? 'AB' : (s.mark?.grade || '—')}</td>
                 <td className="p-3">
                   <input
                     disabled={isLocked}

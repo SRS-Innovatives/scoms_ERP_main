@@ -34,8 +34,8 @@ export const NonTeachingStaffPage = () => {
 
   const columns = [
     { header: 'Staff Name', key: 'firstName', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</span> },
-    { header: 'Emp ID', key: 'employeeCode', render: (val) => <span className="font-mono text-indigo-600">{val}</span> },
-    { header: 'Role / Designation', key: 'designation', render: (val) => <span className="font-bold text-indigo-600">{val}</span> },
+    { header: 'Emp ID', key: 'employeeCode', render: (val) => <span className="font-mono text-brand-600">{val}</span> },
+    { header: 'Role / Designation', key: 'designation', render: (val) => <span className="font-bold text-brand-600">{val}</span> },
     { header: academic.label('department'), key: 'department', sortable: false, render: (val) => val?.name || '—' },
     { header: 'Qualification', key: 'qualification', render: (val) => val || '—' },
     { header: 'Monthly Salary', key: 'salary', sortable: false, render: (val) => val ? <span className="font-mono font-bold">₹{(val.basicPay + val.hra + val.da + val.otherAllowances - val.deductions).toLocaleString()}</span> : '—' },
@@ -50,7 +50,7 @@ export const NonTeachingStaffPage = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">Directory of Accountants, Librarians, Lab Technicians & Administrative Officers</p>
         </div>
 
-        <button onClick={() => navigate('/admin/staff/registration')} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs">
+        <button onClick={() => navigate('/admin/staff/registration')} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-xs">
           <Plus className="w-4 h-4" />
           <span>Add Non-Teaching Staff</span>
         </button>

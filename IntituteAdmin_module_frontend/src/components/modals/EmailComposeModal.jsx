@@ -66,7 +66,7 @@ export const EmailComposeModal = ({ isOpen, onClose }) => {
       <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400">
+            <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400">
               <Mail className="w-5 h-5" />
             </div>
             <div>
@@ -146,7 +146,7 @@ export const EmailComposeModal = ({ isOpen, onClose }) => {
           <button
             onClick={handleSend}
             disabled={isSending}
-            className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             <span>{isSending ? 'Dispatching...' : 'Send Email'}</span>

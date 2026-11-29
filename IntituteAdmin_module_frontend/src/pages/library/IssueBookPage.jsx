@@ -46,7 +46,7 @@ export const IssueBookPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -76,7 +76,7 @@ export const IssueBookPage = () => {
             </div>
           </div>
           <div className="mt-6 flex justify-end">
-            <button type="submit" disabled={submitting} className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
+            <button type="submit" disabled={submitting} className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
               <CheckCircle className="w-4 h-4" />
               <span>{submitting ? 'Issuing...' : 'Issue Book to Student'}</span>
             </button>

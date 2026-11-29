@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="384" height="80" viewBox="0 0 384 80" role="img" aria-label="SCOMS — Smart Campus Organization Management System">
+  <title>SCOMS — Smart Campus Organization Management System</title>
+  <g transform="scale(1.25)">
+    <path d="M32 3 L57 17.5 V46.5 L32 61 L7 46.5 V17.5 Z" fill="#4F46E5" stroke="#4F46E5" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M41 21 H27 a5.5 5.5 0 0 0 0 11 H37 a5.5 5.5 0 0 1 0 11 H23" fill="none" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="47.5" cy="21" r="3.2" fill="#22D3EE"/>
+  </g>
+  <text x="96" y="46" font-family="Sora, Inter, 'Segoe UI', Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="3" fill="#0F172A">SCOMS</text>
+  <text x="97" y="65" font-family="Inter, 'Segoe UI', Arial, sans-serif" font-size="9.2" font-weight="600" letter-spacing="1.2" fill="#475569">SMART CAMPUS ORGANIZATION MANAGEMENT SYSTEM</text>
+</svg>

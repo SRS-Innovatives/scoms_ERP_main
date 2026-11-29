@@ -7,7 +7,10 @@ const getEvents = async (req, res, next) => {
   try {
     const events = await prisma.event.findMany({
       where: { institutionId: req.institutionId },
-      include: { registrations: { where: { studentId: req.user.studentId } } },
+      select: {
+        id: true, title: true, description: true, eventDate: true, venue: true,
+        registrations: { where: { studentId: req.user.studentId }, select: { id: true } },
+      },
       orderBy: { eventDate: 'asc' },
     });
 

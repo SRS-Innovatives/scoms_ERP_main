@@ -118,15 +118,15 @@ export const AcademicYearSetupPage = () => {
           {!row.isCurrent && (
             <button
               onClick={() => handleSetActive(row)}
-              className="px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-lg text-xs font-semibold hover:bg-emerald-100"
+              className="px-2.5 py-1 bg-success-50 dark:bg-success-950 text-success-700 dark:text-success-300 rounded-lg text-xs font-semibold hover:bg-success-100"
             >
               Set Active
             </button>
           )}
-          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
             <Edit className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>

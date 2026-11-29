@@ -7,8 +7,9 @@ const getClubs = async (req, res, next) => {
   try {
     const clubs = await prisma.club.findMany({
       where: { institutionId: req.institutionId },
-      include: {
-        members: { where: { studentId: req.user.studentId } },
+      select: {
+        id: true, name: true, description: true, inchargeName: true,
+        members: { where: { studentId: req.user.studentId }, select: { id: true } },
         _count: { select: { members: true } },
       },
       orderBy: { name: 'asc' },

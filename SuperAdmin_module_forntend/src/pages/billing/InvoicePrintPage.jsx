@@ -35,7 +35,7 @@ export const InvoicePrintPage = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
       </div>
     );
   }
@@ -57,7 +57,7 @@ export const InvoicePrintPage = () => {
       <div className="flex items-center justify-between no-print p-4 glass-card rounded-2xl border border-slate-200 dark:border-slate-800">
         <button
           onClick={() => navigate('/super-admin/invoices')}
-          className="flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-indigo-600"
+          className="flex items-center gap-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-brand-600"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Invoices
         </button>
@@ -65,7 +65,7 @@ export const InvoicePrintPage = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={handlePrint}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs"
           >
             <Printer className="w-4 h-4" /> Print / Save as PDF
           </button>
@@ -77,16 +77,16 @@ export const InvoicePrintPage = () => {
         {/* Header */}
         <div className="flex justify-between items-start border-b-2 border-slate-800 pb-6 mb-6">
           <div>
-            <h1 className="text-2xl font-black text-indigo-950 uppercase tracking-tight">TAX INVOICE</h1>
+            <h1 className="text-2xl font-black text-brand-950 uppercase tracking-tight">TAX INVOICE</h1>
             <p className="text-xs font-bold text-slate-600 mt-1">{supplier.companyName}</p>
             <p className="text-[11px] text-slate-500">GSTIN: <span className="font-mono font-bold">{supplier.companyGstin}</span> • SAC Code: <span className="font-mono font-bold">{invoice.sacCode}</span></p>
             <p className="text-[11px] text-slate-500">{supplier.companyAddress}</p>
           </div>
           <div className="text-right">
-            <h3 className="font-mono text-sm font-bold text-indigo-700">{invoice.invoiceNumber}</h3>
+            <h3 className="font-mono text-sm font-bold text-brand-700">{invoice.invoiceNumber}</h3>
             <p className="text-xs text-slate-500 mt-1">Date: <span className="font-bold text-slate-800">{new Date(invoice.createdAt).toLocaleDateString('en-IN')}</span></p>
             <p className="text-xs text-slate-500">Due Date: <span className="font-bold text-slate-800">{new Date(invoice.dueDate).toLocaleDateString('en-IN')}</span></p>
-            <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold border border-emerald-300">
+            <div className="mt-2 inline-flex items-center gap-1 px-3 py-1 bg-success-100 text-success-800 rounded-full text-xs font-bold border border-success-300">
               <CheckCircle2 className="w-3.5 h-3.5" /> PAYMENT {invoice.status}
             </div>
           </div>
@@ -153,7 +153,7 @@ export const InvoicePrintPage = () => {
                 <span className="font-mono">₹{invoice.igst.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
               </div>
             )}
-            <div className="flex justify-between py-2 border-b-2 border-slate-900 text-sm font-black text-indigo-950">
+            <div className="flex justify-between py-2 border-b-2 border-slate-900 text-sm font-black text-brand-950">
               <span>Total Invoice Amount:</span>
               <span className="font-mono">₹{invoice.totalAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>

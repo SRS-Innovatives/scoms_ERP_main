@@ -43,7 +43,7 @@ export const ExperienceDetailsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -54,9 +54,9 @@ export const ExperienceDetailsPage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
       <div className="flex items-center justify-between mb-4 border-b border-slate-200 dark:border-slate-800 pb-3">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Briefcase className="w-5 h-5 text-indigo-500" /> Teaching & Professional Experience
+          <Briefcase className="w-5 h-5 text-brand-500" /> Teaching & Professional Experience
         </h3>
-        <button onClick={() => setShowForm((v) => !v)} className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-sky-600 rounded-xl hover:bg-sky-700">
+        <button onClick={() => setShowForm((v) => !v)} className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-brand-600 rounded-xl hover:bg-brand-700">
           <Plus className="w-4 h-4" /> Add Experience
         </button>
       </div>
@@ -67,7 +67,7 @@ export const ExperienceDetailsPage = () => {
           <input required placeholder="Role Held" value={form.roleTitle} onChange={(e) => setForm({ ...form, roleTitle: e.target.value })} className="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
           <input required type="date" value={form.fromDate} onChange={(e) => setForm({ ...form, fromDate: e.target.value })} className="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
           <input type="date" placeholder="To (blank = current)" value={form.toDate} onChange={(e) => setForm({ ...form, toDate: e.target.value })} className="p-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg" />
-          <button type="submit" disabled={submitting} className="px-3 bg-sky-600 text-white rounded-lg font-semibold disabled:opacity-50">{submitting ? '...' : 'Add'}</button>
+          <button type="submit" disabled={submitting} className="px-3 bg-brand-600 text-white rounded-lg font-semibold disabled:opacity-50">{submitting ? '...' : 'Add'}</button>
         </form>
       )}
 

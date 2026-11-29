@@ -24,7 +24,7 @@ export const WorkloadReportPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -46,15 +46,15 @@ export const WorkloadReportPage = () => {
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-              <LayoutGrid className="w-8 h-8 text-sky-500" />
+              <LayoutGrid className="w-8 h-8 text-brand-500" />
               <div><p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{mappings.length}</p><p className="text-xs text-slate-500">Class Assignments</p></div>
             </div>
             <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-              <BookOpen className="w-8 h-8 text-indigo-500" />
+              <BookOpen className="w-8 h-8 text-brand-500" />
               <div><p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{uniqueSubjects}</p><p className="text-xs text-slate-500">Distinct Subjects</p></div>
             </div>
             <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-3">
-              <Users className="w-8 h-8 text-emerald-500" />
+              <Users className="w-8 h-8 text-success-500" />
               <div><p className="text-2xl font-bold text-slate-900 dark:text-slate-100">{totalStudents}</p><p className="text-xs text-slate-500">Total Students Taught</p></div>
             </div>
           </div>
@@ -75,7 +75,7 @@ export const WorkloadReportPage = () => {
                     <td className="p-3 font-semibold">{m.section?.name}</td>
                     <td className="p-3">{m.section?.semester?.course?.name}</td>
                     <td className="p-3">{m.subject?.name}</td>
-                    <td className="p-3 font-bold text-emerald-600">{m.section?._count?.students ?? 0}</td>
+                    <td className="p-3 font-bold text-success-600">{m.section?._count?.students ?? 0}</td>
                   </tr>
                 ))}
               </tbody>

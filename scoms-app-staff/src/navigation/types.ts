@@ -28,7 +28,18 @@ export type ModuleScreenName =
   | 'ExamDuties'
   | 'Messages'
   | 'Driver'
-  | 'AtRisk';
+  | 'AtRisk'
+  | 'MyAttendance'
+  | 'EventsClubs'
+  | 'Research'
+  | 'Appointments'
+  | 'Achievements'
+  | 'ScholarshipApprovals'
+  | 'Sms'
+  | 'QuestionBank'
+  | 'Gallery'
+  | 'Lab'
+  | 'Expenses';
 
 type ModuleScreens = { [K in ModuleScreenName]: undefined };
 

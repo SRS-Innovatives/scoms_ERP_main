@@ -56,7 +56,7 @@ export const PlansListPage = () => {
     } catch (err) { showError(err.message); } finally { setSaving(false); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={load} />;
 
   const mains = plans.filter((p) => p.kind === 'MAIN');
@@ -74,9 +74,9 @@ export const PlansListPage = () => {
       />
 
       {!hasDefaults && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-xs dark:border-indigo-900 dark:bg-indigo-950/30">
-          <span className="text-indigo-900 dark:text-indigo-200"><b>The three main plans aren't set up yet.</b> Create Basic (₹350), Standard (₹499) and Premium (₹699) with their modules, plus the Hostel, Transport, Payroll, Placement and white-label add-ons. You can edit everything afterwards.</span>
-          <button type="button" onClick={createDefaults} disabled={creating} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-xs dark:border-brand-900 dark:bg-brand-950/30">
+          <span className="text-brand-900 dark:text-brand-200"><b>The three main plans aren't set up yet.</b> Create Basic (₹350), Standard (₹499) and Premium (₹699) with their modules, plus the Hostel, Transport, Payroll, Placement and white-label add-ons. You can edit everything afterwards.</span>
+          <button type="button" onClick={createDefaults} disabled={creating} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50">
             {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Create the standard plans
           </button>
         </div>
@@ -89,7 +89,7 @@ export const PlansListPage = () => {
             {mains.map((p) => (
               <div key={p.id} className={`glass-card flex flex-col rounded-3xl border p-5 text-xs ${p.isActive ? 'border-slate-200 dark:border-slate-800' : 'border-dashed border-slate-300 opacity-60'}`}>
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="rounded-full bg-indigo-100 px-2.5 py-1 font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">{p.name}{!p.isActive && ' (off)'}</span>
+                  <span className="rounded-full bg-brand-100 px-2.5 py-1 font-bold text-brand-700 dark:bg-brand-950 dark:text-brand-300">{p.name}{!p.isActive && ' (off)'}</span>
                   <button type="button" onClick={() => navigate(`/super-admin/plans/${p.id}/edit`)} className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label={`Edit ${p.name}`}><Edit className="h-4 w-4" /></button>
                 </div>
                 <p><span className="text-2xl font-black text-slate-900 dark:text-slate-100">{inr(p.pricePerStudent)}</span> <span className="text-slate-500">/ student / year</span></p>
@@ -108,7 +108,7 @@ export const PlansListPage = () => {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Custom plans</h2>
-          <button type="button" onClick={() => navigate('/super-admin/plans/new')} className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600"><Plus className="h-3.5 w-3.5" /> New custom plan</button>
+          <button type="button" onClick={() => navigate('/super-admin/plans/new')} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600"><Plus className="h-3.5 w-3.5" /> New custom plan</button>
         </div>
         {customs.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-slate-300 p-4 text-xs text-slate-500 dark:border-slate-700">No custom plans yet. Make one when an institution wants its own modules or price — start from Basic, Standard or Premium and change what you need.</p>
@@ -127,7 +127,7 @@ export const PlansListPage = () => {
                     <td className="p-3 text-right tabular-nums">{inr(p.minAnnualAmount)}</td>
                     <td className="p-3">{(p.modules || []).length}</td>
                     <td className="p-3">{p.institutionCount}</td>
-                    <td className="p-3 text-right"><button type="button" onClick={() => navigate(`/super-admin/plans/${p.id}/edit`)} className="font-semibold text-indigo-600">Edit</button></td>
+                    <td className="p-3 text-right"><button type="button" onClick={() => navigate(`/super-admin/plans/${p.id}/edit`)} className="font-semibold text-brand-600">Edit</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -139,13 +139,13 @@ export const PlansListPage = () => {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">Add-ons</h2>
-          <button type="button" onClick={() => setAddOn({ ...EMPTY_ADDON })} className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600"><Plus className="h-3.5 w-3.5" /> New add-on</button>
+          <button type="button" onClick={() => setAddOn({ ...EMPTY_ADDON })} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600"><Plus className="h-3.5 w-3.5" /> New add-on</button>
         </div>
         {addOns.length === 0 ? <p className="text-xs text-slate-500">No add-ons yet.</p> : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
             {addOns.map((a) => (
-              <button key={a.id} type="button" onClick={() => setAddOn({ ...a, modules: a.modules || [] })} className={`glass-card rounded-2xl border border-slate-200 p-4 text-left text-xs hover:border-indigo-300 dark:border-slate-800 ${a.isActive ? '' : 'opacity-60'}`}>
-                <p className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100"><Puzzle className="h-4 w-4 text-indigo-500" />{a.name}{!a.isActive && ' (off)'}</p>
+              <button key={a.id} type="button" onClick={() => setAddOn({ ...a, modules: a.modules || [] })} className={`glass-card rounded-2xl border border-slate-200 p-4 text-left text-xs hover:border-brand-300 dark:border-slate-800 ${a.isActive ? '' : 'opacity-60'}`}>
+                <p className="flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100"><Puzzle className="h-4 w-4 text-brand-500" />{a.name}{!a.isActive && ' (off)'}</p>
                 <p className="mt-1 text-slate-600 dark:text-slate-300">{a.pricePerStudent ? `+${inr(a.pricePerStudent)} / student / year` : ''}{a.pricePerStudent && a.flatPrice ? ' · ' : ''}{a.flatPrice ? `${inr(a.flatPrice)} / year` : ''}</p>
                 <p className="text-[11px] text-slate-500">{(a.modules || []).map((m) => moduleLabel[m] || m).join(', ') || 'No modules — a billed extra'}</p>
               </button>
@@ -175,7 +175,7 @@ export const PlansListPage = () => {
             <label className="flex items-center gap-2"><input type="checkbox" checked={addOn.isActive} onChange={(e) => setAddOn({ ...addOn, isActive: e.target.checked })} /> Active (can be added to plans)</label>
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <button type="button" onClick={() => setAddOn(null)} className="rounded-lg bg-slate-100 px-4 py-2 font-semibold dark:bg-slate-800">Cancel</button>
-              <button type="submit" disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save add-on'}</button>
+              <button type="submit" disabled={saving} className="rounded-lg bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50">{saving ? 'Saving…' : 'Save add-on'}</button>
             </div>
           </form>
         )}

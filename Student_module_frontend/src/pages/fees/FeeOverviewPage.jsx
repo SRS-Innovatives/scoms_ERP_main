@@ -38,7 +38,7 @@ export const FeeOverviewPage = () => {
   }, [assignments]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -91,8 +91,8 @@ export const FeeOverviewPage = () => {
 
                 {/* Late fee — separate from the fee, collected only at the fee office */}
                 {a.lateFee?.due > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-[11px]">
-                    <span className="text-rose-700 dark:text-rose-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-danger-50 dark:bg-danger-950/30 border border-danger-200 dark:border-danger-900 text-[11px]">
+                    <span className="text-danger-700 dark:text-danger-300">
                       <b>Late fee due: ₹{a.lateFee.due.toLocaleString()}</b>
                       {a.lateFee.daysLate ? ` · ${a.lateFee.daysLate} day(s) overdue` : ''} — please pay at the fee office.
                     </span>
@@ -118,9 +118,9 @@ export const FeeOverviewPage = () => {
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                         {a.installments.map((i) => (
-                          <tr key={i.id} className={i.overdue ? 'bg-rose-50/60 dark:bg-rose-950/20' : ''}>
+                          <tr key={i.id} className={i.overdue ? 'bg-danger-50/60 dark:bg-danger-950/20' : ''}>
                             <td className="p-2 font-semibold text-slate-800 dark:text-slate-200">#{i.installmentNumber}</td>
-                            <td className={`p-2 ${i.overdue ? 'text-rose-600 font-bold' : ''}`}>{new Date(i.dueDate).toLocaleDateString('en-IN')}{i.overdue ? ' · overdue' : ''}</td>
+                            <td className={`p-2 ${i.overdue ? 'text-danger-600 font-bold' : ''}`}>{new Date(i.dueDate).toLocaleDateString('en-IN')}{i.overdue ? ' · overdue' : ''}</td>
                             <td className="p-2 text-slate-500">{i.heads?.length ? i.heads.map((h) => `${h.feeHeadName} ₹${h.amount.toLocaleString()}`).join(' + ') : '—'}</td>
                             <td className="p-2 text-right font-mono">₹{i.amount.toLocaleString()}</td>
                             <td className="p-2 text-right font-mono">₹{i.paidAmount.toLocaleString()}</td>

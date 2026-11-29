@@ -25,7 +25,7 @@ export const IdleSignOut = ({ minutes = 30, baseUrl, prefix, tokenKeys = [], onS
   if (left === null) return null;
   return (
     <div role="alert" style={{ position: 'fixed', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 9999 }}
-      className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 shadow-lg dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100">
+      className="rounded-xl border border-warning-300 bg-warning-50 px-4 py-3 text-sm font-semibold text-warning-900 shadow-lg dark:border-warning-700 dark:bg-warning-950 dark:text-warning-100">
       No activity — you will be signed out in {left} s. Move the mouse or press a key to stay signed in.
     </div>
   );

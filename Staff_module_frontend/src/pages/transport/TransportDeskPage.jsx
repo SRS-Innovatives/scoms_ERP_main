@@ -80,7 +80,7 @@ export const TransportDeskPage = () => {
     } catch (err) { showError(err.message || 'Failed to mark trip', 'Update Failed'); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={fetchAll} />;
 
   return (
@@ -91,7 +91,7 @@ export const TransportDeskPage = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">Fleet, routes, student mapping and daily boarding log</p>
         </div>
         {tab !== 'Trip Log' && (
-          <button onClick={() => setFormOpen((v) => !v)} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md">
+          <button onClick={() => setFormOpen((v) => !v)} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">
             <Plus className="w-4 h-4" /> {formOpen ? 'Close' : `Add ${tab.replace(/s$/, '')}`}
           </button>
         )}
@@ -100,7 +100,7 @@ export const TransportDeskPage = () => {
       <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800">
         {TABS.map((t) => (
           <button key={t} onClick={() => { setTab(t); setFormOpen(false); }}
-            className={`px-4 py-2 text-xs font-semibold border-b-2 -mb-px ${tab === t ? 'border-sky-600 text-sky-600' : 'border-transparent text-slate-500'}`}>
+            className={`px-4 py-2 text-xs font-semibold border-b-2 -mb-px ${tab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500'}`}>
             {t}
           </button>
         ))}
@@ -112,7 +112,7 @@ export const TransportDeskPage = () => {
           <div><label className="block font-semibold mb-1">Capacity</label><input type="number" value={vehicleForm.capacity} onChange={(e) => setVehicleForm({ ...vehicleForm, capacity: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
           <div><label className="block font-semibold mb-1">Driver Name</label><input value={vehicleForm.driverName} onChange={(e) => setVehicleForm({ ...vehicleForm, driverName: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
           <div><label className="block font-semibold mb-1">Driver Phone</label><input value={vehicleForm.driverPhone} onChange={(e) => setVehicleForm({ ...vehicleForm, driverPhone: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
+          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
         </form>
       )}
 
@@ -129,7 +129,7 @@ export const TransportDeskPage = () => {
               {vehicles.map((v) => <option key={v.id} value={v.id}>{v.vehicleNumber}</option>)}
             </select>
           </div>
-          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
+          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
         </form>
       )}
 
@@ -144,7 +144,7 @@ export const TransportDeskPage = () => {
             </select>
           </div>
           <div><label className="block font-semibold mb-1">Pickup Point</label><input required value={mappingForm.pickupPoint} onChange={(e) => setMappingForm({ ...mappingForm, pickupPoint: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
+          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
         </form>
       )}
 
@@ -205,8 +205,8 @@ export const TransportDeskPage = () => {
                   <tr key={t.id} className="border-t border-slate-100 dark:border-slate-800">
                     <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">{t.vehicleNumber}</td>
                     <td className="p-3 text-slate-500">{t.routeName}</td>
-                    <td className="p-3">{t.morning ? <span className="text-emerald-600 font-semibold">Completed</span> : <button onClick={() => markTrip(t.id, 'MORNING')} className="px-2 py-1 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg text-[11px] font-semibold">Mark Complete</button>}</td>
-                    <td className="p-3">{t.evening ? <span className="text-emerald-600 font-semibold">Completed</span> : <button onClick={() => markTrip(t.id, 'EVENING')} className="px-2 py-1 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg text-[11px] font-semibold">Mark Complete</button>}</td>
+                    <td className="p-3">{t.morning ? <span className="text-success-600 font-semibold">Completed</span> : <button onClick={() => markTrip(t.id, 'MORNING')} className="px-2 py-1 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 rounded-lg text-[11px] font-semibold">Mark Complete</button>}</td>
+                    <td className="p-3">{t.evening ? <span className="text-success-600 font-semibold">Completed</span> : <button onClick={() => markTrip(t.id, 'EVENING')} className="px-2 py-1 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 rounded-lg text-[11px] font-semibold">Mark Complete</button>}</td>
                   </tr>
                 ))}
               </tbody>

@@ -22,7 +22,7 @@ export const SearchFilterBar = ({
           value={searchQuery}
           onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full pl-10 pr-4 py-2 text-sm bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all text-slate-800 dark:text-slate-200 placeholder-slate-400"
+          className="w-full pl-10 pr-4 py-2 text-sm bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-800 dark:text-slate-200 placeholder-slate-400"
         />
       </div>
 
@@ -34,7 +34,7 @@ export const SearchFilterBar = ({
             <select
               value={filterValue}
               onChange={(e) => onFilterChange && onFilterChange(e.target.value)}
-              className="pl-9 pr-8 py-2 text-sm bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all text-slate-800 dark:text-slate-200 cursor-pointer appearance-none"
+              className="pl-9 pr-8 py-2 text-sm bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all text-slate-800 dark:text-slate-200 cursor-pointer appearance-none"
             >
               {filterOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -61,7 +61,7 @@ export const SearchFilterBar = ({
         {actionLabel && onActionClick && (
           <button
             onClick={onActionClick}
-            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 rounded-xl shadow-sm hover:shadow transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600 rounded-xl shadow-sm hover:shadow transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>{actionLabel}</span>

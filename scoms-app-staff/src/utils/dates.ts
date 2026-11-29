@@ -31,6 +31,22 @@ export const daysFromToday = (value: string | Date) => {
   return Math.round((day.getTime() - startOfToday().getTime()) / 86_400_000);
 };
 
+/**
+ * Typed day entry "DD-MM-YYYY" (also "/" or ".") → { day: "YYYY-MM-DD" }, or { error } with a message
+ * for the field. Rejects impossible dates (31-02-2026); dates after today only when `allowFuture`.
+ */
+export function parseDayMonthYear(input: string, options: { allowFuture?: boolean } = {}): { day: string } | { error: string } {
+  const m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(input.trim());
+  if (!m) return { error: 'Enter the date as DD-MM-YYYY, e.g. 14-08-2026' };
+  const [dd, mm, yyyy] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const d = new Date(yyyy, mm - 1, dd);
+  if (d.getFullYear() !== yyyy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return { error: 'That date does not exist' };
+  if (yyyy < 1950) return { error: 'Enter a year from 1950 onward' };
+  const day = ymd(d);
+  if (!options.allowFuture && day > ymd(new Date())) return { error: 'The date cannot be in the future' };
+  return { day };
+}
+
 /** "just now", "5 min ago", "3 h ago", "yesterday", else a short date. */
 export const timeAgo = (value: string) => {
   const diff = Date.now() - new Date(value).getTime();

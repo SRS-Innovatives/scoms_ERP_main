@@ -78,7 +78,7 @@ export const StudentListPage = () => {
           {row.photo ? (
             <img src={row.photo} alt={val} className="w-9 h-9 rounded-full object-cover border border-slate-200" />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-indigo-100 dark:bg-indigo-950 flex items-center justify-center text-indigo-600 font-bold text-xs">
+            <div className="w-9 h-9 rounded-full bg-brand-100 dark:bg-brand-950 flex items-center justify-center text-brand-600 font-bold text-xs">
               {val.charAt(0)}
             </div>
           )}
@@ -89,7 +89,7 @@ export const StudentListPage = () => {
         </div>
       )
     },
-    { header: 'Roll No', key: 'rollNo', render: (val) => <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400">{val}</span> },
+    { header: 'Roll No', key: 'rollNo', render: (val) => <span className="font-mono font-bold text-brand-600 dark:text-brand-400">{val}</span> },
     { header: `${academic.label('course')} & ${academic.label('department')}`, key: 'course' },
     { header: 'Year / Sem', key: 'yearSem' },
     { header: 'Scholarship', key: 'scholarship', render: (val) => <span className="text-xs font-medium text-slate-700 dark:text-slate-300">{val}</span> },
@@ -102,7 +102,7 @@ export const StudentListPage = () => {
         <div className="flex items-center gap-2">
           <button
             onClick={() => navigate(`/admin/student/profile?id=${id}`)}
-            className="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-semibold hover:bg-indigo-100"
+            className="px-2.5 py-1 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 rounded-lg text-xs font-semibold hover:bg-brand-100"
           >
             Profile
           </button>
@@ -133,13 +133,13 @@ export const StudentListPage = () => {
           <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
             <button
               onClick={() => setViewMode('table')}
-              className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 shadow-xs text-indigo-600' : 'text-slate-400'}`}
+              className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 shadow-xs text-brand-600' : 'text-slate-400'}`}
             >
               <List className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'grid' ? 'bg-white dark:bg-slate-900 shadow-xs text-indigo-600' : 'text-slate-400'}`}
+              className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'grid' ? 'bg-white dark:bg-slate-900 shadow-xs text-brand-600' : 'text-slate-400'}`}
             >
               <Grid className="w-4 h-4" />
             </button>
@@ -147,7 +147,7 @@ export const StudentListPage = () => {
 
           <button
             onClick={() => navigate('/admin/student/admission')}
-            className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Add Student</span>
@@ -162,7 +162,7 @@ export const StudentListPage = () => {
       />
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : mapped.length === 0 ? (

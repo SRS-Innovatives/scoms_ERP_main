@@ -54,11 +54,11 @@ export const VehicleManagementPage = () => {
   const isExpiringSoon = (date) => date && new Date(date) < new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
 
   const columns = [
-    { header: 'Bus Reg Number', key: 'vehicleNumber', render: (val) => <span className="font-mono font-bold text-indigo-600 flex items-center gap-2"><Bus className="w-4 h-4" />{val}</span> },
+    { header: 'Bus Reg Number', key: 'vehicleNumber', render: (val) => <span className="font-mono font-bold text-brand-600 flex items-center gap-2"><Bus className="w-4 h-4" />{val}</span> },
     { header: 'Type', key: 'vehicleType', render: (val) => val.replace('_', ' ') },
     { header: 'Capacity', key: 'capacity', render: (val) => `${val} Seats` },
-    { header: 'FC Expiry', key: 'fcExpiryDate', render: (val) => val ? <span className={`font-mono ${isExpiringSoon(val) ? 'text-rose-600 font-bold' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}</span> : '—' },
-    { header: 'Insurance Valid Till', key: 'insuranceExpiryDate', render: (val) => val ? <span className={`font-mono ${isExpiringSoon(val) ? 'text-rose-600 font-bold' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}</span> : '—' },
+    { header: 'FC Expiry', key: 'fcExpiryDate', render: (val) => val ? <span className={`font-mono ${isExpiringSoon(val) ? 'text-danger-600 font-bold' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}</span> : '—' },
+    { header: 'Insurance Valid Till', key: 'insuranceExpiryDate', render: (val) => val ? <span className={`font-mono ${isExpiringSoon(val) ? 'text-danger-600 font-bold' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}</span> : '—' },
     { header: 'GPS Status', key: 'gpsEnabled', render: (val) => <StatusBadge status={val ? 'Active' : 'Inactive'} text={val ? 'GPS ONLINE' : 'NO GPS'} /> },
   ];
 

@@ -53,7 +53,7 @@ export const HallTicketPage = () => {
             {sections.map((s) => <option key={s.id} value={s.id}>{[s.semester?.course?.name, s.name].filter(Boolean).join(' - ')}</option>)}
           </select>
         </div>
-        <button onClick={() => window.print()} disabled={!data?.students?.length} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold disabled:opacity-50">
+        <button onClick={() => window.print()} disabled={!data?.students?.length} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50">
           <Printer className="w-4 h-4" /> Print {data?.students?.length ? `${data.students.filter((st) => !st.feeHold).length} Tickets` : 'Tickets'}
         </button>
       </div>
@@ -63,16 +63,16 @@ export const HallTicketPage = () => {
       ) : !sectionId ? (
         <EmptyState icon={Ticket} title={`Choose a ${academic.label('section').toLowerCase()}`} description="Hall tickets are generated for every active student in it." />
       ) : loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : data && data.students.length === 0 ? (
         <EmptyState icon={Ticket} title="No active students" description={`This ${academic.label('section').toLowerCase()} has no active students.`} />
       ) : data && (
         <div className="space-y-6">
           {data.schedule.length === 0 && (
-            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3 no-print">This exam has no subjects scheduled for this {academic.label('course').toLowerCase()} yet — tickets will show an empty timetable.</p>
+            <p className="text-xs text-warning-700 bg-warning-50 border border-warning-200 rounded-lg p-3 no-print">This exam has no subjects scheduled for this {academic.label('course').toLowerCase()} yet — tickets will show an empty timetable.</p>
           )}
           {data.students.some((st) => st.feeHold) && (
-            <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-3 no-print">
+            <p className="text-xs text-danger-700 bg-danger-50 border border-danger-200 rounded-lg p-3 no-print">
               Withheld for unpaid fees (Fee Policy) — not printed: {data.students.filter((st) => st.feeHold).map((st) => `${st.name} (₹${st.feeHold.amountToClear.toLocaleString('en-IN')})`).join(', ')}. Collect the fee or add a hold exemption to print them.
             </p>
           )}

@@ -83,7 +83,7 @@ export const DataTable = ({
                     <div className="flex items-center gap-1">
                       <span>{col.header}</span>
                       {sortField === col.key && (
-                        sortDirection === 'asc' ? <ChevronUp className="w-3.5 h-3.5 text-indigo-500" /> : <ChevronDown className="w-3.5 h-3.5 text-indigo-500" />
+                        sortDirection === 'asc' ? <ChevronUp className="w-3.5 h-3.5 text-brand-500" /> : <ChevronDown className="w-3.5 h-3.5 text-brand-500" />
                       )}
                     </div>
                   </th>

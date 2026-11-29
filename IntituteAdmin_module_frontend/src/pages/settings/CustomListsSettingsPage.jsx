@@ -91,7 +91,7 @@ export const CustomListsSettingsPage = () => {
             key={t.key}
             onClick={() => setActiveTab(t.key)}
             className={`px-4 py-2.5 text-xs font-bold border-b-2 transition-colors ${
-              activeTab === t.key ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              activeTab === t.key ? 'border-brand-600 text-brand-600 dark:text-brand-400' : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
             }`}
           >
             {t.label}
@@ -108,13 +108,13 @@ export const CustomListsSettingsPage = () => {
           placeholder={`Add a new ${currentTab?.label.toLowerCase().replace(/s$/, '')}...`}
           className="flex-1 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-900 dark:text-white"
         />
-        <button type="submit" disabled={adding || !newLabel.trim()} className="flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+        <button type="submit" disabled={adding || !newLabel.trim()} className="flex items-center gap-1.5 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
           <Plus className="w-4 h-4" /> Add
         </button>
       </form>
 
       {loading ? (
-        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-12"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
           {entries.map((entry) => (
@@ -128,10 +128,10 @@ export const CustomListsSettingsPage = () => {
               </div>
               <div className="flex items-center gap-3">
                 <label className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 cursor-pointer">
-                  <input type="checkbox" checked={entry.isActive} disabled={busyId === entry.id} onChange={() => handleToggleActive(entry)} className="w-4 h-4 rounded text-indigo-600" />
+                  <input type="checkbox" checked={entry.isActive} disabled={busyId === entry.id} onChange={() => handleToggleActive(entry)} className="w-4 h-4 rounded text-brand-600" />
                   Active
                 </label>
-                <button onClick={() => handleDelete(entry)} disabled={busyId === entry.id} className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">
+                <button onClick={() => handleDelete(entry)} disabled={busyId === entry.id} className="p-1.5 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50">
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>

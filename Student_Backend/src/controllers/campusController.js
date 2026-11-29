@@ -14,8 +14,12 @@ const getMyLibrary = async (req, res, next) => {
   try {
     const issues = await prisma.bookIssue.findMany({
       where: { studentId: req.user.studentId },
-      include: { book: { select: { title: true, author: true } } },
+      select: {
+        id: true, bookId: true, issuedAt: true, dueDate: true, returnedAt: true, fineAmount: true, finePaid: true, status: true,
+        book: { select: { title: true, author: true } },
+      },
       orderBy: { issuedAt: 'desc' },
+      take: 200, // a student's loan history never needs to be unbounded
     });
     return sendSuccess(res, issues, 'Library records retrieved successfully');
   } catch (err) {
@@ -84,7 +88,10 @@ const getMyHostel = async (req, res, next) => {
   try {
     const bed = await prisma.hostelBed.findUnique({
       where: { studentId: req.user.studentId },
-      include: { hostel: true },
+      select: {
+        id: true, roomNumber: true, bedNumber: true, monthlyFee: true,
+        hostel: { select: { id: true, name: true, type: true, warden: true, messType: true } },
+      },
     });
     return sendSuccess(res, bed, 'Hostel allocation retrieved successfully');
   } catch (err) {

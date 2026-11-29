@@ -42,7 +42,7 @@ export const SMSSettingsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -73,7 +73,7 @@ export const SMSSettingsPage = () => {
         </div>
         <p className="text-[11px] text-slate-400 mt-3">The SMS API secret key is configured on the server and never exposed through this form.</p>
         <div className="mt-6 flex justify-end">
-          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save DLT Configuration'}</span>
           </button>
@@ -96,13 +96,13 @@ export const SMSSettingsPage = () => {
             role="switch"
             aria-checked={form.staffAttendanceSmsEnabled}
             onClick={() => setForm({ ...form, staffAttendanceSmsEnabled: !form.staffAttendanceSmsEnabled })}
-            className={`shrink-0 relative w-11 h-6 rounded-full transition-colors ${form.staffAttendanceSmsEnabled ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'}`}
+            className={`shrink-0 relative w-11 h-6 rounded-full transition-colors ${form.staffAttendanceSmsEnabled ? 'bg-success-500' : 'bg-slate-300 dark:bg-slate-700'}`}
           >
             <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow-md transition-transform ${form.staffAttendanceSmsEnabled ? 'translate-x-5' : 'translate-x-0'}`} />
           </button>
         </div>
         <div className="mt-6 flex justify-end">
-          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save Permission'}</span>
           </button>

@@ -25,11 +25,11 @@ export const MyClassesPage = () => {
   }, []);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
-    return <div className="glass-card p-8 rounded-3xl border border-rose-200 dark:border-rose-900 text-center text-xs text-rose-600 dark:text-rose-400">{error}</div>;
+    return <div className="glass-card p-8 rounded-3xl border border-danger-200 dark:border-danger-900 text-center text-xs text-danger-600 dark:text-danger-400">{error}</div>;
   }
 
   const today = DAY_NAMES[new Date().getDay()];
@@ -49,7 +49,7 @@ export const MyClassesPage = () => {
             <div key={cls.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="font-mono text-xs font-bold text-indigo-600 px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950">
+                  <span className="font-mono text-xs font-bold text-brand-600 px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950">
                     {cls.subject?.code || `P${cls.period}`}
                   </span>
                   <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-1">{cls.subject?.name}</h3>

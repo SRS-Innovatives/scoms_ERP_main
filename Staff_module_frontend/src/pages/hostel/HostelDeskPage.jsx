@@ -93,7 +93,7 @@ export const HostelDeskPage = () => {
     catch (err) { showError(err.message || 'Failed to check out visitor', 'Update Failed'); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={fetchAll} />;
 
   const addLabel = { Hostels: 'Add Hostel', Beds: 'Add Bed', 'Night Attendance': null, Visitors: 'Check In Visitor' }[tab];
@@ -106,7 +106,7 @@ export const HostelDeskPage = () => {
           <p className="text-xs text-slate-500 dark:text-slate-400">Blocks, bed allocation, night roll call and visitor register</p>
         </div>
         {addLabel && (
-          <button onClick={() => setFormOpen((v) => !v)} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md">
+          <button onClick={() => setFormOpen((v) => !v)} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">
             <Plus className="w-4 h-4" /> {formOpen ? 'Close' : addLabel}
           </button>
         )}
@@ -115,7 +115,7 @@ export const HostelDeskPage = () => {
       <div className="flex gap-2 border-b border-slate-200 dark:border-slate-800 flex-wrap">
         {TABS.map((t) => (
           <button key={t} onClick={() => { setTab(t); setFormOpen(false); }}
-            className={`px-4 py-2 text-xs font-semibold border-b-2 -mb-px ${tab === t ? 'border-sky-600 text-sky-600' : 'border-transparent text-slate-500'}`}>
+            className={`px-4 py-2 text-xs font-semibold border-b-2 -mb-px ${tab === t ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500'}`}>
             {t}
           </button>
         ))}
@@ -128,7 +128,7 @@ export const HostelDeskPage = () => {
           <div><label className="block font-semibold mb-1">Warden</label><input value={hostelForm.warden} onChange={(e) => setHostelForm({ ...hostelForm, warden: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
           <div><label className="block font-semibold mb-1">Mess Type</label><input value={hostelForm.messType} onChange={(e) => setHostelForm({ ...hostelForm, messType: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
           <div><label className="block font-semibold mb-1">Capacity</label><input type="number" value={hostelForm.capacity} onChange={(e) => setHostelForm({ ...hostelForm, capacity: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
+          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
         </form>
       )}
 
@@ -140,13 +140,13 @@ export const HostelDeskPage = () => {
             <div><label className="block font-semibold mb-1">Room Number</label><input required value={bedForm.roomNumber} onChange={(e) => setBedForm({ ...bedForm, roomNumber: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
             <div><label className="block font-semibold mb-1">Bed Number</label><input required value={bedForm.bedNumber} onChange={(e) => setBedForm({ ...bedForm, bedNumber: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
             <div><label className="block font-semibold mb-1">Monthly Fee (₹)</label><input type="number" value={bedForm.monthlyFee} onChange={(e) => setBedForm({ ...bedForm, monthlyFee: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-            <div className="md:col-span-4 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
+            <div className="md:col-span-4 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Save</button></div>
           </form>
           <form onSubmit={handleAllocate} className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="md:col-span-3 text-[11px] font-bold text-slate-500 uppercase">Allocate Bed to Student</div>
             <div><label className="block font-semibold mb-1">Bed</label><select required value={allocateForm.bedId} onChange={(e) => setAllocateForm({ ...allocateForm, bedId: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"><option value="">Select</option>{beds.filter((b) => !b.isOccupied).map((b) => <option key={b.id} value={b.id}>{b.hostel?.name} — Room {b.roomNumber}/Bed {b.bedNumber}</option>)}</select></div>
             <div><label className="block font-semibold mb-1">Student ID</label><input required value={allocateForm.studentId} onChange={(e) => setAllocateForm({ ...allocateForm, studentId: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-            <div className="flex items-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50 w-full justify-center"><Save className="w-4 h-4" /> Allocate</button></div>
+            <div className="flex items-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50 w-full justify-center"><Save className="w-4 h-4" /> Allocate</button></div>
           </form>
         </div>
       )}
@@ -156,7 +156,7 @@ export const HostelDeskPage = () => {
           <div><label className="block font-semibold mb-1">Student ID (Hosteler)</label><input required value={visitorForm.studentId} onChange={(e) => setVisitorForm({ ...visitorForm, studentId: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
           <div><label className="block font-semibold mb-1">Visitor Name</label><input required value={visitorForm.visitorName} onChange={(e) => setVisitorForm({ ...visitorForm, visitorName: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
           <div><label className="block font-semibold mb-1">Relationship</label><input value={visitorForm.relationship} onChange={(e) => setVisitorForm({ ...visitorForm, relationship: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Check In</button></div>
+          <div className="md:col-span-3 flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"><Save className="w-4 h-4" /> Check In</button></div>
         </form>
       )}
 
@@ -184,8 +184,8 @@ export const HostelDeskPage = () => {
                   <tr key={b.id} className="border-t border-slate-100 dark:border-slate-800">
                     <td className="p-3 text-slate-600">{b.hostel?.name}</td>
                     <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">Room {b.roomNumber} / Bed {b.bedNumber}</td>
-                    <td className="p-3 text-slate-600">{b.student ? `${b.student.firstName} ${b.student.lastName} (${b.student.rollNumber})` : <span className="text-emerald-600 font-semibold">Vacant</span>}</td>
-                    <td className="p-3">{b.isOccupied && <button onClick={() => handleVacate(b.id)} className="px-2 py-1 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-lg text-[11px] font-semibold">Vacate</button>}</td>
+                    <td className="p-3 text-slate-600">{b.student ? `${b.student.firstName} ${b.student.lastName} (${b.student.rollNumber})` : <span className="text-success-600 font-semibold">Vacant</span>}</td>
+                    <td className="p-3">{b.isOccupied && <button onClick={() => handleVacate(b.id)} className="px-2 py-1 bg-danger-50 dark:bg-danger-950 text-danger-700 dark:text-danger-300 rounded-lg text-[11px] font-semibold">Vacate</button>}</td>
                   </tr>
                 ))}
               </tbody>
@@ -204,10 +204,10 @@ export const HostelDeskPage = () => {
                   <tr key={a.bedId} className="border-t border-slate-100 dark:border-slate-800">
                     <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">{a.student?.firstName} {a.student?.lastName}</td>
                     <td className="p-3 text-slate-500">{a.roomNumber}/{a.bedNumber}</td>
-                    <td className="p-3">{a.attendance ? <span className="text-emerald-600 font-semibold">{a.attendance.status}</span> : <span className="text-slate-400">Not marked</span>}</td>
+                    <td className="p-3">{a.attendance ? <span className="text-success-600 font-semibold">{a.attendance.status}</span> : <span className="text-slate-400">Not marked</span>}</td>
                     <td className="p-3 flex gap-1">
-                      <button onClick={() => markPresent(a.bedId, 'PRESENT')} className="px-2 py-1 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-lg text-[11px] font-semibold">Present</button>
-                      <button onClick={() => markPresent(a.bedId, 'ABSENT')} className="px-2 py-1 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-lg text-[11px] font-semibold">Absent</button>
+                      <button onClick={() => markPresent(a.bedId, 'PRESENT')} className="px-2 py-1 bg-success-50 dark:bg-success-950 text-success-700 dark:text-success-300 rounded-lg text-[11px] font-semibold">Present</button>
+                      <button onClick={() => markPresent(a.bedId, 'ABSENT')} className="px-2 py-1 bg-danger-50 dark:bg-danger-950 text-danger-700 dark:text-danger-300 rounded-lg text-[11px] font-semibold">Absent</button>
                     </td>
                   </tr>
                 ))}
@@ -230,7 +230,7 @@ export const HostelDeskPage = () => {
                     <td className="p-3 text-slate-600">{v.visitorName} {v.relationship ? `(${v.relationship})` : ''}</td>
                     <td className="p-3 text-slate-500">{new Date(v.checkInAt).toLocaleTimeString('en-IN')}</td>
                     <td className="p-3 text-slate-500">{v.checkOutAt ? new Date(v.checkOutAt).toLocaleTimeString('en-IN') : '—'}</td>
-                    <td className="p-3">{!v.checkOutAt && <button onClick={() => handleCheckOut(v.id)} className="px-2 py-1 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg text-[11px] font-semibold">Check Out</button>}</td>
+                    <td className="p-3">{!v.checkOutAt && <button onClick={() => handleCheckOut(v.id)} className="px-2 py-1 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 rounded-lg text-[11px] font-semibold">Check Out</button>}</td>
                   </tr>
                 ))}
               </tbody>

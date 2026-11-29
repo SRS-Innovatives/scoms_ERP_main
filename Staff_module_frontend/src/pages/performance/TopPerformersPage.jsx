@@ -23,7 +23,7 @@ export const TopPerformersPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-emerald-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-success-600" /></div>;
   }
 
   if (error) {
@@ -37,7 +37,7 @@ export const TopPerformersPage = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+      <div className="flex items-center gap-2 text-success-600 dark:text-success-400">
         <Award className="w-5 h-5" />
         <h2 className="text-lg font-bold">Class Rankers & Top Performers</h2>
       </div>

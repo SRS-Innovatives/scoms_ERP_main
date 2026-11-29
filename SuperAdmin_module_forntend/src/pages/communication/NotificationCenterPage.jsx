@@ -102,7 +102,7 @@ export const NotificationCenterPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <form onSubmit={handleSend} className="lg:col-span-2 glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-            <Radio className="w-5 h-5 text-indigo-500" />
+            <Radio className="w-5 h-5 text-brand-500" />
             <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200">Compose broadcast</h3>
           </div>
 
@@ -110,7 +110,7 @@ export const NotificationCenterPage = () => {
             <p className="font-bold text-slate-600 dark:text-slate-400 mb-1">Send to</p>
             <div className="flex flex-wrap gap-2">
               {AUDIENCES.map(([k, l]) => (
-                <label key={k} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border cursor-pointer ${form.audiences.includes(k) ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700'}`}>
+                <label key={k} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border cursor-pointer ${form.audiences.includes(k) ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700'}`}>
                   <input type="checkbox" className="sr-only" checked={form.audiences.includes(k)} onChange={() => toggle('audiences', k)} />
                   {l}
                 </label>
@@ -159,7 +159,7 @@ export const NotificationCenterPage = () => {
             </div>
           </div>
 
-          <button type="submit" disabled={sending || !reach?.recipients} className="px-5 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl flex items-center gap-1.5 disabled:opacity-50">
+          <button type="submit" disabled={sending || !reach?.recipients} className="px-5 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 disabled:opacity-50">
             {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             <span>{sending ? 'Sending…' : 'Send broadcast'}</span>
           </button>
@@ -167,7 +167,7 @@ export const NotificationCenterPage = () => {
 
         <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
           <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
-            <Users className="w-5 h-5 text-indigo-500" />
+            <Users className="w-5 h-5 text-brand-500" />
             <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200">Who will get it</h3>
           </div>
           {!form.audiences.length ? (
@@ -175,13 +175,13 @@ export const NotificationCenterPage = () => {
           ) : form.scope === 'SOME' && !form.institutionIds.length ? (
             <p className="text-slate-500">Choose at least one institution.</p>
           ) : reachLoading && !reach ? (
-            <Loader2 className="w-5 h-5 animate-spin text-indigo-600" />
+            <Loader2 className="w-5 h-5 animate-spin text-brand-600" />
           ) : reach ? (
             <div className="space-y-2">
               <p className="text-2xl font-black text-slate-900 dark:text-white">{fmt(reach.recipients)} <span className="text-xs font-semibold text-slate-500">people</span></p>
               <p className="text-slate-600 dark:text-slate-300">{fmt(reach.withEmail)} have an email address · {fmt(reach.withPhone)} have a mobile number</p>
               {(form.email && reach.withEmail > reach.maxExternal) || (form.sms && reach.withPhone > reach.maxExternal) ? (
-                <p className="text-amber-600">Email / SMS go to the first {fmt(reach.maxExternal)} only per broadcast.</p>
+                <p className="text-warning-600">Email / SMS go to the first {fmt(reach.maxExternal)} only per broadcast.</p>
               ) : null}
               <p className="text-slate-400">Only active users of active institutions are counted. SMS and email use the platform's own gateway (not institutions' credits); if a gateway isn't configured they're logged as simulated.</p>
             </div>
@@ -194,18 +194,18 @@ export const NotificationCenterPage = () => {
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-indigo-500" />
+            <History className="w-5 h-5 text-brand-500" />
             <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200">Sent broadcasts</h3>
           </div>
           <button onClick={() => loadHistory(meta.page)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800" title="Refresh"><RefreshCw className="w-4 h-4" /></button>
         </div>
         {historyLoading && !history.length ? (
-          <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
         ) : historyError ? (
           <div className="text-center py-6 space-y-2">
-            <ShieldAlert className="w-8 h-8 text-rose-400 mx-auto" />
+            <ShieldAlert className="w-8 h-8 text-danger-400 mx-auto" />
             <p className="text-slate-600 dark:text-slate-300">{historyError}</p>
-            <button onClick={() => loadHistory(meta.page)} className="px-3 py-1.5 font-semibold text-white bg-indigo-600 rounded-lg">Try again</button>
+            <button onClick={() => loadHistory(meta.page)} className="px-3 py-1.5 font-semibold text-white bg-brand-600 rounded-lg">Try again</button>
           </div>
         ) : history.length === 0 ? (
           <p className="text-center text-slate-500 py-8">No broadcasts sent yet.</p>

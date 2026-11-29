@@ -33,7 +33,7 @@ export const StudentSubmissionsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -73,7 +73,7 @@ export const StudentSubmissionsPage = () => {
                   <td className="p-3 font-bold">{sub.student?.rollNumber || '—'}</td>
                   <td className="p-3 font-semibold">{sub.student?.firstName} {sub.student?.lastName}</td>
                   <td className="p-3 text-slate-500">{new Date(sub.submittedAt).toLocaleDateString()}</td>
-                  <td className="p-3 text-sky-600 font-medium max-w-[220px] truncate">
+                  <td className="p-3 text-brand-600 font-medium max-w-[220px] truncate">
                     {sub.fileUrl ? (
                       <a href={sub.fileUrl} target="_blank" rel="noreferrer" className="hover:underline">Open file</a>
                     ) : (sub.content || '—')}
@@ -83,7 +83,7 @@ export const StudentSubmissionsPage = () => {
                   <td className="p-3 text-right">
                     <button
                       onClick={() => setSelectedSubmission(sub)}
-                      className="px-3 py-1 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 rounded-lg"
+                      className="px-3 py-1 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-lg"
                     >
                       Grade
                     </button>

@@ -19,7 +19,7 @@ export const PrintLayout = ({ title, documentNo, children, signatures }) => {
         </div>
         <button
           onClick={handlePrint}
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-black dark:bg-sky-600 dark:hover:bg-sky-700 rounded-xl transition-all shadow-md"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-black dark:bg-brand-600 dark:hover:bg-brand-700 rounded-xl transition-all shadow-md"
         >
           <Printer className="w-4 h-4" />
           <span>Print Document (A4)</span>

@@ -86,7 +86,7 @@ export const PreviousDuesPage = () => {
     { header: 'Fees', key: 'fees', sortable: false, render: (v) => <span title={v.map((f) => `${f.yearName} · ${f.name}: ${inr(f.balance)}`).join('\n')}>{v.length}</span>, exportValue: (r) => r.fees.map((f) => `${f.yearName} ${f.name} ${f.balance}`).join('; ') },
     { header: 'Balance', key: 'balance', render: (v) => inr(v), exportValue: (r) => r.balance },
     { header: 'Late fee', key: 'lateFee', render: (v) => (v ? inr(v) : '—'), exportValue: (r) => r.lateFee },
-    { header: 'Total owed', key: 'total', render: (v) => <b className="text-rose-600">{inr(v)}</b>, exportValue: (r) => r.total },
+    { header: 'Total owed', key: 'total', render: (v) => <b className="text-danger-600">{inr(v)}</b>, exportValue: (r) => r.total },
   ];
 
   const moveOn = data?.policy?.carryForward === 'MOVE';
@@ -119,19 +119,19 @@ export const PreviousDuesPage = () => {
         <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-300">At least (₹)
           <input type="number" min="0" value={filters.minDue} onChange={setF('minDue')} placeholder="0" className={`${field} mt-1 block w-28`} />
         </label>
-        {loading && <Loader2 className="mb-3 h-4 w-4 animate-spin text-indigo-600" />}
+        {loading && <Loader2 className="mb-3 h-4 w-4 animate-spin text-brand-600" />}
       </div>
 
       {error ? <ErrorState onRetry={load} /> : data && (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900 dark:bg-rose-950/30">
-              <p className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">Students owing</p>
-              <p className="text-2xl font-bold text-rose-800 dark:text-rose-200">{data.count}</p>
+            <div className="rounded-xl border border-danger-200 bg-danger-50 p-4 dark:border-danger-900 dark:bg-danger-950/30">
+              <p className="text-[11px] font-bold uppercase text-danger-700 dark:text-danger-300">Students owing</p>
+              <p className="text-2xl font-bold text-danger-800 dark:text-danger-200">{data.count}</p>
             </div>
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 dark:border-rose-900 dark:bg-rose-950/30">
-              <p className="text-[11px] font-bold uppercase text-rose-700 dark:text-rose-300">Total owed</p>
-              <p className="text-2xl font-bold text-rose-800 dark:text-rose-200">{inr(data.total)}</p>
+            <div className="rounded-xl border border-danger-200 bg-danger-50 p-4 dark:border-danger-900 dark:bg-danger-950/30">
+              <p className="text-[11px] font-bold uppercase text-danger-700 dark:text-danger-300">Total owed</p>
+              <p className="text-2xl font-bold text-danger-800 dark:text-danger-200">{inr(data.total)}</p>
             </div>
             <div className="col-span-2 rounded-xl border border-slate-200 bg-white p-4 text-[11px] text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300 md:col-span-1">
               <p className="mb-1 font-bold uppercase text-slate-500">Fee Policy</p>
@@ -146,22 +146,22 @@ export const PreviousDuesPage = () => {
             <>
               <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs dark:border-slate-800 dark:bg-slate-900/60">
                 <span className="mr-auto text-slate-600 dark:text-slate-300">{chosen.length ? <><b>{chosen.length}</b> selected · {inr(chosenTotal)}</> : 'Select students to act on them'}</span>
-                <button type="button" onClick={() => remind(false)} disabled={!chosen.length || !!busy} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-semibold text-indigo-700 disabled:opacity-40 dark:border-indigo-900 dark:bg-slate-900 dark:text-indigo-300">
+                <button type="button" onClick={() => remind(false)} disabled={!chosen.length || !!busy} className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-3 py-1.5 font-semibold text-brand-700 disabled:opacity-40 dark:border-brand-900 dark:bg-slate-900 dark:text-brand-300">
                   {busy === 'remind' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BellRing className="h-3.5 w-3.5" />} Send reminder
                 </button>
-                <button type="button" onClick={() => remind(true)} disabled={!chosen.length || !!busy} className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-200 bg-white px-3 py-1.5 font-semibold text-indigo-700 disabled:opacity-40 dark:border-indigo-900 dark:bg-slate-900 dark:text-indigo-300">
+                <button type="button" onClick={() => remind(true)} disabled={!chosen.length || !!busy} className="inline-flex items-center gap-1.5 rounded-lg border border-brand-200 bg-white px-3 py-1.5 font-semibold text-brand-700 disabled:opacity-40 dark:border-brand-900 dark:bg-slate-900 dark:text-brand-300">
                   {busy === 'sms' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MessageSquare className="h-3.5 w-3.5" />} Reminder + SMS
                 </button>
                 {moveOn ? (
                   !confirmMove ? (
-                    <button type="button" onClick={() => setConfirmMove(true)} disabled={!chosen.length || !!busy} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-40">
+                    <button type="button" onClick={() => setConfirmMove(true)} disabled={!chosen.length || !!busy} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-40">
                       <MoveRight className="h-3.5 w-3.5" /> Carry forward to {data.toYear.yearName}
                     </button>
                   ) : (
-                    <span className="inline-flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 px-2 py-1 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                    <span className="inline-flex flex-wrap items-center gap-2 rounded-lg bg-warning-50 px-2 py-1 text-warning-800 dark:bg-warning-950/40 dark:text-warning-300">
                       Move {inr(chosenTotal)} of {chosen.length} student(s) to {data.toYear.yearName} arrears? The old fees close as carried forward.
                       <button type="button" onClick={() => setConfirmMove(false)} disabled={busy === 'move'} className="rounded-md bg-white px-2 py-1 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">Cancel</button>
-                      <button type="button" onClick={carry} disabled={busy === 'move'} className="inline-flex items-center gap-1 rounded-md bg-indigo-600 px-2 py-1 font-bold text-white">{busy === 'move' && <Loader2 className="h-3 w-3 animate-spin" />} Yes, move</button>
+                      <button type="button" onClick={carry} disabled={busy === 'move'} className="inline-flex items-center gap-1 rounded-md bg-brand-600 px-2 py-1 font-bold text-white">{busy === 'move' && <Loader2 className="h-3 w-3 animate-spin" />} Yes, move</button>
                     </span>
                   )
                 ) : (

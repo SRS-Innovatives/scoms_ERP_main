@@ -239,7 +239,7 @@ export const PermissionMatrixPage = () => {
         </div>
 
         {selectedRole === 'SUPER_ADMIN' && (
-          <div className="flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-indigo-200/30">
+          <div className="flex items-center gap-1.5 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-brand-200/30">
             <Info className="w-3.5 h-3.5" /> Super Admin possesses system-wide permissions by design.
           </div>
         )}
@@ -247,7 +247,7 @@ export const PermissionMatrixPage = () => {
 
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-6 animate-fade-in">
@@ -269,7 +269,7 @@ export const PermissionMatrixPage = () => {
                         selectedRole === 'SUPER_ADMIN' ? 'cursor-not-allowed' : 'cursor-pointer'
                       } ${
                         isChecked
-                          ? 'bg-emerald-500/5 border-emerald-500 dark:border-emerald-600/60 shadow-xs'
+                          ? 'bg-success-500/5 border-success-500 dark:border-success-600/60 shadow-xs'
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-750'
                       }`}
                     >
@@ -290,7 +290,7 @@ export const PermissionMatrixPage = () => {
                         disabled={selectedRole === 'SUPER_ADMIN'}
                         className={`w-6 h-6 rounded-lg inline-flex items-center justify-center shrink-0 border transition-all ${
                           isChecked
-                            ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                            ? 'bg-success-600 border-success-600 text-white shadow-xs'
                             : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-750 text-slate-400'
                         }`}
                       >

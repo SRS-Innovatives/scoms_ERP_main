@@ -6,7 +6,7 @@ import { useNotification } from '../../context/NotificationContext';
 
 const field = 'p-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg';
 const ago = (d) => { if (!d) return '—'; const s = Math.round((Date.now() - new Date(d)) / 1000); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : new Date(d).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }); };
-const SIGNAL = { LIVE: ['bg-emerald-100 text-emerald-700', 'Live'], SIGNAL_LOST: ['bg-amber-100 text-amber-800', 'Signal lost'], WAITING: ['bg-slate-100 text-slate-600', 'Waiting for GPS'] };
+const SIGNAL = { LIVE: ['bg-success-100 text-success-700', 'Live'], SIGNAL_LOST: ['bg-warning-100 text-warning-800', 'Signal lost'], WAITING: ['bg-slate-100 text-slate-600', 'Waiting for GPS'] };
 const END = { DRIVER: 'Ended by driver', REACHED_CAMPUS: 'Reached campus', LAST_STOP: 'Reached last stop', RETURNED_TO_CAMPUS: 'Back at campus', TIMEOUT: 'Stopped after 3 h' };
 
 const LiveTab = () => {
@@ -27,7 +27,7 @@ const LiveTab = () => {
       <div className="lg:col-span-2">
         <LeafletMap markers={markers} circle={data.campus ? { ...data.campus, radius: data.campusRadiusM } : null}
           fit={[...running.map((b) => [b.trip.lat, b.trip.lng]), ...(data.campus ? [[data.campus.lat, data.campus.lng]] : [])]} fitKey={running.length} height={520} />
-        {!data.campus && <p className="mt-2 text-xs text-amber-700">Set the campus location under Settings so morning trips end by themselves at the gate.</p>}
+        {!data.campus && <p className="mt-2 text-xs text-warning-700">Set the campus location under Settings so morning trips end by themselves at the gate.</p>}
       </div>
       <div className="max-h-[520px] space-y-2 overflow-y-auto">
         {data.buses.length === 0 && <p className="text-xs text-slate-500">No vehicles yet.</p>}
@@ -38,7 +38,7 @@ const LiveTab = () => {
               {b.trip ? <span className={`rounded-md px-2 py-0.5 font-semibold ${SIGNAL[b.trip.signal][0]}`}>{SIGNAL[b.trip.signal][1]}</span> : <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-500 dark:bg-slate-800">Not on a trip</span>}
             </div>
             <p className="text-slate-500">{b.routes.join(', ') || 'No route'}</p>
-            <p className="text-slate-600 dark:text-slate-300">{b.driver || <span className="text-amber-700">No driver linked</span>}{b.driverPhone && <a href={`tel:${b.driverPhone}`} className="ml-2 inline-flex items-center gap-0.5 text-indigo-600"><Phone className="h-3 w-3" />{b.driverPhone}</a>}</p>
+            <p className="text-slate-600 dark:text-slate-300">{b.driver || <span className="text-warning-700">No driver linked</span>}{b.driverPhone && <a href={`tel:${b.driverPhone}`} className="ml-2 inline-flex items-center gap-0.5 text-brand-600"><Phone className="h-3 w-3" />{b.driverPhone}</a>}</p>
             {b.trip && <p className="mt-1 text-slate-500">{b.trip.session === 'MORNING' ? 'Morning' : 'Evening'} trip · {b.trip.speedKmh != null ? `${Math.round(b.trip.speedKmh)} km/h · ` : ''}{b.trip.distanceKm} km · updated {ago(b.trip.lastAt)}</p>}
           </div>
         ))}
@@ -93,17 +93,17 @@ const StopsTab = () => {
               {stops.length === 0 && <p className="text-slate-500">No stops yet — click the map.</p>}
               {stops.map((s, i) => (
                 <div key={s.id || s.key} className="flex items-center gap-1.5 rounded-lg border border-slate-200 p-1.5 dark:border-slate-700">
-                  <span className="w-5 text-center font-bold text-indigo-600">{i + 1}</span>
+                  <span className="w-5 text-center font-bold text-brand-600">{i + 1}</span>
                   <input value={s.name} onChange={(e) => setF(i, 'name', e.target.value)} className={`${field} min-w-0 flex-1`} aria-label="Stop name" />
                   <input value={s.morningTime || ''} onChange={(e) => setF(i, 'morningTime', e.target.value)} placeholder="07:40" className={`${field} w-16`} aria-label="Morning time" />
                   <input value={s.eveningTime || ''} onChange={(e) => setF(i, 'eveningTime', e.target.value)} placeholder="16:10" className={`${field} w-16`} aria-label="Evening time" />
                   <button type="button" onClick={() => move(i, -1)} className="text-slate-400" aria-label="Up"><ArrowUp className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => move(i, 1)} className="text-slate-400" aria-label="Down"><ArrowDown className="h-3.5 w-3.5" /></button>
-                  <button type="button" onClick={() => setStops((x) => x.filter((_, j) => j !== i))} className="text-rose-500" aria-label="Remove"><Trash2 className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => setStops((x) => x.filter((_, j) => j !== i))} className="text-danger-500" aria-label="Remove"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
               ))}
             </div>
-            <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Save className="h-3.5 w-3.5" />{busy ? 'Saving…' : 'Save stops'}</button>
+            <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Save className="h-3.5 w-3.5" />{busy ? 'Saving…' : 'Save stops'}</button>
             {route?.mappings?.length > 0 && (
               <div className="rounded-xl border border-slate-200 p-2 dark:border-slate-700">
                 <p className="mb-1 font-bold">Students on this route — their stop</p>
@@ -179,7 +179,7 @@ const SettingsTab = () => {
         <label className="block font-semibold">Speed limit for alerts (km/h)<input type="number" value={s.busSpeedLimitKmh} onChange={(e) => setS({ ...s, busSpeedLimitKmh: e.target.value })} className={`${field} mt-1 block w-full`} /></label>
         <label className="block font-semibold">Driver's phone sends the position every (seconds, 1–60)<input type="number" min="1" max="60" value={s.busTrackEverySec} onChange={(e) => setS({ ...s, busTrackEverySec: e.target.value })} className={`${field} mt-1 block w-full`} /></label>
         <p className="text-slate-500">Every 5 seconds looks live on the map and is gentle on the phone's battery; 1 second uses more battery and data.</p>
-        <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Save className="h-3.5 w-3.5" />{busy ? 'Saving…' : 'Save settings'}</button>
+        <button type="button" onClick={save} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Save className="h-3.5 w-3.5" />{busy ? 'Saving…' : 'Save settings'}</button>
       </div>
     </div>
   );
@@ -197,7 +197,7 @@ const HistoryTab = () => {
       <div className="space-y-2">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} aria-label="Date" />
         {!trips ? <Loader2 className="h-4 w-4 animate-spin" /> : trips.length === 0 ? <p className="text-slate-500">No trips on this day.</p> : trips.map((t) => (
-          <button key={t.id} type="button" onClick={() => open(t.id)} className={`block w-full rounded-xl border p-2.5 text-left ${path?.trip.id === t.id ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-800'}`}>
+          <button key={t.id} type="button" onClick={() => open(t.id)} className={`block w-full rounded-xl border p-2.5 text-left ${path?.trip.id === t.id ? 'border-brand-400 bg-brand-50 dark:bg-brand-950/30' : 'border-slate-200 dark:border-slate-800'}`}>
             <p className="font-bold">{t.vehicleNumber} · {t.session === 'MORNING' ? 'Morning' : 'Evening'}</p>
             <p className="text-slate-500">{new Date(t.startedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}{t.endedAt ? ` – ${new Date(t.endedAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}` : ' (running)'} · {t.distanceKm} km · {t.endReason ? END[t.endReason] : 'Running'}</p>
           </button>
@@ -226,7 +226,7 @@ export const TransportLivePage = () => {
         <p className="text-xs text-slate-500 dark:text-slate-400">Buses are tracked from the driver's phone (staff app → Driver) during trips only. Families see their own child's bus and get "started / near your stop / reached school" alerts.</p>
       </div>
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
-        {TABS.map(([k, l, Icon]) => <button key={k} type="button" onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === k ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Icon className="h-3.5 w-3.5" />{l}</button>)}
+        {TABS.map(([k, l, Icon]) => <button key={k} type="button" onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === k ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Icon className="h-3.5 w-3.5" />{l}</button>)}
       </div>
       {tab === 'live' && <LiveTab />}
       {tab === 'stops' && <StopsTab />}

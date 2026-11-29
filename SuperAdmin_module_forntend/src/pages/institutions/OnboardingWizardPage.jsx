@@ -199,15 +199,15 @@ export const OnboardingWizardPage = () => {
               <div key={idx} className="flex items-center gap-1 shrink-0">
                 <div
                   className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition-all ${isCompleted
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-success-600 text-white'
                     : isCurrent
-                      ? 'bg-indigo-600 text-white ring-4 ring-indigo-500/20'
+                      ? 'bg-brand-600 text-white ring-4 ring-brand-500/20'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-400'
                     }`}
                 >
                   {isCompleted ? <Check className="w-4 h-4" /> : stepNum}
                 </div>
-                <span className={`text-[10px] font-semibold hidden md:inline ${isCurrent ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400'}`}>
+                <span className={`text-[10px] font-semibold hidden md:inline ${isCurrent ? 'text-brand-600 dark:text-brand-400' : 'text-slate-400'}`}>
                   {label}
                 </span>
                 {stepNum < 9 && <ChevronRight className="w-3 h-3 text-slate-300 dark:text-slate-700 hidden sm:inline" />}
@@ -251,7 +251,7 @@ export const OnboardingWizardPage = () => {
                 Shown across the whole platform for this institution — staff/student portal branding, ID cards, certificates, and the left header of every generated report.
               </p>
               {formData.logo ? (
-                <div className="flex items-center gap-3 p-3 bg-indigo-50/70 dark:bg-indigo-950/50 border border-indigo-200 dark:border-indigo-800 rounded-xl">
+                <div className="flex items-center gap-3 p-3 bg-brand-50/70 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 rounded-xl">
                   <img src={formData.logo} alt="Institution logo preview" className="w-14 h-14 rounded-lg object-cover border border-white shadow-sm shrink-0" />
                   <div className="flex-1 text-xs font-semibold text-slate-700 dark:text-slate-300">Logo selected</div>
                   <button onClick={() => setFormData((prev) => ({ ...prev, logo: '' }))} className="p-1.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg">
@@ -316,7 +316,7 @@ export const OnboardingWizardPage = () => {
               <FormInput label="Temporary Password" type="password" required value={formData.adminPassword} onChange={(v) => setFormData({ ...formData, adminPassword: v })} placeholder="Enter temporary password" />
             </div>
             <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-xs cursor-pointer">
-              <input type="checkbox" checked={formData.applyFeeTemplate} onChange={(e) => setFormData({ ...formData, applyFeeTemplate: e.target.checked })} className="mt-0.5 w-4 h-4 rounded text-indigo-600" />
+              <input type="checkbox" checked={formData.applyFeeTemplate} onChange={(e) => setFormData({ ...formData, applyFeeTemplate: e.target.checked })} className="mt-0.5 w-4 h-4 rounded text-brand-600" />
               <span>
                 <span className="font-semibold text-slate-800 dark:text-slate-200">Set up fees from the {(TYPE_OPTIONS.find((o) => o.value === formData.type)?.label || 'institution type').toLowerCase()} template</span>
                 <span className="block text-[11px] text-slate-500">Adds the usual fee categories, fee heads, concession schemes (sibling, merit, government scholarships …) and Fee Policy settings for this type. The institute admin can change anything; amounts per class are still set in the Fee Structure Builder.</span>
@@ -337,7 +337,7 @@ export const OnboardingWizardPage = () => {
                     const price = p.id ? (p.priceByType?.[formData.type] || { perStudent: p.pricePerStudent, minAnnual: p.minAnnualAmount }) : null;
                     const on = formData.planId === p.id;
                     return (
-                      <button type="button" key={p.id || 'none'} onClick={() => choosePlan(p.id)} className={`rounded-xl border p-3 text-left ${on ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' : 'border-slate-200 dark:border-slate-700'}`}>
+                      <button type="button" key={p.id || 'none'} onClick={() => choosePlan(p.id)} className={`rounded-xl border p-3 text-left ${on ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40' : 'border-slate-200 dark:border-slate-700'}`}>
                         <p className="font-bold text-slate-900 dark:text-slate-100">{p.name}{p.kind === 'CUSTOM' ? ' (custom)' : ''}</p>
                         {price && <p className="text-slate-600 dark:text-slate-300">₹{Number(price.perStudent).toLocaleString('en-IN')} / student / year · min ₹{Number(price.minAnnual).toLocaleString('en-IN')}</p>}
                         <p className="text-[11px] text-slate-500">{p.description || (p.modules ? `${p.modules.length} modules` : '')}</p>
@@ -368,17 +368,17 @@ export const OnboardingWizardPage = () => {
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Step 6: Modules</h3>
             <p className="text-xs text-slate-500">
-              Every module here is optional — nothing is forced on. {formData.type ? <>Boxes marked <span className="font-semibold text-indigo-600 dark:text-indigo-400">Recommended</span> are pre-checked for a {TYPE_OPTIONS.find(t => t.value === formData.type)?.label || formData.type}, but toggle anything freely.</> : 'Pick an Institution Type in Step 1 to see recommended defaults.'}
+              Every module here is optional — nothing is forced on. {formData.type ? <>Boxes marked <span className="font-semibold text-brand-600 dark:text-brand-400">Recommended</span> are pre-checked for a {TYPE_OPTIONS.find(t => t.value === formData.type)?.label || formData.type}, but toggle anything freely.</> : 'Pick an Institution Type in Step 1 to see recommended defaults.'}
               {' '}Core modules (Dashboard, Setup, Settings) are always included.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {moduleCatalog.map((mod) => {
                 const isRecommended = recommendedKeys.includes(mod.key);
                 return (
-                  <label key={mod.key} className={`flex items-start gap-2 p-2.5 rounded-lg border text-sm text-slate-700 dark:text-slate-300 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 ${isRecommended ? 'border-indigo-200 dark:border-indigo-800 bg-indigo-50/40 dark:bg-indigo-950/20' : 'border-slate-200 dark:border-slate-700'}`}>
+                  <label key={mod.key} className={`flex items-start gap-2 p-2.5 rounded-lg border text-sm text-slate-700 dark:text-slate-300 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60 ${isRecommended ? 'border-brand-200 dark:border-brand-800 bg-brand-50/40 dark:bg-brand-950/20' : 'border-slate-200 dark:border-slate-700'}`}>
                     <input
                       type="checkbox"
-                      className="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                      className="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
                       checked={formData.modules?.includes(mod.key)}
                       onChange={(e) => {
                         setModulesTouched(true);
@@ -392,7 +392,7 @@ export const OnboardingWizardPage = () => {
                       <span className="font-semibold flex items-center gap-1.5">
                         {mod.label}
                         {isRecommended && (
-                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                             <Sparkles className="w-2.5 h-2.5" /> Recommended
                           </span>
                         )}
@@ -444,7 +444,7 @@ export const OnboardingWizardPage = () => {
 
         {currentStep === 9 && (
           <div className="text-center py-6 space-y-3">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-full bg-success-100 dark:bg-success-950/60 text-success-600 flex items-center justify-center mx-auto">
               <ShieldCheck className="w-10 h-10" />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Ready for Live Activation</h3>
@@ -467,7 +467,7 @@ export const OnboardingWizardPage = () => {
           <button
             onClick={handleNext}
             disabled={isSubmitting}
-            className="flex items-center gap-1.5 px-6 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 px-6 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <span>{currentStep === 9 ? 'Activate Institution' : 'Next Step'}</span>}
             {!isSubmitting && <ChevronRight className="w-4 h-4" />}

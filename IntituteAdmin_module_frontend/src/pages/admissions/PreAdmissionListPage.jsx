@@ -24,17 +24,17 @@ const STATUSES = ['NEW', 'UNDER_REVIEW', 'SHORTLISTED', 'DOCUMENTS_VERIFIED', 'T
 const DEFAULT_DOCUMENTS = ['Birth Certificate', 'Transfer Certificate', 'Previous Mark Sheet', 'Aadhaar Card', 'Passport Photo', 'Community Certificate'];
 
 const STATUS_STYLES = {
-  NEW: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-400',
-  UNDER_REVIEW: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400',
-  SHORTLISTED: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400',
-  DOCUMENTS_VERIFIED: 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400',
-  ENROLLED: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400',
-  REJECTED: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400',
+  NEW: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400',
+  UNDER_REVIEW: 'bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-400',
+  SHORTLISTED: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400',
+  DOCUMENTS_VERIFIED: 'bg-accent-100 text-accent-700 dark:bg-accent-500/15 dark:text-accent-400',
+  ENROLLED: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400',
+  REJECTED: 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400',
   // admission pipeline stages
-  TEST_SCHEDULED: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
-  OFFERED: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  TEST_SCHEDULED: 'bg-warning-100 text-warning-800 dark:bg-warning-500/15 dark:text-warning-300',
+  OFFERED: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-300',
   WITHDRAWN: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300',
-  CONVERTED: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400',
+  CONVERTED: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400',
 };
 
 /** The Admit modal — converts an accepted applicant into a real Student, reusing the
@@ -118,7 +118,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
       <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 rounded-xl bg-success-50 dark:bg-success-950/70 text-success-600 dark:text-success-400">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
@@ -182,7 +182,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
               ['sendCredentials', 'Email / SMS login credentials to the student'],
             ].map(([key, label]) => (
               <label key={key} className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
-                <input type="checkbox" checked={form[key]} onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.checked }))} className="accent-emerald-600" />
+                <input type="checkbox" checked={form[key]} onChange={(e) => setForm((p) => ({ ...p, [key]: e.target.checked }))} className="accent-success-600" />
                 {label}
               </label>
             ))}
@@ -190,7 +190,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
 
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
             <button type="button" onClick={onClose} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg font-semibold">Cancel</button>
-            <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50">
+            <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50">
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <GraduationCap className="w-4 h-4" />}
               <span>{submitting ? 'Admitting...' : 'Confirm Admission'}</span>
             </button>
@@ -219,7 +219,7 @@ const ViewModal = ({ isOpen, application, onClose }) => {
       <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400"><FileText className="w-5 h-5" /></div>
+            <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400"><FileText className="w-5 h-5" /></div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">Application Details</h3>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"><X className="w-5 h-5" /></button>
@@ -347,7 +347,7 @@ export const PreAdmissionListPage = () => {
 
   const columns = [
     { header: 'Receipt No.', key: 'receiptNumber', render: (val) => val ? <span className="font-mono text-[11px] text-slate-500">{val}</span> : <span className="text-slate-300">—</span> },
-    { header: 'Application No.', key: 'applicationNumber', render: (val) => <span className="font-mono text-[11px] font-bold text-indigo-600 dark:text-indigo-400">{val}</span> },
+    { header: 'Application No.', key: 'applicationNumber', render: (val) => <span className="font-mono text-[11px] font-bold text-brand-600 dark:text-brand-400">{val}</span> },
     { header: 'Reference No.', key: 'referenceNumber', render: (val) => val || <span className="text-slate-300">—</span> },
     {
       header: 'Student', key: 'studentFirstName',
@@ -364,15 +364,15 @@ export const PreAdmissionListPage = () => {
       render: (val, row) => !val ? (
         <span className="text-[10px] text-slate-300">—</span>
       ) : row.feePaid ? (
-        <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Paid ₹{val}</span>
+        <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-success-100 dark:bg-success-500/15 text-success-700 dark:text-success-400">Paid ₹{val}</span>
       ) : (
-        <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">Unpaid ₹{val}</span>
+        <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-warning-100 dark:bg-warning-500/15 text-warning-700 dark:text-warning-400">Unpaid ₹{val}</span>
       ),
     },
     {
       header: 'Application', key: 'view', sortable: false,
       render: (_, row) => (
-        <button onClick={(e) => { e.stopPropagation(); setViewApp(row); }} className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50" title="View Application">
+        <button onClick={(e) => { e.stopPropagation(); setViewApp(row); }} className="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50" title="View Application">
           <Eye className="w-4 h-4" />
         </button>
       ),
@@ -380,12 +380,12 @@ export const PreAdmissionListPage = () => {
     {
       header: 'Enroll', key: 'enroll', sortable: false,
       render: (_, row) => row.status === 'ENROLLED' || row.status === 'CONVERTED' ? (
-        <span className="text-emerald-500"><CheckCircle2 className="w-4 h-4" /></span>
+        <span className="text-success-500"><CheckCircle2 className="w-4 h-4" /></span>
       ) : (
         <button
           onClick={(e) => { e.stopPropagation(); handleStatusChange(row, 'ENROLLED'); }}
           disabled={row.status === 'REJECTED'}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-success-600 hover:bg-success-50 dark:hover:bg-success-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
           title="Mark Enrolled"
         >
           <CheckCircle2 className="w-4 h-4" />
@@ -398,7 +398,7 @@ export const PreAdmissionListPage = () => {
         <button
           onClick={(e) => { e.stopPropagation(); openDocs(row); }}
           disabled={row.status === 'CONVERTED' || row.status === 'REJECTED'}
-          className={`p-1.5 rounded-lg hover:bg-teal-50 dark:hover:bg-teal-950/50 disabled:opacity-30 disabled:cursor-not-allowed ${row.documentsVerifiedAt ? 'text-teal-600' : 'text-slate-400 hover:text-teal-600'}`}
+          className={`p-1.5 rounded-lg hover:bg-accent-50 dark:hover:bg-accent-950/50 disabled:opacity-30 disabled:cursor-not-allowed ${row.documentsVerifiedAt ? 'text-accent-600' : 'text-slate-400 hover:text-accent-600'}`}
           title={row.documentsVerifiedAt ? 'Documents verified' : 'Verify Documents'}
         >
           <FileCheck className="w-4 h-4" />
@@ -410,7 +410,7 @@ export const PreAdmissionListPage = () => {
       render: (_, row) => row.receiptNumber ? (
         <span className="text-slate-300 dark:text-slate-600"><Receipt className="w-4 h-4" /></span>
       ) : (
-        <button onClick={(e) => { e.stopPropagation(); handleReceipt(row); }} className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/50" title="Generate Receipt">
+        <button onClick={(e) => { e.stopPropagation(); handleReceipt(row); }} className="p-1.5 rounded-lg text-slate-400 hover:text-warning-600 hover:bg-warning-50 dark:hover:bg-warning-950/50" title="Generate Receipt">
           <Receipt className="w-4 h-4" />
         </button>
       ),
@@ -418,12 +418,12 @@ export const PreAdmissionListPage = () => {
     {
       header: 'Admission', key: 'admit', sortable: false,
       render: (_, row) => row.status === 'CONVERTED' ? (
-        <span className="text-violet-500" title="Already admitted"><GraduationCap className="w-4 h-4" /></span>
+        <span className="text-brand-500" title="Already admitted"><GraduationCap className="w-4 h-4" /></span>
       ) : (
         <button
           onClick={(e) => { e.stopPropagation(); setAdmitApp(row); }}
           disabled={row.status === 'REJECTED'}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-violet-600 hover:bg-violet-50 dark:hover:bg-violet-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
           title="Admit as Student"
         >
           <GraduationCap className="w-4 h-4" />
@@ -451,7 +451,7 @@ export const PreAdmissionListPage = () => {
         <button
           onClick={(e) => { e.stopPropagation(); handleDelete(row); }}
           disabled={row.status === 'CONVERTED'}
-          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
           title="Delete"
         >
           <Trash2 className="w-4 h-4" />
@@ -467,7 +467,7 @@ export const PreAdmissionListPage = () => {
   );
 
   // Reference-UI convention: rows already enrolled/admitted get a soft green tint.
-  const rowClassName = (row) => (row.status === 'ENROLLED' || row.status === 'CONVERTED') ? 'bg-emerald-50/60 dark:bg-emerald-950/20' : '';
+  const rowClassName = (row) => (row.status === 'ENROLLED' || row.status === 'CONVERTED') ? 'bg-success-50/60 dark:bg-success-950/20' : '';
 
   return (
     <div className="space-y-6">
@@ -480,7 +480,7 @@ export const PreAdmissionListPage = () => {
         </div>
         <button
           onClick={() => setSmsModalOpen(true)}
-          className="flex items-center gap-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg font-semibold text-xs shadow-sm"
+          className="flex items-center gap-1.5 px-3.5 py-2 bg-info-600 hover:bg-info-700 text-white rounded-lg font-semibold text-xs shadow-sm"
         >
           <MessageSquare className="w-4 h-4" />
           Send SMS Alerts
@@ -499,7 +499,7 @@ export const PreAdmissionListPage = () => {
       />
 
       <p className="text-[11px] text-slate-400 -mt-2 flex items-center gap-1.5">
-        <span className="w-2.5 h-2.5 rounded-sm bg-emerald-100 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 inline-block" />
+        <span className="w-2.5 h-2.5 rounded-sm bg-success-100 dark:bg-success-950/40 border border-success-300 dark:border-success-800 inline-block" />
         Green row indicates the applicant is already enrolled or admitted
       </p>
 

@@ -215,7 +215,7 @@ export const StudentDashboardPage = () => {
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/20 backdrop-blur-md uppercase tracking-wider">
                   {student?.admissionNo}
                 </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-400 text-emerald-950">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-success-400 text-success-950">
                   {student?.status}
                 </span>
               </div>
@@ -233,7 +233,7 @@ export const StudentDashboardPage = () => {
             {isPathAllowed('/student/ai') && (
             <button
               onClick={() => navigate('/student/ai')}
-              className="px-4 py-2 text-xs font-bold text-[#4a3bb0] bg-white hover:bg-violet-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-[#4a3bb0] bg-white hover:bg-brand-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
             >
               <Sparkles className="w-4 h-4 text-[#6b5bd2]" />
               <span>AI Study Assistant</span>
@@ -430,7 +430,7 @@ export const StudentDashboardPage = () => {
             </div>
             <button
               onClick={() => navigate('/student/timetable')}
-              className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1"
+              className="text-xs font-bold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1"
             >
               <span>Full Weekly Timetable</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -447,13 +447,13 @@ export const StudentDashboardPage = () => {
                   className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 hover:bg-slate-100/60 dark:hover:bg-slate-800/80 transition-colors"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="px-3 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-black text-xs shrink-0">
+                    <div className="px-3 py-1.5 rounded-xl bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-black text-xs shrink-0">
                       P{cls.period}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
                         <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100">{cls.subject?.name || cls.label || 'Free Period'}</h4>
-                        {cls.subject?.code && <span className="font-mono text-[10px] text-indigo-600 font-bold">{cls.subject.code}</span>}
+                        {cls.subject?.code && <span className="font-mono text-[10px] text-brand-600 font-bold">{cls.subject.code}</span>}
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
                         {cls.staff?.user?.email ? <>Teacher: <span className="font-semibold text-slate-700 dark:text-slate-300">{cls.staff.user.email}</span> • </> : ''}Room: {cls.roomNumber || '—'}
@@ -498,12 +498,12 @@ export const StudentDashboardPage = () => {
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-3">Quick Shortcuts</h3>
             <div className="grid grid-cols-2 gap-3 text-xs">
               {[
-                { label: 'Attendance', path: '/student/attendance', color: 'bg-emerald-500' },
-                { label: 'Timetable', path: '/student/timetable', color: 'bg-indigo-500' },
-                { label: 'View Results', path: '/student/results', color: 'bg-purple-500' },
-                { label: 'Pay Fees', path: '/student/fees/pay', color: 'bg-rose-500' },
-                { label: 'Exam Schedule', path: '/student/exams', color: 'bg-sky-500' },
-                { label: 'AI Assistant', path: '/student/ai', color: 'bg-gradient-to-r from-indigo-600 to-purple-600' },
+                { label: 'Attendance', path: '/student/attendance', color: 'bg-success-500' },
+                { label: 'Timetable', path: '/student/timetable', color: 'bg-brand-500' },
+                { label: 'View Results', path: '/student/results', color: 'bg-brand-500' },
+                { label: 'Pay Fees', path: '/student/fees/pay', color: 'bg-danger-500' },
+                { label: 'Exam Schedule', path: '/student/exams', color: 'bg-info-500' },
+                { label: 'AI Assistant', path: '/student/ai', color: 'bg-gradient-to-r from-brand-600 to-brand-600' },
               ].filter((act) => isPathAllowed(act.path)).map((act, idx) => (
                 <button
                   key={idx}

@@ -33,7 +33,7 @@ export const ResearchOversightPage = () => {
 
   const columns = [
     { header: 'Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
-    { header: 'Type', key: 'publicationType', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">{TYPE_LABELS[val] || val}</span> },
+    { header: 'Type', key: 'publicationType', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">{TYPE_LABELS[val] || val}</span> },
     {
       header: 'Author', key: 'staff', sortable: false,
       render: (val) => val ? (
@@ -48,7 +48,7 @@ export const ResearchOversightPage = () => {
     {
       header: 'Link', key: 'doiOrLink', sortable: false,
       render: (val) => val ? (
-        <a href={val.startsWith('http') ? val : `https://${val}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-indigo-600 hover:underline">
+        <a href={val.startsWith('http') ? val : `https://${val}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="inline-flex items-center gap-1 text-brand-600 hover:underline">
           <ExternalLink className="w-3 h-3" /> View
         </a>
       ) : '—',
@@ -67,7 +67,7 @@ export const ResearchOversightPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Research & Publications</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Every paper, patent, conference talk and book chapter faculty have recorded, institution-wide</p>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
           {publications.length} Records
         </span>
       </div>

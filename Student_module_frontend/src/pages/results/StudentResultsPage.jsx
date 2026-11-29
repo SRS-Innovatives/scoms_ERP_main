@@ -6,7 +6,7 @@ import { useInstitution } from '../../context/InstitutionContext';
 import ErrorState from '../../components/common/ErrorState';
 import { Printer, Award, Loader2 } from 'lucide-react';
 
-const RESULT_STYLE = { PASS: 'text-emerald-600', FAIL: 'text-rose-600', ABSENT: 'text-slate-500' };
+const RESULT_STYLE = { PASS: 'text-success-600', FAIL: 'text-danger-600', ABSENT: 'text-slate-500' };
 
 /**
  * Published results as an exam-wise marksheet: per subject marks, grade, grade point and
@@ -70,7 +70,7 @@ export const StudentResultsPage = () => {
   const combined = (sheet?.subjects || []).some((s) => s.finalPercent !== undefined);
   const combinedWeight = (sheet?.subjects || []).find((s) => s.internalWeight !== undefined)?.internalWeight;
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   // a fee hold (Fee Policy) comes back as a plain message — show it, not a generic failure
   if (error) return /on hold because of unpaid fees/.test(String(error))
     ? <ErrorState title="Results on hold" message={error} onRetry={loadExams} />
@@ -93,7 +93,7 @@ export const StudentResultsPage = () => {
               {exams.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
             {!markCardHidden && sheet?.subjects?.length > 0 && (
-              <button onClick={() => window.print()} className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">
+              <button onClick={() => window.print()} className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs">
                 <Printer className="w-4 h-4" /> Print / Save Marksheet PDF
               </button>
             )}
@@ -107,7 +107,7 @@ export const StudentResultsPage = () => {
           <p className="text-xs text-slate-500">No published results yet. Check back once your exams are graded and published.</p>
         </div>
       ) : sheetLoading || !sheet ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : markCardHidden ? (
         // Mark card not released by the institution: published subject marks only
         <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
@@ -128,7 +128,7 @@ export const StudentResultsPage = () => {
                     <tr key={r.id}>
                       <td className="p-3 font-bold text-slate-900 dark:text-slate-100">{r.examSchedule.subject.name}</td>
                       <td className="p-3 text-center font-mono">{r.isAbsent ? 'AB' : `${r.marksObtained} / ${r.examSchedule.maxMarks}`}</td>
-                      <td className="p-3 text-center font-bold text-indigo-600">{r.isAbsent ? 'AB' : (r.grade || '—')}</td>
+                      <td className="p-3 text-center font-bold text-brand-600">{r.isAbsent ? 'AB' : (r.grade || '—')}</td>
                       <td className={`p-3 text-right font-bold ${RESULT_STYLE[result]}`}>{result}</td>
                     </tr>
                   );
@@ -178,7 +178,7 @@ export const StudentResultsPage = () => {
                     {combined && <td className="p-3 text-center font-mono">{s.internalPercent ?? '—'}</td>}
                     {combined && <td className="p-3 text-center font-mono">{s.externalPercent ?? '—'}</td>}
                     {combined && <td className="p-3 text-center font-mono font-bold">{s.finalPercent ?? '—'}</td>}
-                    <td className="p-3 text-center font-bold text-indigo-600">{s.grade || '—'}</td>
+                    <td className="p-3 text-center font-bold text-brand-600">{s.grade || '—'}</td>
                     <td className="p-3 text-center">{s.gradePoint ?? '—'}</td>
                     <td className={`p-3 text-right font-bold ${RESULT_STYLE[s.result] || ''}`}>{s.result}</td>
                   </tr>
@@ -193,9 +193,9 @@ export const StudentResultsPage = () => {
               ['CGPA', sheet.cgpa ?? '—', 'All published exams'],
               ['Percentage', totals.percentage !== null ? `${totals.percentage}%` : '—', `${totals.obtained} / ${totals.max} (absent excluded)`],
             ].map(([label, value, hint]) => (
-              <div key={label} className="p-4 bg-indigo-50/60 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-2xl">
+              <div key={label} className="p-4 bg-brand-50/60 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 rounded-2xl">
                 <p className="text-slate-500">{label}</p>
-                <p className="text-2xl font-black text-indigo-600 dark:text-indigo-400">{value}</p>
+                <p className="text-2xl font-black text-brand-600 dark:text-brand-400">{value}</p>
                 <p className="text-[10px] text-slate-400">{hint}</p>
               </div>
             ))}

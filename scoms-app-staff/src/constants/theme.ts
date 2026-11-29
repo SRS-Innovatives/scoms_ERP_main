@@ -1,18 +1,19 @@
 import { Platform, ViewStyle } from 'react-native';
 
 /**
- * SCOMS Staff palette — a fresh teal brand (distinct from the student app's indigo, so a
- * teacher with both apps never mixes them up) with one accent per module, used on its
- * dashboard tile, quick-access icon, More-menu icon and screen accents.
+ * SCOMS Staff palette — the same brand as the logo, the web portals and the student app
+ * (indigo #4F46E5, cyan accent), with one accent per module, used on its dashboard tile,
+ * quick-access icon, More-menu icon and screen accents.
+ * Keep in step with shared/styles/theme.css (web) and scoms-app-student/src/constants/theme.ts.
  */
 export const colors = {
-  primary: '#0D9488',
-  primaryDark: '#0F766E',
-  primaryDeep: '#134E4A',
-  primaryLight: '#F0FDFA',
-  primarySoft: '#CCFBF1',
-  secondary: '#6366F1',
-  background: '#F4F7F9',
+  primary: '#4F46E5',
+  primaryDark: '#3730A3',
+  primaryDeep: '#1E1B4B',
+  primaryLight: '#EEF2FF',
+  primarySoft: '#E0E7FF',
+  secondary: '#06B6D4',
+  background: '#F5F7FB',
   surface: '#FFFFFF',
   surfaceMuted: '#F1F5F9',
   border: '#E2E8F0',
@@ -38,7 +39,7 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
   examination: { solid: '#8B5CF6', soft: '#EDE9FE' },
   timetable: { solid: '#0EA5E9', soft: '#E0F2FE' },
   leave: { solid: '#14B8A6', soft: '#CCFBF1' },
-  library: { solid: '#6366F1', soft: '#E0E7FF' },
+  library: { solid: '#0891B2', soft: '#CFFAFE' },
   transport: { solid: '#F97316', soft: '#FFEDD5' },
   hostel: { solid: '#EC4899', soft: '#FCE7F3' },
   exam_setup: { solid: '#7C3AED', soft: '#EDE9FE' },
@@ -50,7 +51,18 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
   ptm: { solid: '#C026D3', soft: '#FAE8FF' },
   materials: { solid: '#0891B2', soft: '#CFFAFE' },
   exam_duties: { solid: '#7C3AED', soft: '#EDE9FE' },
-  messages: { solid: '#4F46E5', soft: '#E0E7FF' },
+  messages: { solid: '#6366F1', soft: '#E0E7FF' },
+  my_attendance: { solid: '#0284C7', soft: '#E0F2FE' },
+  events_clubs: { solid: '#16A34A', soft: '#DCFCE7' },
+  research: { solid: '#9333EA', soft: '#F3E8FF' },
+  appointments: { solid: '#0F766E', soft: '#CCFBF1' },
+  achievements: { solid: '#D97706', soft: '#FEF3C7' },
+  scholarship_approvals: { solid: '#BE185D', soft: '#FCE7F3' },
+  sms: { solid: '#0284C7', soft: '#E0F2FE' },
+  question_bank: { solid: '#7C3AED', soft: '#EDE9FE' },
+  gallery: { solid: '#DB2777', soft: '#FCE7F3' },
+  lab: { solid: '#4338CA', soft: '#E0E7FF' },
+  expenses: { solid: '#B45309', soft: '#FEF3C7' },
   early_warning: { solid: '#E11D48', soft: '#FFE4E6' },
   notifications: { solid: '#E11D48', soft: '#FFE4E6' },
   profile: { solid: '#64748B', soft: '#F1F5F9' },
@@ -59,7 +71,7 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
 export const moduleColor = (key: string) => moduleColors[key] ?? { solid: colors.primary, soft: colors.primarySoft };
 
 /** Avatar colours — picked deterministically from a name so a person keeps "their" colour. */
-export const avatarPalette = ['#0D9488', '#6366F1', '#F59E0B', '#EC4899', '#0EA5E9', '#8B5CF6', '#F97316', '#10B981'];
+export const avatarPalette = ['#4F46E5', '#06B6D4', '#F59E0B', '#EC4899', '#0EA5E9', '#8B5CF6', '#F97316', '#10B981'];
 
 export const spacing = {
   xs: 4,

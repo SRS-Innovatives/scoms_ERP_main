@@ -69,7 +69,7 @@ export const ReceiptTemplate = ({ receiptData, onPrint }) => {
             ))}
             <tr className="bg-slate-50 font-bold text-sm border-t-2 border-slate-900">
               <td colSpan={2} className="p-3 text-right border-r border-slate-300 uppercase">Total Paid Amount:</td>
-              <td className="p-3 text-right font-mono text-indigo-900">₹{data.totalAmount.toLocaleString()}</td>
+              <td className="p-3 text-right font-mono text-brand-900">₹{data.totalAmount.toLocaleString()}</td>
             </tr>
           </tbody>
         </table>
@@ -78,7 +78,7 @@ export const ReceiptTemplate = ({ receiptData, onPrint }) => {
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-6 text-xs space-y-2">
           <p><span className="font-semibold text-slate-700">Amount in Words:</span> <span className="font-bold text-slate-900 italic">{data.amountInWords}</span></p>
           <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-200">
-            <p><span className="font-semibold text-slate-700">Payment Mode:</span> <span className="font-bold text-indigo-700">{data.paymentMode}</span></p>
+            <p><span className="font-semibold text-slate-700">Payment Mode:</span> <span className="font-bold text-brand-700">{data.paymentMode}</span></p>
             <p><span className="font-semibold text-slate-700">Ref / Txn ID:</span> <span className="font-mono font-bold text-slate-900">{data.transactionId}</span></p>
           </div>
         </div>
@@ -108,7 +108,7 @@ export const ReceiptTemplate = ({ receiptData, onPrint }) => {
       <div className="flex flex-wrap items-center justify-center gap-3 no-print mt-4">
         <button
           onClick={handlePrint}
-          className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all active:scale-95"
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all active:scale-95"
         >
           <Printer className="w-4 h-4" />
           <span>Print Receipt</span>
@@ -120,11 +120,11 @@ export const ReceiptTemplate = ({ receiptData, onPrint }) => {
           <Download className="w-4 h-4" />
           <span>Download PDF</span>
         </button>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold text-xs transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2.5 bg-success-600 hover:bg-success-700 text-white rounded-xl font-semibold text-xs transition-colors">
           <MessageSquare className="w-4 h-4" />
           <span>Send WhatsApp</span>
         </button>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-xs transition-colors">
+        <button className="flex items-center gap-2 px-4 py-2.5 bg-info-600 hover:bg-info-700 text-white rounded-xl font-semibold text-xs transition-colors">
           <Mail className="w-4 h-4" />
           <span>Send Email</span>
         </button>

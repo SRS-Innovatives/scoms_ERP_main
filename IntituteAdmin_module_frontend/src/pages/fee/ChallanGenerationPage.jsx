@@ -66,10 +66,10 @@ export const ChallanGenerationPage = () => {
   };
 
   const columns = [
-    { header: 'Challan No', key: 'challanNumber', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Challan No', key: 'challanNumber', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Student', key: 'student', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.firstName} {val?.lastName}</span> },
-    { header: 'Amount (₹)', key: 'amount', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
-    { header: 'Due Date', key: 'dueDate', render: (val) => <span className="font-mono text-rose-600">{new Date(val).toLocaleDateString('en-IN')}</span> },
+    { header: 'Amount (₹)', key: 'amount', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
+    { header: 'Due Date', key: 'dueDate', render: (val) => <span className="font-mono text-danger-600">{new Date(val).toLocaleDateString('en-IN')}</span> },
     { header: 'Bank', key: 'bankName' },
     { header: 'Status', key: 'status' },
   ];
@@ -85,7 +85,7 @@ export const ChallanGenerationPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Offline Payment Bank Challan Generator</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Generate 3-Fold Bank Challan (Bank Copy, Institute Copy & Student Copy)</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">
           <Plus className="w-4 h-4" /> Generate Challan
         </button>
       </div>
@@ -93,7 +93,7 @@ export const ChallanGenerationPage = () => {
       <DataTable columns={columns} data={challans} loading={loading} />
 
       {previewChallan && (
-        <div className="pt-6 border-t-2 border-dashed border-indigo-300">
+        <div className="pt-6 border-t-2 border-dashed border-brand-300">
           <ChallanTemplate challanData={previewChallan} />
         </div>
       )}

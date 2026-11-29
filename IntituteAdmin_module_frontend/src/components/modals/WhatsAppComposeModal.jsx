@@ -62,7 +62,7 @@ export const WhatsAppComposeModal = ({ isOpen, onClose }) => {
       <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-600 dark:text-emerald-400">
+            <div className="p-2.5 rounded-xl bg-success-50 dark:bg-success-950/70 text-success-600 dark:text-success-400">
               <MessageCircle className="w-5 h-5" />
             </div>
             <div>
@@ -131,7 +131,7 @@ export const WhatsAppComposeModal = ({ isOpen, onClose }) => {
           <button
             onClick={handleSend}
             disabled={isSending}
-            className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             <span>{isSending ? 'Dispatching...' : 'Send WhatsApp'}</span>

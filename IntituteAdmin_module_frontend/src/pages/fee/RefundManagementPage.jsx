@@ -64,9 +64,9 @@ export const RefundManagementPage = () => {
 
   const columns = [
     { header: 'Student', key: 'student', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.firstName} {val?.lastName}</span> },
-    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-indigo-600">{row.student?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-brand-600">{row.student?.rollNumber}</span> },
     { header: 'Refund Reason', key: 'reason' },
-    { header: 'Refund Amount (₹)', key: 'amount', render: (val) => <span className="font-mono font-bold text-indigo-600">₹{val.toLocaleString()}</span> },
+    { header: 'Refund Amount (₹)', key: 'amount', render: (val) => <span className="font-mono font-bold text-brand-600">₹{val.toLocaleString()}</span> },
     { header: 'Bank A/C Details', key: 'bankAccount', render: (val) => <span className="font-mono text-xs">{val || '—'}</span> },
     { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
     {
@@ -76,15 +76,15 @@ export const RefundManagementPage = () => {
       render: (id, row) =>
         row.status === 'PENDING' ? (
           <div className="flex gap-1.5">
-            <button disabled={busyId === id} onClick={() => handleProcess(id, 'PROCESSED')} className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded-lg"><Check className="w-3.5 h-3.5" /></button>
-            <button disabled={busyId === id} onClick={() => handleProcess(id, 'REJECTED')} className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg"><X className="w-3.5 h-3.5" /></button>
+            <button disabled={busyId === id} onClick={() => handleProcess(id, 'PROCESSED')} className="p-1.5 text-success-600 hover:bg-success-50 dark:hover:bg-success-950 rounded-lg"><Check className="w-3.5 h-3.5" /></button>
+            <button disabled={busyId === id} onClick={() => handleProcess(id, 'REJECTED')} className="p-1.5 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg"><X className="w-3.5 h-3.5" /></button>
           </div>
         ) : null,
     },
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -98,7 +98,7 @@ export const RefundManagementPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Fee Refund & Caution Deposit Returns</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Process caution deposit refunds, excess payments & admission cancellation refunds</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">
           <Plus className="w-4 h-4" /> Record Refund Request
         </button>
       </div>

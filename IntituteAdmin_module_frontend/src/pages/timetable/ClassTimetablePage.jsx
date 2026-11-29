@@ -139,18 +139,18 @@ export const ClassTimetablePage = () => {
               <option key={s.id} value={s.id}>{s.semester?.course?.name} - {s.name}</option>
             ))}
           </select>
-          <button onClick={() => handleSave()} disabled={saving} className="flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+          <button onClick={() => handleSave()} disabled={saving} className="flex items-center gap-1.5 px-4 py-2 bg-success-600 hover:bg-success-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save Timetable'}</span>
           </button>
-          <button onClick={() => window.print()} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white rounded-xl text-xs font-semibold">
+          <button onClick={() => window.print()} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold">
             <Printer className="w-4 h-4" />
           </button>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={() => { loadSetupData(); loadTimetable(); }} />
       ) : (
@@ -177,11 +177,11 @@ export const ClassTimetablePage = () => {
                         <td
                           key={p}
                           onClick={() => setEditingCell({ day, period: p })}
-                          className="p-3 border-r border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors"
+                          className="p-3 border-r border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-brand-50 dark:hover:bg-brand-950/40 transition-colors"
                         >
                           {content ? (
                             <div>
-                              <p className="font-semibold text-indigo-600 dark:text-indigo-400">{content.label}</p>
+                              <p className="font-semibold text-brand-600 dark:text-brand-400">{content.label}</p>
                               {content.sub && <p className="text-[10px] text-slate-400">{content.sub}</p>}
                             </div>
                           ) : (
@@ -201,11 +201,11 @@ export const ClassTimetablePage = () => {
       {unassigned && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-amber-600 mb-2">Teachers not assigned to these subjects</h3>
+            <h3 className="text-sm font-bold text-warning-600 mb-2">Teachers not assigned to these subjects</h3>
             <p className="text-xs text-slate-500 mb-3">Attendance and marks follow Teacher Assignments, so the timetable can't be saved until these are assigned in <b>Staff → Teacher Assignments</b>:</p>
             <ul className="max-h-60 overflow-y-auto space-y-1.5 text-xs mb-4">
               {unassigned.map((u, i) => (
-                <li key={i} className="p-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-slate-700 dark:text-slate-300">{u.message}</li>
+                <li key={i} className="p-2 rounded-lg bg-warning-50 dark:bg-warning-950/40 text-slate-700 dark:text-slate-300">{u.message}</li>
               ))}
             </ul>
             <div className="flex justify-end">
@@ -218,11 +218,11 @@ export const ClassTimetablePage = () => {
       {conflicts && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
           <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-rose-600 mb-2">Timetable clashes found</h3>
+            <h3 className="text-sm font-bold text-danger-600 mb-2">Timetable clashes found</h3>
             <p className="text-xs text-slate-500 mb-3">These teachers or rooms are already booked in another section for the same period:</p>
             <ul className="max-h-60 overflow-y-auto space-y-1.5 text-xs mb-4">
               {conflicts.map((c, i) => (
-                <li key={i} className="p-2 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-slate-700 dark:text-slate-300">
+                <li key={i} className="p-2 rounded-lg bg-danger-50 dark:bg-danger-950/40 text-slate-700 dark:text-slate-300">
                   <span className="font-semibold">{DAY_LABELS[c.dayOfWeek]} P{c.period}:</span>{' '}
                   {c.type === 'TEACHER' ? `Teacher ${staffDisplayName(staffList.find((s) => s.id === c.staffId))}` : `Room ${c.room}`} is also in {c.otherSection || 'another section'}
                 </li>
@@ -230,7 +230,7 @@ export const ClassTimetablePage = () => {
             </ul>
             <div className="flex justify-end gap-2">
               <button onClick={() => setConflicts(null)} className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-lg">Go back and fix</button>
-              <button onClick={() => handleSave(true)} disabled={saving} className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg disabled:opacity-50">Save anyway</button>
+              <button onClick={() => handleSave(true)} disabled={saving} className="px-4 py-2 text-xs font-bold text-white bg-danger-600 hover:bg-danger-700 rounded-lg disabled:opacity-50">Save anyway</button>
             </div>
           </div>
         </div>
@@ -316,10 +316,10 @@ const CellEditorModal = ({ cell, day, period, subjects, staffList, rooms, onClos
           )}
         </div>
         <div className="flex justify-between gap-2 mt-5">
-          <button onClick={onClear} className="px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg">Clear Cell</button>
+          <button onClick={onClear} className="px-3 py-2 text-xs font-semibold text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg">Clear Cell</button>
           <div className="flex gap-2">
             <button onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-lg">Cancel</button>
-            <button onClick={() => onSave({ subjectId, staffId, roomId, roomNumber: roomId ? rooms.find((r) => r.id === roomId)?.roomNumber || '' : roomNumber, label: subjectId ? '' : label })} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg">Apply</button>
+            <button onClick={() => onSave({ subjectId, staffId, roomId, roomNumber: roomId ? rooms.find((r) => r.id === roomId)?.roomNumber || '' : roomNumber, label: subjectId ? '' : label })} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg">Apply</button>
           </div>
         </div>
       </div>

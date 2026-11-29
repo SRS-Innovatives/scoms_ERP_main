@@ -91,6 +91,30 @@ Same app, `PARENT` role. `src/store/ParentContext.tsx`:
 | Transport | `GET /transport` | Route, pickup point, bus number, driver (tap to call), today's morning / evening trip status, monthly fee. Only family-facing vehicle fields are returned. |
 | Gallery | `GET /gallery/albums`, `GET /gallery/albums/:id/photos` | Album grid (cover is a signed link, not base64), photo grid, full-screen swipe viewer. |
 
+### Records, campus, services and career
+
+All of these sit in the **More** menu, can be hidden per app by Super Admin (App Module Access), and show the active child's data for a parent. **S** = student only.
+
+| Module | Screen | API | Notes |
+|---|---|---|---|
+| My Subjects | Subject list with teacher | `GET /subjects` | Core subjects plus the student's electives. |
+| Digital ID Card | School ID card | `GET /profile/id-card` | The server returns only the fields the card shows (never Aadhaar, religion or caste). No QR code (no QR library in the app yet). |
+| My House | Rank, points, standings | `GET /house` | `null` when the student has no house. |
+| My Documents | Document list, tap to open | `GET /documents` | Only documents the office marked visible; each has a signed file link. |
+| Degrees | Degree / convocation status | `GET /degrees` | Colleges and universities. |
+| Library | Loans, due badges, fines, renew | `GET /library`, `POST /library/renew` | Latest 200 loans. Renew is hidden for parents in the app (the server does not block it). Overdue books cannot be renewed. |
+| Hostel | Room, bed, warden, mess, fee | `GET /hostel` | `null` when no bed is allocated. |
+| Events & Clubs | Two tabs | `GET /events`, `POST /events/register`, `GET /clubs`, `POST /clubs/join` | A parent sees the child's status; register / join is blocked for parents. |
+| Messages (**S**) | Teacher list, chat | `GET /messages/teachers`, `GET /messages/conversation[?after=]`, `POST /messages` | Polls every 15 s with `after` while open. The teacher is notified. Student-only because the teacher's inbox lists students, so a parent's message could never be answered. |
+| Grievance & Feedback | Two tabs | `GET/POST /grievances`, `GET /feedback/subjects`, `POST /feedback` | A parent can follow grievances, not raise them. Feedback is anonymous, student-only, and only for the student's own subjects. |
+| Appointments | List + booking | `GET /appointments/teachers`, `GET/POST /appointments` | Day chips for the next 14 days, half-hour slots. No past dates, no duplicate request; the teacher is notified. A parent may book for the child. |
+| Placements (**S**) | Openings, My applications | `GET /postings[?type=]`, `POST /postings/apply`, `GET /postings/my-applications` | Applications close at the end of the deadline day. Applying twice is harmless. |
+| Resume & Achievements (**S**) | Resume editor, achievements | `GET/PUT /resume`, `GET/POST /achievements` | Skills and projects are plain text lists (same as the web). Limits: summary 1000, 30 skills × 40, 10 projects × 200. Award date typed as DD-MM-YYYY, never in the future. |
+
+**Calendar days** sent by the apps are `YYYY-MM-DD`. Never validate one with `new Date()` — JavaScript turns `2026-02-30` into 2 March. Use `isRealDay()` / `indiaToday()` from `shared/utils/calendarDay.js`.
+
+**Not built:** Question Bank & Practice Tests and AI Study Tutor (the student catalog lists them; the app shows only modules that have a screen).
+
 ## Visual system
 
 `src/constants/theme.ts`: indigo brand, violet parent accent, one `moduleColors` accent

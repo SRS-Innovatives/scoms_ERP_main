@@ -12,9 +12,9 @@ const FIELD_TYPES = ['TEXT', 'NUMBER', 'DATE', 'EMAIL', 'PHONE', 'TEXTAREA', 'SE
 
 const STATUS_META = {
   DRAFT: { label: 'Draft', style: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', icon: FilePenLine },
-  PENDING_APPROVAL: { label: 'Pending Review', style: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400', icon: Clock },
-  APPROVED: { label: 'Live', style: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400', icon: CheckCircle2 },
-  REJECTED: { label: 'Rejected', style: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400', icon: XCircle },
+  PENDING_APPROVAL: { label: 'Pending Review', style: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400', icon: Clock },
+  APPROVED: { label: 'Live', style: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400', icon: CheckCircle2 },
+  REJECTED: { label: 'Rejected', style: 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400', icon: XCircle },
 };
 
 /** Generic institution custom-field builder — the same draft -> submit -> SuperAdmin
@@ -115,7 +115,7 @@ export const CustomFieldBuilder = ({ entityType, title, subtitle, liveDescriptio
       ),
     },
     { header: 'Type', key: 'fieldType', render: (val) => <span className="text-[10px] font-semibold text-slate-500 uppercase">{val}</span> },
-    { header: 'Required', key: 'required', render: (val) => val ? <span className="text-rose-500 font-bold text-xs">Yes</span> : <span className="text-slate-400 text-xs">No</span> },
+    { header: 'Required', key: 'required', render: (val) => val ? <span className="text-danger-500 font-bold text-xs">Yes</span> : <span className="text-slate-400 text-xs">No</span> },
     {
       header: 'Status', key: 'status', sortable: false,
       render: (val, row) => {
@@ -127,7 +127,7 @@ export const CustomFieldBuilder = ({ entityType, title, subtitle, liveDescriptio
               <Icon className="w-3 h-3" /> {meta.label}
             </span>
             {val === 'REJECTED' && row.rejectionReason && (
-              <p className="text-[10px] text-rose-500 mt-1 max-w-xs">{row.rejectionReason}</p>
+              <p className="text-[10px] text-danger-500 mt-1 max-w-xs">{row.rejectionReason}</p>
             )}
           </div>
         );
@@ -140,14 +140,14 @@ export const CustomFieldBuilder = ({ entityType, title, subtitle, liveDescriptio
           <button
             onClick={(e) => { e.stopPropagation(); openEdit(row); }}
             disabled={row.status === 'PENDING_APPROVAL'}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/50 disabled:opacity-30 disabled:cursor-not-allowed"
             title={row.status === 'PENDING_APPROVAL' ? 'Awaiting SuperAdmin review — cannot edit yet' : 'Edit'}
           >
             <Edit className="w-4 h-4" />
           </button>
           <button
             onClick={(e) => { e.stopPropagation(); handleDelete(row); }}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/50"
             title="Delete"
           >
             <Trash2 className="w-4 h-4" />
@@ -175,7 +175,7 @@ export const CustomFieldBuilder = ({ entityType, title, subtitle, liveDescriptio
           <button
             onClick={handleSubmitAll}
             disabled={submittingAll || eligibleCount === 0}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs shadow-sm disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs shadow-sm disabled:opacity-50"
           >
             <Send className="w-4 h-4" />
             {submittingAll ? 'Submitting...' : `Submit ${eligibleCount > 0 ? `${eligibleCount} ` : ''}for Approval`}
@@ -183,7 +183,7 @@ export const CustomFieldBuilder = ({ entityType, title, subtitle, liveDescriptio
         </div>
       </div>
 
-      <div className="flex items-start gap-2 p-3.5 bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900/40 rounded-xl text-xs text-indigo-700 dark:text-indigo-300">
+      <div className="flex items-start gap-2 p-3.5 bg-brand-50/60 dark:bg-brand-950/20 border border-brand-100 dark:border-brand-900/40 rounded-xl text-xs text-brand-700 dark:text-brand-300">
         <Info className="w-4 h-4 shrink-0 mt-0.5" />
         <p>{liveDescription}</p>
       </div>

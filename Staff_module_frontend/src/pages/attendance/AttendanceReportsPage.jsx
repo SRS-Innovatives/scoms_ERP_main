@@ -49,7 +49,7 @@ export const AttendanceReportsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -69,7 +69,7 @@ export const AttendanceReportsPage = () => {
         <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4">
             <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-rose-500" /> Defaulters (&lt;75% Attendance)
+              <AlertTriangle className="w-4 h-4 text-danger-500" /> Defaulters (&lt;75% Attendance)
             </h4>
           </div>
           {defaulters.length === 0 ? (
@@ -77,12 +77,12 @@ export const AttendanceReportsPage = () => {
           ) : (
             <div className="space-y-2 max-h-56 overflow-y-auto">
               {defaulters.map((s) => (
-                <div key={s.id} className="flex items-center justify-between p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/20 border border-rose-100 dark:border-rose-900 text-xs">
+                <div key={s.id} className="flex items-center justify-between p-2.5 rounded-xl bg-danger-50 dark:bg-danger-950/20 border border-danger-100 dark:border-danger-900 text-xs">
                   <div>
                     <p className="font-semibold text-slate-800 dark:text-slate-200">{s.firstName} {s.lastName}</p>
                     <p className="text-slate-500 dark:text-slate-400 text-[11px]">{s.sectionName} • Roll {s.rollNumber || s.admissionNumber}</p>
                   </div>
-                  <span className="font-bold text-rose-600 dark:text-rose-400">{s.attendancePercent}%</span>
+                  <span className="font-bold text-danger-600 dark:text-danger-400">{s.attendancePercent}%</span>
                 </div>
               ))}
             </div>

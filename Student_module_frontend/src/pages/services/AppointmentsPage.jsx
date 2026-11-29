@@ -49,7 +49,7 @@ export const AppointmentsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -75,7 +75,7 @@ export const AppointmentsPage = () => {
             <input type="time" required value={form.slotTime} onChange={(e) => setForm({ ...form, slotTime: e.target.value })} className="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl" />
           </div>
           <textarea rows={2} placeholder="Purpose (optional)" value={form.purpose} onChange={(e) => setForm({ ...form, purpose: e.target.value })} className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border rounded-xl"></textarea>
-          <button type="submit" disabled={submitting} className="w-full py-2.5 font-bold text-white bg-indigo-600 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50">
+          <button type="submit" disabled={submitting} className="w-full py-2.5 font-bold text-white bg-brand-600 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50">
             <CalendarPlus className="w-4 h-4" /> {submitting ? 'Requesting...' : 'Request Slot'}
           </button>
         </form>
