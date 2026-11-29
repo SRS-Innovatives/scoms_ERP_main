@@ -15,6 +15,7 @@ const {
   teachingScope,
 } = require('../../../shared');
 const ExcelJS = require('exceljs');
+const { buildMarksTemplate, parseMarksSheet } = require('../../../shared/exams/marksExcel');
 
 const createQuestion = async (req, res, next) => {
   try {
@@ -291,72 +292,42 @@ const publishMarks = async (req, res, next) => {
 /** Parses an uploaded .xlsx/.csv of marks (Roll Number, Marks Obtained, Absent) into a
  * previewable, validated row set for one of this staff member's own subjects — nothing
  * is written yet, they review it in the normal marks-entry grid and hit Save Marks. */
+const marksImportContext = async (req) => {
+  const schedule = await prisma.examSchedule.findFirst({
+    where: { id: req.params.scheduleId, exam: { institutionId: req.institutionId } },
+    include: { subject: true, exam: true, course: { select: { name: true } } },
+  });
+  if (!schedule) throw new NotFoundError('Exam schedule not found');
+  const students = await prisma.student.findMany({
+    where: (await teachingScope.getMarkableStudentFilter(req.user, req.institutionId, schedule)).where,
+    select: { id: true, firstName: true, lastName: true, rollNumber: true, admissionNumber: true, section: { select: { name: true } } },
+  });
+  return { schedule, students };
+};
+
+/** Excel template for this subject's marks — the roster pre-filled (+ marks already saved). */
+const getMarksTemplate = async (req, res, next) => {
+  try {
+    const { schedule, students } = await marksImportContext(req);
+    const marks = await prisma.studentMark.findMany({ where: { examScheduleId: schedule.id, studentId: { in: students.map((s) => s.id) } } });
+    const buffer = await buildMarksTemplate({ schedule, students, marks });
+    const safe = (v) => String(v || '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="Marks_${safe(schedule.exam?.name)}_${safe(schedule.subject?.name)}_${safe(schedule.course?.name)}.xlsx"`);
+    return res.send(Buffer.from(buffer));
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Reads an uploaded marks sheet (.xlsx / .csv) — nothing is saved; the rows go to the grid for review. */
 const parseMarksImport = async (req, res, next) => {
   try {
-    const { scheduleId } = req.params;
     if (!req.file) throw new ValidationError('No file uploaded. Attach an .xlsx or .csv file as "file".');
-
-    const schedule = await prisma.examSchedule.findFirst({
-      where: { id: scheduleId, exam: { institutionId: req.institutionId } },
-      include: { subject: true },
-    });
-    if (!schedule) throw new NotFoundError('Exam schedule not found');
-
-    const { where: markable } = await teachingScope.getMarkableStudentFilter(req.user, req.institutionId, schedule);
-
-    const workbook = new ExcelJS.Workbook();
-    if (req.file.originalname.toLowerCase().endsWith('.csv')) {
-      await workbook.csv.read(require('stream').Readable.from(req.file.buffer));
-    } else {
-      await workbook.xlsx.load(req.file.buffer);
-    }
-    const sheet = workbook.worksheets[0];
-    if (!sheet) throw new ValidationError('The uploaded file has no readable sheet');
-
-    // Array.from (not .map) — ExcelJS's row.values is a sparse array with index 0 always
-    // a hole, and .map() skips holes while the .findIndex() below does not, so a plain
-    // .map() leaves header[0] as a real hole that crashes .includes() on undefined.
-    const header = Array.from(sheet.getRow(1).values, (v) => String(v || '').trim().toLowerCase());
-    const rollCol = header.findIndex((h) => h.includes('roll'));
-    const marksCol = header.findIndex((h) => h.includes('marks'));
-    const absentCol = header.findIndex((h) => h.includes('absent'));
-    if (rollCol === -1 || marksCol === -1) {
-      throw new ValidationError('The file must have "Roll Number" and "Marks Obtained" columns (an "Absent" column is optional)');
-    }
-
-    // Roll numbers only resolve to students this teacher may mark
-    const students = await prisma.student.findMany({
-      where: markable,
-      select: { id: true, firstName: true, lastName: true, rollNumber: true },
-    });
-    const byRoll = new Map(students.filter((s) => s.rollNumber).map((s) => [String(s.rollNumber).trim().toLowerCase(), s]));
-
-    const rows = [];
-    const errors = [];
-    sheet.eachRow((row, rowNumber) => {
-      if (rowNumber === 1) return;
-      const roll = String(row.values[rollCol] ?? '').trim();
-      if (!roll) return;
-      const student = byRoll.get(roll.toLowerCase());
-      if (!student) { errors.push({ rowNumber, roll, reason: 'No active student with this roll number in the classes you teach this subject to' }); return; }
-
-      const isAbsent = absentCol > -1 && /^(y|yes|true|1|absent)$/i.test(String(row.values[absentCol] ?? '').trim());
-      const rawMarks = row.values[marksCol];
-      if (!isAbsent) {
-        const marksObtained = Number(rawMarks);
-        if (rawMarks === undefined || rawMarks === null || rawMarks === '' || Number.isNaN(marksObtained)) {
-          errors.push({ rowNumber, roll, reason: 'Marks value is missing or not a number' }); return;
-        }
-        if (marksObtained < 0 || marksObtained > schedule.maxMarks) {
-          errors.push({ rowNumber, roll, reason: `Marks must be between 0 and ${schedule.maxMarks}` }); return;
-        }
-        rows.push({ studentId: student.id, rollNumber: student.rollNumber, name: `${student.firstName} ${student.lastName}`, marksObtained, isAbsent: false });
-      } else {
-        rows.push({ studentId: student.id, rollNumber: student.rollNumber, name: `${student.firstName} ${student.lastName}`, marksObtained: 0, isAbsent: true });
-      }
-    });
-
-    return sendSuccess(res, { matched: rows, errors, totalRows: rows.length + errors.length }, `${rows.length} row(s) matched, ${errors.length} error(s) — review below, nothing is saved yet`);
+    const { schedule, students } = await marksImportContext(req);
+    const result = await parseMarksSheet({ buffer: req.file.buffer, originalName: req.file.originalname, schedule, students });
+    const { matched, errors, skipped } = result;
+    return sendSuccess(res, result, `${matched.length} row(s) read, ${errors.length} error(s)${skipped ? `, ${skipped} left blank` : ''} — review below, nothing is saved yet`);
   } catch (err) {
     next(err);
   }
@@ -576,6 +547,7 @@ module.exports = {
   saveMarks,
   publishMarks,
   parseMarksImport,
+  getMarksTemplate,
   getSubjectPerformance,
   getStudentPerformanceSummary,
   submitMarks,

@@ -66,12 +66,25 @@ export interface MarkAttendancePayload {
   subjectId: string;
   date: string;
   records: { studentId: string; status: 'PRESENT' | 'ABSENT' | 'LATE' | 'ON_DUTY' }[];
+  /** offline attendance: the phone's id for this submission (the server never saves one twice) */
+  clientRef?: string;
+  /** when it was taken (ISO) — kept as "taken offline at" when it reaches the server later */
+  takenAt?: string;
+}
+
+export interface MarkAttendanceResult {
+  id: string;
+  duplicate?: boolean;
+  /** students left out because they are no longer in this class */
+  skipped?: { studentId: string; name: string }[];
+  /** SKIPPED_LATE: it reached the server a day later, so parents were not sent "absent" alerts */
+  absenceAlerts?: 'SENT' | 'SKIPPED_LATE';
 }
 
 // The backend independently re-verifies this staff member is actually assigned to
 // this section/subject/period before accepting the submission — the client only
 // gets to pick from the roster it was already handed.
-export async function markAttendance(payload: MarkAttendancePayload) {
-  const { data } = await apiClient.post<ApiEnvelope<any>>('/attendance/mark', payload);
+export async function markAttendance(payload: MarkAttendancePayload): Promise<MarkAttendanceResult> {
+  const { data } = await apiClient.post<ApiEnvelope<MarkAttendanceResult>>('/attendance/mark', payload);
   return data.data;
 }

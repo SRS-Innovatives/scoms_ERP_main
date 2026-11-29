@@ -321,6 +321,9 @@ async function main() {
   });
 
   console.log('✅ Demo Academic structure, Teacher, Student, Parent, Fees & Receipts seeded successfully!');
+  // Plans & packages: Basic / Standard / Premium and the add-ons (never overwrites an edited plan)
+  const plans = await require('../../shared/plans/planEngine').ensureDefaultPlans(prisma);
+  console.log(`✅ Plans: ${plans.plans} plan(s), ${plans.addOns} add-on(s) created`);
   console.log('🎉 SCOMS Database Seeding Complete!');
 }
 

@@ -4,7 +4,7 @@ import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
 import EmptyState from '../../components/common/EmptyState';
 import { useNotification } from '../../context/NotificationContext';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, Search } from 'lucide-react';
 import feeService from '../../services/feeService';
 import { useAcademic } from '../../context/InstitutionContext';
 
@@ -14,18 +14,37 @@ export const StudentFeeAssignmentPage = () => {
   const { notifyError } = useNotification();
   const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
+  // paged on the server: the screen used to download every assignment of the institution
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [total, setTotal] = useState(0);
+  const [status, setStatus] = useState('');
+  const [typed, setTyped] = useState('');
+  const [q, setQ] = useState('');
+  const [everAny, setEverAny] = useState(null);
+
+  useEffect(() => {
+    const t = setTimeout(() => { setQ(typed.trim()); setPage(1); }, 400);
+    return () => clearTimeout(t);
+  }, [typed]);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const assignRes = await feeService.getAssignments();
+      const params = { page, limit: pageSize };
+      if (status) params.status = status;
+      if (q) params.q = q;
+      const assignRes = await feeService.getAssignments(params);
       setAssignments(assignRes.data || []);
+      const n = assignRes.meta?.total ?? (assignRes.data || []).length;
+      setTotal(n);
+      if (!status && !q) setEverAny(n > 0);
     } catch (error) {
       notifyError(`Failed to load fee assignments: ${error.message}`);
     } finally {
       setLoading(false);
     }
-  }, [notifyError]);
+  }, [notifyError, page, pageSize, status, q]);
 
   useEffect(() => {
     fetchAll();
@@ -58,10 +77,30 @@ export const StudentFeeAssignmentPage = () => {
         </p>
       </div>
 
-      {!loading && assignments.length === 0 ? (
+      {everAny === false ? (
         <EmptyState title="No Legacy Fee Assignments" description="No individual fee assignments were ever created with the classic fee system for this institution." />
       ) : (
-        <DataTable columns={columns} data={assignments} loading={loading} />
+        <>
+          <div className="flex flex-wrap gap-2">
+            <div className="relative min-w-[14rem] flex-1">
+              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
+              <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Search student name, roll no or admission no…" className="w-full rounded-lg border border-slate-200 bg-white p-2 pl-8 text-xs dark:border-slate-700 dark:bg-slate-800" />
+            </div>
+            <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} className="rounded-lg border border-slate-200 bg-white p-2 text-xs dark:border-slate-700 dark:bg-slate-800" aria-label="Status">
+              <option value="">All statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="PARTIAL">Partly paid</option>
+              <option value="PAID">Paid</option>
+            </select>
+          </div>
+          <DataTable
+            columns={columns}
+            data={assignments}
+            loading={loading}
+            exportName="Student Fee Assignments"
+            serverPagination={{ page, pageSize, total, onPageChange: setPage, onPageSizeChange: (n) => { setPageSize(n); setPage(1); } }}
+          />
+        </>
       )}
     </div>
   );

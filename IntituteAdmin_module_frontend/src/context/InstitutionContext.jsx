@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import authService from '../services/authService';
 import { createAcademicHelpers } from '../../../shared/components/academicStructure';
+import { createFeatureAccess } from '../../../shared/components/featureAccess';
+import { navigationConfig } from '../routes/navigationConfig';
 
 const InstitutionContext = createContext();
 
@@ -43,8 +45,14 @@ export const InstitutionProvider = ({ children }) => {
   // Institution type -> levels/labels/regulations, resolved server-side (see /auth/me)
   const academic = useMemo(() => createAcademicHelpers(institution?.academicStructure), [institution]);
 
+  // Sub-modules (Super Admin → Module Access): isFeatureEnabled('fee.refunds'), and
+  // isPathAllowed('/admin/fee/refund') for menus and the page guard (module OR sub-module off)
+  const access = useMemo(() => createFeatureAccess({ institution, navigation: navigationConfig, isModuleEnabled, portalRoot: '/admin' }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [institution, enabledModules]);
+
   return (
-    <InstitutionContext.Provider value={{ institution, enabledModules, loading, isModuleEnabled, refetch, academic }}>
+    <InstitutionContext.Provider value={{ institution, enabledModules, loading, isModuleEnabled, refetch, academic, isFeatureEnabled: access.isFeatureEnabled, isPathAllowed: access.isPathAllowed, blockedReason: access.blockedReason }}>
       {children}
     </InstitutionContext.Provider>
   );

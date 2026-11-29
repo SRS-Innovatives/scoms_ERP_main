@@ -6,17 +6,25 @@ import { useAuth } from '../../context/AuthContext';
 import { attendanceService } from '../../services/attendanceService';
 import { ChevronDown, ChevronRight, Search, Sparkles, X } from 'lucide-react';
 
-const LIVE_BADGE_REFRESH_MS = 2 * 60 * 1000;
+// Sidebar live badges: every 15 minutes, plus right away when an action that changes them
+// fires window 'scoms:refresh-badges' (see the services) — not on every page change.
+const LIVE_BADGE_REFRESH_MS = 15 * 60 * 1000;
 
 export const Sidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
-  const { institution, isModuleEnabled } = useInstitution();
+  const { institution, isModuleEnabled, isPathAllowed } = useInstitution();
   const { profile } = useAuth();
-  const visibleNavigation = navigationConfig.filter((item) => isModuleEnabled(item.key));
+  // modules that are off, and items of sub-modules Super Admin switched off, are hidden;
+  // a group left with no items disappears
+  const visibleNavigation = navigationConfig
+    .filter((item) => isModuleEnabled(item.key))
+    .filter((item) => item.children || !item.path || isPathAllowed(item.path))
+    .map((item) => (item.children ? { ...item, children: item.children.filter((c) => isPathAllowed(c.path)) } : item))
+    .filter((item) => !item.children || item.children.length > 0);
 
   // Live menu badges (navigationConfig `liveBadge`) — real counts for this staff member,
-  // refreshed every 2 minutes and on page change (so it clears right after attendance is
-  // saved); hidden when zero, not loaded, or the module is off.
+  // refreshed every 15 minutes and right after attendance is saved (scoms:refresh-badges);
+  // hidden when zero, not loaded, or the module is off.
   const [liveCounts, setLiveCounts] = useState({});
   const attendanceOn = isModuleEnabled('attendance');
   useEffect(() => {
@@ -27,8 +35,9 @@ export const Sidebar = ({ isOpen, setIsOpen }) => {
       .catch(() => {});
     load();
     const timer = setInterval(load, LIVE_BADGE_REFRESH_MS);
-    return () => { cancelled = true; clearInterval(timer); };
-  }, [attendanceOn, location.pathname]);
+    window.addEventListener('scoms:refresh-badges', load);
+    return () => { cancelled = true; clearInterval(timer); window.removeEventListener('scoms:refresh-badges', load); };
+  }, [attendanceOn]);
   const badgeOf = (item) => {
     if (!item.liveBadge) return item.badge;
     const n = liveCounts[item.liveBadge];

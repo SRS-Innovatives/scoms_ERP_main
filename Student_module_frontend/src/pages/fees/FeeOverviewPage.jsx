@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useInstitution } from '../../context/InstitutionContext';
 import StatCard from '../../components/common/StatCard';
 import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -9,6 +10,7 @@ import feeService from '../../services/feeService';
 import ErrorState from '../../components/common/ErrorState';
 
 export const FeeOverviewPage = () => {
+  const { isFeatureEnabled } = useInstitution(); // "Pay online" only when Online payment is on
   const navigate = useNavigate();
   const { error: showError } = useNotification();
   const [assignments, setAssignments] = useState([]);
@@ -48,8 +50,8 @@ export const FeeOverviewPage = () => {
       <PageHeader
         title="Student Fee Ledger & Dues"
         subtitle="Fee structure breakdown, payments made, and outstanding balance."
-        actionLabel="Pay Pending Fees Online"
-        onAction={() => navigate('/student/fees/pay')}
+        actionLabel={isFeatureEnabled('fee.online_payment') ? 'Pay Pending Fees Online' : undefined}
+        onAction={isFeatureEnabled('fee.online_payment') ? () => navigate('/student/fees/pay') : undefined}
         actionIcon={CreditCard}
       />
 

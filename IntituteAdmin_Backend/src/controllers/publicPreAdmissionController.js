@@ -10,6 +10,8 @@ const net = require('net');
 const { prisma, sendSuccess, ValidationError, AuthenticationError, NotFoundError, PaymentError, paymentGateway, ROLES, logger } = require('../../../shared');
 const { pushNotificationToMany } = require('../../../shared/utils/notificationCenter');
 const { isFeatureOn } = require('../../../shared/utils/featureFlags');
+const { isFeatureEnabled } = require('../../../shared/features/resolveFeatures');
+const { AuthorizationError } = require('../../../shared/errors/customErrors');
 const { createApplicationWithNumber } = require('../services/preAdmissionCore');
 const { checkStandardFields, checkCustomFields, throwIfErrors, CUSTOM_FIELD_SELECT } = require('../services/preAdmissionValidation');
 
@@ -28,7 +30,7 @@ const notifyAdmins = (institutionId, title, message) => {
     .catch((err) => logger.error('Pre-admission admin notification failed:', err));
 };
 
-const resolveInstitutionByApiKey = async (req) => {
+const resolveInstitutionByApiKey = async (req, { allowSwitchedOff = false } = {}) => {
   const apiKey = req.headers['x-api-key'] || req.body?.apiKey || req.query?.apiKey;
   if (!apiKey) throw new AuthenticationError('Missing API key — send it as an X-Api-Key header or an apiKey field/query param.');
   const institution = await prisma.institution.findUnique({
@@ -36,6 +38,16 @@ const resolveInstitutionByApiKey = async (req) => {
     select: { id: true, code: true, name: true, preAdmissionFeeAmount: true },
   });
   if (!institution) throw new AuthenticationError('Invalid API key.');
+  // Super Admin switched "Website form integration" off (or the whole Pre-Admission module,
+  // which this used to ignore) → the website can't use the API at all
+  if (!allowSwitchedOff && !(await isFeatureEnabled(institution.id, 'pre_admission.website_api'))) {
+    const err = new AuthorizationError('Online applications through the website are not enabled for this institution.');
+    err.code = 'FEATURE_DISABLED';
+    throw err;
+  }
+  // "Application fee" off → applications are taken without a fee
+  institution.feeOn = await isFeatureEnabled(institution.id, 'pre_admission.application_fee');
+  if (!institution.feeOn) institution.preAdmissionFeeAmount = null;
   return institution;
 };
 
@@ -184,6 +196,8 @@ const initiateApplicationFeePayment = async (req, res, next) => {
     const institution = await resolveInstitutionByApiKey(req);
     // Feature Flag "Online fee payments" (Super Admin) — no new online payments while off
     if (!(await isFeatureOn('online_payments'))) throw new PaymentError('Online payments are switched off right now. Please pay at the admission office.');
+    // Application fee sub-module off → no new online fee payments (one already started can still be verified)
+    if (!institution.feeOn) throw new PaymentError('Application fees are not collected online for this institution. Please contact the admission office.');
     const { id } = req.params;
 
     const application = await prisma.preAdmissionApplication.findFirst({ where: { id, institutionId: institution.id } });
@@ -217,7 +231,8 @@ const initiateApplicationFeePayment = async (req, res, next) => {
  * Confirming the same payment again (a retry) just returns the same answer. */
 const verifyApplicationFeePayment = async (req, res, next) => {
   try {
-    const institution = await resolveInstitutionByApiKey(req);
+    // a payment already made must always be confirmable — even if the website integration was switched off meanwhile
+    const institution = await resolveInstitutionByApiKey(req, { allowSwitchedOff: true });
     const { id } = req.params;
     const { razorpayOrderId, razorpayPaymentId, razorpaySignature, orderToken } = req.body;
 

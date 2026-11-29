@@ -29,6 +29,7 @@ const ymd = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(
 const dateLabel = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const DEFAULT_MESSAGE = 'Dear {name}, {fee}: {amount} {when}.{lateFee} Please pay at the fee office or online.';
+const smsLang = require('../sms/smsLanguage');
 const DEFAULT_SMS = '{institution}: Fee of {amount} for {name} {when}. Please pay at the earliest.';
 
 const render = (template, v, fallback = DEFAULT_MESSAGE) => (template || fallback).replace(/\{(\w+)\}/g, (m, k) => (v[k] !== undefined ? String(v[k]) : m));
@@ -93,7 +94,7 @@ const smsWanted = (policy, kind, dueAmount) => policy.smsRemindersEnabled
   && dueAmount > 0 && dueAmount >= (policy.smsMinDue || 0);
 
 /** The in-app title/message and the SMS text for one reminder. */
-const buildTexts = ({ policy, a, target, days, institution }) => {
+const buildTexts = ({ policy, a, target, days, institution, lang = 'EN' }) => {
   const lf = lateFeeSummary(a);
   const when = days < 0 ? `is due on ${dateLabel(target.dueDate)}`
     : days === 0 ? 'is due today'
@@ -112,7 +113,14 @@ const buildTexts = ({ policy, a, target, days, institution }) => {
     title: days > 0 ? 'Fee overdue' : 'Fee reminder',
     message: render(policy.reminderMessage, vars).slice(0, 1000),
     // SMS stays short: plain amount (₹ is fine on Indian gateways), no late-fee sentence by default
-    smsText: render(policy.smsMessage, { ...vars, when: days > 0 ? `is overdue since ${vars.dueDate}` : days === 0 ? 'is due today' : `is due on ${vars.dueDate}` }, DEFAULT_SMS).slice(0, 300),
+    smsText: policy.smsMessage && String(policy.smsMessage).trim()
+      // the school wrote its own SMS text: as typed, for every family
+      ? render(policy.smsMessage, { ...vars, when: days > 0 ? `is overdue since ${vars.dueDate}` : days === 0 ? 'is due today' : `is due on ${vars.dueDate}` }, DEFAULT_SMS).slice(0, 300)
+      // the standard text, in the family's language (English / Tamil / Hindi)
+      : smsLang.smsText('FEE_REMINDER', lang, {
+        institution: vars.institution, name: vars.name, amount: vars.amount,
+        when: smsLang.smsText(days > 0 ? 'FEE_WHEN_OVERDUE' : days === 0 ? 'FEE_WHEN_TODAY' : 'FEE_WHEN_DUE', lang, { date: smsLang.smsDate(target.dueDate, lang) }),
+      }).slice(0, 300),
   };
 };
 
@@ -145,7 +153,8 @@ const sendMany = async (list, { people, institution, today }) => {
     }));
     for (let i = 0; i < rows.length; i += 2000) await prisma.feeReminderLog.createMany({ data: rows.slice(i, i + 2000), skipDuplicates: true });
   }
-  const texts = fresh.map((x) => buildTexts({ ...x, institution }));
+  const langs = await smsLang.languagesForStudents(prisma, fresh[0]?.a.feeStructure.institutionId, fresh.filter((x) => x.sms).map((x) => x.a.studentId));
+  const texts = fresh.map((x) => buildTexts({ ...x, institution, lang: langs.get(x.a.studentId) }));
   const pushing = fresh.map((x, i) => ({ x, i })).filter(({ x }) => x.push);
   const counts = await pushNotificationsBatch(pushing.map(({ x, i }) => ({
     userIds: rcpt(x).userIds, institutionId: x.a.feeStructure.institutionId, title: texts[i].title, message: texts[i].message, type: 'FEE_REMINDER', link: '/student/fees',
@@ -182,6 +191,9 @@ const loadFees = (institutionId, where = {}) => prisma.studentFeeAssignment.find
 
 /** Runs the scheduled reminders for one institution. Returns how many were sent. */
 const runInstitutionReminders = async (institutionId, today = new Date()) => {
+  // Super Admin switched "Fee SMS reminders" (or the Fee module) off → no automatic reminders
+  const { isFeatureEnabled } = require('../features/resolveFeatures');
+  if (!(await isFeatureEnabled(institutionId, 'fee.reminders'))) return 0;
   const policy = await getFeePolicy(prisma, institutionId);
   if (!policy.remindersEnabled && !policy.smsRemindersEnabled) return 0;
   const institution = await prisma.institution.findUnique({ where: { id: institutionId }, select: { name: true } });
@@ -248,4 +260,4 @@ const sendManualReminders = async (institutionId, assignmentIds, { sms = false, 
   return { sent: r.sent, skipped: r.skipped, smsSent: [...r.sms.values()].reduce((t, n) => t + n, 0) };
 };
 
-module.exports = { runAllFeeReminders, runInstitutionReminders, sendManualReminders, scheduledKind, smsWanted, render, phoneOf, DEFAULT_MESSAGE, DEFAULT_SMS };
+module.exports = { runAllFeeReminders, runInstitutionReminders, sendManualReminders, scheduledKind, smsWanted, render, phoneOf, DEFAULT_MESSAGE, DEFAULT_SMS, buildTexts };

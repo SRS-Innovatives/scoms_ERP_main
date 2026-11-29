@@ -43,3 +43,6 @@ jest.mock('@react-native-firebase/messaging', () => ({
 jest.mock('react-native-vector-icons/MaterialIcons', () => 'Icon');
 
 jest.mock('react-native-razorpay', () => ({ open: jest.fn() }), { virtual: true });
+
+// react-native-webview (Where is my bus? map) has no JS implementation under Node
+jest.mock('react-native-webview', () => ({ WebView: () => null }));

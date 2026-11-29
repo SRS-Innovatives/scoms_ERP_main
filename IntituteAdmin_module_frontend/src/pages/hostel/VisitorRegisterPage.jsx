@@ -7,14 +7,12 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { UserCheck, LogOut } from 'lucide-react';
 import hostelService from '../../services/hostelService';
-import studentService from '../../services/studentService';
 
 const emptyForm = { studentId: '', visitorName: '', relationship: '' };
 
 export const VisitorRegisterPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [visitors, setVisitors] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -25,10 +23,9 @@ export const VisitorRegisterPage = () => {
   const fetchAll = useCallback(() => {
     setLoading(true);
     setError(false);
-    Promise.all([hostelService.getVisitors(), studentService.getAll()])
-      .then(([visitorRes, studentRes]) => {
+    Promise.all([hostelService.getVisitors()])
+      .then(([visitorRes]) => {
         setVisitors(visitorRes.data || []);
-        setStudents(studentRes.data || []);
       })
       .catch((err) => { notifyError(`Failed to load visitor register: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
@@ -116,7 +113,7 @@ export const VisitorRegisterPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Visiting Student (must be a hosteler)', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.rollNumber} — ${s.firstName} ${s.lastName}` })) },
+          { name: 'studentId', label: 'Visiting Student (must be a hosteler)', type: 'student', required: true, span: 'full' },
           { name: 'visitorName', label: 'Visitor Name', required: true },
           { name: 'relationship', label: 'Relationship (e.g. Father, Guardian)' },
         ]}

@@ -48,6 +48,8 @@ const {
 
 // Standalone Auth Routes
 router.post('/auth/login', loginLimiter, authController.login);
+router.post('/auth/login/verify-otp', otpLimiter, authController.verifyLoginOtp);
+router.post('/auth/login/resend-otp', otpLimiter, authController.resendLoginOtp);
 router.post('/auth/forgot-password', otpLimiter, handleForgotPassword);
 router.post('/auth/verify-otp', otpLimiter, handleVerifyOtp);
 router.post('/auth/reset-password', otpLimiter, handleResetPassword);
@@ -65,6 +67,9 @@ router.use(resolveActiveChild); // Parent JWTs carry no studentId (a parent can 
 // resolves & validates which real child is active for this request, then every existing
 // studentId-scoped route below works for a Parent exactly as it already does for a Student.
 
+// Sub-modules Super Admin switched off for this institution answer 403 FEATURE_DISABLED
+// (shared/constants/featureCatalog.js API_PATHS.student; paths not listed there are untouched)
+router.use(require('../../../shared/features/featureGuard').requireFeatures('student'));
 router.get('/auth/me', authController.getMe);
 router.post('/auth/change-password', authController.changePassword);
 router.patch('/auth/profile', authController.updateProfile);
@@ -91,6 +96,17 @@ router.get('/subjects', studentProfileController.getMySubjects);
 // SMS / WhatsApp preferences (Settings) — enforced in shared/utils/notificationPreferences.js
 router.get('/settings/notifications', notificationPrefsController.getPrefs);
 router.put('/settings/notifications', notificationPrefsController.updatePrefs);
+// the family's SMS language (English / Tamil / Hindi) — shared/sms/smsLanguage.js
+const smsLanguage = require('../../../shared/sms/smsLanguageController').family;
+router.get('/settings/sms-language', smsLanguage.get);
+// DPDP: the privacy notice + consent, "download my data", correction / deletion requests (shared/privacy/)
+const privacyFamily = require('../../../shared/privacy/privacyController').family;
+router.get('/privacy/notice', privacyFamily.notice);
+router.post('/privacy/consent', privacyFamily.accept);
+router.get('/privacy/my-data', privacyFamily.myData);
+router.get('/privacy/requests', privacyFamily.requests);
+router.post('/privacy/requests', privacyFamily.createRequest);
+router.put('/settings/sms-language', smsLanguage.set);
 
 // My Documents — what the institution keeps on my record (read-only)
 router.get('/documents', myDocumentsController.getMyDocuments);
@@ -141,6 +157,8 @@ router.get('/house', houseController.getMyHouse);
 router.get('/library', requireModule('library'), campusController.getMyLibrary);
 router.post('/library/renew', requireModule('library'), campusController.renewBook);
 router.get('/transport', requireModule('transport'), campusController.getMyTransport);
+// live position of the child's own bus, the stop and the arrival estimate
+router.get('/transport/live', requireModule('transport'), require('../../../shared/transport/liveTrackingController').family.myBus);
 router.get('/hostel', requireModule('hostel'), campusController.getMyHostel);
 
 // Assignments / Homework

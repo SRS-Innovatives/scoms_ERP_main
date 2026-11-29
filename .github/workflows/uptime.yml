@@ -1,0 +1,77 @@
+# Uptime check — asks each live SCOMS service "are you up, and is your database answering?"
+# and goes RED (GitHub then emails you, and posts to ALERT_WEBHOOK_URL if you set that secret)
+# when one is not. This is the alert for "the server is DOWN", which the server itself cannot send.
+#
+# ── OFF by default ───────────────────────────────────────────────────────────────────────────
+# On Render's FREE plan a service sleeps after 15 idle minutes, and every check wakes it up — a
+# check every 30 minutes would keep the four services awake about half the time and could use up
+# the free instance hours for the whole month. So the schedule below only runs once you turn it
+# on: GitHub → Settings → Secrets and variables → Actions → Variables → New repository variable
+#   UPTIME_CHECK_ENABLED = true        (turn on when the services are on a paid, always-on plan)
+# You can always run it by hand: Actions → "Uptime check" → Run workflow.
+#
+# Optional settings (same page):
+#   variable UPTIME_URLS       space-separated service addresses; default = the four current ones
+#   variable UPTIME_SLOW_MS    "database too slow" limit in milliseconds (default 6000)
+#   secret   ALERT_WEBHOOK_URL Slack / Discord / Teams / Telegram webhook to post failures to
+
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # every 30 minutes (GitHub may delay it a few minutes)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Live services
+    if: github.event_name == 'workflow_dispatch' || vars.UPTIME_CHECK_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      URLS: ${{ vars.UPTIME_URLS }}
+      SLOW_MS: ${{ vars.UPTIME_SLOW_MS }}
+      WEBHOOK: ${{ secrets.ALERT_WEBHOOK_URL }}
+    steps:
+      - name: Check every service
+        run: |
+          set -u
+          URLS="${URLS:-https://scoms-erp-main.onrender.com https://scoms-erp-main-1.onrender.com https://scoms-erp-main-2.onrender.com https://scoms-erp-main-3.onrender.com}"
+          SLOW_MS="${SLOW_MS:-6000}"
+          problems=""
+          for base in $URLS; do
+            base="${base%/}"
+            result="DOWN — no answer"
+            # a sleeping free-tier service needs up to a minute to wake: up to 3 tries
+            for attempt in 1 2 3; do
+              out=$(curl -sS -m 90 -w '\n%{http_code}' "$base/health?strict=1" 2>&1) || out=$'\n000'
+              code=$(printf '%s' "$out" | tail -n1)
+              json=$(printf '%s' "$out" | sed '$d')
+              if [ "$code" = "200" ] && [ "$(printf '%s' "$json" | jq -r '.status // empty' 2>/dev/null)" = "OK" ]; then
+                ms=$(printf '%s' "$json" | jq -r '.database.latencyMs // 0')
+                name=$(printf '%s' "$json" | jq -r '.service // "service"')
+                if [ "${ms%.*}" -gt "$SLOW_MS" ]; then
+                  result="SLOW — $name: database answers in ${ms} ms (limit ${SLOW_MS} ms)"
+                else
+                  result="OK — $name (database ${ms} ms)"
+                fi
+                break
+              fi
+              result="DOWN — HTTP $code $(printf '%s' "$json" | jq -r '.database.status // empty' 2>/dev/null | sed 's/^/database /')"
+              [ "$attempt" -lt 3 ] && sleep 20
+            done
+            echo "$base → $result"
+            case "$result" in OK*) ;; *) problems="${problems}${base} → ${result}"$'\n';; esac
+          done
+          if [ -n "$problems" ]; then
+            echo "::error title=SCOMS uptime check failed::$(printf '%s' "$problems" | tr '\n' ' ')"
+            if [ -n "${WEBHOOK:-}" ]; then
+              msg=$(printf '🔴 SCOMS uptime check failed\n%s' "$problems" | jq -Rs '{text: ., content: .}')
+              curl -sS -m 15 -X POST -H 'Content-Type: application/json' -d "$msg" "$WEBHOOK" > /dev/null || true
+            fi
+            exit 1
+          fi
+          echo "All services are up."

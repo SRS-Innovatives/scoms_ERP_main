@@ -13,7 +13,8 @@ export const SubjectAttendancePage = () => {
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    Promise.all([attendanceService.getMyClasses(), attendanceService.getHistory()])
+    // every session this teacher took (not just the last 30), so the per-class totals are right
+    Promise.all([attendanceService.getMyClasses(), attendanceService.getHistory(undefined, 2000)])
       .then(([classesRes, historyRes]) => {
         const mappings = classesRes.data || [];
         const history = historyRes.data || [];

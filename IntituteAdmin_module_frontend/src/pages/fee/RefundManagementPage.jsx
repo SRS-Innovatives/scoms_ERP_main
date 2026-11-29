@@ -7,14 +7,12 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { Undo2, Plus, Check, X, Loader2 } from 'lucide-react';
 import feeService from '../../services/feeService';
-import studentService from '../../services/studentService';
 
 const emptyForm = { studentId: '', reason: '', amount: '', bankAccount: '' };
 
 export const RefundManagementPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [refunds, setRefunds] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -25,10 +23,9 @@ export const RefundManagementPage = () => {
   const fetchAll = () => {
     setLoading(true);
     setError(false);
-    Promise.all([feeService.getRefunds(), studentService.getAll()])
-      .then(([refundRes, studentRes]) => {
+    Promise.all([feeService.getRefunds()])
+      .then(([refundRes]) => {
         setRefunds(refundRes.data || []);
-        setStudents(studentRes.data || []);
       })
       .catch((err) => { notifyError(`Failed to load refunds: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
@@ -123,7 +120,7 @@ export const RefundManagementPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.rollNumber} — ${s.firstName} ${s.lastName}` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'reason', label: 'Refund Reason', required: true, span: 'full' },
           { name: 'amount', label: 'Refund Amount (₹)', type: 'number', required: true },
           { name: 'bankAccount', label: 'Bank A/C Details' },

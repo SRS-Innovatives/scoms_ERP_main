@@ -83,6 +83,24 @@ if (!prisma.__blankUniqueGuard) {
   prisma.__blankUniqueGuard = true;
 }
 
+// Sensitive personal data (Aadhaar, bank, health, documents …) is encrypted at rest — saved encrypted,
+// read decrypted, for every query (shared/security/fieldEncryption.js). Registered after the blank guard.
+if (!prisma.__fieldEncryption) {
+  const fieldEncryption = require('../security/fieldEncryption');
+  // a masked value (•••• 1234) sent back by a form is dropped, so it can never overwrite the real one
+  prisma.$use(require('../security/sensitiveFields').maskedWriteGuard);
+  prisma.$use(fieldEncryption.middleware);
+  prisma.__fieldEncryption = true;
+  try {
+    if (!fieldEncryption.isEnabled() && process.env.NODE_ENV === 'production') {
+      logger.warn('⚠️  FIELD_ENCRYPTION_KEY is not set — sensitive personal data (Aadhaar, bank, health, documents) is stored WITHOUT encryption.');
+    }
+  } catch (err) {
+    logger.error(`Field encryption key is invalid: ${err.message}`);
+    throw err; // a malformed key must stop the server rather than write unreadable data
+  }
+}
+
 prisma.$connect()
   .then(() => {
     logger.info('PostgreSQL Prisma database client connected successfully.');

@@ -83,6 +83,7 @@ const LeaveHistoryPage = lazy(() => import('../pages/leave/LeaveHistoryPage'));
 const LeaveBalancePage = lazy(() => import('../pages/leave/LeaveBalancePage'));
 const LeaveApprovalStatusPage = lazy(() => import('../pages/leave/LeaveApprovalStatusPage'));
 const StudentLeaveApprovalPage = lazy(() => import('../pages/leave/StudentLeaveApprovalPage'));
+const StudentsAtRiskPage = lazy(() => import('../pages/students/StudentsAtRiskPage'));
 const ScholarshipApprovalPage = lazy(() => import('../pages/classes/ScholarshipApprovalPage'));
 // Events
 const EventDutiesPage = lazy(() => import('../pages/events/EventDutiesPage'));
@@ -240,6 +241,7 @@ export const AppRoutes = () => {
             <Route path="leave/balance" element={<LeaveBalancePage />} />
             <Route path="leave/status" element={<LeaveApprovalStatusPage />} />
             <Route path="leave/student-approvals" element={<StudentLeaveApprovalPage />} />
+            <Route path="students/at-risk" element={<StudentsAtRiskPage />} />
             <Route path="scholarship-approvals" element={<ScholarshipApprovalPage />} />
 
             {/* Events */}

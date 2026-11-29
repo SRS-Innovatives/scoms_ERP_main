@@ -62,6 +62,7 @@ const DATA_SOURCES = {
     fields: {
       totalAmount: { label: 'Total Amount', type: 'NUMBER', path: 'totalAmount' },
       discountAmount: { label: 'Discount', type: 'NUMBER', path: 'discountAmount' },
+      carriedForwardAmount: { label: 'Carried Forward', type: 'NUMBER', path: 'carriedForwardAmount' },
       paidAmount: { label: 'Paid Amount', type: 'NUMBER', path: 'paidAmount' },
       dueAmount: { label: 'Due Amount', type: 'NUMBER', path: 'dueAmount' },
       status: { label: 'Status', type: 'ENUM', path: 'status', options: ['PENDING', 'PARTIAL', 'PAID'] },

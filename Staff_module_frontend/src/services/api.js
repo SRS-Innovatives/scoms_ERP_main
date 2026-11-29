@@ -3,6 +3,8 @@
 // NOTE: the backend mounts all routes under /api/v1/staff (see Staff_backend/src/app.js)
 // — this prefix must match that mount exactly.
 
+import { renewAccessToken } from '../../../shared/components/sessionKeeper';
+
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5003';
 const API_PREFIX = '/api/v1/staff';
 
@@ -23,6 +25,12 @@ export const apiCall = async (endpoint, options = {}) => {
       body: options.body ? (isFormData ? options.body : JSON.stringify(options.body)) : undefined,
     });
 
+    // the short-lived login token expired: renew it quietly and repeat the request once
+    // (shared/components/sessionKeeper.js) — only when that fails is the person signed out
+    if (res.status === 401 && !options._renewed && !String(endpoint).includes('/auth/')) {
+      const fresh = await renewAccessToken({ baseUrl: BASE_URL, prefix: API_PREFIX, tokenKey: 'scoms_staff_token' });
+      if (fresh) return apiCall(endpoint, { ...options, _renewed: true });
+    }
     if (res.status === 401) {
       // Token missing/expired/invalid — clear it and send the user back to login instead
       // of letting every widget on the page fail silently with its own error toast.
@@ -37,6 +45,11 @@ export const apiCall = async (endpoint, options = {}) => {
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
       throw new Error(errorData.message || `API Error: ${res.status}`);
+    }
+
+    // File downloads (e.g. the marks Excel template) — hand back the raw blob, not parsed JSON
+    if (options.responseType === 'blob') {
+      return { status: res.status, blob: await res.blob() };
     }
 
     const result = await res.json();

@@ -21,10 +21,20 @@ const {
   EVENT_TYPES,
 } = require('../../../shared');
 const { autoSyncStudentFees } = require('../../../shared/fees/feeSync');
+const { generateTempPassword, sendLoginDetails } = require('../../../shared/auth/tempPassword');
+const { getFeePolicy } = require('../../../shared/fees/feePolicy');
+const { decidePromotion } = require('../../../shared/fees/promotionDues');
+const { applyCarryForward } = require('../../../shared/fees/carryForward');
+const { AppError } = require('../../../shared/errors/customErrors');
+const studentImportUndo = require('../services/studentImportUndo');
 
 const getStudents = async (req, res, next) => {
   try {
-    const { page = 1, limit = 10, search = '', departmentId, courseId, sectionId } = req.query;
+    const { search = '', departmentId, courseId, sectionId } = req.query;
+    // Whole numbers only: "?page=abc" / "?limit=0" used to reach Prisma as NaN and fail.
+    // 1000 = the largest page any screen asks for (Admission Report).
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(1000, Math.max(1, parseInt(req.query.limit, 10) || 10));
     const skip = (page - 1) * limit;
 
     const where = {
@@ -159,10 +169,21 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
     tx.student.count({ where: { institutionId } }),
     tx.institution.findUnique({ where: { id: institutionId }, select: { code: true } }),
   ]);
-  const admissionNumber = generateAdmissionNumber(institution?.code, count + 1);
+  // count + 1 normally; but never a number still in use — after students were removed from the
+  // middle of the sequence (undoing an import) count + 1 can already belong to someone
+  const admissionPrefix = generateAdmissionNumber(institution?.code, 1).slice(0, -6);
+  const latestAdmission = await tx.student.findFirst({
+    where: { institutionId, admissionNumber: { startsWith: admissionPrefix } },
+    orderBy: { admissionNumber: 'desc' },
+    select: { admissionNumber: true },
+  });
+  const highestAdmission = latestAdmission ? parseInt(latestAdmission.admissionNumber.slice(admissionPrefix.length), 10) || 0 : 0;
+  const admissionNumber = generateAdmissionNumber(institution?.code, Math.max(count + 1, highestAdmission + 1));
 
   // 3. Create User Login
-  const hashedPassword = await hashPassword(password || 'Student@123');
+  // never a well-known default: the admin's typed password or a random temporary one, changed at first login
+  const studentPassword = password || generateTempPassword();
+  const hashedPassword = await hashPassword(studentPassword);
   const user = await tx.user.create({
     data: {
       institutionId,
@@ -174,6 +195,7 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
       role: ROLES.STUDENT,
       status: 'ACTIVE',
       avatar: photo || null,
+      mustChangePassword: true,
     },
   });
 
@@ -239,10 +261,15 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
   });
 
   // 5. Create Parent User (optional)
+  let parentLogin = null;
   if (fatherName || motherName || guardianName) {
-    const parentPassword = await hashPassword('Parent@123');
+    const parentPlain = generateTempPassword();
+    const parentPassword = await hashPassword(parentPlain);
     const parentCount = await tx.user.count({ where: { institutionId, role: ROLES.PARENT } });
-    const parentUserCode = generateUserCode(institution?.code, ROLES.PARENT, parentCount + 1);
+    const parentPrefix = generateUserCode(institution?.code, ROLES.PARENT, 1).slice(0, -5);
+    const latestParent = await tx.user.findFirst({ where: { userCode: { startsWith: parentPrefix } }, orderBy: { userCode: 'desc' }, select: { userCode: true } });
+    const highestParent = latestParent ? parseInt(latestParent.userCode.slice(parentPrefix.length), 10) || 0 : 0;
+    const parentUserCode = generateUserCode(institution?.code, ROLES.PARENT, Math.max(parentCount + 1, highestParent + 1));
     const parentUser = await tx.user.create({
       data: {
         institutionId,
@@ -252,8 +279,10 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
         password: parentPassword,
         role: ROLES.PARENT,
         status: 'ACTIVE',
+        mustChangePassword: true,
       }
     });
+    parentLogin = { loginId: parentPhone || parentUser.email, password: parentPlain, phone: parentPhone || null, email: parentEmail || null, name: fatherName || motherName || guardianName };
 
     const parent = await tx.parent.create({
       data: {
@@ -295,30 +324,24 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
     }
   });
 
-  return { student, user };
+  // the plain temporary passwords — only for sending them out (never stored, never logged)
+  return { student, user, credentials: { student: { loginId: admissionNumber, password: studentPassword }, parent: parentLogin } };
 };
 
-/** Fire-and-forget welcome email/SMS with the student's login credentials. */
-const sendStudentCredentials = ({ institutionId, firstName, lastName, email, phone, password, admissionNumber }) => {
-  const studentPlainPassword = password || 'Student@123';
-  if (email) {
-    sendEmailNotification({
-      to: email,
-      subject: 'Welcome to SCOMS - Your Student Account Credentials',
-      text: `Dear ${firstName} ${lastName},\n\nWelcome to SCOMS! Your student account has been successfully created. Here are your login credentials:\n\nLogin URL: http://localhost:5176/login\nAdmission Number: ${admissionNumber}\nEmail: ${email}\nTemporary Password: ${studentPlainPassword}\n\nPlease change your password after logging in.\n\nBest Regards,\nInstitution Administration`,
-      html: `<p>Dear ${firstName} ${lastName},</p><p>Welcome to SCOMS! Your student account has been successfully created. Here are your login credentials:</p><ul><li><b>Login URL:</b> <a href="http://localhost:5176/login">http://localhost:5176/login</a></li><li><b>Admission Number:</b> ${admissionNumber}</li><li><b>Email:</b> ${email}</li><li><b>Temporary Password:</b> ${studentPlainPassword}</li></ul><p>Please change your password after logging in.</p><p>Best Regards,<br>Institution Administration</p>`,
-      institutionId,
-      purpose: 'WELCOME_CREDENTIALS'
-    }).catch(err => console.error('Error sending student welcome email:', err));
-  }
-  if (phone) {
-    sendSMSNotification({
-      to: phone,
-      message: `Welcome to SCOMS! Your student account is active. Login at http://localhost:5176/login. User: ${admissionNumber}, Temp Pass: ${studentPlainPassword}`,
-      institutionId,
-      purpose: 'WELCOME_CREDENTIALS'
-    }).catch(err => console.error('Error sending student welcome SMS:', err));
-  }
+/**
+ * Sends the new student (and parent) their login — each their own temporary password, by SMS to their
+ * mobile (masked in the SMS log) and email when there is one. Resolves with what was delivered.
+ */
+const sendStudentCredentials = async ({ institutionId, firstName, lastName, email, phone, credentials }) => {
+  if (!credentials) return { student: null, parent: null };
+  const inst = await prisma.institution.findUnique({ where: { id: institutionId }, select: { name: true } }).catch(() => null);
+  const student = await sendLoginDetails({
+    phone, email, institutionId, institutionName: inst?.name, name: `${firstName} ${lastName}`.trim(), loginId: credentials.student.loginId, password: credentials.student.password, role: ROLES.STUDENT,
+  });
+  const parent = credentials.parent ? await sendLoginDetails({
+    phone: credentials.parent.phone, email: credentials.parent.email, institutionId, institutionName: inst?.name, name: credentials.parent.name, loginId: credentials.parent.loginId, password: credentials.parent.password, role: ROLES.PARENT,
+  }) : null;
+  return { student, parent };
 };
 
 const createStudentAdmission = async (req, res, next) => {
@@ -333,12 +356,13 @@ const createStudentAdmission = async (req, res, next) => {
     );
     // Fee Policy "assign fees on admission": the class's fees under their fee rules
     const feeSync = await autoSyncStudentFees(prisma, { institutionId: req.institutionId, studentId: result.student.id, event: 'ADMISSION', userId: req.user.id });
+    // DPDP: the parent signed the consent form at admission (checkbox on the admission form)
+    if (req.body.parentConsent === true || req.body.parentConsent === 'true') {
+      const link = await prisma.parentStudent.findFirst({ where: { studentId: result.student.id }, select: { parent: { select: { userId: true } } } });
+      await require('../../../shared/privacy/privacy').recordAdmissionConsent(prisma, { parentUserId: link?.parent?.userId, studentId: result.student.id, institutionId: req.institutionId, recordedById: req.user.id }).catch(() => {});
+    }
 
-    sendStudentCredentials({
-      institutionId: req.institutionId,
-      firstName, lastName, email, phone, password,
-      admissionNumber: result.student.admissionNumber,
-    });
+    const delivered = await sendStudentCredentials({ institutionId: req.institutionId, firstName, lastName, email, phone, credentials: result.credentials }).catch(() => ({}));
 
     prisma.user.findMany({ where: { institutionId: req.institutionId, role: ROLES.INSTITUTE_ADMIN, status: 'ACTIVE' }, select: { id: true } })
       .then((admins) => pushNotificationToMany({
@@ -366,9 +390,19 @@ const createStudentAdmission = async (req, res, next) => {
     // admin can hand it to the student if email/SMS delivery isn't configured) is sent
     // back explicitly instead, the same way the bulk-admission response already does.
     const { password: _hash, ...userWithoutPassword } = result.user;
+    const { credentials, ...rest } = result;
+    const sent = (d) => Boolean(d && (d.sms || d.email));
     return sendSuccess(
       res,
-      { ...result, user: userWithoutPassword, temporaryPassword: password || 'Student@123', ...(feeSync && { feesAssigned: feeSync.assigned }) },
+      {
+        ...rest, user: userWithoutPassword,
+        // the temporary password is shown to the admin only when it could not be sent to the person
+        login: {
+          student: { loginId: credentials.student.loginId, sentTo: delivered.student?.sentTo || [], ...(sent(delivered.student) ? {} : { temporaryPassword: credentials.student.password }) },
+          ...(credentials.parent ? { parent: { loginId: credentials.parent.loginId, sentTo: delivered.parent?.sentTo || [], ...(sent(delivered.parent) ? {} : { temporaryPassword: credentials.parent.password }) } } : {}),
+        },
+        ...(feeSync && { feesAssigned: feeSync.assigned }),
+      },
       'Student admitted successfully',
       201
     );
@@ -518,30 +552,76 @@ const bulkStudentAdmission = async (req, res, next) => {
           })
         );
         const feeSync = await autoSyncStudentFees(prisma, { institutionId: req.institutionId, studentId: result.student.id, event: 'ADMISSION', userId: req.user.id });
-        created.push({ rowNumber, admissionNumber: result.student.admissionNumber, name: `${data.firstName} ${data.lastName}`, ...(feeSync && { feesAssigned: feeSync.assigned.length }) });
+        const delivered = await sendStudentCredentials({ institutionId: req.institutionId, firstName: data.firstName, lastName: data.lastName, email: data.email, phone: data.phone, credentials: result.credentials }).catch(() => ({}));
+        const reached = Boolean(delivered.student && (delivered.student.sms || delivered.student.email));
+        created.push({
+          rowNumber, studentId: result.student.id, admissionNumber: result.student.admissionNumber, name: `${data.firstName} ${data.lastName}`,
+          loginSent: reached, sentTo: delivered.student?.sentTo || [],
+          // only when it could not be sent — the admin hands it over (must be changed at first login)
+          ...(reached ? {} : { temporaryPassword: result.credentials.student.password }),
+          parentLoginSent: delivered.parent ? Boolean(delivered.parent.sms || delivered.parent.email) : null,
+          ...(feeSync && { feesAssigned: feeSync.assigned.length }),
+        });
       } catch (err) {
         failures.push({ rowNumber, name: `${data.firstName || ''} ${data.lastName || ''}`.trim() || '(unnamed)', reason: err.message || 'Unknown error' });
       }
     }
 
-    await prisma.auditLog.create({
+    // The record of this import — it lists the students created, which is what "Undo this import"
+    // works from (services/studentImportUndo.js)
+    const importRecord = await prisma.auditLog.create({
       data: {
         institutionId: req.institutionId,
         userId: req.user.id,
         action: 'BULK_CREATE',
         module: 'STUDENT',
         entity: 'Student',
-        newValues: JSON.stringify({ sectionId, courseId, total: rows.length, created: created.length, failed: failures.length }),
+        newValues: {
+          file: req.file.originalname,
+          sectionId,
+          courseId,
+          total: rows.length,
+          created: created.length,
+          failed: failures.length,
+          studentIds: created.map((c) => c.studentId),
+        },
       },
-    }).catch(() => {});
+    }).catch(() => null);
 
     return sendSuccess(res, {
+      importId: importRecord?.id || null,
       total: rows.length,
       successCount: created.length,
       failedCount: failures.length,
       created,
       failures,
     }, `Bulk admission processed: ${created.length}/${rows.length} students admitted successfully`, 201);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// ---- Recent imports + "Undo this import" (services/studentImportUndo.js) ----
+const getBulkImports = async (req, res, next) => {
+  try {
+    return sendSuccess(res, await studentImportUndo.listImports(prisma, req.institutionId), 'Recent imports retrieved');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const previewBulkImportUndo = async (req, res, next) => {
+  try {
+    return sendSuccess(res, await studentImportUndo.previewUndo(prisma, req.institutionId, req.params.importId), 'Undo preview ready — nothing has been changed');
+  } catch (err) {
+    next(err);
+  }
+};
+
+const undoBulkImport = async (req, res, next) => {
+  try {
+    const result = await studentImportUndo.undoImport(prisma, { institutionId: req.institutionId, importId: req.params.importId, userId: req.user.id });
+    return sendSuccess(res, result, `Import undone: ${result.removed} student(s) removed${result.kept.length ? `, ${result.kept.length} kept because they already have records` : ''}`);
   } catch (err) {
     next(err);
   }
@@ -588,31 +668,65 @@ const getStudentById = async (req, res, next) => {
 /** Bulk-promotes selected students to a new section (e.g. next semester's section). */
 const promoteStudents = async (req, res, next) => {
   try {
-    const { studentIds, targetSectionId } = req.body;
+    const { studentIds: requested, targetSectionId, duesAction, overrideReason } = req.body;
+    const studentIds = Array.isArray(requested) ? [...new Set(requested)] : requested;
     if (!Array.isArray(studentIds) || studentIds.length === 0) throw new ValidationError('studentIds must be a non-empty array');
     if (!targetSectionId) throw new ValidationError('targetSectionId is required');
 
     const section = await prisma.section.findFirst({
       where: { id: targetSectionId, semester: { course: { institutionId: req.institutionId } } },
-      select: { id: true, semesterId: true, semester: { select: { courseId: true } } },
+      select: { id: true, semesterId: true, semester: { select: { courseId: true, academicYearId: true } } },
     });
     if (!section) throw new NotFoundError('Target section not found or access denied');
+
+    // Fee Policy "promotion with dues": ALLOW / WARN (confirm) / BLOCK (hold back or override with a reason)
+    const policy = await getFeePolicy(prisma, req.institutionId);
+    const decision = await decidePromotion(prisma, { institutionId: req.institutionId, studentIds, policy, duesAction, overrideReason });
+    if (decision.needsDecision) {
+      throw new AppError(decision.needsDecision.message, 409, 'PROMOTION_DUES', { rule: decision.rule, total: decision.needsDecision.total, students: decision.owing });
+    }
+    const promoteIds = decision.promoteIds;
+    if (!promoteIds.length) {
+      return sendSuccess(res, { promotedCount: 0, feesAssigned: 0, heldBack: decision.heldBack }, 'Nobody was promoted — every selected student owes fees');
+    }
 
     // the section decides the class and term too — promoting into another class used to leave
     // the student's class (courseId) behind, so class-based fees, subjects and exams didn't follow
     const result = await prisma.student.updateMany({
-      where: { id: { in: studentIds }, institutionId: req.institutionId },
+      where: { id: { in: promoteIds }, institutionId: req.institutionId },
       data: { sectionId: targetSectionId, semesterId: section.semesterId, courseId: section.semester.courseId },
     });
 
     // Fee Policy "assign fees on promotion": the new class's fees under their fee rules
     let feesAssigned = 0;
-    for (const studentId of studentIds) {
+    for (const studentId of promoteIds) {
       const r = await autoSyncStudentFees(prisma, { institutionId: req.institutionId, studentId, event: 'PROMOTION', userId: req.user.id });
       if (r) feesAssigned += r.assigned.length;
     }
 
-    return sendSuccess(res, { promotedCount: result.count, feesAssigned }, `${result.count} student(s) promoted successfully${feesAssigned ? ` — ${feesAssigned} fee(s) assigned` : ''}`);
+    // Fee Policy "carry forward" = MOVE: fees of years before the new class's year move into its arrears fee
+    let carried = null;
+    if (policy.carryForward === 'MOVE' && section.semester.academicYearId) {
+      carried = await applyCarryForward(prisma, {
+        institutionId: req.institutionId, toYearId: section.semester.academicYearId, studentIds: promoteIds,
+        includeLateFee: policy.carryForwardLateFee !== false, userId: req.user.id, source: 'PROMOTION',
+      });
+    }
+
+    // students who owe fees but were promoted anyway (WARN confirmed / BLOCK overridden) are on record
+    const promotedOwing = decision.owing.filter((o) => promoteIds.includes(o.studentId));
+    if (promotedOwing.length) {
+      await prisma.auditLog.create({
+        data: {
+          institutionId: req.institutionId, userId: req.user.id, action: decision.overridden ? 'PROMOTE_DUES_OVERRIDE' : 'PROMOTE_WITH_DUES', module: 'STUDENT', entity: 'Student',
+          newValues: { rule: decision.rule, targetSectionId, reason: decision.overridden ? String(overrideReason).trim() : null, students: promotedOwing },
+        },
+      });
+    }
+
+    const held = decision.heldBack.length ? ` — ${decision.heldBack.length} held back for unpaid fees` : '';
+    const moved = carried?.count ? ` — unpaid fees of ${carried.count} student(s) (₹${carried.total.toLocaleString('en-IN')}) carried forward to ${carried.toYear.yearName}` : '';
+    return sendSuccess(res, { promotedCount: result.count, feesAssigned, heldBack: decision.heldBack, carriedForward: carried && { count: carried.count, total: carried.total, skipped: carried.skipped } }, `${result.count} student(s) promoted successfully${feesAssigned ? ` — ${feesAssigned} fee(s) assigned` : ''}${held}${moved}`);
   } catch (err) {
     next(err);
   }
@@ -624,6 +738,9 @@ module.exports = {
   promoteStudents,
   createStudentAdmission,
   bulkStudentAdmission,
+  getBulkImports,
+  previewBulkImportUndo,
+  undoBulkImport,
   getBulkAdmissionTemplate,
   admitStudentWithinTx,
   sendStudentCredentials,

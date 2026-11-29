@@ -9,6 +9,8 @@ const institutionController = require('../controllers/institutionController');
 const userController = require('../controllers/userController');
 const billingController = require('../controllers/billingController');
 const subscriptionController = require('../controllers/subscriptionController');
+const planController = require('../controllers/planController');
+const accountSecurityController = require('../controllers/accountSecurityController');
 const supportController = require('../controllers/supportController');
 const knowledgeBaseController = require('../controllers/knowledgeBaseController');
 const aiController = require('../controllers/aiController');
@@ -31,12 +33,14 @@ const moduleRegistryController = require('../controllers/moduleRegistryControlle
 const {
   requireAuth, requireRole, ROLES, PERMISSIONS, handleForgotPassword, handleVerifyOtp, handleResetPassword,
   loginLimiter, otpLimiter,
-  handleGetNotifications, handleGetUnreadCount, handleMarkNotificationRead, handleMarkAllNotificationsRead,
+  handleGetNotifications, handleGetUnreadCount, handleMarkNotificationRead, handleMarkAllNotificationsRead, requirePermissionStrict,
 } = require('../../../shared');
 const shadowPermission = require('../../../shared/middleware/shadowPermission');
 
 // Standalone Auth Routes
 router.post('/auth/login', loginLimiter, authController.login);
+router.post('/auth/login/verify-otp', otpLimiter, authController.verifyLoginOtp);
+router.post('/auth/login/resend-otp', otpLimiter, authController.resendLoginOtp);
 router.post('/auth/forgot-password', otpLimiter, handleForgotPassword);
 router.post('/auth/verify-otp', otpLimiter, handleVerifyOtp);
 router.post('/auth/reset-password', otpLimiter, handleResetPassword);
@@ -78,6 +82,7 @@ router.patch('/report-requests/:id', shadowPermission(PERMISSIONS.REPORTS_MANAGE
 router.get('/institutions', institutionController.getInstitutions);
 router.post('/institutions', shadowPermission(PERMISSIONS.INSTITUTIONS_CREATE), institutionController.createInstitutionOnboarding);
 router.get('/institutions/modules-catalog', institutionController.getModuleCatalog);
+router.get('/institutions/feature-catalog', institutionController.getFeatureCatalog);
 router.get('/institutions/academic-structure-catalog', institutionController.getAcademicStructureCatalog);
 router.post('/institutions/:institutionId/admin', shadowPermission(PERMISSIONS.INSTITUTIONS_CREATE), institutionController.createInstituteAdmin);
 router.get('/institutions/:id', institutionController.getInstitutionById);
@@ -115,9 +120,33 @@ router.get('/billing/gst-profile', billingController.getGstProfile);
 router.put('/billing/gst-profile', shadowPermission(PERMISSIONS.BILLING_MANAGE), billingController.updateGstProfile);
 
 // Subscriptions
-router.get('/plans', subscriptionController.getPlans);
-router.post('/plans', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), subscriptionController.createPlan);
-router.patch('/plans/:id', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), subscriptionController.updatePlan);
+// Security: login OTP by SMS per portal, and a new temporary password for any user
+router.get('/security/login-otp', accountSecurityController.getLoginOtp);
+router.put('/security/login-otp', shadowPermission(PERMISSIONS.SECURITY_MANAGE), accountSecurityController.saveLoginOtp);
+// DPDP data retention: limits, preview, apply (shared/privacy/retention.js)
+const privacyPlatform = require('../../../shared/privacy/privacyController').platform;
+router.get('/privacy/retention', shadowPermission(PERMISSIONS.SECURITY_MANAGE), privacyPlatform.retention);
+router.put('/privacy/retention', requirePermissionStrict(PERMISSIONS.SECURITY_MANAGE), privacyPlatform.saveRetention);
+router.post('/privacy/retention/run', requirePermissionStrict(PERMISSIONS.SECURITY_MANAGE), privacyPlatform.runRetention);
+router.post('/users/:userId/send-temp-password', shadowPermission(PERMISSIONS.SECURITY_MANAGE), accountSecurityController.sendTempPassword);
+
+// Plans & packages (shared/plans/planEngine.js): main + custom plans, add-ons, an institution's plan
+router.get('/plans', planController.listPlans);
+router.post('/plans', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.createPlan);
+router.post('/plans/defaults', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.createDefaultPlans);
+router.get('/plans/:id', planController.getPlan);
+router.patch('/plans/:id', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.updatePlan);
+router.post('/plans/:id/propagate', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.propagatePlan);
+router.get('/plan-addons', planController.listAddOns);
+router.post('/plan-addons', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.createAddOn);
+router.patch('/plan-addons/:id', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.updateAddOn);
+router.get('/institutions/:id/plan', planController.institutionPlan);
+router.post('/institutions/:id/plan/preview', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.previewInstitutionPlan);
+router.post('/institutions/:id/plan', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.changeInstitutionPlan);
+router.post('/institutions/:id/plan/reset', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.resetInstitutionPlan);
+router.delete('/institutions/:id/plan/pending', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.cancelPendingPlan);
+router.post('/invoices/from-plan/preview', shadowPermission(PERMISSIONS.BILLING_MANAGE), planController.previewPlanInvoice);
+router.post('/invoices/from-plan', shadowPermission(PERMISSIONS.BILLING_MANAGE), planController.generatePlanInvoice);
 router.get('/subscriptions', subscriptionController.getSubscriptions);
 router.get('/subscriptions/renewals', subscriptionController.getRenewals);
 router.post('/subscriptions/:id/remind', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), subscriptionController.sendRenewalReminder);

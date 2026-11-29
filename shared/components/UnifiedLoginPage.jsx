@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ShieldCheck,
@@ -14,6 +14,8 @@ import {
   AlertCircle,
   School,
   Sparkles,
+  KeyRound,
+  Smartphone,
 } from 'lucide-react';
 
 export const MODULE_ROLES = [
@@ -156,7 +158,21 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  // why the person was signed out (IdleSignOut) — shown once
+  const [signedOutReason] = useState(() => { try { const r = sessionStorage.getItem('scoms_signed_out_reason'); sessionStorage.removeItem('scoms_signed_out_reason'); return r || ''; } catch { return ''; } });
   const [successMessage, setSuccessMessage] = useState('');
+  // two-step login (SMS OTP) and "set your own password" after a temporary one
+  const [otp, setOtp] = useState(null); // { challengeId, channel, sentTo, resendAt }
+  const [code, setCode] = useState('');
+  const [now, setNow] = useState(Date.now());
+  const [pending, setPending] = useState(null); // { data } — logged in, but must choose a new password first
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  useEffect(() => {
+    if (!otp) return undefined;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [otp]);
 
   // Separate-site production: only this portal's tile plus portals whose website URL is known
   const visibleModules = isDevEnvironment || isSingleSite
@@ -175,6 +191,117 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
     setPassword(isDevEnvironment ? moduleItem.demoUser.password : '');
     setErrorMessage('');
     setSuccessMessage('');
+  };
+
+  const apiBase = `${getModuleApiUrl(activeModule, defaultRole)}${activeModule.apiPrefix}`;
+  const post = async (path, body, token) => {
+    const response = await fetch(`${apiBase}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) throw new Error(result.message || 'Something went wrong — please try again.');
+    return result;
+  };
+
+  /** Logged in: store the session and go — unless the account is on a temporary password. */
+  const handleLoggedIn = (data) => {
+    if (data?.user?.mustChangePassword && !pending) {
+      setOtp(null);
+      setPending({ data });
+      setSuccessMessage('');
+      return;
+    }
+    storeAndGo(data);
+  };
+
+  const storeAndGo = (data) => {
+      const { user, accessToken, refreshToken, redirectUrl } = data;
+
+      // A success response with no real token is a backend bug, not something to
+      // paper over with a fake token string — that would silently send the user
+      // into the app carrying credentials that will fail on the very first
+      // authenticated request, with no indication why.
+      if (!accessToken || !refreshToken) {
+        throw new Error('Login succeeded but the server did not return a session token. Please try again or contact support.');
+      }
+
+      setSuccessMessage('Authentication successful. Redirecting...');
+
+      localStorage.setItem('scoms_access_token', accessToken);
+      localStorage.setItem('scoms_refresh_token', refreshToken);
+      localStorage.setItem('scoms_user', JSON.stringify(user));
+      localStorage.setItem('scoms_current_role', user.role || activeModule.id);
+
+      // Set role/module-specific tokens and user details
+      if (user.role === 'SUPER_ADMIN' || user.role === 'PLATFORM_ADMIN') {
+        localStorage.setItem('scoms_superadmin_token', accessToken);
+        localStorage.setItem('scoms_superadmin_user', JSON.stringify(user));
+      } else if (user.role === 'INSTITUTE_ADMIN') {
+        localStorage.setItem('scoms_admin_token', accessToken);
+        localStorage.setItem('scoms_admin_user', JSON.stringify(user));
+      } else if ([
+        'PRINCIPAL', 'VICE_PRINCIPAL', 'HOD', 'TEACHER', 'STAFF',
+        'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_MANAGER', 'HOSTEL_WARDEN',
+        'EXAM_ADMIN', 'PLACEMENT_OFFICER'
+      ].includes(user.role)) {
+        localStorage.setItem('scoms_staff_token', accessToken);
+        localStorage.setItem('scoms_staff_user', JSON.stringify(user));
+      } else if (user.role === 'STUDENT' || user.role === 'PARENT') {
+        localStorage.setItem('scoms_student_token', accessToken);
+        localStorage.setItem('scoms_student_user', JSON.stringify(user));
+      }
+
+      if (onCustomLoginSuccess) {
+        onCustomLoginSuccess(user, accessToken, activeModule.id);
+      }
+
+      setTimeout(() => {
+        const targetFrontendPort = activeModule.frontendPort;
+        const finalUrl = redirectUrl || activeModule.redirectUrl;
+        if (isSingleSite && activeModule.id !== defaultRole) {
+          // Another portal's app on this same site — full page load to hand over to it
+          window.location.href = finalUrl;
+        } else if (window.location.port && window.location.port !== String(targetFrontendPort)) {
+          window.location.href = `http://localhost:${targetFrontendPort}${finalUrl}`;
+        } else {
+          navigate(finalUrl);
+        }
+      }, 800);
+
+  };
+
+  const verifyCode = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(code.trim())) { setErrorMessage('Enter the 6-digit code.'); return; }
+    setLoading(true); setErrorMessage('');
+    try {
+      const result = await post('/auth/login/verify-otp', { challengeId: otp.challengeId, otp: code.trim() });
+      handleLoggedIn(result.data);
+    } catch (err) {
+      setErrorMessage(err.message);
+      if (/sign in again/.test(err.message)) { setOtp(null); setCode(''); }
+    } finally { setLoading(false); }
+  };
+
+  const resendCode = async () => {
+    setLoading(true); setErrorMessage('');
+    try {
+      const result = await post('/auth/login/resend-otp', { challengeId: otp.challengeId });
+      setOtp({ ...otp, ...result.data, resendAt: Date.now() + (result.data.resendAfterSeconds || 30) * 1000 });
+      setSuccessMessage(result.message); setCode('');
+    } catch (err) { setErrorMessage(err.message); } finally { setLoading(false); }
+  };
+
+  const setOwnPassword = async (e) => {
+    e.preventDefault();
+    if (newPassword.length < 8) { setErrorMessage('Use at least 8 characters.'); return; }
+    if (newPassword !== confirmPassword) { setErrorMessage('The two passwords do not match.'); return; }
+    if (newPassword === password) { setErrorMessage('Choose a password different from the temporary one.'); return; }
+    setLoading(true); setErrorMessage('');
+    try {
+      await post('/auth/change-password', { oldPassword: password, newPassword }, pending.data.accessToken);
+      const data = { ...pending.data, user: { ...pending.data.user, mustChangePassword: false } };
+      setPassword(newPassword);
+      storeAndGo(data);
+    } catch (err) { setErrorMessage(err.message); } finally { setLoading(false); }
   };
 
   const handleSubmit = async (e) => {
@@ -207,58 +334,13 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
       const result = await response.json();
 
       if (response.ok && result.success) {
-        const { user, accessToken, refreshToken, redirectUrl } = result.data;
-
-        // A success response with no real token is a backend bug, not something to
-        // paper over with a fake token string — that would silently send the user
-        // into the app carrying credentials that will fail on the very first
-        // authenticated request, with no indication why.
-        if (!accessToken || !refreshToken) {
-          throw new Error('Login succeeded but the server did not return a session token. Please try again or contact support.');
+        if (result.data.otpRequired) {
+          setOtp({ ...result.data, resendAt: Date.now() + (result.data.resendAfterSeconds || 30) * 1000 });
+          setCode('');
+          setSuccessMessage(''); // the code box itself says where the code went
+          return;
         }
-
-        setSuccessMessage('Authentication successful. Redirecting...');
-
-        localStorage.setItem('scoms_access_token', accessToken);
-        localStorage.setItem('scoms_refresh_token', refreshToken);
-        localStorage.setItem('scoms_user', JSON.stringify(user));
-        localStorage.setItem('scoms_current_role', user.role || activeModule.id);
-
-        // Set role/module-specific tokens and user details
-        if (user.role === 'SUPER_ADMIN' || user.role === 'PLATFORM_ADMIN') {
-          localStorage.setItem('scoms_superadmin_token', accessToken);
-          localStorage.setItem('scoms_superadmin_user', JSON.stringify(user));
-        } else if (user.role === 'INSTITUTE_ADMIN') {
-          localStorage.setItem('scoms_admin_token', accessToken);
-          localStorage.setItem('scoms_admin_user', JSON.stringify(user));
-        } else if ([
-          'PRINCIPAL', 'VICE_PRINCIPAL', 'HOD', 'TEACHER', 'STAFF',
-          'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_MANAGER', 'HOSTEL_WARDEN',
-          'EXAM_ADMIN', 'PLACEMENT_OFFICER'
-        ].includes(user.role)) {
-          localStorage.setItem('scoms_staff_token', accessToken);
-          localStorage.setItem('scoms_staff_user', JSON.stringify(user));
-        } else if (user.role === 'STUDENT' || user.role === 'PARENT') {
-          localStorage.setItem('scoms_student_token', accessToken);
-          localStorage.setItem('scoms_student_user', JSON.stringify(user));
-        }
-
-        if (onCustomLoginSuccess) {
-          onCustomLoginSuccess(user, accessToken, activeModule.id);
-        }
-
-        setTimeout(() => {
-          const targetFrontendPort = activeModule.frontendPort;
-          const finalUrl = redirectUrl || activeModule.redirectUrl;
-          if (isSingleSite && activeModule.id !== defaultRole) {
-            // Another portal's app on this same site — full page load to hand over to it
-            window.location.href = finalUrl;
-          } else if (window.location.port && window.location.port !== String(targetFrontendPort)) {
-            window.location.href = `http://localhost:${targetFrontendPort}${finalUrl}`;
-          } else {
-            navigate(finalUrl);
-          }
-        }, 800);
+        handleLoggedIn(result.data);
       } else {
         throw new Error(result.message || 'Invalid credentials provided.');
       }
@@ -372,6 +454,13 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
           </div>
 
           {/* Alerts */}
+          {signedOutReason && !errorMessage && !successMessage && (
+            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-100 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
+              <p className="text-sm font-medium text-amber-800">{signedOutReason}</p>
+            </div>
+          )}
+
           {errorMessage && (
             <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 flex items-start gap-3 animate-shake">
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
@@ -386,7 +475,50 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
             </div>
           )}
 
+          {otp && !pending && (
+            <form onSubmit={verifyCode} className="space-y-5">
+              <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
+                <Smartphone className="h-5 w-5 shrink-0 text-indigo-600" />
+                <p className="text-sm text-indigo-900">We sent a 6-digit code {otp.channel === 'EMAIL' ? 'by email to' : 'by SMS to'} <b>{otp.sentTo}</b>. It expires in 5 minutes.</p>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="login-otp">Login code</label>
+                <input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" className="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] text-slate-900 focus:outline-none focus:ring-2" />
+              </div>
+              <button type="submit" disabled={loading || code.length !== 6} className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm ${activeModule.buttonColor} disabled:cursor-not-allowed disabled:opacity-60`}>
+                {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <>Verify and sign in <ArrowRight className="ml-1 h-4 w-4" /></>}
+              </button>
+              <div className="flex items-center justify-between text-sm">
+                <button type="button" onClick={() => { setOtp(null); setCode(''); setSuccessMessage(''); setErrorMessage(''); }} className="font-medium text-slate-500 hover:text-slate-700">← Back</button>
+                {otp.resendAt > now
+                  ? <span className="text-slate-400">Resend code in {Math.ceil((otp.resendAt - now) / 1000)}s</span>
+                  : <button type="button" onClick={resendCode} disabled={loading} className="font-medium text-indigo-600 hover:text-indigo-700">Resend code</button>}
+              </div>
+            </form>
+          )}
+
+          {pending && (
+            <form onSubmit={setOwnPassword} className="space-y-5">
+              <div className="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
+                <KeyRound className="h-5 w-5 shrink-0 text-amber-600" />
+                <p className="text-sm text-amber-900">You signed in with a <b>temporary password</b>. Choose your own password to continue.</p>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="new-password">New password</label>
+                <input id="new-password" type="password" autoComplete="new-password" autoFocus value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" className="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="confirm-password">Type it again</label>
+                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
+              </div>
+              <button type="submit" disabled={loading} className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm ${activeModule.buttonColor} disabled:opacity-60`}>
+                {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <>Save password and continue <ArrowRight className="ml-1 h-4 w-4" /></>}
+              </button>
+            </form>
+          )}
+
           {/* Form */}
+          {!otp && !pending && (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
@@ -474,6 +606,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
               )}
             </button>
           </form>
+          )}
 
           {/* Quick Demo Pre-fill helper banner — dev builds only, see isDevEnvironment above */}
           {isDevEnvironment && (

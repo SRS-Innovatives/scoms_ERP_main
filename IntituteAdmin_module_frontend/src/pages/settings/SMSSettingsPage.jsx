@@ -4,6 +4,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { MessageSquare, Save, Loader2, Bell } from 'lucide-react';
 import settingsService from '../../services/settingsService';
 import ErrorState from '../../components/common/ErrorState';
+import SmsLanguageSection from './SmsLanguageSection';
 
 export const SMSSettingsPage = () => {
   const { notifySuccess, notifyError } = useNotification();
@@ -78,6 +79,8 @@ export const SMSSettingsPage = () => {
           </button>
         </div>
       </FormSection>
+
+      <SmsLanguageSection />
 
       <FormSection title="Staff Attendance SMS Permission" icon={Bell}>
         <div className="flex items-start justify-between gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import Pagination from './Pagination';
 import EmptyState from './EmptyState';
-import { ArrowUpDown, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUpDown, ChevronDown, ChevronUp, FileSpreadsheet, FileText, Loader2 } from 'lucide-react';
+import { useNotification } from '../../context/NotificationContext';
+import { exportExcel, exportPdf, exportableColumns } from './tableExport';
 
 export const DataTable = ({
   columns = [],
@@ -14,8 +16,19 @@ export const DataTable = ({
   onSelectAll,
   keyField = 'id',
   onRowClick,
-  rowClassName
+  rowClassName,
+  // Server-side paging: { page, pageSize, total, onPageChange, onPageSizeChange }. `data` is then
+  // only the current page from the API, so it is shown as-is (not sliced) and the footer counts
+  // the server's total. Without it, the table pages through `data` in the browser as before.
+  serverPagination = null,
+  // Excel / PDF buttons above the table (on by default). exportName = file + heading, e.g. "Pending Fees";
+  // without it the page's own heading is used. Per column: exportValue(row) to control the cell text,
+  // exportable:false to leave a column out. Server-paged tables export the page being shown.
+  exportable = true,
+  exportName = ''
 }) => {
+  const { error: showError } = useNotification();
+  const [exporting, setExporting] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(pageSize);
   const [sortColumn, setSortColumn] = useState(null);
@@ -41,13 +54,39 @@ export const DataTable = ({
     });
   }
 
-  const totalPages = Math.ceil(sortedData.length / itemsPerPage);
-  const paginatedData = sortedData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const sp = serverPagination;
+  const totalPages = sp ? Math.max(1, Math.ceil(sp.total / sp.pageSize)) : Math.ceil(sortedData.length / itemsPerPage);
+  const paginatedData = sp ? sortedData : sortedData.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+
+  const runExport = async (kind) => {
+    const title = exportName || document.querySelector('main h1, main h2')?.textContent?.trim() || 'Export';
+    setExporting(kind);
+    try {
+      if (kind === 'excel') await exportExcel(columns, sortedData, title);
+      else exportPdf(columns, sortedData, title);
+    } catch (err) {
+      showError(err.message || 'Could not export this list');
+    } finally {
+      setExporting(null);
+    }
+  };
+  const canExport = exportable && !loading && sortedData.length > 0 && exportableColumns(columns).length > 0;
 
   const allSelected = paginatedData.length > 0 && paginatedData.every((item) => selectedIds.includes(item[keyField]));
 
   return (
     <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs overflow-hidden">
+      {canExport && (
+        <div className="flex items-center justify-end gap-2 border-b border-slate-100 px-3 py-2 no-print dark:border-slate-800">
+          <span className="mr-auto text-[11px] text-slate-400">{sp ? 'Export this page' : `Export all ${sortedData.length} rows`}</span>
+          <button type="button" onClick={() => runExport('excel')} disabled={!!exporting} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-950/40">
+            {exporting === 'excel' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />} Excel
+          </button>
+          <button type="button" onClick={() => runExport('pdf')} disabled={!!exporting} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40">
+            <FileText className="h-3.5 w-3.5" /> PDF
+          </button>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs sm:text-sm">
           <thead>
@@ -144,7 +183,17 @@ export const DataTable = ({
         </table>
       </div>
 
-      {!loading && sortedData.length > 0 && (
+      {!loading && sp && sp.total > 0 && (
+        <Pagination
+          currentPage={sp.page}
+          totalPages={totalPages}
+          pageSize={sp.pageSize}
+          totalItems={sp.total}
+          onPageChange={sp.onPageChange}
+          onPageSizeChange={sp.onPageSizeChange}
+        />
+      )}
+      {!loading && !sp && sortedData.length > 0 && (
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}

@@ -185,7 +185,7 @@ const createApplication = async (req, res, next) => {
     const finalAmount = amount === undefined || amount === null || amount === '' ? maxForScheme : round2(Number(amount));
     if (!(finalAmount > 0)) throw new ValidationError('Concession amount must be greater than zero');
     if (finalAmount > maxForScheme) throw new ValidationError(`Amount exceeds what this scheme allows (₹${maxForScheme})`);
-    const headroom = round2(assignment.totalAmount - assignment.discountAmount);
+    const headroom = round2(assignment.totalAmount - assignment.discountAmount - (assignment.carriedForwardAmount || 0));
     if (finalAmount > headroom) throw new BusinessRuleError(`Only ₹${headroom} of this fee is left to concede`);
 
     const application = await prisma.concessionApplication.create({

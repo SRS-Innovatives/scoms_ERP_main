@@ -27,12 +27,14 @@ const schemeAmount = (scheme, assignment) => {
 };
 
 /** How much of this fee can still be conceded (total minus discounts already applied). */
-const concessionHeadroom = (assignment) => round2(assignment.totalAmount - assignment.discountAmount);
+// a balance already carried forward to a later year can't be conceded here any more
+const concessionHeadroom = (assignment) => round2(assignment.totalAmount - assignment.discountAmount - (assignment.carriedForwardAmount || 0));
 
 /** dueAmount / status of a fee assignment after its discount changes. */
 const dueAfter = (assignment, discount) => {
-  const dueAmount = Math.max(0, round2(assignment.totalAmount - discount - assignment.paidAmount));
-  const status = dueAmount <= 0 ? 'PAID' : assignment.paidAmount > 0 ? 'PARTIAL' : 'PENDING';
+  const carried = assignment.carriedForwardAmount || 0;
+  const dueAmount = Math.max(0, round2(assignment.totalAmount - discount - carried - assignment.paidAmount));
+  const status = dueAmount <= 0 ? (carried > 0 ? 'CARRIED_FORWARD' : 'PAID') : assignment.paidAmount > 0 ? 'PARTIAL' : 'PENDING';
   return { dueAmount, status };
 };
 
@@ -84,8 +86,8 @@ const decideConcession = async ({ applicationId, institutionId, reviewerId, deci
       const assignment = await loadAssignment(application.feeAssignmentId, institutionId, tx);
       if (!assignment) throw new NotFoundError('Fee assignment not found');
       const newDiscount = round2(assignment.discountAmount + application.amount);
-      if (newDiscount > assignment.totalAmount) {
-        throw new BusinessRuleError(`Approving would concede more than the total fee (only ₹${round2(assignment.totalAmount - assignment.discountAmount)} left)`);
+      if (newDiscount > round2(assignment.totalAmount - (assignment.carriedForwardAmount || 0))) {
+        throw new BusinessRuleError(`Approving would concede more than the total fee (only ₹${concessionHeadroom(assignment)} left)`);
       }
       const names = new Set((assignment.scholarshipName || '').split(',').map((n) => n.trim()).filter(Boolean));
       names.add(application.scheme.name);

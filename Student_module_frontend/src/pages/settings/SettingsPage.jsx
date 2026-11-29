@@ -5,6 +5,8 @@ import { useNotification } from '../../context/NotificationContext';
 import { Lock } from 'lucide-react';
 import authService from '../../services/authService';
 import NotificationPrefsCard from '../../components/settings/NotificationPrefsCard';
+import SmsLanguageCard from '../../components/settings/SmsLanguageCard';
+import YourDataCard from '../../components/privacy/YourDataCard';
 
 export const SettingsPage = () => {
   const { isDark, toggleTheme } = useTheme();
@@ -55,6 +57,8 @@ export const SettingsPage = () => {
       </div>
 
       <NotificationPrefsCard />
+      <SmsLanguageCard />
+      <YourDataCard />
 
       <form onSubmit={handleChangePassword} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
         <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">

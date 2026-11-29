@@ -1,29 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import DataTable from '../../components/common/DataTable';
-import EmptyState from '../../components/common/EmptyState';
-import ErrorState from '../../components/common/ErrorState';
+import React, { useState } from 'react';
+import MessageLogList from '../../components/communication/MessageLogList';
 import SMSComposeModal from '../../components/modals/SMSComposeModal';
-import { useNotification } from '../../context/NotificationContext';
-import { MessageSquare, Send, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { MessageSquare, Send, CheckCircle2, XCircle } from 'lucide-react';
 import broadcastService from '../../services/broadcastService';
 
 export const SMSCenterPage = () => {
-  const { notifyError } = useNotification();
   const [showModal, setShowModal] = useState(false);
-  const [logs, setLogs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-
-  const fetchLogs = useCallback(() => {
-    setLoading(true);
-    setError(false);
-    broadcastService.getSmsLogs()
-      .then((res) => setLogs(res.data || []))
-      .catch((err) => { notifyError(`Failed to load SMS logs: ${err.message}`); setError(true); })
-      .finally(() => setLoading(false));
-  }, [notifyError]);
-
-  useEffect(() => { fetchLogs(); }, [fetchLogs]);
+  const [reloadKey, setReloadKey] = useState(0);
 
   const columns = [
     { header: 'Recipient', key: 'recipientPhone', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
@@ -59,17 +42,9 @@ export const SMSCenterPage = () => {
         </button>
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
-      ) : error ? (
-        <ErrorState onRetry={fetchLogs} />
-      ) : logs.length === 0 ? (
-        <EmptyState title="No SMS Sent Yet" description="Compose a bulk SMS to get started." icon={MessageSquare} />
-      ) : (
-        <DataTable columns={columns} data={logs} />
-      )}
+      <MessageLogList fetchLogs={broadcastService.getSmsLogs} columns={columns} label="SMS" searchPlaceholder="Search phone number or message…" emptyTitle="No SMS Sent Yet" emptyDescription="Compose a bulk SMS to get started." emptyIcon={MessageSquare} reloadKey={reloadKey} />
 
-      <SMSComposeModal isOpen={showModal} onClose={() => { setShowModal(false); fetchLogs(); }} />
+      <SMSComposeModal isOpen={showModal} onClose={() => { setShowModal(false); setReloadKey((k) => k + 1); }} />
     </div>
   );
 };

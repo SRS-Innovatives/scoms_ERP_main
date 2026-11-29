@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import SendPasswordButton from '../../components/common/SendPasswordButton';
 import { useSearchParams } from 'react-router-dom';
 import StatusBadge from '../../components/common/StatusBadge';
 import ErrorState from '../../components/common/ErrorState';
@@ -109,7 +110,10 @@ export const StaffProfilePage = () => {
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{staff.firstName} {staff.lastName}</h1>
                 <p className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5">Emp ID: {staff.employeeCode}</p>
               </div>
-              <StatusBadge status={staff.status} />
+              <div className="flex items-center justify-center gap-2">
+                <StatusBadge status={staff.status} />
+                <SendPasswordButton target={{ staffId: staff.id }} name={`${staff.firstName} ${staff.lastName}`} />
+              </div>
             </div>
             <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{staff.designation} - {staff.department?.name || 'No Department'}</p>
             <p className="text-xs text-slate-500">{staff.qualification || 'No qualification on file'}</p>

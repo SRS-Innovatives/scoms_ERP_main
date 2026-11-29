@@ -7,6 +7,7 @@ import { colors, moduleColor, radius, ROLE_LABELS, shadow, spacing, typography }
 import { Avatar } from '../../../components/Avatar';
 import { MoreSection, SECTION_TITLES, useModuleLayout } from '../../../navigation/moduleRegistry';
 import { useAuth } from '../../../store/AuthContext';
+import { useOfflineAttendanceQueue } from '../../attendance/offline/useOfflineAttendance';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'MoreMenu'>;
 
@@ -28,11 +29,17 @@ function Row({ label, icon, accent, onPress, last }: { label: string; icon: stri
 export function MoreMenuScreen({ navigation }: Props) {
   const { more } = useModuleLayout();
   const { user, logout } = useAuth();
+  const { waiting } = useOfflineAttendanceQueue();
   const fullName = [user?.staff?.firstName, user?.staff?.lastName].filter(Boolean).join(' ').trim();
   const name = fullName || user?.staff?.designation || user?.email || 'My account';
 
   const confirmLogout = () =>
-    Alert.alert('Sign out?', 'You will need to sign in again to use the app.', [
+    Alert.alert(
+      waiting ? `${waiting} attendance not sent yet` : 'Sign out?',
+      waiting
+        ? 'Attendance saved with no internet has not reached the school yet. It stays on this phone and is sent the next time you sign in here — better: connect to the internet first, open Attendance and press Send now.'
+        : 'You will need to sign in again to use the app.',
+      [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: logout },
     ]);

@@ -4,6 +4,7 @@ import attendanceService from '../../services/attendanceService';
 import { useNotification } from '../../context/NotificationContext';
 import { Edit3, Save, Loader2, Lock } from 'lucide-react';
 import ErrorState from '../../components/common/ErrorState';
+import { useInstitution } from '../../context/InstitutionContext';
 
 // LEAVE and HALF_DAY have no button of their own; rows are only sent when the teacher
 // changes them, so those statuses are never silently overwritten.
@@ -28,10 +29,13 @@ export const EditAttendancePage = () => {
   const [originalMap, setOriginalMap] = useState({});
   const [reason, setReason] = useState('');
   const [myCorrections, setMyCorrections] = useState([]);
+  const { isFeatureEnabled } = useInstitution();
+  const correctionsOn = isFeatureEnabled('attendance.corrections'); // Super Admin sub-module
 
   const loadCorrections = useCallback(() => {
+    if (!correctionsOn) { setMyCorrections([]); return; }
     attendanceService.getMyCorrections().then((res) => setMyCorrections(res.data || [])).catch(() => setMyCorrections([]));
-  }, []);
+  }, [correctionsOn]);
 
   useEffect(() => { loadCorrections(); }, [loadCorrections]);
 
@@ -154,15 +158,15 @@ export const EditAttendancePage = () => {
           {session.locked && (
             <div className="glass-card p-4 rounded-2xl border border-amber-200 dark:border-amber-900 text-xs space-y-2">
               <p className="flex items-center gap-1.5 font-bold text-amber-700 dark:text-amber-400">
-                <Lock className="w-4 h-4" /> This session is locked. Changes are sent to your HOD / admin as correction requests.
+                <Lock className="w-4 h-4" /> {correctionsOn ? 'This session is locked. Changes are sent to your HOD / admin as correction requests.' : 'This session is locked. Contact the office to change it.'}
               </p>
-              <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for correction (required)" className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />
+              {correctionsOn && <textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for correction (required)" className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" />}
             </div>
           )}
           <div className="flex justify-end">
             <button
               onClick={handleSave}
-              disabled={saving || changedRecords.length === 0}
+              disabled={saving || changedRecords.length === 0 || (session.locked && !correctionsOn)}
               className="flex items-center gap-2 px-6 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md disabled:opacity-50"
             >
               <Save className="w-4 h-4" />

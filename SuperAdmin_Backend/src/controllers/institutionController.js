@@ -21,6 +21,7 @@ const {
   getAcademicStructureCatalog,
 } = require('../../../shared');
 const { isMediaUrl } = require('../../../shared/media/mediaUrl');
+const { featureCatalogByModule, FEATURES_BY_KEY, sanitizeFeatureKeys } = require('../../../shared/constants/featureCatalog');
 
 const { Prisma } = require('@prisma/client');
 
@@ -80,7 +81,7 @@ const createInstitutionOnboarding = async (req, res, next) => {
       name, code, type, registrationNumber, affiliation, affiliatedUniversityId, email, phone,
       address, city, district, state, pincode, country, logo,
       establishmentYear, adminName, adminEmail, adminPassword, plan, modules, accreditation,
-      academicConfig,
+      academicConfig, applyFeeTemplate, planId, planAddOns,
     } = req.body;
 
     const institutionType = type || 'COLLEGE';
@@ -154,6 +155,7 @@ const createInstitutionOnboarding = async (req, res, next) => {
             password: hashedPassword,
             role: ROLES.INSTITUTE_ADMIN,
             status: 'ACTIVE',
+            mustChangePassword: true, // the wizard's "temporary password" — the admin sets their own at first login
           },
         });
 
@@ -182,8 +184,36 @@ const createInstitutionOnboarding = async (req, res, next) => {
         }
       });
 
+      // a plan chosen in the wizard decides the modules and starts the subscription (Basic / Standard / Premium / custom)
+      if (planId) {
+        const engine = require('../../../shared/plans/planEngine');
+        const chosen = await engine.loadPlan(tx, planId);
+        if (!chosen.isActive) throw new ValidationError(`The ${chosen.name} plan is switched off`);
+        if (!Array.isArray(chosen.modules) || !chosen.modules.length) throw new ValidationError(`${chosen.name} has no modules chosen yet`);
+        await engine.applyNow(tx, institution.id, { plan: chosen, addOnRows: await engine.loadAddOns(tx, planAddOns || []), userId: req.user?.id || null, source: 'ONBOARDING' });
+        // modules ticked in the wizard on top of / instead of the plan's: keep them, and mark the institution customised
+        if (Array.isArray(modules) && modules.length) {
+          const access = engine.effectiveAccess(chosen, await engine.loadAddOns(tx, planAddOns || []));
+          if (JSON.stringify([...modules].sort()) !== JSON.stringify([...access.modules].sort())) {
+            await tx.institution.update({ where: { id: institution.id }, data: { modules: modules.filter((m) => OPTIONAL_MODULE_KEYS.includes(m)) } });
+            await engine.refreshCustomised(tx, institution.id);
+          }
+        }
+      }
+
+      // ready-made fee categories, heads, concession schemes and Fee Policy for its type (admin edits anything later)
+      if (applyFeeTemplate !== false) {
+        await require('../../../shared/fees/feeTemplates').applyTemplate(tx, institution.id, institutionType, { includePolicy: true, userId: req.user?.id || null });
+      }
+
       return institution;
     });
+
+    if (adminEmail && adminPassword) {
+      await require('../../../shared/auth/tempPassword').sendLoginDetails({
+        phone, email: adminEmail, institutionId: result.id, institutionName: result.name, name: adminName, loginId: adminEmail, password: adminPassword, role: ROLES.INSTITUTE_ADMIN,
+      }).catch(() => {});
+    }
 
     notifyPlatformAdmins({
       title: 'New Institution Onboarded',
@@ -232,6 +262,7 @@ const createInstituteAdmin = async (req, res, next) => {
           password: hashedPassword,
           role: ROLES.INSTITUTE_ADMIN,
           status: 'ACTIVE',
+          mustChangePassword: true, // set by the Super Admin — the admin chooses their own at first login
         },
       });
 
@@ -264,7 +295,11 @@ const createInstituteAdmin = async (req, res, next) => {
       return { ...safeUser, profile: staff };
     });
 
-    return sendSuccess(res, result, 'Institute Admin created successfully', 201);
+    const inst = await prisma.institution.findUnique({ where: { id: institutionId }, select: { name: true } }).catch(() => null);
+    const delivered = await require('../../../shared/auth/tempPassword').sendLoginDetails({
+      phone, email, institutionId, institutionName: inst?.name, name: `${firstName || ''} ${lastName || ''}`.trim(), loginId: email, password, role: ROLES.INSTITUTE_ADMIN,
+    }).catch(() => ({ sentTo: [] }));
+    return sendSuccess(res, { ...result, loginSentTo: delivered.sentTo }, delivered.sentTo.length ? `Institute Admin created — login sent to ${delivered.sentTo.join(' and ')}` : 'Institute Admin created successfully', 201);
   } catch (err) {
     if (err.message.includes('already exists')) {
       return res.status(400).json({ success: false, message: err.message, code: 'DUPLICATE_EMAIL' });
@@ -444,10 +479,21 @@ const getAcademicStructureCatalogHandler = async (req, res, next) => {
   }
 };
 
+/** Sub-modules per module (shared/constants/featureCatalog.js) for the Module Access screen:
+ * { [moduleKey]: { core, features: [{ key, label, description }] } }. 'setup' is always on
+ * as a module but has sub-modules of its own. */
+const getFeatureCatalog = async (req, res, next) => {
+  try {
+    return sendSuccess(res, featureCatalogByModule(), 'Sub-module catalog retrieved');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const updateInstitutionModules = async (req, res, next) => {
   try {
     const { id } = req.params;
-    const { modules } = req.body;
+    const { modules, disabledFeatures } = req.body;
 
     if (!Array.isArray(modules)) {
       throw new ValidationError('modules must be an array of module keys');
@@ -456,14 +502,26 @@ const updateInstitutionModules = async (req, res, next) => {
     if (invalid.length > 0) {
       throw new ValidationError(`Unknown module key(s): ${invalid.join(', ')}`);
     }
+    // Sub-modules switched off (optional in the body — left out = unchanged). Only real
+    // catalog keys are stored; an empty list is stored as null (= everything on).
+    let featureData = {};
+    if (disabledFeatures !== undefined) {
+      if (!Array.isArray(disabledFeatures)) throw new ValidationError('disabledFeatures must be an array of sub-module keys');
+      const unknown = disabledFeatures.filter((k) => !FEATURES_BY_KEY[k]);
+      if (unknown.length) throw new ValidationError(`Unknown sub-module key(s): ${unknown.join(', ')}`);
+      const clean = sanitizeFeatureKeys(disabledFeatures).sort();
+      featureData = { disabledFeatures: clean.length ? clean : Prisma.DbNull };
+    }
 
     const oldInstitution = await prisma.institution.findUnique({ where: { id } });
     if (!oldInstitution) throw new NotFoundError('Institution not found');
 
     const institution = await prisma.institution.update({
       where: { id },
-      data: { modules },
+      data: { modules, ...featureData },
     });
+    // on a plan: ticking extras (or removing plan modules) marks it "customised"; "Reset to plan" undoes it
+    institution.planCustomised = await require('../../../shared/plans/planEngine').refreshCustomised(prisma, id);
 
     await prisma.auditLog.create({
       data: {
@@ -473,8 +531,8 @@ const updateInstitutionModules = async (req, res, next) => {
         module: 'INSTITUTION',
         entity: 'Institution',
         entityId: id,
-        oldValues: JSON.stringify({ modules: oldInstitution.modules }),
-        newValues: JSON.stringify({ modules }),
+        oldValues: JSON.stringify({ modules: oldInstitution.modules, ...(disabledFeatures !== undefined && { disabledFeatures: oldInstitution.disabledFeatures || [] }) }),
+        newValues: JSON.stringify({ modules, ...(disabledFeatures !== undefined && { disabledFeatures: featureData.disabledFeatures === Prisma.DbNull ? [] : featureData.disabledFeatures }) }),
         ipAddress: req.ip || '',
         userAgent: req.get('user-agent') || '',
       },
@@ -558,6 +616,7 @@ module.exports = {
   updateInstitution,
   updateInstitutionModules,
   getModuleCatalog,
+  getFeatureCatalog,
   getAcademicStructureCatalog: getAcademicStructureCatalogHandler,
   deleteInstitution,
   getAuditLogs,

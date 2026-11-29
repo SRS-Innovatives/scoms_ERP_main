@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { Bell, UserPlus, MessageSquare, CheckCheck, Bell as BellDefault } from 'lucide-react';
 import notificationService from '../../services/notificationService';
 
-const POLL_MS = 60000; // while the tab is visible; paused when hidden (see effect below)
+// The unread badge is checked when the app opens, then every 15 minutes while the tab is
+// visible (paused when hidden). Opening the bell always loads the latest list right away.
+const POLL_MS = 15 * 60 * 1000;
 
 const TYPE_ICON = {
   ADMISSION: UserPlus,
@@ -29,21 +31,31 @@ export const NotificationBell = () => {
   const [unreadCount, setUnreadCount] = useState(0);
   const containerRef = useRef(null);
 
+  const lastCheckRef = useRef(0);
   const refreshCount = useCallback(() => {
+    lastCheckRef.current = Date.now();
     notificationService.getUnreadCount().then((res) => setUnreadCount(res.data?.count || 0)).catch(() => {});
   }, []);
 
-  // Poll only while the tab is visible — a background tab left open all day used to
-  // hit the server every 20s for nothing — and refresh right away when the user returns
+  // Poll only while the tab is visible. Coming back to the tab checks only if the last
+  // check is 15+ minutes old (switching tabs often must not cause a request each time);
+  // otherwise the next check waits out the rest of the 15 minutes.
   useEffect(() => {
     let interval = null;
+    let timeout = null;
     const start = () => {
-      if (interval) return;
-      refreshCount();
-      interval = setInterval(refreshCount, POLL_MS);
+      if (interval || timeout) return;
+      const wait = Math.max(0, POLL_MS - (Date.now() - lastCheckRef.current));
+      timeout = setTimeout(() => {
+        timeout = null;
+        refreshCount();
+        interval = setInterval(refreshCount, POLL_MS);
+      }, wait);
     };
     const stop = () => {
+      clearTimeout(timeout);
       clearInterval(interval);
+      timeout = null;
       interval = null;
     };
     const onVisibility = () => (document.hidden ? stop() : start());

@@ -21,6 +21,8 @@ export const MODULE_KEYS = {
   materials: 'materials',
   exam_duties: 'exam_duties',
   messages: 'messages',
+  driver: 'driver',
+  early_warning: 'early_warning',
 } as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[keyof typeof MODULE_KEYS];
@@ -47,6 +49,8 @@ export const LEGACY_REQUIRES: Record<ModuleKey, string | null> = {
   materials: null,
   exam_duties: 'examination',
   messages: 'messaging',
+  driver: 'transport',
+  early_warning: null,
 };
 
 export const ROLES = {

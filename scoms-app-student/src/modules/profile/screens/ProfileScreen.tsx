@@ -11,12 +11,15 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { MoreStackParamList } from '../../../navigation/types';
 import { childClassLabel, childName, fetchParentProfile, parentDisplayName } from '../../parent/services/parentService';
 import { queryKeys } from '../../../services/api/queryKeys';
+import { SmsLanguageCard } from '../components/SmsLanguageCard';
+import { useSecureWhileFocused } from '../../../hooks/useSecureScreen';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'Profile'>;
 
 /** Student: their own profile. Parent: their family details (editable), every linked
  * child (tap to switch) and the login identity. */
 export function ProfileScreen({ navigation }: Props) {
+  useSecureWhileFocused(); // no screenshots on this screen (Android)
   const { user, logout } = useAuth();
   const { isParent, children, activeChild, selectChild } = useParent();
   const parentQuery = useQuery({ queryKey: queryKeys.parentProfile, queryFn: fetchParentProfile, enabled: isParent });
@@ -127,6 +130,7 @@ export function ProfileScreen({ navigation }: Props) {
         </>
       )}
 
+      <SmsLanguageCard />
       <Button label="Sign out" variant="danger" onPress={logout} style={styles.logout} />
     </ScrollView>
   );

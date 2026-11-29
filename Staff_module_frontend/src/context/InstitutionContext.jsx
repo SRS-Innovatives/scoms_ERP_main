@@ -1,6 +1,9 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import authService from '../services/authService';
 import { createAcademicHelpers } from '../../../shared/components/academicStructure';
+import { createFeatureAccess } from '../../../shared/components/featureAccess';
+import { permissionForPath } from '../routes/pagePermissions';
+import { navigationConfig } from '../routes/navigationConfig';
 
 const InstitutionContext = createContext();
 
@@ -20,6 +23,7 @@ export const InstitutionProvider = ({ children }) => {
   const [institution, setInstitution] = useState(null);
   const [enabledModules, setEnabledModules] = useState(null); // null = not yet resolved
   const [loading, setLoading] = useState(true);
+  const [permissions, setPermissions] = useState(null); // null = not loaded → nothing hidden for it
 
   useEffect(() => {
     const token = localStorage.getItem('scoms_staff_token');
@@ -33,6 +37,7 @@ export const InstitutionProvider = ({ children }) => {
         const inst = res.data?.institution || null;
         setInstitution(inst);
         setEnabledModules(inst?.enabledModules || null);
+        setPermissions(Array.isArray(res.data?.permissions) ? res.data.permissions : null);
       })
       .catch((err) => console.error('Failed to load institution context', err))
       .finally(() => setLoading(false));
@@ -50,8 +55,24 @@ export const InstitutionProvider = ({ children }) => {
   // Institution type -> levels/labels/regulations, resolved server-side (see /auth/me)
   const academic = useMemo(() => createAcademicHelpers(institution?.academicStructure), [institution]);
 
+  // Sub-modules (Super Admin → Module Access): isFeatureEnabled('staff.leave'), and
+  // isPathAllowed('/staff/leave/apply') for menus and the page guard (module OR sub-module off)
+  const access = useMemo(() => createFeatureAccess({ institution, navigation: navigationConfig, isModuleEnabled, portalRoot: '/staff' }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [institution, enabledModules]);
+
+  // pages for other roles (Library desk, Lab, approvals …): hidden from the menu, explained when opened directly
+  const blockedReason = (path) => {
+    const r = access.blockedReason(path);
+    if (r) return r;
+    const need = permissionForPath(path);
+    if (need && permissions && !permissions.includes('*') && !permissions.includes(need)) return { kind: 'role', key: need };
+    return null;
+  };
+  const isPathAllowed = (path) => !blockedReason(path);
+
   return (
-    <InstitutionContext.Provider value={{ institution, enabledModules, loading, isModuleEnabled, academic }}>
+    <InstitutionContext.Provider value={{ institution, enabledModules, loading, isModuleEnabled, academic, isFeatureEnabled: access.isFeatureEnabled, isPathAllowed, blockedReason, permissions }}>
       {children}
     </InstitutionContext.Provider>
   );

@@ -5,6 +5,7 @@ import ErrorState from '../../components/common/ErrorState';
 import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { Award, Edit3, Loader2 } from 'lucide-react';
+import StudentFeePicker from '../../components/common/StudentFeePicker';
 import feeService from '../../services/feeService';
 import { ConcessionSchemesPanel, ConcessionRequestsPanel } from './ConcessionWorkflowPanel';
 
@@ -19,7 +20,6 @@ const emptyForm = { discountAmount: '', scholarshipName: '', scholarshipRef: '' 
 export const ScholarshipManagementPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [scholarships, setScholarships] = useState([]);
-  const [allAssignments, setAllAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -31,11 +31,8 @@ export const ScholarshipManagementPage = () => {
   const fetchAll = () => {
     setLoading(true);
     setError(false);
-    Promise.all([feeService.getScholarships(), feeService.getAssignments()])
-      .then(([scholRes, assignRes]) => {
-        setScholarships(scholRes.data || []);
-        setAllAssignments(assignRes.data || []);
-      })
+    feeService.getScholarships()
+      .then((scholRes) => setScholarships(scholRes.data || []))
       .catch((err) => { notifyError(`Failed to load scholarships: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
   };
@@ -129,21 +126,10 @@ export const ScholarshipManagementPage = () => {
     <div className="space-y-6">
       {header}
 
-      {allAssignments.length > 0 && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
-          <p className="text-xs font-semibold text-slate-500 mb-2">Apply a new concession to any fee assignment:</p>
-          <select
-            onChange={(e) => e.target.value && openModal(allAssignments.find((a) => a.id === e.target.value))}
-            value=""
-            className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium"
-          >
-            <option value="">Select a student fee assignment...</option>
-            {allAssignments.map((a) => (
-              <option key={a.id} value={a.id}>{a.student?.rollNumber} — {a.student?.firstName} {a.student?.lastName} ({a.feeStructure?.name})</option>
-            ))}
-          </select>
-        </div>
-      )}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+        <p className="text-xs font-semibold text-slate-500 mb-2">Apply a new concession — find the student, then choose the fee:</p>
+        <StudentFeePicker value="" onChange={(a) => a && openModal(a)} emptyText="This student has no fee assigned yet." />
+      </div>
 
       {scholarships.length === 0 ? (
         <EmptyState title="No Scholarships Applied Yet" description="Select a fee assignment above to apply the first concession." icon={Award} />

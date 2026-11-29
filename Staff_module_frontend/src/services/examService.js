@@ -12,6 +12,8 @@ export const examService = {
   createCorrectionRequest: async (scheduleId, payload) =>
     apiCall(`/exam-schedules/${scheduleId}/corrections`, { method: 'POST', body: payload }),
   getMyCorrectionRequests: async () => apiCall('/exams/my-corrections'),
+  // Excel sheet of the students you teach in this subject (+ marks already saved), to fill and upload back
+  downloadMarksTemplate: async (scheduleId) => apiCall(`/exam-schedules/${scheduleId}/marks-template`, { responseType: 'blob' }),
   importMarksCsv: async (scheduleId, file) => {
     const formData = new FormData();
     formData.append('file', file);

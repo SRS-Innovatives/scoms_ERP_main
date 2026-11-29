@@ -1,11 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Loader2, Save, ShieldAlert, Wallet, BellRing, Scale, Search, X, Workflow, CalendarClock } from 'lucide-react';
+import { Loader2, Save, ShieldAlert, Wallet, BellRing, Scale, Search, X, Workflow, CalendarClock, GraduationCap, LayoutTemplate } from 'lucide-react';
 import courseService from '../../services/courseService';
 import sectionService from '../../services/sectionService';
 import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import feePolicyService from '../../services/feePolicyService';
 import studentService from '../../services/studentService';
+import CarryForwardPanel from './CarryForwardPanel';
+import FeeTemplatePanel from './FeeTemplatePanel';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const box = 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4';
@@ -59,10 +61,12 @@ export const FeePolicyPage = () => {
   const [list, setList] = useState(null);
   const [listLoading, setListLoading] = useState(false);
 
+  // what is SAVED (the server acts on that, not on unsaved choices on screen)
+  const [savedMove, setSavedMove] = useState(false);
   const load = useCallback(() => {
     setError(false);
     feePolicyService.getPolicy()
-      .then((r) => { setPolicy(r.data.policy); setOptions(r.data.options); })
+      .then((r) => { setPolicy(r.data.policy); setOptions(r.data.options); setSavedMove(r.data.policy.carryForward === 'MOVE'); })
       .catch((e) => { notifyError(e.message); setError(true); });
   }, [notifyError]);
   useEffect(() => { load(); }, [load]);
@@ -87,6 +91,7 @@ export const FeePolicyPage = () => {
       Object.keys(options.defaults).forEach((k) => { payload[k] = policy[k]; });
       const r = await feePolicyService.savePolicy(payload);
       setPolicy(r.data.policy);
+      setSavedMove(r.data.policy.carryForward === 'MOVE');
       notifySuccess('Fee policy saved');
     } catch (e) {
       notifyError(e.message);
@@ -124,6 +129,10 @@ export const FeePolicyPage = () => {
 
       {tab === 'rules' && (
         <>
+          <Section icon={LayoutTemplate} title="Start from a template" hint="The usual fee heads, categories, concession schemes and policy for a school, college or university. Only adds what is missing — nothing you set up is changed.">
+            <FeeTemplatePanel onApplied={load} />
+          </Section>
+
           <Section icon={Scale} title="Payments" hint="Applies at the counter and to online payments. The admin can bypass these for one payment by giving a reason.">
             <div>
               <p className={label}>Part payments</p>
@@ -184,6 +193,29 @@ export const FeePolicyPage = () => {
                 </p>
               </div>
             )}
+          </Section>
+
+          <Section icon={CalendarClock} title="Unpaid fees at year end" hint="What happens to a fee of an earlier academic year that still has a balance when the new year starts.">
+            <Choice value={policy.carryForward} onChange={(v) => set('carryForward', v)} options={[
+              ['KEEP', 'Keep the old fee open', 'The balance stays on last year\'s fee (as before); Previous Year Dues rules apply'],
+              ['MOVE', 'Move to the new year', 'The balance becomes a "Previous Year Arrears" fee in the new year — on promotion, or with Carry forward now'],
+            ]} />
+            {policy.carryForward === 'MOVE' && (
+              <>
+                <Toggle checked={policy.carryForwardLateFee} onChange={(v) => set('carryForwardLateFee', v)} title="Move the unpaid late fee too" hint="Off: the late fee stays on the old fee and is collected there" />
+                <p className="text-[11px] text-slate-500">The old fee is closed as <b>carried forward</b> — not as paid and not as a discount, so concession and scholarship figures stay as they are. Payments already made are never touched.</p>
+                <CarryForwardPanel savedMove={savedMove} />
+              </>
+            )}
+          </Section>
+
+          <Section icon={GraduationCap} title="Promotion with unpaid fees" hint="When Student → Batch Promotion moves a student who still owes fees (any year, including late fee).">
+            <Choice value={policy.promotionWithDues} onChange={(v) => set('promotionWithDues', v)} options={[
+              ['ALLOW', 'Promote as usual', 'Fees stay with the student and nothing is asked'],
+              ['WARN', 'Warn and confirm', 'Shows who owes what; promote them anyway or only the others'],
+              ['BLOCK', 'Hold them back', 'Only students who owe nothing move up, unless overridden with a reason'],
+            ]} />
+            <p className="text-[11px] text-slate-500">Students on the Dues exceptions tab (management approval) are never held back. Promotions of students who owe are recorded in the audit log.</p>
           </Section>
 
           <Section icon={Wallet} title="Extra money" hint="When someone pays more than is due.">

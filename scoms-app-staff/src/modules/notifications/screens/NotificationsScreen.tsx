@@ -1,5 +1,5 @@
-import React, { useLayoutEffect } from 'react';
-import { FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useLayoutEffect, useState } from 'react';
+import { Alert, FlatList, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useNavigation } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -9,7 +9,9 @@ import { ErrorView } from '../../../components/ErrorView';
 import { EmptyView } from '../../../components/EmptyView';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { timeAgo } from '../../../utils/dates';
-import { fetchNotifications, markAllNotificationsRead, markNotificationRead, NotificationItem } from '../services/notificationsService';
+import { fetchNotifications, markAllNotificationsRead, markNotificationRead, NotificationItem, sendTestPush } from '../services/notificationsService';
+import { openLink } from '../push/openLink';
+import { useModuleLayout } from '../../../navigation/moduleRegistry';
 
 /** Icon + colour by notification type (free-form on the server, so matched loosely). */
 function visualFor(type: string): { icon: string; color: string; soft: string } {
@@ -31,6 +33,26 @@ export function NotificationsScreen() {
     queryFn: () => fetchNotifications(30),
   });
   const unread = (data ?? []).filter((n) => !n.isRead).length;
+  const layout = useModuleLayout();
+  const [testing, setTesting] = useState(false);
+  const test = async () => {
+    setTesting(true);
+    try {
+      const r = await sendTestPush();
+      Alert.alert('Test notification', r.message);
+      refetch();
+    } catch (err: any) {
+      Alert.alert('Test notification', err?.response?.data?.message || 'Could not send the test. Check the internet and try again.');
+    } finally {
+      setTesting(false);
+    }
+  };
+  const testButton = (
+    <TouchableOpacity onPress={test} disabled={testing} style={styles.testBtn} accessibilityRole="button">
+      <Icon name="notifications-active" size={16} color={colors.primary} />
+      <Text style={styles.testText}>{testing ? 'Sending…' : 'Send me a test notification'}</Text>
+    </TouchableOpacity>
+  );
 
   const refreshCounts = () => {
     queryClient.invalidateQueries({ queryKey: queryKeys.notificationsAll });
@@ -59,13 +81,22 @@ export function NotificationsScreen() {
 
   if (isLoading) return <LoadingView />;
   if (isError) return <ErrorView onRetry={refetch} />;
-  if (!data?.length) return <EmptyView icon="notifications-none" title="You're all caught up" message="New notifications will show up here." />;
+  if (!data?.length) {
+    return (
+      <View style={styles.container}>
+        <EmptyView icon="notifications-none" title="You're all caught up" message="New notifications will show up here." />
+        {testButton}
+      </View>
+    );
+  }
 
   const onPress = async (item: NotificationItem) => {
     if (!item.isRead) {
       await markNotificationRead(item.id).catch(() => {});
       refreshCounts();
     }
+    // a notification about something with its own screen opens it (same as tapping the push)
+    if (item.link && item.link !== '/notifications') openLink(item.link, layout);
   };
 
   return (
@@ -76,6 +107,7 @@ export function NotificationsScreen() {
       keyExtractor={(item) => item.id}
       refreshing={isRefetching}
       onRefresh={refetch}
+      ListFooterComponent={testButton}
       renderItem={({ item }) => {
         const v = visualFor(item.type);
         return (
@@ -102,6 +134,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   list: { padding: spacing.md, paddingBottom: spacing.xl },
   markAll: { ...typography.caption, fontWeight: '700', color: colors.primary },
+  testBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, alignSelf: 'center', marginVertical: spacing.md, padding: spacing.sm },
+  testText: { ...typography.caption, fontWeight: '700', color: colors.primary },
   card: {
     flexDirection: 'row',
     backgroundColor: colors.surface,

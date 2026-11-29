@@ -22,7 +22,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
-const { errorHandler, getHealthPayload } = require('../shared');
+const { errorHandler, sendHealth, installProcessAlerts } = require('../shared');
 
 const superAdminRoutes = require('../SuperAdmin_Backend/src/routes/apiRoutes');
 const instituteAdminRoutes = require('../IntituteAdmin_Backend/src/routes/apiRoutes');
@@ -51,8 +51,10 @@ app.use('/api/v1/public', cors());
 app.use(cors({ origin: corsOrigins, maxAge: 86400 })); // cache preflights for a day: one OPTIONS round trip instead of one per request
 app.use(express.json({ limit: '8mb' })); // institution logos / profile photos are sent as base64 data URIs
 
+// crash + server-error alerts (see shared/monitoring/alerts.js); /health?strict=1 answers 503 when the database is down
+installProcessAlerts('SCOMS Combined API');
 app.get('/health', async (req, res) => {
-  res.json(await getHealthPayload('SCOMS Combined API'));
+  await sendHealth(req, res, 'SCOMS Combined API');
 });
 
 // Profile photos + institution logos as cacheable image files (signed links — see shared/media/mediaUrl.js)

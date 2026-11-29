@@ -127,6 +127,7 @@ const getApiOverview = async (req, res, next) => {
         // the key saved on Super Admin → AI Config, or the server's OPENAI_API_KEY
         ai: (aiSettings?.apiKey && aiSettings.apiKey.trim().length >= 10) || isSet(process.env.OPENAI_API_KEY) ? 'LIVE' : 'SIMULATED',
         pushNotifications: isSet(process.env.INTERNAL_PUSH_SECRET) ? 'LIVE' : 'OFF',
+        dataEncryption: require('../../../shared/security/fieldEncryption').isEnabled() ? 'LIVE' : 'OFF',
       },
       apiKeys: keyed.map((i) => ({ institution: i.name, code: i.code, status: i.status, purpose: 'Public admission form', key: `••••${String(i.preAdmissionApiKey).slice(-4)}` })),
     }, 'API overview retrieved');

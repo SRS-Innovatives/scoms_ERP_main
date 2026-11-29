@@ -152,12 +152,22 @@ const computeAssignment = (structure, discountAmount = 0) => ({
 const getStudentAssignments = async (req, res, next) => {
   try {
     const { feeStructureId, status, studentId } = req.query;
+    // ?q= student name, roll no or admission no (with ?page= the screen pages through the rest)
+    const q = String(req.query.q || '').trim();
+    const words = q.split(/s+/).filter(Boolean).slice(0, 3);
     const { rows: assignments, meta: listMeta } = await findList(prisma.studentFeeAssignment, {
       where: {
         feeStructure: { institutionId: req.institutionId },
         ...(feeStructureId && { feeStructureId }),
         ...(status && { status }),
         ...(studentId && { studentId }),
+        ...(words.length && {
+          AND: words.map((w) => ({
+            student: {
+              OR: ['firstName', 'lastName', 'rollNumber', 'admissionNumber'].map((field) => ({ [field]: { contains: w, mode: 'insensitive' } })),
+            },
+          })),
+        }),
       },
       include: {
         student: { select: { id: true, firstName: true, lastName: true, rollNumber: true, course: { select: { name: true } } } },
@@ -568,8 +578,9 @@ const applyScholarship = async (req, res, next) => {
     if (!assignment) throw new NotFoundError('Fee assignment not found or access denied');
 
     const newDiscount = Number(discountAmount);
-    const newDueAmount = Math.max(0, assignment.totalAmount - newDiscount - assignment.paidAmount);
-    const newStatus = newDueAmount <= 0 ? 'PAID' : assignment.paidAmount > 0 ? 'PARTIAL' : 'PENDING';
+    const carried = assignment.carriedForwardAmount || 0;
+    const newDueAmount = Math.max(0, assignment.totalAmount - newDiscount - carried - assignment.paidAmount);
+    const newStatus = newDueAmount <= 0 ? (carried > 0 ? 'CARRIED_FORWARD' : 'PAID') : assignment.paidAmount > 0 ? 'PARTIAL' : 'PENDING';
 
     const updated = await prisma.$transaction(async (tx) => {
       const row = await tx.studentFeeAssignment.update({

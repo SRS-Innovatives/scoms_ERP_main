@@ -19,7 +19,7 @@ const emptyForm = {
   previousSchool: '', previousClass: '', referenceNumber: '',
 };
 
-const STATUSES = ['NEW', 'UNDER_REVIEW', 'SHORTLISTED', 'DOCUMENTS_VERIFIED', 'ENROLLED', 'REJECTED', 'CONVERTED'];
+const STATUSES = ['NEW', 'UNDER_REVIEW', 'SHORTLISTED', 'DOCUMENTS_VERIFIED', 'TEST_SCHEDULED', 'OFFERED', 'ENROLLED', 'REJECTED', 'WITHDRAWN', 'CONVERTED'];
 
 const DEFAULT_DOCUMENTS = ['Birth Certificate', 'Transfer Certificate', 'Previous Mark Sheet', 'Aadhaar Card', 'Passport Photo', 'Community Certificate'];
 
@@ -30,12 +30,16 @@ const STATUS_STYLES = {
   DOCUMENTS_VERIFIED: 'bg-teal-100 text-teal-700 dark:bg-teal-500/15 dark:text-teal-400',
   ENROLLED: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400',
   REJECTED: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400',
+  // admission pipeline stages
+  TEST_SCHEDULED: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
+  OFFERED: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  WITHDRAWN: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300',
   CONVERTED: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-400',
 };
 
 /** The Admit modal — converts an accepted applicant into a real Student, reusing the
  * same department → course → semester → section cascade the main admission form uses. */
-const AdmitModal = ({ isOpen, application, onClose, onAdmitted }) => {
+export const AdmitModal = ({ isOpen, application, onClose, onAdmitted }) => {
   const academic = useAcademic();
   const { notifySuccess, notifyError } = useNotification();
   const [departments, setDepartments] = useState([]);
@@ -86,10 +90,18 @@ const AdmitModal = ({ isOpen, application, onClose, onAdmitted }) => {
         sendCredentials: form.sendCredentials,
       });
       const p = res.data.provisioning || {};
+      const login = res.data.login || {};
+      const handOver = [login.student, login.parent].filter((l) => l && l.temporaryPassword);
+      if (handOver.length) {
+        // not sent (switched off, or no mobile / email) — show the temporary passwords until noted
+        window.alert(`Give these logins to the family yourself — each password must be changed at the first login:
+
+${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPassword}`).join(String.fromCharCode(10))}`);
+      }
       const extras = [
         p.rollNumber && `roll no. ${p.rollNumber}`,
         form.assignFees && `${(p.feesAssigned || []).length} fee structure(s) assigned`,
-        p.credentialsSent && 'login credentials sent',
+        p.credentialsSent && 'login sent by SMS / email',
       ].filter(Boolean).join(', ');
       notifySuccess(`${application.studentFirstName} admitted as ${res.data.student.admissionNumber}${extras ? ` — ${extras}` : ''}`);
       onAdmitted();

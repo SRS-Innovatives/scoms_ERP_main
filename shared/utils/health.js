@@ -36,4 +36,21 @@ const getHealthPayload = async (serviceName) => {
   };
 };
 
-module.exports = { getHealthPayload };
+/**
+ * The /health route of every backend.
+ *   /health            always HTTP 200 (this is what Render's own health check uses — a short
+ *                      database hiccup must not make Render restart the service); the JSON says
+ *                      "status": "OK" or "DEGRADED".
+ *   /health?strict=1   HTTP 503 when the database is down, for UPTIME MONITORS (UptimeRobot,
+ *                      the GitHub uptime check …) that judge by the status code.
+ * "slow" is true when the database answered, but slower than HEALTH_SLOW_MS (default 5000).
+ */
+const sendHealth = async (req, res, serviceName) => {
+  const payload = await getHealthPayload(serviceName);
+  const slowMs = Number(process.env.HEALTH_SLOW_MS) || 5000;
+  payload.slow = payload.database.latencyMs != null && payload.database.latencyMs > slowMs;
+  const strict = ['1', 'true'].includes(String(req.query?.strict));
+  return res.status(strict && payload.status !== 'OK' ? 503 : 200).json(payload);
+};
+
+module.exports = { getHealthPayload, sendHealth };

@@ -45,6 +45,8 @@ const getSystemHealth = async (req, res, next) => {
       sms: isConfigured(process.env.SMS_API_KEY) ? 'LIVE' : 'SIMULATED',
       whatsapp: isConfigured(process.env.WHATSAPP_ACCESS_TOKEN, process.env.WHATSAPP_PHONE_NUMBER_ID) ? 'LIVE' : 'SIMULATED',
       payments: isConfigured(process.env.RAZORPAY_KEY_ID, process.env.RAZORPAY_KEY_SECRET) ? 'LIVE' : 'SIMULATED',
+      // Aadhaar / bank / health / documents encrypted at rest (FIELD_ENCRYPTION_KEY) — OFF = stored as plain text
+      dataEncryption: require('../../../shared/security/fieldEncryption').isEnabled() ? 'LIVE' : 'OFF',
     };
 
     return sendSuccess(res, { overallStatus: allUp ? 'OPERATIONAL' : 'DEGRADED', services, integrations }, 'System health retrieved successfully');

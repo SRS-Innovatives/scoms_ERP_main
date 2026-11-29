@@ -20,6 +20,7 @@ const feePolicyController = require('../controllers/feePolicyController');
 const feeAutomationController = require('../controllers/feeAutomationController');
 const feeEngineController = require('../controllers/feeEngineController');
 const dashboardController = require('../controllers/dashboardController');
+const needsAttentionController = require('../controllers/needsAttentionController');
 const announcementController = require('../controllers/announcementController');
 const attendanceController = require('../controllers/attendanceController');
 const reportController = require('../controllers/reportController');
@@ -27,6 +28,7 @@ const timetableController = require('../controllers/timetableController');
 const examController = require('../controllers/examController');
 const examInsightsController = require('../controllers/examInsightsController');
 const examDutyController = require('../controllers/examDutyController');
+const classMarksController = require('../controllers/classMarksController');
 const circularController = require('../controllers/circularController');
 const houseController = require('../controllers/houseController');
 const biometricController = require('../controllers/biometricController');
@@ -51,6 +53,7 @@ const clubController = require('../controllers/clubController');
 const homeworkController = require('../controllers/homeworkController');
 const enquiryController = require('../controllers/enquiryController');
 const preAdmissionController = require('../controllers/preAdmissionController');
+const admissionPipelineController = require('../controllers/admissionPipelineController');
 const admissionCustomFieldController = require('../controllers/admissionCustomFieldController');
 const institutionCustomListController = require('../controllers/institutionCustomListController');
 const payrollController = require('../controllers/payrollController');
@@ -81,6 +84,8 @@ const {
 
 // Standalone Auth Routes
 router.post('/auth/login', loginLimiter, authController.login);
+router.post('/auth/login/verify-otp', otpLimiter, authController.verifyLoginOtp);
+router.post('/auth/login/resend-otp', otpLimiter, authController.resendLoginOtp);
 router.post('/auth/forgot-password', otpLimiter, handleForgotPassword);
 router.post('/auth/verify-otp', otpLimiter, handleVerifyOtp);
 router.post('/auth/reset-password', otpLimiter, handleResetPassword);
@@ -95,6 +100,9 @@ router.use(requireTenant);
 // every admin route where their role happens to share a permission (e.g. a student's
 // "view fees", meant for their OWN fees, exposed every student's fee records here).
 router.use(requireRole(ROLES.INSTITUTE_ADMIN, ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN));
+// Sub-modules Super Admin switched off for this institution answer 403 FEATURE_DISABLED
+// (shared/constants/featureCatalog.js API_PATHS.admin; paths not listed there are untouched)
+router.use(require('../../../shared/features/featureGuard').requireFeatures('admin'));
 
 router.get('/auth/me', authController.getMe);
 router.post('/auth/change-password', authController.changePassword);
@@ -108,6 +116,16 @@ router.patch('/notifications/read-all', handleMarkAllNotificationsRead);
 
 // Dashboard
 router.get('/dashboard', dashboardController.getDashboard);
+// "Send a new password by SMS" (temporary, changed at first login) — Institute Admin only
+router.post('/users/send-temp-password', requireRole(ROLES.INSTITUTE_ADMIN), require('../controllers/accountController').sendTempPassword);
+// "Your plan": plan, add-ons, renewal, students used against the limit, modules available in other plans
+router.get('/plan', async (req, res, next) => {
+  try {
+    const { planStatus } = require('../../../shared/plans/planEngine');
+    const { sendSuccess } = require('../../../shared');
+    return sendSuccess(res, await planStatus(require('../../../shared/database/client'), req.institutionId), 'Your plan');
+  } catch (err) { return next(err); }
+});
 
 // Own Institution Profile
 router.patch('/institution-profile', institutionProfileController.updateProfile);
@@ -260,11 +278,28 @@ router.get('/students', shadowPermission(PERMISSIONS.STUDENTS_VIEW), studentCont
 router.post('/students/admission', shadowPermission(PERMISSIONS.STUDENTS_CREATE), studentController.createStudentAdmission);
 router.get('/students/bulk-admission/template', studentController.getBulkAdmissionTemplate);
 router.post('/students/bulk-admission', upload.single('file'), shadowPermission(PERMISSIONS.STUDENTS_CREATE), studentController.bulkStudentAdmission);
+// Recent imports and "Undo this import" — removes the untouched students of one import (services/studentImportUndo.js).
+// Registered before /students/:id (a wildcard). The undo itself is destructive, so its permission is enforced strictly.
+router.get('/students/bulk-admission/imports', shadowPermission(PERMISSIONS.STUDENTS_CREATE), studentController.getBulkImports);
+router.get('/students/bulk-admission/imports/:importId/undo-preview', shadowPermission(PERMISSIONS.STUDENTS_CREATE), studentController.previewBulkImportUndo);
+router.post('/students/bulk-admission/imports/:importId/undo', requirePermissionStrict(PERMISSIONS.STUDENTS_CREATE), studentController.undoBulkImport);
 router.post('/students/promote', shadowPermission(PERMISSIONS.STUDENTS_PROMOTE), studentController.promoteStudents);
 // Registered before /students/:id below, which is a 2-segment wildcard that would
 // otherwise swallow this path first (Express matches routes in registration order).
 router.get('/students/exits', shadowPermission(PERMISSIONS.STUDENTS_VIEW), studentExitController.getExitRecords);
 router.post('/students/exits', shadowPermission(PERMISSIONS.STUDENTS_UPDATE), studentExitController.requestExit);
+// Student early warning (students at risk) — before /students/:id. shared/students/earlyWarning.js
+const earlyWarning = require('../../../shared/students/earlyWarningController').admin;
+router.get('/students/early-warning', shadowPermission(PERMISSIONS.STUDENTS_VIEW), earlyWarning.list);
+// Aadhaar / bank / religion / caste / health in full — masked everywhere else; every view is audited (SENSITIVE_VIEW)
+router.get('/students/:studentId/protected', requirePermissionStrict(PERMISSIONS.STUDENTS_UPDATE), require('../../../shared/security/revealController').studentProtected);
+router.put('/students/:studentId/sms-language', shadowPermission(PERMISSIONS.STUDENTS_UPDATE), require('../../../shared/sms/smsLanguageController').school.setStudent);
+router.get('/students/early-warning/settings', shadowPermission(PERMISSIONS.STUDENTS_VIEW), earlyWarning.settings);
+router.put('/students/early-warning/settings', requirePermissionStrict(PERMISSIONS.STUDENTS_UPDATE), earlyWarning.saveSettings);
+router.post('/students/early-warning/recalculate', requirePermissionStrict(PERMISSIONS.STUDENTS_UPDATE), earlyWarning.recalculate);
+router.get('/students/early-warning/:studentId', shadowPermission(PERMISSIONS.STUDENTS_VIEW), earlyWarning.detail);
+router.post('/students/early-warning/:studentId/notes', shadowPermission(PERMISSIONS.STUDENTS_UPDATE), earlyWarning.addNote);
+router.post('/students/early-warning/:studentId/message', requirePermissionStrict(PERMISSIONS.STUDENTS_UPDATE), earlyWarning.message);
 router.get('/students/:id', shadowPermission(PERMISSIONS.STUDENTS_VIEW), studentController.getStudentById);
 
 // Student Documents (real documents attached to a student's record) — kept under the
@@ -345,6 +380,11 @@ router.get('/fees/hold-exemptions', shadowPermission(PERMISSIONS.FEES_VIEW), fee
 router.post('/fees/hold-exemptions', requirePermissionStrict(PERMISSIONS.FEES_CONCESSION_APPROVE), feePolicyController.createExemption);
 router.post('/fees/hold-exemptions/:id/revoke', requirePermissionStrict(PERMISSIONS.FEES_CONCESSION_APPROVE), feePolicyController.revokeExemption);
 // previous-year dues: one student may pay later fees anyway (management approval, until a date)
+router.get('/fees/templates', shadowPermission(PERMISSIONS.FEES_VIEW), feePolicyController.getFeeTemplates);
+router.post('/fees/templates/apply', requirePermissionStrict(PERMISSIONS.FEES_SETUP), feePolicyController.applyFeeTemplate);
+router.get('/fees/previous-dues', shadowPermission(PERMISSIONS.FEES_VIEW), feePolicyController.getPreviousDues);
+router.get('/fees/carry-forward/preview', shadowPermission(PERMISSIONS.FEES_VIEW), feePolicyController.previewCarryForward);
+router.post('/fees/carry-forward', requirePermissionStrict(PERMISSIONS.FEES_SETUP), feePolicyController.runCarryForward);
 router.get('/fees/dues-exceptions', shadowPermission(PERMISSIONS.FEES_VIEW), feePolicyController.getDuesExceptions);
 router.post('/fees/dues-exceptions', requirePermissionStrict(PERMISSIONS.FEES_CONCESSION_APPROVE), feePolicyController.createDuesException);
 router.post('/fees/dues-exceptions/:id/revoke', requirePermissionStrict(PERMISSIONS.FEES_CONCESSION_APPROVE), feePolicyController.revokeDuesException);
@@ -416,6 +456,17 @@ router.patch('/library/members/:id/status', shadowPermission(PERMISSIONS.LIBRARY
 
 // Transport
 router.use('/transport', requireModule('transport'));
+// Live bus tracking: all buses on the map, stops on each route, students' stops, drivers, settings, history
+const busSchool = require('../../../shared/transport/liveTrackingController').school;
+router.get('/transport/live', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.live);
+router.get('/transport/tracking-settings', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.settings);
+router.put('/transport/tracking-settings', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.saveSettings);
+router.get('/transport/routes/:id/stops', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.stops);
+router.put('/transport/routes/:id/stops', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.saveStops);
+router.put('/transport/students/:studentId/stop', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.assignStop);
+router.put('/transport/vehicles/:id/driver', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.setDriver);
+router.get('/transport/bus-trips', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.trips);
+router.get('/transport/bus-trips/:id', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.tripPath);
 router.get('/transport/vehicles', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getVehicles);
 router.post('/transport/vehicles', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.createVehicle);
 router.get('/transport/routes', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getRoutes);
@@ -482,6 +533,15 @@ router.get('/settings/roles', settingsController.getUserRoles);
 router.get('/settings/permissions', settingsController.getPermissionMatrix);
 router.get('/settings', settingsController.getSettings);
 router.patch('/settings', settingsController.updateSettings);
+// SMS language for families (English / Tamil / Hindi) — shared/sms/smsLanguage.js
+const smsLanguage = require('../../../shared/sms/smsLanguageController').school;
+router.get('/settings/sms-language', smsLanguage.get);
+// DPDP: families' correction / deletion requests (answer within 30 days) + consent overview
+const privacySchool = require('../../../shared/privacy/privacyController').school;
+router.get('/privacy/requests', shadowPermission(PERMISSIONS.STUDENTS_VIEW), privacySchool.requests);
+router.patch('/privacy/requests/:id', requirePermissionStrict(PERMISSIONS.STUDENTS_UPDATE), privacySchool.answer);
+router.get('/privacy/consent-summary', shadowPermission(PERMISSIONS.STUDENTS_VIEW), privacySchool.consentSummary);
+router.put('/settings/sms-language', smsLanguage.set);
 router.post('/settings/backup', settingsController.requestBackup);
 
 // Announcements
@@ -546,6 +606,22 @@ router.patch('/enquiries/:id', enquiryController.updateEnquiry);
 router.delete('/enquiries/:id', enquiryController.deleteEnquiry);
 
 // Pre-Admission Applications (public form submissions + manual entries)
+// Admissions → Pipeline (enquiry → applied → documents → test → offer → enrolled → admitted)
+router.use('/admissions', requireModule('pre_admission'));
+router.get('/admissions/pipeline', admissionPipelineController.getBoard);
+router.post('/admissions/pipeline/move', admissionPipelineController.move);
+router.patch('/admissions/pipeline/card', admissionPipelineController.update);
+router.post('/admissions/enquiries/:id/convert', admissionPipelineController.convert);
+router.get('/admissions/follow-ups', admissionPipelineController.followUps);
+router.post('/admissions/tests', admissionPipelineController.scheduleTest);
+router.patch('/admissions/applications/:id/test-result', admissionPipelineController.testResult);
+router.get('/admissions/seats', admissionPipelineController.getSeats);
+router.put('/admissions/seats', admissionPipelineController.saveSeats);
+router.post('/admissions/message', admissionPipelineController.message);
+router.get('/admissions/report', admissionPipelineController.report);
+router.get('/admissions/history/:kind/:id', admissionPipelineController.history);
+router.get('/admissions/counsellors', admissionPipelineController.counsellors);
+
 router.use('/pre-admission', requireModule('pre_admission'));
 router.get('/pre-admission/applications', preAdmissionController.getApplications);
 router.post('/pre-admission/applications', preAdmissionController.createApplication);
@@ -663,6 +739,9 @@ router.post('/attendance/biometric-import', requirePermissionStrict(PERMISSIONS.
 router.get('/attendance/corrections', requirePermissionStrict(PERMISSIONS.ATTENDANCE_APPROVE), attendanceController.getCorrectionRequests);
 router.post('/attendance/corrections/:id/review', requirePermissionStrict(PERMISSIONS.ATTENDANCE_APPROVE), attendanceController.reviewCorrectionRequest);
 
+router.get('/reports/needs-attention', shadowPermission(PERMISSIONS.REPORTS_VIEW), needsAttentionController.getNeedsAttention);
+router.post('/reports/needs-attention/send', requirePermissionStrict(PERMISSIONS.REPORTS_VIEW), needsAttentionController.sendNow);
+
 // Dynamic Report Builder (Phase 8) — registered before the /reports/:code/... wildcard
 // block below so these specific literal paths always win, regardless of what report
 // codes exist (the existing pre-built-report engine's :code wildcard would otherwise
@@ -709,6 +788,7 @@ router.post('/exams', shadowPermission(PERMISSIONS.EXAMS_CREATE), examController
 router.patch('/exams/:id/status', shadowPermission(PERMISSIONS.EXAMS_CREATE), examController.updateExamStatus);
 router.patch('/exams/:id/hall-tickets', shadowPermission(PERMISSIONS.EXAMS_CREATE), examController.setHallTicketRelease);
 router.patch('/exams/:id/assessment', shadowPermission(PERMISSIONS.EXAMS_CREATE), examController.setExamAssessment);
+router.get('/exams/:examId/marksheets.pdf', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getClassMarksheetsPdf);
 router.get('/exams/:examId/rank-list', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getRankList);
 router.get('/exams/:examId/consolidated-report', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getConsolidatedMarksReport);
 router.get('/students/:studentId/marksheet', requireModule('examination'), shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getStudentMarksheet);
@@ -726,6 +806,11 @@ router.patch('/grade-scale/:id', gradeScaleController.updateGrade);
 router.delete('/grade-scale/:id', gradeScaleController.deleteGrade);
 
 // Exam Duty Allotment — staff duties per paper (the Staff portal prints the duty letter)
+// Class Marks Upload — one Excel sheet with every subject of an exam for a class (preview, then save)
+router.get('/exams/:examId/class-marks/options', shadowPermission(PERMISSIONS.MARKS_ENTER), classMarksController.getOptions);
+router.get('/exams/:examId/class-marks/template', shadowPermission(PERMISSIONS.MARKS_ENTER), classMarksController.getTemplate);
+router.post('/exams/:examId/class-marks/preview', upload.single('file'), shadowPermission(PERMISSIONS.MARKS_ENTER), classMarksController.preview);
+router.post('/exams/:examId/class-marks', shadowPermission(PERMISSIONS.MARKS_ENTER), classMarksController.save);
 router.get('/exams/:examId/duties', requireModule('examination'), shadowPermission(PERMISSIONS.EXAMS_VIEW), examDutyController.getExamDuties);
 router.post('/exam-duties', requireModule('examination'), shadowPermission(PERMISSIONS.EXAMS_CREATE), examDutyController.assignDuty);
 router.delete('/exam-duties/:id', requireModule('examination'), shadowPermission(PERMISSIONS.EXAMS_CREATE), examDutyController.removeDuty);
@@ -736,6 +821,7 @@ router.get('/exam-schedules/:scheduleId/marks', shadowPermission(PERMISSIONS.MAR
 router.post('/exam-schedules/:scheduleId/marks', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.saveMarks);
 router.post('/exam-schedules/:scheduleId/publish', shadowPermission(PERMISSIONS.RESULTS_PUBLISH), examController.publishResults);
 router.post('/exam-schedules/:scheduleId/unlock', shadowPermission(PERMISSIONS.RESULTS_PUBLISH), examController.unlockSchedule);
+router.get('/exam-schedules/:scheduleId/marks-template', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.getMarksTemplate);
 router.post('/exam-schedules/:scheduleId/import', upload.single('file'), shadowPermission(PERMISSIONS.MARKS_ENTER), examController.parseMarksImport);
 router.get('/exam-review/queue', requireModule('examination'), requirePermissionStrict(PERMISSIONS.MARKS_VERIFY), examController.getReviewQueue);
 router.post('/exam-schedules/:scheduleId/submit', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.submitMarks);

@@ -43,13 +43,17 @@ const accruedLateFee = ({ structure, assignment, installments, now = new Date() 
 /** What refreshLateFee / refreshLateFees need of an assignment (spread into a Prisma select). */
 const LATE_FEE_SELECT = {
   id: true, dueAmount: true, lateFeeCharged: true, lateFeeWaived: true, lateFeePaid: true,
-  feeStructure: { select: { dueDate: true, lateFeePerDay: true, lateFeeGraceDays: true, lateFeeMaxAmount: true } },
+  feeStructure: { select: { institutionId: true, dueDate: true, lateFeePerDay: true, lateFeeGraceDays: true, lateFeeMaxAmount: true } },
   installments: { select: { dueDate: true, status: true } },
 };
 
-/** The up-to-date late fee of one loaded assignment → { charged, summary } (no database). */
-const computeLateFee = (a, now = new Date()) => {
-  const { amount, daysLate, since } = accruedLateFee({ structure: a.feeStructure, assignment: a, installments: a.installments, now });
+/** The up-to-date late fee of one loaded assignment → { charged, summary } (no database).
+ * accrue = false (Super Admin switched the Late fees sub-module off): nothing new is added,
+ * but what was already charged stays — it can still be collected or waived. */
+const computeLateFee = (a, now = new Date(), { accrue = true } = {}) => {
+  const { amount, daysLate, since } = accrue
+    ? accruedLateFee({ structure: a.feeStructure, assignment: a, installments: a.installments, now })
+    : { amount: 0, daysLate: 0, since: null };
   let charged = Math.max(a.lateFeeCharged, amount);
   const cap = a.feeStructure.lateFeeMaxAmount;
   if (cap !== null && cap !== undefined) charged = Math.min(charged, Math.max(cap, a.lateFeeCharged)); // never below what's already charged
@@ -57,11 +61,20 @@ const computeLateFee = (a, now = new Date()) => {
   return { charged, summary: lateFeeSummary({ ...a, lateFeeCharged: charged }, { daysLate, since }) };
 };
 
+/** Whether late fees still accrue for this assignment's institution (Late fees sub-module).
+ * Rows loaded without the institution (old selects) keep accruing — never a silent change. */
+const accrues = async (a) => {
+  const institutionId = a.feeStructure?.institutionId;
+  if (!institutionId) return true;
+  const { isFeatureEnabled } = require('../features/resolveFeatures');
+  return isFeatureEnabled(institutionId, 'fee.late_fee');
+};
+
 /** Brings one assignment's late fee up to date. Returns the summary. */
 const refreshLateFee = async (db, assignmentId, now = new Date()) => {
   const a = await db.studentFeeAssignment.findUnique({ where: { id: assignmentId }, select: LATE_FEE_SELECT });
   if (!a) return null;
-  const { charged, summary } = computeLateFee(a, now);
+  const { charged, summary } = computeLateFee(a, now, { accrue: await accrues(a) });
   if (charged !== a.lateFeeCharged) {
     await db.studentFeeAssignment.update({ where: { id: a.id }, data: { lateFeeCharged: charged } });
   }
@@ -77,7 +90,7 @@ const refreshLateFees = async (db, rows, now = new Date()) => {
   const out = new Map();
   const changed = new Map(); // new charged amount → ids
   for (const a of rows) {
-    const { charged, summary } = computeLateFee(a, now);
+    const { charged, summary } = computeLateFee(a, now, { accrue: await accrues(a) });
     out.set(a.id, summary);
     if (charged !== a.lateFeeCharged) {
       if (!changed.has(charged)) changed.set(charged, []);

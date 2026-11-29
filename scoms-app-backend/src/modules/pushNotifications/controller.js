@@ -64,4 +64,30 @@ const dispatch = async (req, res, next) => {
   }
 };
 
-module.exports = { register, unregister, dispatch };
+/**
+ * A test notification to yourself: saved in the in-app list and pushed to every phone this account is signed
+ * in on (the push goes through the normal path, so this also proves the whole chain works). Tells the app
+ * whether real push is set up on the server yet (Firebase) and how many phones are registered.
+ */
+const testPush = async (req, res, next) => {
+  try {
+    const { pushNotification } = require('../../../../shared/utils/notificationCenter');
+    const { isConfigured } = require('./sender');
+    const prisma = require('../../database/client');
+    const devices = await prisma.deviceToken.count({ where: { userId: req.user.id } });
+    await pushNotification({
+      userId: req.user.id, institutionId: req.user.institutionId || null, type: 'TEST',
+      title: 'Test notification', message: 'Notifications are working on this phone.', link: '/notifications',
+    });
+    const configured = isConfigured();
+    const message = !configured
+      ? 'Push is not switched on at the server yet (Firebase) — the test is in your Notifications list'
+      : devices === 0 ? 'This phone is not registered for push yet — allow notifications and open the app again'
+        : `Test sent to ${devices} phone${devices === 1 ? '' : 's'}`;
+    return sendSuccess(res, { pushConfigured: configured, devices }, message);
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { register, unregister, dispatch, testPush };

@@ -337,4 +337,6 @@ module.exports = {
   getBillingStats,
   getGstProfile: getGstProfileHandler,
   updateGstProfile,
+  // used by planController for invoices worked out from a plan
+  _internals: { getGstProfile, computeGstBreakdown, generateInvoiceNumber },
 };

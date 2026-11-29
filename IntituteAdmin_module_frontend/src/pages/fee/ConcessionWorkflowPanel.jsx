@@ -131,7 +131,7 @@ export const ConcessionRequestsPanel = () => {
   const [status, setStatus] = useState('PENDING');
   const [rows, setRows] = useState([]);
   const [schemes, setSchemes] = useState([]);
-  const [assignments, setAssignments] = useState([]);
+  const [selectedAssignment, setSelectedAssignment] = useState(null);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -151,11 +151,11 @@ export const ConcessionRequestsPanel = () => {
 
   const openRequest = async () => {
     setRequestForm({ feeAssignmentId: '', schemeId: '', amount: '', referenceNo: '', reason: '' });
+    setSelectedAssignment(null);
     setRequestOpen(true);
     try {
-      const [s, a] = await Promise.all([feeService.getConcessionSchemes(), feeService.getAssignments()]);
+      const s = await feeService.getConcessionSchemes();
       setSchemes((s.data || []).filter((x) => x.isActive));
-      setAssignments(a.data || []);
     } catch (err) {
       notifyError(err.message);
     }
@@ -163,6 +163,7 @@ export const ConcessionRequestsPanel = () => {
 
   const submitRequest = async (e) => {
     e.preventDefault();
+    if (!requestForm.feeAssignmentId) { notifyError('Find the student and choose the fee first.'); return; }
     setBusyId('request');
     try {
       await feeService.requestConcession({ ...requestForm, amount: requestForm.amount === '' ? undefined : Number(requestForm.amount) });
@@ -239,8 +240,6 @@ export const ConcessionRequestsPanel = () => {
     },
   ];
 
-  const selectedAssignment = assignments.find((a) => a.id === requestForm.feeAssignmentId);
-
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -272,8 +271,8 @@ export const ConcessionRequestsPanel = () => {
         submitLabel="Submit for Approval"
         fields={[
           {
-            name: 'feeAssignmentId', label: 'Student Fee', type: 'select', required: true, span: 'full', placeholder: 'Select a student fee assignment',
-            options: assignments.map((a) => ({ value: a.id, label: `${a.student?.rollNumber || ''} ${a.student?.firstName || ''} ${a.student?.lastName || ''} — ${a.feeStructure?.name || ''}` })),
+            name: 'feeAssignmentId', label: 'Student Fee', type: 'studentFee', required: true, span: 'full',
+            onPick: setSelectedAssignment, emptyText: 'This student has no fee assigned yet.',
           },
           { name: 'schemeId', label: 'Scheme', type: 'select', required: true, placeholder: 'Select a scheme', options: schemes.map((x) => ({ value: x.id, label: `${x.name} (${x.valueType === 'PERCENT' ? `${x.value}%` : inr(x.value)})` })) },
           { name: 'amount', label: 'Amount (₹, blank = scheme amount)', type: 'number' },

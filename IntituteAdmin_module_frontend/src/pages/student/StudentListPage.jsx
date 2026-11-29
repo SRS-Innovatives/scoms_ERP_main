@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import DataTable from '../../components/common/DataTable';
+import Pagination from '../../components/common/Pagination';
 import SearchFilterBar from '../../components/common/SearchFilterBar';
 import StatusBadge from '../../components/common/StatusBadge';
 import StudentCard from '../../components/common/StudentCard';
@@ -20,20 +21,40 @@ export const StudentListPage = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // The API returns one page at a time (default 10) plus the real total in `meta` — the list
+  // used to load only page 1, so an institution with 100 students showed just the newest 10.
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [total, setTotal] = useState(0);
 
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    studentService.getAll({ search })
-      .then((res) => setStudents(res.data || []))
+    studentService.getAll({ search, page, limit: pageSize })
+      .then((res) => {
+        const rows = res.data || [];
+        setStudents(rows);
+        setTotal(res.meta?.total ?? rows.length);
+        // e.g. the last page emptied by a narrower search — jump back to the last page that exists
+        if (rows.length === 0 && page > 1 && res.meta?.total > 0) setPage(Math.ceil(res.meta.total / pageSize));
+      })
       .catch((err) => { notifyError(`Failed to load students: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
-  }, [search, notifyError]);
+  }, [search, page, pageSize, notifyError]);
 
   useEffect(() => {
     const timer = setTimeout(load, 300); // debounce search
     return () => clearTimeout(timer);
   }, [load]);
+
+  const onSearch = (value) => { setSearch(value); setPage(1); };
+  const pagination = {
+    page,
+    pageSize,
+    total,
+    onPageChange: setPage,
+    onPageSizeChange: (size) => { setPageSize(size); setPage(1); },
+  };
 
   // Map real fields to the shape StudentCard/DataTable expect.
   const mapped = students.map((s) => ({
@@ -101,7 +122,10 @@ export const StudentListPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Student Master Directory</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+            Student Master Directory
+            {total > 0 && <span className="ml-2 text-sm font-semibold text-slate-400">({total.toLocaleString('en-IN')}{search ? ' found' : ''})</span>}
+          </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Comprehensive list of all registered students, courses, fee & scholarship status</p>
         </div>
 
@@ -133,7 +157,7 @@ export const StudentListPage = () => {
 
       <SearchFilterBar
         searchQuery={search}
-        onSearchChange={setSearch}
+        onSearchChange={onSearch}
         placeholder="Search student by name, roll no, reg no..."
       />
 
@@ -144,17 +168,29 @@ export const StudentListPage = () => {
       ) : mapped.length === 0 ? (
         <EmptyState title="No Students Found" description="No students match your search, or none have been admitted yet." icon={Users} />
       ) : viewMode === 'table' ? (
-        <DataTable columns={columns} data={mapped} />
+        <DataTable columns={columns} data={mapped} serverPagination={pagination} />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {mapped.map((s) => (
-            <StudentCard
-              key={s.id}
-              student={s}
-              onViewDetails={() => navigate(`/admin/student/profile?id=${s.id}`)}
-              onPrintCard={() => navigate(`/admin/student/id-card?id=${s.id}`)}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {mapped.map((s) => (
+              <StudentCard
+                key={s.id}
+                student={s}
+                onViewDetails={() => navigate(`/admin/student/profile?id=${s.id}`)}
+                onPrintCard={() => navigate(`/admin/student/id-card?id=${s.id}`)}
+              />
+            ))}
+          </div>
+          <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800">
+            <Pagination
+              currentPage={page}
+              totalPages={Math.max(1, Math.ceil(total / pageSize))}
+              pageSize={pageSize}
+              totalItems={total}
+              onPageChange={setPage}
+              onPageSizeChange={pagination.onPageSizeChange}
             />
-          ))}
+          </div>
         </div>
       )}
     </div>

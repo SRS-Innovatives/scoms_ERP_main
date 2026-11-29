@@ -122,7 +122,7 @@ export const UnifiedForgotPasswordFlow = ({ defaultRole = 'INSTITUTE_ADMIN' }) =
 
         {step === 'OTP' && (
           <form onSubmit={handleVerifyOtp} className="space-y-4 text-xs">
-            <p className="text-slate-400">Enter the 6-digit code sent to your registered email.</p>
+            <p className="text-slate-400">Enter the 6-digit code sent by SMS to your registered mobile number (and to your email, if you have one).</p>
             <div className="relative">
               <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input

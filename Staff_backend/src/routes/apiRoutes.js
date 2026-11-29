@@ -47,6 +47,8 @@ const {
 
 // Standalone Auth Routes
 router.post('/auth/login', loginLimiter, authController.login);
+router.post('/auth/login/verify-otp', otpLimiter, authController.verifyLoginOtp);
+router.post('/auth/login/resend-otp', otpLimiter, authController.resendLoginOtp);
 router.post('/auth/forgot-password', otpLimiter, handleForgotPassword);
 router.post('/auth/verify-otp', otpLimiter, handleVerifyOtp);
 router.post('/auth/reset-password', otpLimiter, handleResetPassword);
@@ -63,6 +65,9 @@ router.use(requireRole(
   ROLES.TRANSPORT_MANAGER, ROLES.HOSTEL_WARDEN, ROLES.EXAM_ADMIN, ROLES.PLACEMENT_OFFICER,
 ));
 
+// Sub-modules Super Admin switched off for this institution answer 403 FEATURE_DISABLED
+// (shared/constants/featureCatalog.js API_PATHS.staff; paths not listed there are untouched)
+router.use(require('../../../shared/features/featureGuard').requireFeatures('staff'));
 router.get('/auth/me', authController.getMe);
 router.post('/auth/change-password', authController.changePassword);
 router.patch('/auth/profile', authController.updateProfile);
@@ -79,6 +84,8 @@ router.patch('/notifications/read-all', handleMarkAllNotificationsRead);
 // Profile (self-service)
 router.get('/profile/me', profileController.getMyProfile);
 router.patch('/profile/me', profileController.updateMyProfile);
+// your own bank account / PAN in full (masked in every other response); the view is audited
+router.get('/profile/me/bank', require('../../../shared/security/revealController').ownBank);
 router.post('/profile/qualifications', profileController.addMyQualification);
 router.post('/profile/experience', profileController.addMyExperience);
 // the signed-in staff member's own documents (Profile → Documents Upload)
@@ -136,6 +143,7 @@ router.get('/exams/student-performance', shadowPermission(PERMISSIONS.EXAMS_VIEW
 router.get('/exam-schedules/:scheduleId/roster', shadowPermission(PERMISSIONS.EXAMS_VIEW), examController.getRoster);
 router.post('/exam-schedules/:scheduleId/marks', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.saveMarks);
 router.post('/exam-schedules/:scheduleId/publish', shadowPermission(PERMISSIONS.RESULTS_PUBLISH), examController.publishMarks);
+router.get('/exam-schedules/:scheduleId/marks-template', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.getMarksTemplate);
 router.post('/exam-schedules/:scheduleId/import', upload.single('file'), shadowPermission(PERMISSIONS.MARKS_ENTER), examController.parseMarksImport);
 router.post('/exam-schedules/:scheduleId/submit', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.submitMarks);
 router.post('/exam-schedules/:scheduleId/corrections', shadowPermission(PERMISSIONS.MARKS_ENTER), examController.createCorrectionRequest);
@@ -229,6 +237,12 @@ router.delete('/materials/:id', shadowPermission(PERMISSIONS.MATERIALS_UPLOAD), 
 // teachers view) — see shared/academic/teachingScope.js — not by a role-wide permission
 router.get('/student-leave', studentLeaveController.getStudentLeaves);
 router.patch('/student-leave/:id', studentLeaveController.updateStudentLeaveStatus);
+// Students at risk (early warning): class teachers — their sections; Principal / VP — the whole school. No fee data.
+const earlyWarning = require('../../../shared/students/earlyWarningController').staff;
+router.get('/early-warning', earlyWarning.list);
+router.get('/early-warning/:studentId', earlyWarning.detail);
+router.post('/early-warning/:studentId/notes', earlyWarning.addNote);
+router.post('/early-warning/:studentId/message', earlyWarning.message);
 // Scholarship applications from students of my class(es) — the class teacher decides
 router.get('/scholarship-approvals', requireModule('fee'), scholarshipApprovalController.getApprovals);
 router.post('/scholarship-approvals/:id/review', requireModule('fee'), scholarshipApprovalController.reviewApplication);
@@ -293,6 +307,12 @@ router.delete('/expenses/:id', shadowPermission(PERMISSIONS.EXPENSES_CREATE), ex
 
 // Transport Desk (Transport Manager)
 router.use('/transport', requireModule('transport'));
+// Driver area (staff app): start / stop a trip and share the bus's position — only for the bus's own driver
+const busDriver = require('../../../shared/transport/liveTrackingController').driver;
+router.get('/driver/today', requireModule('transport'), busDriver.today);
+router.post('/driver/trips', requireModule('transport'), busDriver.start);
+router.post('/driver/trips/:id/locations', requireModule('transport'), busDriver.locations);
+router.post('/driver/trips/:id/end', requireModule('transport'), busDriver.end);
 router.get('/transport/vehicles', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getVehicles);
 router.post('/transport/vehicles', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.createVehicle);
 router.get('/transport/routes', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getRoutes);

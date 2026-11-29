@@ -51,6 +51,7 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
   materials: { solid: '#0891B2', soft: '#CFFAFE' },
   exam_duties: { solid: '#7C3AED', soft: '#EDE9FE' },
   messages: { solid: '#4F46E5', soft: '#E0E7FF' },
+  early_warning: { solid: '#E11D48', soft: '#FFE4E6' },
   notifications: { solid: '#E11D48', soft: '#FFE4E6' },
   profile: { solid: '#64748B', soft: '#F1F5F9' },
 };

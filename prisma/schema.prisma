@@ -59,6 +59,17 @@ model Institution {
   establishedYear        Int?
   planName               String?
   modules                Json?
+  // Sub-modules Super Admin switched OFF for this institution (shared/constants/featureCatalog.js keys).
+  // Only off keys are stored: null / missing key = on.
+  disabledFeatures       Json?
+  // Plans & packages (shared/plans/planEngine.js): the plan whose modules this institution has,
+  // its add-on codes, whether Super Admin ticked extras on top (customised), and a plan change
+  // scheduled for the renewal date ({ planId, addOns, effectiveDate, requestedById }).
+  planId                 String?
+  plan                   SubscriptionPlan? @relation("InstitutionPlan", fields: [planId], references: [id])
+  planAddOns             Json?
+  planCustomised         Boolean           @default(false)
+  pendingPlanChange      Json?
   // Per-institution overrides of its type's academic structure (enabled levels, labels,
   // period type, regulations) — null = the type's defaults. Always read through
   // shared/academic/academicStructure.js resolveAcademicStructure(), never directly.
@@ -349,21 +360,26 @@ enum UserStatus {
 }
 
 model User {
-  id              String     @id @default(uuid())
-  institutionId   String?
-  email           String?
-  mobile          String?
-  admissionNumber String?
-  employeeCode    String?
-  userCode        String?    @unique // professional, human-readable identity — e.g. "DPIS-STU-00002"; mirrors admissionNumber/employeeCode for Student/Staff, freshly generated for every other role
-  password        String
-  role            RoleType   @default(STUDENT)
-  status          UserStatus @default(ACTIVE)
-  avatar          String?
-  lastLoginAt     DateTime?
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
-  deletedAt       DateTime?
+  id                 String     @id @default(uuid())
+  institutionId      String?
+  email              String?
+  mobile             String?
+  admissionNumber    String?
+  employeeCode       String?
+  userCode           String?    @unique // professional, human-readable identity — e.g. "DPIS-STU-00002"; mirrors admissionNumber/employeeCode for Student/Staff, freshly generated for every other role
+  password           String
+  role               RoleType   @default(STUDENT)
+  status             UserStatus @default(ACTIVE)
+  avatar             String?
+  lastLoginAt        DateTime?
+  // a temporary password was set (new account / admin reset, sent by SMS) — the user must choose their own at the next login
+  mustChangePassword Boolean    @default(false)
+  // wrong passwords in a row (reset by a correct one); 8 → locked for 15 minutes (shared/auth/accountLock.js)
+  failedLogins       Int        @default(0)
+  lockedUntil        DateTime?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  deletedAt          DateTime?
 
   // Relations
   institution           Institution?           @relation(fields: [institutionId], references: [id])
@@ -375,6 +391,7 @@ model User {
   sentMessages          Message[]              @relation("SentMessages")
   announcements         Announcement[]
   passwordResetOtps     PasswordResetOtp[]
+  loginChallenges       LoginChallenge[]
   savedReports          SavedReport[]
   reportRequestsMade    ReportRequest[]        @relation("ReportRequestedBy")
   reportRequestsHandled ReportRequest[]        @relation("ReportRequestAssignedTo")
@@ -1146,6 +1163,9 @@ model Student {
   degreeRecords         DegreeRecord[]
   disciplineRecords     DisciplineRecord[]
   healthRecords         HealthRecord[]
+  riskStatus            StudentRisk?
+  smsLanguage           String? // this family's SMS language (EN | TA | HI); null = the school's default
+  riskNotes             StudentRiskNote[]
 
   @@unique([institutionId, admissionNumber])
   @@unique([sectionId, rollNumber]) // roll numbers are assigned per-class; NULLs (no section/no roll yet) never collide
@@ -1357,14 +1377,18 @@ model AttendanceCorrectionRequest {
 }
 
 model AttendanceSession {
-  id            String   @id @default(uuid())
-  institutionId String
-  sectionId     String
-  subjectId     String?
-  takenById     String
-  date          DateTime
-  periodNumber  Int?     @default(1)
-  createdAt     DateTime @default(now())
+  id             String    @id @default(uuid())
+  institutionId  String
+  sectionId      String
+  subjectId      String?
+  takenById      String
+  date           DateTime
+  periodNumber   Int?      @default(1)
+  createdAt      DateTime  @default(now()) // when the server received it
+  // staff app offline attendance: the phone's own id for this submission (sending it twice never makes two)
+  // and when it was actually taken, if that was well before it reached the server (null = sent live)
+  clientRef      String?   @unique
+  offlineTakenAt DateTime?
 
   institution Institution                   @relation(fields: [institutionId], references: [id])
   section     Section                       @relation(fields: [sectionId], references: [id])
@@ -1969,6 +1993,12 @@ model StudentFeeAssignment {
   lateFeeWaived    Float    @default(0)
   lateFeePaid      Float    @default(0)
 
+  // Fee Policy carryForward = MOVE (shared/fees/carryForward.js): the unpaid balance moved into a
+  // later year's "Previous Year Arrears" fee. NOT a discount — due = total − discount − paid − carried.
+  carriedForwardAmount Float     @default(0)
+  carriedForwardToId   String? // the arrears StudentFeeAssignment it went to
+  carriedForwardAt     DateTime?
+
   // Institution-specific extra assignment fields (SuperAdmin-approved only — see
   // AdmissionCustomField, entityType FEE_ASSIGNMENT), e.g. "Sponsor Name".
   customFields Json?
@@ -2049,8 +2079,9 @@ model StudentFeeItem {
   amount                 Float
   discountAmount         Float    @default(0)
   paidAmount             Float    @default(0)
+  carriedForwardAmount   Float    @default(0) // this head's share of the assignment's carriedForwardAmount
   dueAmount              Float
-  status                 String   @default("PENDING") // PENDING, PARTIAL, PAID
+  status                 String   @default("PENDING") // PENDING, PARTIAL, PAID, CARRIED_FORWARD
   // fee rules sync (shared/fees/feeSync.js): the full-year amount this head was last worked
   // out at for this student (null = amount), and how (e.g. "Route 5 fare × 10 months")
   basisAmount            Float?
@@ -2280,13 +2311,127 @@ model Vehicle {
   fcExpiryDate        DateTime?
   insuranceExpiryDate DateTime?
   gpsEnabled          Boolean   @default(false)
+  driverStaffId       String? // live bus tracking: the staff member who drives this bus (Driver area in the staff app)
   createdAt           DateTime  @default(now())
 
   institution Institution      @relation(fields: [institutionId], references: [id])
   routes      TransportRoute[]
   trips       VehicleTrip[]
+  busTrips    BusTrip[]
 
   @@index([institutionId])
+}
+
+// Live bus tracking (shared/transport/liveTracking.js) ------------------------------------------
+
+// A stop of a route on the map, in order. Students are linked to their stop.
+model RouteStop {
+  id            String   @id @default(uuid())
+  institutionId String
+  routeId       String
+  name          String
+  lat           Float
+  lng           Float
+  seq           Int // order on the morning run (the evening run goes the other way)
+  morningTime   String? // usual time, e.g. "07:40"
+  eveningTime   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  route    TransportRoute            @relation(fields: [routeId], references: [id], onDelete: Cascade)
+  students StudentTransportMapping[]
+
+  @@index([routeId, seq])
+}
+
+// One trip of one bus, started and ended from the staff app's Driver area.
+model BusTrip {
+  id            String    @id @default(uuid())
+  institutionId String
+  vehicleId     String
+  routeId       String?
+  driverStaffId String?
+  session       String // MORNING | EVENING
+  status        String    @default("RUNNING") // RUNNING | ENDED
+  startedAt     DateTime  @default(now())
+  endedAt       DateTime?
+  endReason     String? // DRIVER | REACHED_CAMPUS | LAST_STOP | RETURNED_TO_CAMPUS | TIMEOUT
+  lastLat       Float?
+  lastLng       Float?
+  lastSpeedKmh  Float?
+  lastAt        DateTime?
+  distanceM     Float     @default(0)
+  leftCampus    Boolean   @default(false)
+  alerted       Json? // stop ids whose families were told "bus is near"
+  speedAlertAt  DateTime?
+  createdAt     DateTime  @default(now())
+
+  vehicle   Vehicle       @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  locations BusLocation[]
+
+  @@index([institutionId, status])
+  @@index([vehicleId, startedAt])
+}
+
+// Positions sent by the driver's phone during a trip (kept 30 days).
+model BusLocation {
+  id         String   @id @default(uuid())
+  tripId     String
+  lat        Float
+  lng        Float
+  speedKmh   Float?
+  heading    Float?
+  accuracyM  Float?
+  recordedAt DateTime
+
+  trip BusTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId, recordedAt])
+}
+
+// ------------------------------------------------------
+// STUDENT EARLY WARNING (shared/students/earlyWarning.js)
+// ------------------------------------------------------
+
+/// A student's current early-warning level, recomputed every night from attendance, marks, homework,
+/// discipline and overdue fees. Only students who were ever flagged have a row. Two levels: the full one
+/// (Institute Admin, includes fees) and the staff one (teachers never see fee information).
+model StudentRisk {
+  id            String    @id @default(uuid())
+  institutionId String
+  studentId     String    @unique
+  level         String    @default("OK") // OK | WATCH | AT_RISK
+  score         Int       @default(0)
+  staffLevel    String    @default("OK") // without the fee signal
+  staffScore    Int       @default(0)
+  reasons       Json // [{ signal, points, text }] — signal FEES is admin-only
+  levelSince    DateTime  @default(now())
+  followUpAt    DateTime?
+  history       Json? // [{ d: 'YYYY-MM-DD', s: score, l: level }] — the last ~20 changes
+  computedAt    DateTime  @default(now())
+  createdAt     DateTime  @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, level])
+  @@index([institutionId, staffLevel])
+}
+
+/// What staff did about a flagged student: called / met the parent, counselling, a message, a note.
+model StudentRiskNote {
+  id            String    @id @default(uuid())
+  institutionId String
+  studentId     String
+  authorUserId  String
+  authorName    String
+  action        String // CALLED_PARENT | MET_PARENT | COUNSELLING | EXTRA_CLASSES | MESSAGE_SENT | NOTE
+  note          String?
+  followUpAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, studentId])
 }
 
 model VehicleTrip {
@@ -2316,6 +2461,7 @@ model TransportRoute {
   institution Institution               @relation(fields: [institutionId], references: [id])
   vehicle     Vehicle?                  @relation(fields: [vehicleId], references: [id])
   mappings    StudentTransportMapping[]
+  stops       RouteStop[]
 
   @@index([institutionId])
 }
@@ -2325,6 +2471,7 @@ model StudentTransportMapping {
   studentId   String   @unique
   routeId     String
   pickupPoint String
+  stopId      String? // live bus tracking: the stop on the map this student gets on / off at
   createdAt   DateTime @default(now())
 
   // Institution-specific extra enrollment fields (SuperAdmin-approved only — see
@@ -2333,6 +2480,7 @@ model StudentTransportMapping {
 
   student Student        @relation(fields: [studentId], references: [id])
   route   TransportRoute @relation(fields: [routeId], references: [id])
+  stop    RouteStop?     @relation(fields: [stopId], references: [id], onDelete: SetNull)
 }
 
 model Hostel {
@@ -2842,12 +2990,35 @@ model DegreeRecord {
 
 // Real forgot-password OTP flow, shared by all 4 portals' login pages (User is the one
 // table every role authenticates against, so this needs no per-portal duplication).
+// One login waiting for its SMS / email OTP (shared/auth/loginOtp.js). The session is created only when
+// the code is verified. The code is stored hashed; 5 wrong tries or 5 minutes end it.
+model LoginChallenge {
+  id          String    @id @default(uuid())
+  userId      String
+  portal      String // SUPER_ADMIN | INSTITUTE_ADMIN | STAFF | STUDENT
+  codeHash    String
+  channel     String // SMS | EMAIL
+  sentTo      String // masked, e.g. ******4321
+  attempts    Int       @default(0)
+  resendCount Int       @default(0)
+  lastSentAt  DateTime  @default(now())
+  expiresAt   DateTime
+  usedAt      DateTime?
+  ipAddress   String?
+  createdAt   DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
 model PasswordResetOtp {
   id        String   @id @default(uuid())
   userId    String
-  otpCode   String
+  otpCode   String // sha-256 of the code (older rows: the code itself)
   expiresAt DateTime
   used      Boolean  @default(false)
+  attempts  Int      @default(0) // wrong codes tried — the code dies after 5
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -2875,6 +3046,15 @@ model InstitutionSettings {
   attendanceLockDays        Int? // null = never lock; N = sessions older than N days need an approved correction request
   paymentGatewayProvider    String?
   paymentKeyId              String? // public key/merchant id only — secrets stay server-side (.env), never stored here
+  // Live bus tracking: the campus pin (morning trips end on reaching it) and the tracking rules
+  campusLat                 Float?
+  campusLng                 Float?
+  campusRadiusM             Int      @default(200)
+  busNearStopM              Int      @default(2000) // "bus is near your stop" distance
+  busSpeedLimitKmh          Int      @default(60)
+  busTrackEverySec          Int      @default(5) // how often the driver's phone sends the position (1–60)
+  smsLanguage               String   @default("EN") // the school's SMS language for families: EN | TA | HI (shared/sms/smsLanguage.js)
+  earlyWarning              Json? // student early-warning limits + last run (shared/students/earlyWarning.js); null = defaults
   updatedAt                 DateTime @updatedAt
 
   institution Institution @relation(fields: [institutionId], references: [id])
@@ -2906,22 +3086,64 @@ model SubscriptionPlan {
   name          String // BASIC, STANDARD, ENTERPRISE
   priceMonthly  Float
   priceYearly   Float
-  maxStudents   Int            @default(500)
-  maxStaff      Int            @default(50)
+  maxStudents   Int            @default(500) // 0 = no limit (warning only, never blocks)
+  maxStaff      Int            @default(50) // 0 = no limit
   sacCode       String         @default("998313") // GST Services Accounting Code for SaaS subscriptions
   features      Json?
   createdAt     DateTime       @default(now())
   subscriptions Subscription[]
+
+  // Plans & packages (shared/plans/planEngine.js). MAIN = Basic / Standard / Premium shown to
+  // everyone; CUSTOM = made for one institution (forInstitutionId) or a group, never listed publicly.
+  code               String?       @unique // BASIC, STANDARD, PREMIUM for the main plans
+  kind               String        @default("MAIN") // MAIN | CUSTOM
+  description        String?
+  pricePerStudent    Float         @default(0) // per student per year, before GST
+  priceByType        Json? // per institution type: { SCHOOL: { perStudent, minAnnual, setupFee }, COLLEGE: {...} }
+  minAnnualAmount    Float         @default(0)
+  setupFee           Float         @default(0)
+  billingCycle       String        @default("YEARLY") // YEARLY | HALF_YEARLY | MONTHLY
+  modules            Json? // module keys included; null = a legacy plan that never changes modules
+  disabledFeatures   Json? // sub-modules of the included modules that are off
+  smsCreditsIncluded Int           @default(0) // SMS bundled per year (0 = prepaid credits only)
+  showUpsell         Boolean       @default(true) // show modules outside the plan greyed out ("Available in Standard")
+  isActive           Boolean       @default(true)
+  forInstitutionId   String? // CUSTOM plan made for one institution
+  sortOrder          Int           @default(0)
+  notes              String?
+  updatedAt          DateTime      @default(now()) @updatedAt
+  institutions       Institution[] @relation("InstitutionPlan")
+}
+
+// Paid extras on top of a plan, e.g. Hostel or Transport (+₹ per student) or white-label apps (flat).
+model PlanAddOn {
+  id              String   @id @default(uuid())
+  code            String   @unique
+  name            String
+  description     String?
+  modules         Json? // module keys this add-on switches on
+  pricePerStudent Float    @default(0)
+  flatPrice       Float    @default(0) // per year
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 }
 
 model Subscription {
-  id            String   @id @default(uuid())
-  institutionId String
-  planId        String
-  startDate     DateTime
-  endDate       DateTime
-  status        String   @default("ACTIVE")
-  createdAt     DateTime @default(now())
+  id              String    @id @default(uuid())
+  institutionId   String
+  planId          String
+  startDate       DateTime
+  endDate         DateTime
+  status          String    @default("ACTIVE") // ACTIVE | CHANGED (replaced by another plan) | EXPIRED | CANCELLED
+  createdAt       DateTime  @default(now())
+  // what was agreed when the plan was applied (snapshot — later plan edits don't rewrite history)
+  addOns          Json?
+  pricePerStudent Float?
+  minAnnualAmount Float?
+  billingCycle    String?
+  endedAt         DateTime?
 
   institution Institution      @relation(fields: [institutionId], references: [id])
   plan        SubscriptionPlan @relation(fields: [planId], references: [id])
@@ -2937,6 +3159,8 @@ model Invoice {
   subscriptionId   String?
   planName         String?
   billingPeriod    String? // e.g. "Enterprise Subscription (1 Year)"
+  studentCount     Int? // active students counted for a plan invoice
+  lineItems        Json? // [{ label, qty, rate, amount }] — how a plan invoice was worked out
   baseAmount       Float
   gstRate          Float     @default(18)
   sacCode          String    @default("998313")
@@ -3035,6 +3259,10 @@ model PlatformSetting {
   // Feature Flags (Super Admin) — platform-wide switches, e.g. { "sms": { "enabled": false, "updatedAt": …, "updatedBy": … } };
   // a key that is missing means ON (shared/utils/featureFlags.js)
   featureFlags    Json?
+  // Login OTP by SMS per portal (shared/auth/loginOtp.js): { SUPER_ADMIN: true, INSTITUTE_ADMIN: true, STAFF: false, STUDENT: false }
+  loginOtp        Json?
+  // DPDP: data retention limits + whether the clean-up really deletes (shared/privacy/retention.js); null = defaults, preview only
+  privacy         Json?
 
   // Platform's own GST billing identity — the "supplier" side of every invoice generated
   companyName    String @default("SCOMS Educational Software Solutions Pvt. Ltd.")
@@ -3894,26 +4122,31 @@ model InstitutionCertificateTemplate {
 // ------------------------------------------------------
 
 model Enquiry {
-  id                 String    @id @default(uuid())
-  institutionId      String
-  studentName        String
-  parentName         String?
-  phone              String
-  email              String?
-  classAppliedFor    String?
-  source             String    @default("WALK_IN") // WALK_IN, PHONE, WEBSITE, REFERRAL, SOCIAL_MEDIA, OTHER
-  status             String    @default("NEW") // NEW, CONTACTED, FOLLOW_UP, CONVERTED, LOST
-  followUpDate       DateTime?
-  notes              String?
-  convertedStudentId String?
-  createdById        String? // Staff who logged the enquiry
-  createdAt          DateTime  @default(now())
-  updatedAt          DateTime  @updatedAt
+  id                     String    @id @default(uuid())
+  institutionId          String
+  studentName            String
+  parentName             String?
+  phone                  String
+  email                  String?
+  classAppliedFor        String?
+  source                 String    @default("WALK_IN") // WALK_IN, PHONE, WEBSITE, REFERRAL, SOCIAL_MEDIA, OTHER
+  status                 String    @default("NEW") // NEW, CONTACTED, FOLLOW_UP, CONVERTED, LOST
+  followUpDate           DateTime?
+  notes                  String?
+  convertedStudentId     String?
+  createdById            String? // Staff who logged the enquiry
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+  // admission pipeline
+  counsellorId           String? // Staff.id following this family up
+  lostReason             String?
+  convertedApplicationId String? // the application it became ("Convert to application")
 
   institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   createdBy   Staff?      @relation(fields: [createdById], references: [id])
 
   @@index([institutionId, status])
+  @@index([institutionId, followUpDate])
 }
 
 // ------------------------------------------------------
@@ -4182,6 +4415,10 @@ enum PreAdmissionStatus {
   ENROLLED
   REJECTED
   CONVERTED
+  // admission pipeline (shared/admissions/pipeline.js)
+  TEST_SCHEDULED // entrance test / interview fixed
+  OFFERED // seat offered — waiting for the admission fee
+  WITHDRAWN // the family withdrew
 }
 
 /// One submission from an institution's own external website admission-application
@@ -4238,11 +4475,55 @@ model PreAdmissionApplication {
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
+  // admission pipeline (shared/admissions/pipeline.js)
+  enquiryId      String? // the enquiry this application came from
+  counsellorId   String? // Staff.id following this family up
+  followUpDate   DateTime?
+  testAt         DateTime? // entrance test / interview
+  testVenue      String?
+  testResult     String? // PASS | FAIL | ABSENT
+  testScore      Float?
+  offeredAt      DateTime?
+  lostAtStage    String? // the stage it was at when rejected / withdrawn (for the funnel)
+  lostReason     String?
+  stageChangedAt DateTime?
+
   institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   reviewedBy  Staff?      @relation(fields: [reviewedById], references: [id])
 
   @@unique([institutionId, applicationNumber])
   @@index([institutionId, status])
+  @@index([institutionId, followUpDate])
+}
+
+// Every move on the admission pipeline (who, when, from → to, why) — for history and the funnel.
+model AdmissionStageLog {
+  id            String   @id @default(uuid())
+  institutionId String
+  applicationId String?
+  enquiryId     String?
+  fromStage     String?
+  toStage       String
+  note          String?
+  byUserId      String?
+  createdAt     DateTime @default(now())
+
+  @@index([institutionId, createdAt])
+  @@index([applicationId])
+  @@index([enquiryId])
+}
+
+// Seats per class for an admission season — offers are counted against it.
+model AdmissionSeat {
+  id            String   @id @default(uuid())
+  institutionId String
+  academicYear  String // e.g. "2027-2028" ("" = any year)
+  className     String // matches the class / course applied for, e.g. "Class 5" or "B.Tech CSE"
+  seats         Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([institutionId, academicYear, className])
 }
 
 /// One institution-defined extra field on top of a standard form. An institution can
@@ -4535,4 +4816,46 @@ model FeeReminderLog {
   @@unique([targetKey, kind, seq]) // MANUAL uses the day number as seq — once a day
   @@index([institutionId, createdAt])
   @@index([assignmentId])
+}
+
+// ------------------------------------------------------
+// DATA PRIVACY — DPDP Act 2023 (shared/privacy/)
+// ------------------------------------------------------
+
+/// A person accepting the privacy notice (or the school recording a parent's signed consent at admission).
+/// noticeVersion = shared/privacy/notice.js NOTICE_VERSION at the time; a new version asks again.
+model PrivacyConsent {
+  id            String   @id @default(uuid())
+  userId        String
+  institutionId String?
+  noticeVersion String
+  method        String // LOGIN (accepted in the portal / app) | ADMISSION (signed form, recorded by the school)
+  forStudentIds Json? // a parent: the children it covers
+  recordedById  String? // ADMISSION: the staff user who recorded it
+  ipAddress     String?
+  userAgent     String?
+  acceptedAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([institutionId])
+}
+
+/// A family's request about their personal data — to correct it or delete it. The school answers within 30 days.
+model DataRequest {
+  id            String    @id @default(uuid())
+  institutionId String
+  userId        String // who asked (student or parent)
+  studentId     String?
+  type          String // CORRECTION | DELETION
+  details       String
+  status        String    @default("OPEN") // OPEN | IN_PROGRESS | DONE | REJECTED
+  dueAt         DateTime
+  response      String?
+  handledById   String?
+  closedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([institutionId, status])
+  @@index([userId])
 }

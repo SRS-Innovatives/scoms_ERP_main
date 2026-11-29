@@ -60,8 +60,18 @@ export const StaffRegistrationPage = () => {
         method: 'POST',
         body: payload
       });
+      const login = res.data.login || {};
+      if (login.temporaryPassword) {
+        // nothing could be sent (no mobile / email) — show it until the admin has noted it
+        window.alert(`${formData.firstName} has no mobile or email on file, so the login could not be sent.
+
+Login ID: ${login.loginId}
+Temporary password: ${login.temporaryPassword}
+
+Give this to them yourself — they set their own password at the first login.`);
+      }
       notifySuccess(
-        `Employee Code ${res.data.employeeCode} was auto-assigned. Login password: Password@123 (a welcome email is also sent, but share this directly if your institution's email isn't configured yet — ask them to change it after first login).`,
+        `Employee Code ${res.data.employeeCode} was auto-assigned.${login.sentTo?.length ? ` Their login (a temporary password) was sent to ${login.sentTo.join(' and ')}.` : ''}`,
         'Staff Registered'
       );
       navigate('/admin/staff/list');

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { CreditCard, Lock, Edit3, Save, Loader2 } from 'lucide-react';
+import { CreditCard, Lock, Edit3, Save, Loader2, Eye, EyeOff } from 'lucide-react';
+import apiCall from '../../services/api';
 import { useNotification } from '../../context/NotificationContext';
 import profileService from '../../services/profileService';
 import ErrorState from '../../components/common/ErrorState';
@@ -14,6 +15,30 @@ export const BankDetailsPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  // account number / PAN come masked (•••• 1234); the full values load only when asked (recorded in the audit log)
+  const [full, setFull] = useState(null);
+  const [revealing, setRevealing] = useState(false);
+  const loadFull = async () => {
+    setRevealing(true);
+    try {
+      const r = await apiCall('/profile/me/bank');
+      const d = { bankAccountName: r.data.bankAccountName || '', bankName: r.data.bankName || '', bankAccountNumber: r.data.bankAccountNumber || '', bankIfscCode: r.data.bankIfscCode || '', panNumber: r.data.panNumber || '' };
+      setFull(d);
+      return d;
+    } catch (err) {
+      showError(err.message || 'Could not load your bank details', 'Load Failed');
+      return null;
+    } finally {
+      setRevealing(false);
+    }
+  };
+  const startEdit = async () => {
+    const d = full || await loadFull();
+    if (!d) return;
+    setForm(d);
+    setEditing(true);
+  };
+  const shown = full || details;
 
   const fetchAll = () => {
     setLoading(true);
@@ -43,6 +68,7 @@ export const BankDetailsPage = () => {
       await profileService.updateMyProfile(form);
       success('Bank details updated successfully!', 'Saved');
       setEditing(false);
+      setFull(null);
       fetchAll();
     } catch (err) {
       showError(err.message || 'Failed to update bank details', 'Save Failed');
@@ -66,9 +92,14 @@ export const BankDetailsPage = () => {
           <CreditCard className="w-5 h-5 text-emerald-500" /> Salary Account & Bank Info
         </h3>
         {!editing ? (
-          <button onClick={() => setEditing(true)} className="flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg border border-sky-200 dark:border-sky-800">
-            <Edit3 className="w-3 h-3" /> Edit
-          </button>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => (full ? setFull(null) : loadFull())} disabled={revealing} className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+              {revealing ? <Loader2 className="w-3 h-3 animate-spin" /> : full ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />} {full ? 'Hide' : 'Show full'}
+            </button>
+            <button onClick={startEdit} disabled={revealing} className="flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg border border-sky-200 dark:border-sky-800">
+              <Edit3 className="w-3 h-3" /> Edit
+            </button>
+          </div>
         ) : (
           <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
             <Lock className="w-3 h-3" /> Only you can see this
@@ -90,11 +121,12 @@ export const BankDetailsPage = () => {
         </form>
       ) : (
         <div className="space-y-3 text-xs">
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">Account Holder Name</span><span className="font-bold text-slate-900 dark:text-slate-100">{details.bankAccountName || '—'}</span></div>
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">Bank Name</span><span className="font-bold text-slate-900 dark:text-slate-100">{details.bankName || '—'}</span></div>
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">Account Number</span><span className="font-mono font-bold text-slate-900 dark:text-slate-100">{details.bankAccountNumber || '—'}</span></div>
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">IFSC Code</span><span className="font-mono font-bold text-slate-900 dark:text-slate-100">{details.bankIfscCode || '—'}</span></div>
-          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">PAN Number</span><span className="font-mono font-bold text-slate-900 dark:text-slate-100">{details.panNumber || '—'}</span></div>
+          <p className="text-[11px] text-slate-400">Your account number and PAN are stored encrypted and shown masked. Showing them in full is recorded.</p>
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">Account Holder Name</span><span className="font-bold text-slate-900 dark:text-slate-100">{shown.bankAccountName || '—'}</span></div>
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">Bank Name</span><span className="font-bold text-slate-900 dark:text-slate-100">{shown.bankName || '—'}</span></div>
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">Account Number</span><span className="font-mono font-bold text-slate-900 dark:text-slate-100">{shown.bankAccountNumber || '—'}</span></div>
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">IFSC Code</span><span className="font-mono font-bold text-slate-900 dark:text-slate-100">{shown.bankIfscCode || '—'}</span></div>
+          <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl flex justify-between"><span className="text-slate-500">PAN Number</span><span className="font-mono font-bold text-slate-900 dark:text-slate-100">{shown.panNumber || '—'}</span></div>
         </div>
       )}
     </div>

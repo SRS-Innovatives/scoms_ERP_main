@@ -17,6 +17,7 @@ export const FeeCollectionV2Page = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [searchQuery, setSearchQuery] = useState('');
   const [searching, setSearching] = useState(false);
+  const [matches, setMatches] = useState([]); // several students matched the search
   const [selectedStudent, setSelectedStudent] = useState(null);
   const [items, setItems] = useState([]); // flattened StudentFeeItem rows, each carrying its parent structure name
   const [payingMap, setPayingMap] = useState({});
@@ -43,7 +44,7 @@ export const FeeCollectionV2Page = () => {
     setStatusKey((k) => k + 1);
     const flattened = (res.data || []).flatMap((assignment) =>
       (assignment.items || [])
-        .filter((item) => item.status !== 'PAID')
+        .filter((item) => item.dueAmount > 0)
         .map((item) => ({ ...item, structureName: assignment.feeStructure?.name }))
     );
     setItems(flattened);
@@ -57,19 +58,38 @@ export const FeeCollectionV2Page = () => {
     setSearching(true);
     setReceipt(null);
     try {
-      const res = await studentService.getAll({ search: searchQuery, limit: 1 });
-      const found = (res.data || [])[0];
-      if (!found) {
+      const res = await studentService.getAll({ search: searchQuery.trim(), page: 1, limit: 20 });
+      const list = res.data || [];
+      const q = searchQuery.trim().toLowerCase();
+      const exact = list.filter((s) => [s.admissionNumber, s.rollNumber].some((v) => v && String(v).toLowerCase() === q));
+      const found = exact.length === 1 ? exact[0] : list.length === 1 ? list[0] : null;
+      if (!list.length) {
         notifyError('No student found for that roll number / name.');
         setSelectedStudent(null);
+        setMatches([]);
         return;
       }
-      setSelectedStudent(found);
-      await loadItems(found.id);
+      if (!found) {
+        // several students match (e.g. two with the same name) — let the cashier choose
+        setSelectedStudent(null);
+        setMatches(list);
+        return;
+      }
+      await pickStudent(found);
     } catch (error) {
       notifyError(`Search failed: ${error.message}`);
     } finally {
       setSearching(false);
+    }
+  };
+
+  const pickStudent = async (found) => {
+    setMatches([]);
+    try {
+      setSelectedStudent(found);
+      await loadItems(found.id);
+    } catch (error) {
+      notifyError(`Failed to load fees: ${error.message}`);
     }
   };
 
@@ -167,6 +187,23 @@ export const FeeCollectionV2Page = () => {
           {searching ? 'Searching...' : 'Search Student'}
         </button>
       </div>
+
+      {matches.length > 0 && !selectedStudent && (
+        <div className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-800 rounded-2xl p-4 text-xs">
+          <p className="font-bold text-amber-800 dark:text-amber-300 mb-2">
+            {matches.length === 20 ? 'More than 20' : matches.length} students match "{searchQuery.trim()}" — choose the right one{matches.length === 20 ? ', or type the roll / admission number' : ''}:
+          </p>
+          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+            {matches.map((s) => (
+              <button key={s.id} type="button" onClick={() => pickStudent(s)} className="w-full text-left py-2 px-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-slate-800 flex flex-wrap items-center gap-x-3">
+                <span className="font-bold text-slate-900 dark:text-white">{s.firstName} {s.lastName}</span>
+                <span className="font-mono text-slate-500">Roll {s.rollNumber || '—'} · Adm {s.admissionNumber}</span>
+                <span className="text-slate-400">{[s.course?.name, s.section?.semester?.name, s.section?.name].filter(Boolean).join(' / ')}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {selectedStudent && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">

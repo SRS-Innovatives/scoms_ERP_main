@@ -3,6 +3,8 @@ import { useNotification } from '../../context/NotificationContext';
 import { Building2, Users, GraduationCap, Briefcase, CreditCard, Receipt, Layers, FileText, Activity, Settings, Check, Loader2, Save, AlertTriangle } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 import institutionService from '../../services/institutionService';
+import { apiCall } from '../../services/api';
+import InstitutionPlanPanel from '../../components/institutions/InstitutionPlanPanel';
 import userService from '../../services/userService';
 import billingService from '../../services/billingService';
 import auditLogService from '../../services/auditLogService';
@@ -13,7 +15,19 @@ import Select from '../../components/common/Select';
 import AcademicStructureEditor, { INSTITUTION_TYPE_OPTIONS, validateAcademicConfig } from '../../components/institutions/AcademicStructureEditor';
 
 const InstitutionUsersTab = ({ institutionId }) => {
-  const { error: showError } = useNotification();
+  const { error: showError, success } = useNotification();
+  const [sending, setSending] = useState(null);
+  const [handOver, setHandOver] = useState(null); // { name, loginId, password } when it could not be sent
+  // "Send new password": a temporary password by SMS / email, changed at the next login
+  const sendPassword = async (u) => {
+    if (!window.confirm(`Send ${u.name} a new temporary password? They are signed out everywhere and choose their own password at the next login.`)) return;
+    setSending(u.id);
+    try {
+      const r = await apiCall(`/api/v1/super-admin/users/${u.id}/send-temp-password`, { method: 'POST' });
+      if (r.data.password) setHandOver({ name: u.name, loginId: r.data.loginId, password: r.data.password });
+      else success(r.message, 'Password sent');
+    } catch (e) { showError(e.message); } finally { setSending(null); }
+  };
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -34,9 +48,16 @@ const InstitutionUsersTab = ({ institutionId }) => {
   if (users.length === 0) return <p className="text-xs text-slate-500 py-4">No users found for this institution.</p>;
 
   return (
+    <>
+    {handOver && (
+      <div className="mb-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+        <b>{handOver.name}</b> has no mobile or email on file — give them this yourself: login ID <b className="font-mono">{handOver.loginId}</b>, temporary password <b className="font-mono">{handOver.password}</b>. It must be changed at the first login.
+        <button type="button" onClick={() => setHandOver(null)} className="ml-2 font-semibold underline">Done</button>
+      </div>
+    )}
     <table className="w-full text-left text-xs">
       <thead className="uppercase text-[10px] font-semibold text-slate-500 border-b border-slate-200 dark:border-slate-800">
-        <tr><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Email</th><th className="py-2 pr-3">Role</th><th className="py-2 pr-3">Phone</th><th className="py-2">Status</th></tr>
+        <tr><th className="py-2 pr-3">Name</th><th className="py-2 pr-3">Email</th><th className="py-2 pr-3">Role</th><th className="py-2 pr-3">Phone</th><th className="py-2 pr-3">Status</th><th className="py-2" /></tr>
       </thead>
       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
         {users.map((u) => (
@@ -45,11 +66,13 @@ const InstitutionUsersTab = ({ institutionId }) => {
             <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">{u.email}</td>
             <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">{u.role}</td>
             <td className="py-2 pr-3 text-slate-600 dark:text-slate-300">{u.phone}</td>
-            <td className="py-2"><StatusBadge status={u.status} size="sm" /></td>
+            <td className="py-2 pr-3"><StatusBadge status={u.status} size="sm" /></td>
+            <td className="py-2 text-right"><button type="button" onClick={() => sendPassword(u)} disabled={sending === u.id} className="whitespace-nowrap rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 dark:border-slate-700">{sending === u.id ? 'Sending…' : 'Send new password'}</button></td>
           </tr>
         ))}
       </tbody>
     </table>
+    </>
   );
 };
 
@@ -153,13 +176,15 @@ const InstitutionSubscriptionTab = ({ institutionId }) => {
   return (
     <table className="w-full text-left text-xs">
       <thead className="uppercase text-[10px] font-semibold text-slate-500 border-b border-slate-200 dark:border-slate-800">
-        <tr><th className="py-2 pr-3">Plan</th><th className="py-2 pr-3">Price / Month</th><th className="py-2 pr-3">Start</th><th className="py-2 pr-3">End</th><th className="py-2">Status</th></tr>
+        <tr><th className="py-2 pr-3">Plan</th><th className="py-2 pr-3">Price</th><th className="py-2 pr-3">Start</th><th className="py-2 pr-3">End</th><th className="py-2">Status</th></tr>
       </thead>
       <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
         {subscriptions.map((s) => (
           <tr key={s.id}>
             <td className="py-2 pr-3 font-semibold text-slate-900 dark:text-white">{s.plan?.name || '—'}</td>
-            <td className="py-2 pr-3 font-mono text-slate-600 dark:text-slate-300">{s.plan?.priceMonthly != null ? `₹${Number(s.plan.priceMonthly).toLocaleString('en-IN')}` : '—'}</td>
+            <td className="py-2 pr-3 font-mono text-slate-600 dark:text-slate-300">{s.pricePerStudent != null
+              ? `₹${Number(s.pricePerStudent).toLocaleString('en-IN')} / student / year${s.addOns?.length ? ` (incl. ${s.addOns.join(', ')})` : ''}`
+              : s.plan?.priceMonthly ? `₹${Number(s.plan.priceMonthly).toLocaleString('en-IN')} / month` : '—'}</td>
             <td className="py-2 pr-3 text-slate-500">{new Date(s.startDate).toLocaleDateString()}</td>
             <td className="py-2 pr-3 text-slate-500">{new Date(s.endDate).toLocaleDateString()}</td>
             <td className="py-2"><StatusBadge status={s.status} size="sm" /></td>
@@ -298,9 +323,10 @@ export const InstitutionDetailPage = () => {
   const [savingModules, setSavingModules] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
 
-  const fetchInst = React.useCallback(async () => {
+  // silent: refresh the data without the full-page spinner (keeps open panels and dialogs mounted)
+  const fetchInst = React.useCallback(async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError(false);
       const [instRes, catalogRes] = await Promise.all([
         institutionService.getInstitutionById(id),
@@ -378,7 +404,7 @@ export const InstitutionDetailPage = () => {
   }
 
   if (error) {
-    return <ErrorState onRetry={fetchInst} />;
+    return <ErrorState onRetry={() => fetchInst()} />;
   }
 
   if (!inst) {
@@ -508,7 +534,12 @@ export const InstitutionDetailPage = () => {
 
         {activeTab === 'Activity' && <InstitutionActivityTab institutionId={inst.id} />}
 
-        {activeTab === 'Subscription' && <InstitutionSubscriptionTab institutionId={inst.id} />}
+        {activeTab === 'Subscription' && (
+          <div className="space-y-4">
+            <InstitutionPlanPanel institutionId={inst.id} onChanged={() => fetchInst(true)} />
+            <InstitutionSubscriptionTab institutionId={inst.id} />
+          </div>
+        )}
 
         {activeTab === 'Settings' && (
           <InstitutionEditForm inst={inst} onSaved={(updated) => setInst((prev) => ({ ...prev, ...updated }))} />

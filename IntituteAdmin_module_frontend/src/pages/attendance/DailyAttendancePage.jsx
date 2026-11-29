@@ -67,6 +67,12 @@ export const DailyAttendancePage = () => {
                     {s.section?.semester?.course?.name} — {s.section?.name} {s.subject?.name ? `· ${s.subject.name}` : ''}
                   </h4>
                   <p className="text-xs text-slate-500">Period {s.periodNumber} • Taken by {s.takenBy?.user?.email || 'Staff'}</p>
+                  {s.offlineTakenAt && (
+                    // staff app, no network in the classroom: saved on the phone and sent later
+                    <p className="mt-1 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                      Taken offline at {new Date(s.offlineTakenAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · received at {new Date(s.createdAt).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                    </p>
+                  )}
                 </div>
                 <span className="text-xs font-bold text-slate-600 dark:text-slate-300">
                   {s.records.filter((r) => ['PRESENT', 'LATE', 'ON_DUTY'].includes(r.status)).length} / {s.records.length} Present

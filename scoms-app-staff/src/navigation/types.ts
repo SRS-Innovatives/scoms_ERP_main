@@ -3,6 +3,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 export type AuthStackParamList = {
   Login: undefined;
   ForgotPassword: undefined;
+  LoginCode: { challenge: import('../types/auth').LoginChallenge };
 };
 
 /** Screens that belong to a Staff App module — mounted only when that module is visible
@@ -25,7 +26,9 @@ export type ModuleScreenName =
   | 'PtmNotes'
   | 'Materials'
   | 'ExamDuties'
-  | 'Messages';
+  | 'Messages'
+  | 'Driver'
+  | 'AtRisk';
 
 type ModuleScreens = { [K in ModuleScreenName]: undefined };
 

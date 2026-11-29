@@ -19,6 +19,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const isAttended = (status) => ATTENDED_STATUSES.includes(status);
 
 const getLockDays = async (institutionId, db = prisma) => {
+  // Super Admin switched "Lock & corrections" off → attendance never locks (nobody could
+  // request a correction for a locked day otherwise)
+  const { isFeatureEnabled } = require('../features/resolveFeatures');
+  if (!(await isFeatureEnabled(institutionId, 'attendance.corrections'))) return null;
   const settings = await db.institutionSettings.findUnique({
     where: { institutionId },
     select: { attendanceLockDays: true },

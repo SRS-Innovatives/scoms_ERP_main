@@ -35,7 +35,12 @@ const applyClassSync = (scope) => apiCall('/fees/fee-sync/class', { method: 'POS
 const previewLeaving = (studentId, mode) => apiCall(`/fees/students/${studentId}/leaving-settlement${mode ? `?mode=${mode}` : ''}`);
 const applyLeaving = (studentId, payload) => apiCall(`/fees/students/${studentId}/leaving-settlement`, { method: 'POST', body: payload });
 
+// year end: unpaid fees of earlier years → the chosen year's arrears fee (preview changes nothing)
+const previewCarryForward = (toYearId) => apiCall(`/fees/carry-forward/preview${toYearId ? `?toYearId=${toYearId}` : ''}`);
+const runCarryForward = (toYearId) => apiCall('/fees/carry-forward', { method: 'POST', body: { toYearId } });
+
 const feePolicyService = {
+  previewCarryForward, runCarryForward,
   getPolicy, savePolicy, setStructurePolicy,
   getStudentStatus, useCredit, refundCredit, transferCredit, getCredits,
   getHolds, getExemptions, createExemption, revokeExemption,

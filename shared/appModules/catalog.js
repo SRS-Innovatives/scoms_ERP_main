@@ -109,6 +109,8 @@ const STAFF_APP_MODULES = [
   { key: 'homework', label: 'Homework & Evaluation', group: 'Teaching', requires: 'homework', roles: [T, H], routes: ['/assignments'] },
   { key: 'materials', label: 'Study Materials', group: 'Teaching', requires: null, roles: [T, H, ST], routes: ['/materials'] },
   { key: 'student_leave', label: 'Student Leave Approvals', group: 'Teaching', requires: null, roles: [T, H, ...LEADERS], routes: ['/student-leave'] },
+  // early warning: class teachers see their own class, Principal / VP the whole school (never fee data)
+  { key: 'early_warning', label: 'Students at Risk', group: 'Teaching', requires: null, roles: [T, H, ...LEADERS], routes: ['/early-warning'] },
   { key: 'scholarship_approvals', label: 'Scholarship Approvals', group: 'Teaching', requires: 'fee', roles: [T, H], routes: ['/scholarship-approvals'] },
 
   // Examinations
@@ -133,6 +135,9 @@ const STAFF_APP_MODULES = [
   // Role desks
   { key: 'library', label: 'Library Desk', group: 'Desks', requires: 'library', roles: [LB], routes: ['/library'] },
   { key: 'transport', label: 'Transport Desk', group: 'Desks', requires: 'transport', roles: [TM], routes: ['/transport'] },
+  // Driver area: start / end a bus trip and share its position (live bus tracking). Shown only to the staff
+  // member linked as a bus's driver — any staff role can be one, so every staff role may see the module.
+  { key: 'driver', label: 'Bus Driver', group: 'Desks', requires: 'transport', roles: STAFF_ROLES, routes: ['/driver'] },
   { key: 'hostel', label: 'Hostel Desk', group: 'Desks', requires: 'hostel', roles: [HW], routes: ['/hostel'] },
   { key: 'placement', label: 'Placement Cell', group: 'Desks', requires: 'placement', roles: [PO], routes: ['/postings'] },
   { key: 'lab', label: 'Lab Equipment', group: 'Desks', requires: 'inventory', roles: [T, H], routes: ['/lab'] },

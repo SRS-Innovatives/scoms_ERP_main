@@ -9,10 +9,11 @@ import { useNavigate } from 'react-router-dom';
 import { CreditCard, BellRing } from 'lucide-react';
 import feeService from '../../services/feeService';
 import feePolicyService from '../../services/feePolicyService';
-import { useAcademic } from '../../context/InstitutionContext';
+import { useAcademic, useInstitution } from '../../context/InstitutionContext';
 
 export const PendingFeesPage = () => {
   const academic = useAcademic();
+  const { isFeatureEnabled } = useInstitution();
   const navigate = useNavigate();
   const { notifySuccess, notifyError } = useNotification();
   const [search, setSearch] = useState('');
@@ -88,6 +89,8 @@ export const PendingFeesPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Pending Outstanding Fees Register</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Directory of students with overdue or partially paid fee assignments</p>
         </div>
+        {/* reminders only when Super Admin's "Fee SMS reminders" sub-module is on */}
+        {isFeatureEnabled('fee.reminders') && (
         <div className="flex items-center gap-3">
         <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300" title="Text the parent / student too — uses SMS credits">
           <input type="checkbox" checked={withSms} onChange={(e) => setWithSms(e.target.checked)} className="w-4 h-4 rounded" /> Also send SMS
@@ -96,6 +99,7 @@ export const PendingFeesPage = () => {
           <BellRing className="w-3.5 h-3.5" /> {sending ? 'Sending…' : `Send reminder${selected.size ? ` (${selected.size})` : ''}`}
         </button>
         </div>
+        )}
       </div>
 
       <SearchFilterBar searchQuery={search} onSearchChange={setSearch} placeholder="Search defaulter name or roll no..." />

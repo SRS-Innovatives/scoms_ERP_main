@@ -84,6 +84,8 @@ export const navigationConfig = [
       { key: 'id-card', title: 'ID Card Generator', path: '/admin/student/id-card' },
       { key: 'documents', title: 'Document Vault', path: '/admin/student/documents' },
       { key: 'exit', title: 'Withdrawal / Transfer', path: '/admin/student/exit' },
+      { key: 'at-risk', title: 'Students at Risk', path: '/admin/student/at-risk', badge: 'NEW' },
+      { key: 'privacy-requests', title: 'Privacy Requests', path: '/admin/student/privacy-requests', badge: 'NEW' },
       { key: 'promote', title: 'Promote Students', path: '/admin/student/promote' }
     ]
   },
@@ -171,6 +173,7 @@ export const navigationConfig = [
       { key: 'exam-duties', title: 'Exam Duties', path: '/admin/examination/duties' },
       { key: 'hall-ticket', title: 'Hall Ticket Generator', path: '/admin/examination/hall-ticket' },
       { key: 'marks-entry', title: 'Marks Entry', path: '/admin/examination/marks-entry' },
+      { key: 'class-marks-upload', title: 'Class Marks Upload (Excel)', path: '/admin/examination/class-marks-upload' },
       { key: 'grade-setup', title: 'Grade Setup', path: '/admin/examination/grade-setup' },
       { key: 'result-publish', title: 'Result Publish', path: '/admin/examination/result-publish' },
       { key: 'marksheet-template', title: 'Marksheet Template', path: '/admin/examination/marksheet' },
@@ -187,6 +190,7 @@ export const navigationConfig = [
       { key: 'fee-heads-setup', title: 'Fee Heads', path: '/admin/fee/heads' },
       { key: 'fee-structure-builder', title: 'Fee Structure Builder', path: '/admin/fee/structure-builder' },
       { key: 'fee-policy', title: 'Fee Policy', path: '/admin/fee/policy' },
+      { key: 'fee-previous-dues', title: 'Previous Year Dues', path: '/admin/fee/previous-dues', badge: 'NEW' },
       { key: 'fee-category', title: 'Fee Category Setup (Legacy)', path: '/admin/fee/category' },
       { key: 'fee-structure', title: 'Fee Structure (Legacy, view only)', path: '/admin/fee/structure' },
       { key: 'student-assignment', title: 'Student Fee Assignment (Legacy, view only)', path: '/admin/fee/assignment' },
@@ -255,6 +259,7 @@ export const navigationConfig = [
     title: 'Pre-Admissions',
     icon: FileCheck,
     children: [
+      { key: 'admission-pipeline', title: 'Admission Pipeline', path: '/admin/admissions/pipeline', badge: 'NEW' },
       { key: 'pre-admission-list', title: 'Applications', path: '/admin/admissions/pre-admission' },
       { key: 'pre-admission-settings', title: 'Integration Settings', path: '/admin/admissions/pre-admission/settings' },
       { key: 'admission-form-builder', title: 'Admission Form Builder', path: '/admin/admissions/form-builder' }
@@ -279,6 +284,7 @@ export const navigationConfig = [
     title: 'Transport Module',
     icon: Bus,
     children: [
+      { key: 'transport-live', title: 'Live Bus Tracking', path: '/admin/transport/live', badge: 'NEW' },
       { key: 'routes', title: 'Route Management', path: '/admin/transport/routes' },
       { key: 'vehicles', title: 'Vehicle Management', path: '/admin/transport/vehicles' },
       { key: 'drivers', title: 'Driver Management', path: '/admin/transport/drivers' },
@@ -394,6 +400,7 @@ export const navigationConfig = [
     children: [
       { key: 'rep-center', title: 'Report Center (Build Your Own)', path: '/admin/reports/center', badge: 'NEW' },
       { key: 'rep-builder', title: 'Ad-hoc Report Builder', path: '/admin/reports/builder', badge: 'NEW' },
+      { key: 'rep-attention', title: 'Needs Attention', path: '/admin/reports/needs-attention', badge: 'NEW' },
       { key: 'rep-admission', title: 'Admission Report', path: '/admin/reports/admission' },
       { key: 'rep-attendance', title: 'Attendance Report', path: '/admin/reports/attendance' },
       { key: 'rep-attendance-datewise', title: 'Date-wise Attendance Report', path: '/admin/reports/attendance-datewise', badge: 'NEW' },
@@ -413,6 +420,7 @@ export const navigationConfig = [
     title: 'Settings Module',
     icon: Settings,
     children: [
+      { key: 'your-plan', title: 'Your Plan', path: '/admin/plan' },
       { key: 'user-roles', title: 'User Roles', path: '/admin/settings/roles' },
       { key: 'permissions', title: 'Permissions Matrix', path: '/admin/settings/permissions' },
       { key: 'sms-settings', title: 'SMS DLT Settings', path: '/admin/settings/sms' },

@@ -82,10 +82,12 @@ const notifyAbsentees = async (req, res, next) => {
     const students = await prisma.student.findMany({
       where: { id: { in: studentIds || [] }, institutionId: req.institutionId },
       select: {
-        firstName: true, lastName: true,
+        id: true, firstName: true, lastName: true,
         parents: { include: { parent: { select: { fatherPhone: true, motherPhone: true, guardianPhone: true } } } },
       },
     });
+    const { languagesForStudents, smsText } = require('../../../shared/sms/smsLanguage');
+    const langs = await languagesForStudents(prisma, req.institutionId, students.map((s) => s.id));
 
     let sentCount = 0;
     for (const student of students) {
@@ -93,7 +95,7 @@ const notifyAbsentees = async (req, res, next) => {
       if (!phone) continue;
       await sendSMSNotification({
         to: phone,
-        message: `Reminder: your ward ${student.firstName} ${student.lastName} was marked ABSENT today. - SCOMS`,
+        message: smsText('ABSENT_REMINDER', langs.get(student.id), { name: `${student.firstName} ${student.lastName}`.trim() }),
         institutionId: req.institutionId,
         purpose: 'ATTENDANCE_ALERT',
       });

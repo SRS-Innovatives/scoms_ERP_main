@@ -21,6 +21,8 @@ import { useAppModules } from '../../../services/api/appModules';
 import { useModuleLayout } from '../../../navigation/moduleRegistry';
 import { useOpenModule } from '../../../navigation/useOpenModule';
 import { ModuleKey } from '../../../navigation/moduleKeys';
+import { useOfflineAttendanceQueue } from '../../attendance/offline/useOfflineAttendance';
+import { OLD_WAITING_MS } from '../../attendance/offline/offlineAttendance';
 
 type Props = BottomTabScreenProps<MainTabParamList, 'Home'>;
 
@@ -55,6 +57,8 @@ export function DashboardScreen({ navigation }: Props) {
   // Everything below follows the same layout as the tabs (role + institution + Super Admin)
   const { tabs, more } = useModuleLayout();
   const openModule = useOpenModule();
+  const offline = useOfflineAttendanceQueue();
+  const oldWaiting = !!offline.oldest && Date.now() - new Date(offline.oldest).getTime() > OLD_WAITING_MS;
   const modules = [...tabs, ...more];
   const has = (key: ModuleKey) => modules.some((m) => m.key === key);
   const hasScreen = (screen: ModuleScreenName) => modules.some((m) => m.screen === screen);
@@ -185,6 +189,16 @@ export function DashboardScreen({ navigation }: Props) {
           <TouchableOpacity onPress={() => summaryQuery.refetch()} style={styles.errorBanner} accessibilityRole="button">
             <Icon name="cloud-off" size={18} color={colors.danger} />
             <Text style={styles.errorText}>Couldn't load today's numbers. Tap to retry.</Text>
+          </TouchableOpacity>
+        ) : null}
+
+        {offline.waiting ? (
+          // attendance saved with no network: a reminder until it has reached the school
+          <TouchableOpacity onPress={() => openModule('attendance')} style={[styles.offlineBanner, oldWaiting && styles.offlineBannerOld]} accessibilityRole="button">
+            <Icon name="cloud-upload" size={18} color={oldWaiting ? colors.danger : '#B45309'} />
+            <Text style={[styles.offlineBannerText, oldWaiting && styles.offlineBannerTextOld]}>
+              {offline.waiting} attendance waiting to send{oldWaiting ? ' for over 2 days' : ''} — it goes automatically when the internet is back. Tap to see.
+            </Text>
           </TouchableOpacity>
         ) : null}
 
@@ -349,6 +363,10 @@ function TimelineRow({ item, nowMin, isNext, last }: { item: ClassItem; nowMin: 
 }
 
 const styles = StyleSheet.create({
+  offlineBanner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, backgroundColor: colors.warningLight, borderRadius: radius.md, padding: spacing.sm + 2, marginBottom: spacing.md },
+  offlineBannerOld: { backgroundColor: colors.dangerLight },
+  offlineBannerText: { ...typography.caption, color: '#B45309', flex: 1, fontWeight: '600' },
+  offlineBannerTextOld: { color: colors.danger },
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { paddingBottom: spacing.lg },
   flex: { flex: 1 },

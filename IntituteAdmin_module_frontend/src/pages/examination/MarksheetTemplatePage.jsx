@@ -5,15 +5,15 @@ import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { Printer, FileText, Loader2 } from 'lucide-react';
 import examService from '../../services/examService';
-import studentService from '../../services/studentService';
+import StudentPicker from '../../components/common/StudentPicker';
 import marksheetService from '../../services/marksheetService';
+import ClassMarksheetsPdf from './ClassMarksheetsPdf';
 import { useAcademic } from '../../context/InstitutionContext';
 
 export const MarksheetTemplatePage = () => {
   const academic = useAcademic();
   const { notifyError } = useNotification();
   const [exams, setExams] = useState([]);
-  const [students, setStudents] = useState([]);
   const [examId, setExamId] = useState('');
   const [studentId, setStudentId] = useState('');
   const [loadingOptions, setLoadingOptions] = useState(true);
@@ -24,12 +24,10 @@ export const MarksheetTemplatePage = () => {
   const loadOptions = useCallback(() => {
     setLoadingOptions(true);
     setError(false);
-    Promise.all([examService.getExams(), studentService.getAll()])
-      .then(([examRes, studentRes]) => {
+    Promise.all([examService.getExams()])
+      .then(([examRes]) => {
         setExams(examRes.data || []);
-        setStudents(studentRes.data || []);
         if ((examRes.data || []).length > 0) setExamId(examRes.data[0].id);
-        if ((studentRes.data || []).length > 0) setStudentId(studentRes.data[0].id);
       })
       .catch((err) => { notifyError(`Failed to load options: ${err.message}`); setError(true); })
       .finally(() => setLoadingOptions(false));
@@ -83,11 +81,11 @@ export const MarksheetTemplatePage = () => {
         </div>
         <div>
           <label className="block text-xs font-semibold text-slate-500 mb-1">Student</label>
-          <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className="w-full p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
-            {students.map((s) => <option key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.admissionNumber})</option>)}
-          </select>
+          <StudentPicker value={studentId} onChange={(id) => setStudentId(id)} />
         </div>
       </div>
+
+      <ClassMarksheetsPdf examId={examId} examName={exams.find((x) => x.id === examId)?.name} />
 
       {loadingSheet ? (
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>

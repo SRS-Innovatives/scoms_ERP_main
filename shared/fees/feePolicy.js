@@ -30,6 +30,14 @@ const DAY = 24 * 60 * 60 * 1000;
 const startOfDay = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
 const inr = (n) => `₹${round2(n).toLocaleString('en-IN')}`;
 
+/**
+ * What a fee still asks for, before payments: total − discount − carried forward (the part moved
+ * into a later year's arrears fee, shared/fees/carryForward.js — never counted as a discount).
+ */
+const netOf = (a) => round2((a.totalAmount || 0) - (a.discountAmount || 0) - (a.carriedForwardAmount || 0));
+/** A fee's status from its due: a fee whose balance went to arrears is CARRIED_FORWARD, not PAID. */
+const feeStatus = (due, paid, carried = 0) => (due <= 0.005 ? (carried > 0.005 ? 'CARRIED_FORWARD' : 'PAID') : paid > 0 ? 'PARTIAL' : 'PENDING');
+
 const HOLD_TYPES = {
   HALL_TICKET: 'hall ticket',
   RESULTS: 'results and mark card',
@@ -169,10 +177,31 @@ const parseOverride = (input) => {
  * transaction, which must see its own writes. */
 const getFeePolicy = async (db, institutionId) => {
   const prisma = require('../database/client');
-  if (db !== prisma) return loadFeePolicy(db, institutionId);
+  if (db !== prisma) return withRulesSwitch(await loadFeePolicy(db, institutionId), institutionId);
   const { cached } = require('../utils/hotCache');
   const p = await cached('feePolicy', institutionId, () => loadFeePolicy(db, institutionId));
-  return { ...p, holds: [...p.holds] }; // callers get their own copy
+  return withRulesSwitch({ ...p, holds: [...p.holds] }, institutionId); // callers get their own copy
+};
+
+/**
+ * The collection RULES of the policy (part payments, minimums, holds, oldest-first, credit,
+ * previous-year dues, carry forward, promotion with dues, late-fee order). When Super Admin
+ * switches the "Fee policy rules" sub-module off they all act as the permissive defaults —
+ * "off" means no rules, not the last saved rules — and per-fee overrides of them are ignored.
+ * Reminders, auto-assignment, mid-year change and leaving settings are not rules and stay.
+ */
+const RULE_KEYS = [
+  'partialPayment', 'minPaymentType', 'minPaymentValue', 'counterHeadChoice', 'lateFeeOrder', 'oldestFeeFirst',
+  'excessPayment', 'creditUse', 'creditRefundable', 'creditSiblingTransfer',
+  'holds', 'holdTrigger', 'holdDays', 'holdAmount', 'holdIncludeLateFee',
+  'previousYearDues', 'previousYearOverride', 'previousYearMinDue', 'carryForward', 'carryForwardLateFee', 'promotionWithDues',
+];
+const withRulesSwitch = async (policy, institutionId) => {
+  const { isFeatureEnabled } = require('../features/resolveFeatures');
+  if (!institutionId || await isFeatureEnabled(institutionId, 'fee.policy')) return policy;
+  const out = { ...policy, rulesOff: true };
+  RULE_KEYS.forEach((k) => { out[k] = Array.isArray(DEFAULT_POLICY[k]) ? [] : DEFAULT_POLICY[k]; });
+  return out;
 };
 
 const loadFeePolicy = async (db, institutionId) => {
@@ -189,7 +218,10 @@ const loadFeePolicy = async (db, institutionId) => {
 const effectivePolicy = (policy, structure) => {
   const o = structure?.policyOverride && typeof structure.policyOverride === 'object' ? structure.policyOverride : {};
   const merged = { ...policy };
-  for (const key of OVERRIDE_KEYS) if (o[key] !== undefined && o[key] !== null) merged[key] = o[key];
+  for (const key of OVERRIDE_KEYS) {
+    if (policy.rulesOff && RULE_KEYS.includes(key)) continue; // Fee policy rules switched off: no per-fee rules either
+    if (o[key] !== undefined && o[key] !== null) merged[key] = o[key];
+  }
   if (merged.countsForHolds === undefined) merged.countsForHolds = true;
   return merged;
 };
@@ -323,9 +355,9 @@ const checkHeadOrder = (orderedItems, allocations) => {
 /** Brings an assignment's totals up to date for a fee payment and spreads it over heads. */
 const applyToAssignment = async (tx, { assignmentId, paymentId, amount }) => {
   const { allocatePaymentToItems } = require('./feeItems');
-  const a = await tx.studentFeeAssignment.findUnique({ where: { id: assignmentId }, select: { totalAmount: true, discountAmount: true, paidAmount: true } });
+  const a = await tx.studentFeeAssignment.findUnique({ where: { id: assignmentId }, select: { totalAmount: true, discountAmount: true, carriedForwardAmount: true, paidAmount: true } });
   const paid = round2(a.paidAmount + amount);
-  const due = round2(Math.max(0, a.totalAmount - a.discountAmount - paid));
+  const due = round2(Math.max(0, netOf(a) - paid));
   await tx.studentFeeAssignment.update({ where: { id: assignmentId }, data: { paidAmount: paid, dueAmount: due, status: due <= 0 ? 'PAID' : 'PARTIAL' } });
   await allocatePaymentToItems(tx, { assignmentId, paymentId, amount });
 };
@@ -508,10 +540,10 @@ const assertNoFeeHold = async (db, { institutionId, studentId, type, forStudent 
 };
 
 module.exports = {
-  DEFAULT_POLICY, HOLD_TYPES, OVERRIDE_KEYS, ENUMS,
+  DEFAULT_POLICY, HOLD_TYPES, OVERRIDE_KEYS, RULE_KEYS, ENUMS,
   parsePolicyInput, parseOverride, getFeePolicy, effectivePolicy,
   splitAmount, wholeInstalmentAmounts, minimumPayment, checkPartialRules, planPayment, checkHeadOrder, olderUnpaidFee, firstDueDate,
   applyToAssignment, recordLatePart,
   creditBalance, addCredit, useCredit, autoApplyCredit, siblingIds,
-  overdueOf, getFeeHolds, getFeeHoldsForStudents, assertNoFeeHold, round2, inr,
+  overdueOf, getFeeHolds, getFeeHoldsForStudents, assertNoFeeHold, round2, inr, netOf, feeStatus,
 };

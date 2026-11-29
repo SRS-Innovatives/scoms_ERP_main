@@ -11,6 +11,17 @@ const { sendSuccess } = require('../utils/responseFormatter');
 const { isAvatarUrl } = require('../media/mediaUrl');
 const { AuthenticationError, NotFoundError, BusinessRuleError } = require('../errors/customErrors');
 const { resolveEnabledModulesForInstitution } = require('../moduleRegistry/resolveModules');
+const { getDisabledFeatures } = require('../features/resolveFeatures');
+const { pagesForPortal } = require('../features/featureGuard');
+
+/** Which portal is asking — from the router mount (/api/v1/admin, /staff, /student, /mobile/...). */
+const portalOf = (req) => {
+  const base = String(req.baseUrl || '');
+  const parts = base.split('/'); // ['', 'api', 'v1', 'staff'] or [..., 'mobile', 'student']
+  if (parts.includes('staff')) return 'staff';
+  if (parts.includes('student')) return 'student';
+  return 'admin';
+};
 const { resolveAcademicStructure } = require('../academic/academicStructure');
 
 const handleRefreshToken = async (req, res, next) => {
@@ -33,6 +44,12 @@ const handleRefreshToken = async (req, res, next) => {
         },
       },
     });
+
+    // an account disabled since the login cannot keep renewing its session
+    if (storedToken && storedToken.user && storedToken.user.status !== 'ACTIVE') {
+      await prisma.refreshToken.delete({ where: { id: storedToken.id } }).catch(() => {});
+      throw new AuthenticationError('This account is not active. Please contact your school.');
+    }
 
     if (!storedToken || storedToken.expiresAt < new Date()) {
       if (storedToken) {
@@ -106,6 +123,7 @@ const handleGetMe = async (req, res, next) => {
         avatar: true,
         role: true,
         status: true,
+        mustChangePassword: true, // the apps keep asking for a new password until it is set (even after a restart)
         institutionId: true,
         institution: {
           select: {
@@ -171,6 +189,11 @@ const handleGetMe = async (req, res, next) => {
           institution: {
             ...user.institution,
             enabledModules: await resolveEnabledModulesForInstitution(user.institution),
+            // Sub-modules that are OFF (Super Admin switched off, or their module is off) —
+            // the portals hide their menu items / pages; servers refuse their APIs
+            disabledFeatures: await getDisabledFeatures(user.institution.id),
+            // this portal's pages that belong to a sub-module: { 'fee/policy': 'fee.policy', ... }
+            featurePages: pagesForPortal(portalOf(req)),
             // Effective academic structure (type defaults + saved overrides) — the one
             // source every portal reads labels/levels/regulations from
             academicStructure: resolveAcademicStructure(user.institution.type, user.institution.academicConfig),
@@ -178,6 +201,12 @@ const handleGetMe = async (req, res, next) => {
         }
       : user;
 
+    // what this role may do (the same table the server enforces) — the portals hide pages the person cannot use
+    if (enrichedUser && typeof enrichedUser === 'object') {
+      const { permissionsOfRole } = require('../permissions/permissionMatrix');
+      const { cachedPermissionClient } = require('../utils/hotCache');
+      enrichedUser.permissions = await permissionsOfRole(cachedPermissionClient, user.role).catch(() => null);
+    }
     return sendSuccess(res, enrichedUser, 'Authenticated user context retrieved');
   } catch (err) {
     next(err);
@@ -187,6 +216,8 @@ const handleGetMe = async (req, res, next) => {
 const handleChangePassword = async (req, res, next) => {
   try {
     const { oldPassword, newPassword } = req.body;
+    if (!newPassword || String(newPassword).length < 8) throw new BusinessRuleError('The new password must be at least 8 characters');
+    if (newPassword === oldPassword) throw new BusinessRuleError('Choose a password different from the current (temporary) one');
 
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
@@ -195,6 +226,7 @@ const handleChangePassword = async (req, res, next) => {
     if (!user) {
       throw new NotFoundError('User not found');
     }
+    require('./passwordPolicy').assertStrongPassword(newPassword, { email: user.email, mobile: user.mobile });
 
     const isMatch = await comparePassword(oldPassword, user.password);
     if (!isMatch) {
@@ -204,7 +236,7 @@ const handleChangePassword = async (req, res, next) => {
     const hashedPassword = await hashPassword(newPassword);
     await prisma.user.update({
       where: { id: req.user.id },
-      data: { password: hashedPassword },
+      data: { password: hashedPassword, mustChangePassword: false }, // a temporary password ends here
     });
 
     return sendSuccess(res, null, 'Password updated successfully');

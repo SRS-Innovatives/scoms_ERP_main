@@ -5,7 +5,6 @@ import EmptyState from '../../components/common/EmptyState';
 import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import healthService from '../../services/healthService';
-import studentService from '../../services/studentService';
 import { HeartPulse } from 'lucide-react';
 
 const emptyForm = { studentId: '', visitDate: new Date().toISOString().slice(0, 10), symptoms: '', diagnosis: '', actionTaken: '', referredToHospital: false, parentNotified: false };
@@ -13,7 +12,6 @@ const emptyForm = { studentId: '', visitDate: new Date().toISOString().slice(0, 
 export const HealthRecordsPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [records, setRecords] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
@@ -23,9 +21,8 @@ export const HealthRecordsPage = () => {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [recordsRes, studentsRes] = await Promise.all([healthService.getAll(), studentService.getAll()]);
+      const [recordsRes] = await Promise.all([healthService.getAll()]);
       setRecords(recordsRes.data || []);
-      setStudents(studentsRes.data || []);
     } catch (error) {
       notifyError(`Failed to load health records: ${error.message}`);
     } finally {
@@ -111,7 +108,7 @@ export const HealthRecordsPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName} (${s.admissionNumber})` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'visitDate', label: 'Visit Date', type: 'date', required: true },
           { name: 'symptoms', label: 'Symptoms', span: 'full' },
           { name: 'diagnosis', label: 'Diagnosis', span: 'full' },

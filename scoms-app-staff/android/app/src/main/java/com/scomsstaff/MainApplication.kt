@@ -16,6 +16,8 @@ class MainApplication : Application(), ReactApplication {
         PackageList(this).packages.apply {
           // Packages that cannot be autolinked yet can be added manually here, for example:
           // add(MyReactNativePackage())
+          add(com.scomsstaff.screensecurity.ScreenSecurityPackage()) // no screenshots on sensitive screens
+          add(com.scomsstaff.bustracker.BusTrackerPackage()) // Driver: bus trip location sharing
         },
     )
   }

@@ -5,33 +5,29 @@ import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { Plus, Trash2, Loader2, CalendarClock } from 'lucide-react';
+import StudentFeePicker from '../../components/common/StudentFeePicker';
 import feeService from '../../services/feeService';
 
 export const InstallmentManagementPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [installments, setInstallments] = useState([]);
-  const [assignments, setAssignments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [assignmentId, setAssignmentId] = useState('');
+  const [selectedAssignment, setSelectedAssignment] = useState(null);
+  const assignmentId = selectedAssignment?.id || '';
   const [parts, setParts] = useState([{ amount: '', dueDate: '' }]);
   const [submitting, setSubmitting] = useState(false);
 
   const fetchAll = () => {
     setLoading(true);
     setError(false);
-    Promise.all([feeService.getInstallments(), feeService.getAssignments({ status: 'PENDING' })])
-      .then(([instRes, assignRes]) => {
-        setInstallments(instRes.data || []);
-        setAssignments(assignRes.data || []);
-      })
+    feeService.getInstallments()
+      .then((instRes) => setInstallments(instRes.data || []))
       .catch((err) => { notifyError(`Failed to load installments: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
   };
 
   useEffect(fetchAll, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const selectedAssignment = assignments.find((a) => a.id === assignmentId);
 
   const addPart = () => setParts((prev) => [...prev, { amount: '', dueDate: '' }]);
   const removePart = (idx) => setParts((prev) => prev.filter((_, i) => i !== idx));
@@ -48,7 +44,7 @@ export const InstallmentManagementPage = () => {
     try {
       await feeService.createInstallmentPlan({ studentFeeAssignmentId: assignmentId, installments: parts });
       notifySuccess('Installment plan created successfully!');
-      setAssignmentId('');
+      setSelectedAssignment(null);
       setParts([{ amount: '', dueDate: '' }]);
       fetchAll();
     } catch (error) {
@@ -86,15 +82,8 @@ export const InstallmentManagementPage = () => {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">Create Installment Plan</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <select value={assignmentId} onChange={(e) => setAssignmentId(e.target.value)} className="p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium">
-            <option value="">Select a pending fee assignment...</option>
-            {assignments.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.student?.rollNumber} — {a.student?.firstName} {a.student?.lastName} ({a.feeStructure?.name}, due ₹{a.dueAmount.toLocaleString()})
-              </option>
-            ))}
-          </select>
+        <div className="space-y-2 text-xs">
+          <StudentFeePicker value={assignmentId} onChange={setSelectedAssignment} filter={(a) => a.status === 'PENDING' && a.dueAmount > 0} emptyText="This student has no unpaid fee that can be split (only fees with nothing paid yet)." />
           {selectedAssignment && (
             <p className="flex items-center text-slate-500">Outstanding due: <b className="ml-1 text-slate-900 dark:text-white">₹{selectedAssignment.dueAmount.toLocaleString()}</b></p>
           )}

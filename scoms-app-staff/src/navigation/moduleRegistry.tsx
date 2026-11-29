@@ -39,6 +39,9 @@ import { PtmNotesScreen } from '../modules/ptm/screens/PtmNotesScreen';
 import { MaterialsScreen } from '../modules/materials/screens/MaterialsScreen';
 import { ExamDutiesScreen } from '../modules/examDuties/screens/ExamDutiesScreen';
 import { MessagesScreen } from '../modules/messages/screens/MessagesScreen';
+import { DriverScreen } from '../modules/driver/screens/DriverScreen';
+import { AtRiskScreen } from '../modules/atRisk/screens/AtRiskScreen';
+import { useIsDriver } from '../modules/driver/useIsDriver';
 import { ModuleUnavailableView } from '../components/ModuleUnavailableView';
 import { useAppModules } from '../services/api/appModules';
 import { useAuth } from '../store/AuthContext';
@@ -67,6 +70,8 @@ export interface ModuleEntry {
   section: MoreSection;
   /** moduleColors key for icons / tiles (defaults to the module key) */
   accent: string;
+  /** Shown only to staff the transport office has linked to a bus as its driver. */
+  driverOnly?: boolean;
   component: React.ComponentType<any>;
 }
 
@@ -104,6 +109,8 @@ const entry = (
 ): ModuleEntry => ({ key, screen, label, icon, tabEligible, roles, section, accent, component: gated(key, label, Screen) });
 
 export const MODULE_REGISTRY: ModuleEntry[] = [
+  // first, so a bus driver always gets it as a tab (any staff role can drive; only linked drivers see it)
+  { ...entry('driver', 'Driver', 'Bus Driver', 'directions-bus', true, ALL_STAFF_ROLES, 'work', DriverScreen, 'transport'), driverOnly: true },
   entry('attendance', 'Attendance', 'Attendance', 'how-to-reg', true, TEACHING, 'teaching', AttendanceScreen),
   entry('homework', 'Homework', 'Homework', 'menu-book', true, TEACHING, 'teaching', HomeworkScreen),
   entry('examination', 'Examination', 'Exams', 'edit-note', true, TEACHING, 'teaching', ExaminationScreen),
@@ -115,6 +122,8 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   // Approvals: the main tabs for Principal / VP; in More for teachers (their tabs are full)
   entry('student_leave', 'StudentLeave', 'Leave Approvals', 'fact-check', true, [...TEACHING, ...LEADERS], 'teaching', StudentLeaveScreen),
   entry('attendance', 'AttendanceCorrections', 'Corrections', 'rule', true, CORRECTION_REVIEWERS, 'teaching', AttendanceCorrectionsScreen, 'attendance_corrections'),
+  // early warning: class teachers — their class; Principal / VP — the whole school (a tab for them)
+  entry('early_warning', 'AtRisk', 'Students at Risk', 'warning-amber', true, [...TEACHING, ...LEADERS], 'teaching', AtRiskScreen),
   // materials.view: Teacher, HOD, Staff (sharing needs materials.upload — Teacher, HOD)
   entry('materials', 'Materials', 'Study Materials', 'library-books', false, [...TEACHING, STAFF], 'teaching', MaterialsScreen),
   entry('timetable', 'Timetable', 'Timetable', 'calendar-today', true, OWN_TIMETABLE, 'work', TimetableScreen),
@@ -134,8 +143,8 @@ export interface ModuleLayout {
 }
 
 /** Splits the modules this role can see into bottom tabs and More-menu items. */
-export function buildModuleLayout(role: string | undefined, isVisible: (key: string) => boolean): ModuleLayout {
-  const visible = MODULE_REGISTRY.filter((m) => !!role && m.roles.includes(role) && isVisible(m.key));
+export function buildModuleLayout(role: string | undefined, isVisible: (key: string) => boolean, isDriver = false): ModuleLayout {
+  const visible = MODULE_REGISTRY.filter((m) => !!role && m.roles.includes(role) && isVisible(m.key) && (!m.driverOnly || isDriver));
   const tabs = visible.filter((m) => m.tabEligible).slice(0, MAX_MODULE_TABS);
   const more = visible.filter((m) => !tabs.includes(m));
   return { tabs, more };
@@ -144,5 +153,6 @@ export function buildModuleLayout(role: string | undefined, isVisible: (key: str
 export function useModuleLayout(): ModuleLayout {
   const { user } = useAuth();
   const { isVisible } = useAppModules();
-  return buildModuleLayout(user?.role, isVisible);
+  const isDriver = useIsDriver(isVisible('driver'));
+  return buildModuleLayout(user?.role, isVisible, isDriver);
 }

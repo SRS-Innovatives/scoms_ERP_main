@@ -2,7 +2,8 @@ import React from 'react';
 import { CheckCircle, Clock, AlertCircle, XCircle, MinusCircle } from 'lucide-react';
 
 export const StatusBadge = ({ status, text }) => {
-  const label = text || status;
+  // a fee whose balance moved to next year's arrears (Fee Policy "Move to the new year")
+  const label = text || (String(status || '').toUpperCase() === 'CARRIED_FORWARD' ? 'Carried forward' : status);
   const s = String(status || '').toLowerCase();
 
   if (s === 'paid' || s === 'active' || s === 'completed' || s === 'approved' || s === 'success' || s === 'present') {

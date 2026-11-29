@@ -6,16 +6,18 @@ import { useStudentAuth } from '../../context/StudentAuthContext';
 import { useInstitution } from '../../context/InstitutionContext';
 import { feeService } from '../../services/feeService';
 
-const LIVE_BADGE_REFRESH_MS = 2 * 60 * 1000;
+// Sidebar live badges: every 15 minutes, plus right away when an action that changes them
+// fires window 'scoms:refresh-badges' (see the services) — not on every page change.
+const LIVE_BADGE_REFRESH_MS = 15 * 60 * 1000;
 const FEE_BADGE = { OVERDUE: { text: 'Overdue', cls: 'bg-rose-500' }, DUE: { text: 'Due', cls: 'bg-amber-500' } };
 
 export const StudentSidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
   const { student } = useStudentAuth();
-  const { institution, isModuleEnabled, academic } = useInstitution();
+  const { institution, isModuleEnabled, isPathAllowed, academic } = useInstitution();
 
   // Live badges (navigationConfig `liveBadge`) — real state for this student, refreshed every
-  // 2 minutes and on page change (so it clears right after a payment); hidden when nothing is due.
+  // 15 minutes and right after a payment (scoms:refresh-badges); hidden when nothing is due.
   const [feeBadge, setFeeBadge] = useState(null);
   const feesOn = isModuleEnabled('fee');
   useEffect(() => {
@@ -26,8 +28,9 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
       .catch(() => {});
     load();
     const timer = setInterval(load, LIVE_BADGE_REFRESH_MS);
-    return () => { cancelled = true; clearInterval(timer); };
-  }, [feesOn, location.pathname]);
+    window.addEventListener('scoms:refresh-badges', load);
+    return () => { cancelled = true; clearInterval(timer); window.removeEventListener('scoms:refresh-badges', load); };
+  }, [feesOn]);
   const liveBadgeOf = (item) => (item.liveBadge === 'fees' ? feeBadge : null);
   const groupBadgeOf = (item) => item.children?.map(liveBadgeOf).find(Boolean) || null;
 
@@ -36,8 +39,9 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
   // children is dropped once every child under it has been module-gated out.
   const moduleFilteredNav = navigationConfig
     .filter((item) => isModuleEnabled(item.module))
+    .filter((item) => item.children || !item.path || isPathAllowed(item.path))
     // titleTemplate: items whose title uses the institution's own academic terms
-    .map((item) => (item.children ? { ...item, children: item.children.filter((c) => isModuleEnabled(c.module)).map((c) => (c.titleTemplate ? { ...c, title: c.titleTemplate(academic) } : c)) } : item))
+    .map((item) => (item.children ? { ...item, children: item.children.filter((c) => isModuleEnabled(c.module) && isPathAllowed(c.path)).map((c) => (c.titleTemplate ? { ...c, title: c.titleTemplate(academic) } : c)) } : item))
     .filter((item) => !item.children || item.children.length > 0);
 
   const [openMenus, setOpenMenus] = useState(() => {
@@ -244,8 +248,8 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
           })}
         </div>
 
-        {/* AI Assistant Quick Banner */}
-        {isOpen && (
+        {/* AI Assistant Quick Banner — only when the AI tutor (module + assistant sub-module) is on */}
+        {isOpen && isModuleEnabled('ai_tutor') && isPathAllowed('/student/ai') && (
           <div className="p-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
             <NavLink
               to="/student/ai"

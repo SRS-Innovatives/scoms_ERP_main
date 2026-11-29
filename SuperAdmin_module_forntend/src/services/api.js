@@ -1,6 +1,8 @@
 // Live REST API Service Wrapper for SCOMS Super Admin Portal
 // Connects to Super Admin Backend (Port 5001)
 
+import { renewAccessToken } from '../../../shared/components/sessionKeeper';
+
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001';
 
 export const apiCall = async (endpoint, options = {}) => {
@@ -20,6 +22,12 @@ export const apiCall = async (endpoint, options = {}) => {
 
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
+      // the short-lived login token expired: renew it quietly and repeat the request once
+      // (shared/components/sessionKeeper.js) — only when that fails is the person signed out
+      if (res.status === 401 && !options._renewed && !String(endpoint).includes('/auth/')) {
+        const fresh = await renewAccessToken({ baseUrl: BASE_URL, prefix: '/api/v1/super-admin', tokenKey: 'scoms_superadmin_token' });
+        if (fresh) return apiCall(endpoint, { ...options, _renewed: true });
+      }
       if (res.status === 401) {
         localStorage.removeItem('scoms_superadmin_user');
         localStorage.removeItem('scoms_superadmin_token');
@@ -30,7 +38,8 @@ export const apiCall = async (endpoint, options = {}) => {
 
     const result = await res.json();
     // meta: paging info ({ page, limit, total, totalPages }) or { truncated, limit }
-    return { status: res.status, data: result.data || result, meta: result.meta };
+    // message: the server's own words for the screen's notice
+    return { status: res.status, data: result.data || result, meta: result.meta, message: result.message };
   } catch (err) {
     console.error(`[SCOMS API] Backend connection to ${BASE_URL}${endpoint} failed:`, err);
     throw err;

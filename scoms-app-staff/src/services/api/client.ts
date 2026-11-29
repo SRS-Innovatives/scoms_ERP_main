@@ -14,13 +14,17 @@ export function setModuleHiddenHandler(handler: () => void): void {
   onModuleHidden = handler;
 }
 
+/** What this app version can do — the server asks for a login code only from an app that has the code screen. */
+export const APP_FEATURES = 'login-otp, push-open';
+
 // Separate instance with no interceptors — used only for the refresh call itself,
 // so a 401 there never re-triggers the response interceptor below.
-const rawClient = axios.create({ baseURL: API_BASE_URL, timeout: 15000 });
+const rawClient = axios.create({ baseURL: API_BASE_URL, timeout: 15000, headers: { 'X-SCOMS-App-Features': APP_FEATURES } });
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
+  headers: { 'X-SCOMS-App-Features': APP_FEATURES },
 });
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
@@ -49,6 +53,20 @@ async function refreshAccessToken(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+/**
+ * A just-refreshed access token (falls back to the stored one). Used when the token is handed
+ * to native code that calls the API on its own for hours (the Driver area's location sharing).
+ */
+export async function getFreshAccessToken(): Promise<string | null> {
+  if (!refreshInFlight) {
+    refreshInFlight = refreshAccessToken().finally(() => {
+      refreshInFlight = null;
+    });
+  }
+  const fresh = await refreshInFlight;
+  return fresh ?? (await getTokens())?.accessToken ?? null;
 }
 
 apiClient.interceptors.response.use(
