@@ -59,18 +59,18 @@ export const SalaryStructurePage = () => {
   };
 
   const columns = [
-    { header: 'Emp ID', key: 'employeeCode', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Emp ID', key: 'employeeCode', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Staff Name', key: 'firstName', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</span> },
     { header: 'Role', key: 'designation' },
     { header: academic.label('department'), key: 'department', sortable: false, render: (val) => val?.name || '—' },
     { header: 'Basic Pay', key: 'salary', sortable: false, render: (val) => <span className="font-mono">₹{(val?.basicPay || 0).toLocaleString()}</span> },
-    { header: 'HRA + DA + Allowances', key: 'salary2', sortable: false, render: (_, row) => <span className="font-mono text-emerald-600">+₹{((row.salary?.hra || 0) + (row.salary?.da || 0) + (row.salary?.otherAllowances || 0)).toLocaleString()}</span> },
-    { header: 'Deductions', key: 'salary3', sortable: false, render: (_, row) => <span className="font-mono text-rose-600">−₹{(row.salary?.deductions || 0).toLocaleString()}</span> },
+    { header: 'HRA + DA + Allowances', key: 'salary2', sortable: false, render: (_, row) => <span className="font-mono text-success-600">+₹{((row.salary?.hra || 0) + (row.salary?.da || 0) + (row.salary?.otherAllowances || 0)).toLocaleString()}</span> },
+    { header: 'Deductions', key: 'salary3', sortable: false, render: (_, row) => <span className="font-mono text-danger-600">−₹{(row.salary?.deductions || 0).toLocaleString()}</span> },
     { header: 'Gross Salary (Monthly)', key: 'grossSalary', render: (val) => <span className="font-mono font-bold text-slate-900 dark:text-white">₹{val.toLocaleString()}</span> },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (_, row) => (
-        <button onClick={() => openModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+        <button onClick={() => openModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
           <Edit3 className="w-3.5 h-3.5" />
         </button>
       ),
@@ -78,7 +78,7 @@ export const SalaryStructurePage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

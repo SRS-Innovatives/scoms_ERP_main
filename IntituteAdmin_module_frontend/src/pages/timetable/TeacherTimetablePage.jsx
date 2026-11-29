@@ -67,17 +67,17 @@ export const TeacherTimetablePage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={() => { loadStaff(); loadTeacherTimetable(); }} />
       ) : (
         <>
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xs text-xs">
-            <div className="flex items-center gap-3 p-3 bg-indigo-50 dark:bg-indigo-950/60 rounded-xl border border-indigo-100 dark:border-indigo-900">
-              <User className="w-5 h-5 text-indigo-600" />
+            <div className="flex items-center gap-3 p-3 bg-brand-50 dark:bg-brand-950/60 rounded-xl border border-brand-100 dark:border-brand-900">
+              <User className="w-5 h-5 text-brand-600" />
               <div>
                 <p className="font-bold text-slate-900 dark:text-white">{selectedStaff ? staffDisplayName(selectedStaff) : '—'}</p>
-                <p className="text-slate-500">Total Teaching Workload: <span className="font-mono font-bold text-indigo-600">{entries.length} Periods / Week</span></p>
+                <p className="text-slate-500">Total Teaching Workload: <span className="font-mono font-bold text-brand-600">{entries.length} Periods / Week</span></p>
               </div>
             </div>
           </div>
@@ -94,7 +94,7 @@ export const TeacherTimetablePage = () => {
                   <div className="divide-y divide-slate-100 dark:divide-slate-800">
                     {byDay[day].map((e) => (
                       <div key={e.id} className="p-3 flex items-center justify-between text-xs">
-                        <span className="font-semibold text-indigo-600">Period {e.period} ({e.startTime}-{e.endTime})</span>
+                        <span className="font-semibold text-brand-600">Period {e.period} ({e.startTime}-{e.endTime})</span>
                         <span className="font-bold text-slate-900 dark:text-white">{e.subject?.name || '—'}</span>
                         <span className="text-slate-500">{e.timetable?.section?.semester?.course?.name} - {e.timetable?.section?.name}</span>
                       </div>

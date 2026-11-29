@@ -32,7 +32,7 @@ const RejectModal = ({ field, onClose, onConfirm, submitting }) => {
           <button
             onClick={() => reason.trim() && onConfirm(reason.trim())}
             disabled={submitting || !reason.trim()}
-            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
+            className="px-4 py-2 bg-danger-600 hover:bg-danger-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50"
           >
             {submitting ? 'Rejecting...' : 'Confirm Rejection'}
           </button>
@@ -112,15 +112,15 @@ export const AdmissionFieldApprovalsPage = () => {
       header: 'Form', key: 'entityType', sortable: false,
       render: (v) => {
         const styles = {
-          STAFF_PROFILE: 'bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-400',
-          TRANSPORT_ENROLLMENT: 'bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400',
-          HOSTEL_ALLOCATION: 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400',
-          FEE_ASSIGNMENT: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400',
-          LIBRARY_MEMBERSHIP: 'bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400',
+          STAFF_PROFILE: 'bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400',
+          TRANSPORT_ENROLLMENT: 'bg-warning-50 dark:bg-warning-950/40 text-warning-700 dark:text-warning-400',
+          HOSTEL_ALLOCATION: 'bg-accent-50 dark:bg-accent-950/40 text-accent-700 dark:text-accent-400',
+          FEE_ASSIGNMENT: 'bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-400',
+          LIBRARY_MEMBERSHIP: 'bg-info-50 dark:bg-info-950/40 text-info-700 dark:text-info-400',
         };
         const labels = { STAFF_PROFILE: 'Staff Registration', TRANSPORT_ENROLLMENT: 'Transport Enrollment', HOSTEL_ALLOCATION: 'Hostel Allocation', FEE_ASSIGNMENT: 'Fee Assignment', LIBRARY_MEMBERSHIP: 'Library Membership' };
         return (
-          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${styles[v] || 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-400'}`}>
+          <span className={`px-2 py-0.5 rounded-md text-[10px] font-bold ${styles[v] || 'bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400'}`}>
             {labels[v] || 'Admission Form'}
           </span>
         );
@@ -146,14 +146,14 @@ export const AdmissionFieldApprovalsPage = () => {
           <button
             onClick={() => handleApprove(row)}
             disabled={busyId === row.id}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-[11px] disabled:opacity-50"
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-success-600 hover:bg-success-700 text-white rounded-lg font-semibold text-[11px] disabled:opacity-50"
           >
             <CheckCircle2 className="w-3.5 h-3.5" /> Approve
           </button>
           <button
             onClick={() => setRejecting(row)}
             disabled={busyId === row.id}
-            className="flex items-center gap-1 px-2.5 py-1.5 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-950/70 text-rose-600 dark:text-rose-400 rounded-lg font-semibold text-[11px] disabled:opacity-50"
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-danger-50 dark:bg-danger-950/40 hover:bg-danger-100 dark:hover:bg-danger-950/70 text-danger-600 dark:text-danger-400 rounded-lg font-semibold text-[11px] disabled:opacity-50"
           >
             <XCircle className="w-3.5 h-3.5" /> Reject
           </button>
@@ -170,7 +170,7 @@ export const AdmissionFieldApprovalsPage = () => {
       />
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchAll} />
       ) : fields.length === 0 ? (

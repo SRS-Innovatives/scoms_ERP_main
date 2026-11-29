@@ -62,10 +62,10 @@ export const PurchaseEntryPage = () => {
   };
 
   const columns = [
-    { header: 'PO Number', key: 'poNumber', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'PO Number', key: 'poNumber', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Vendor Name', key: 'vendor', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.name}</span> },
     { header: 'Purchased Items', key: 'items' },
-    { header: 'Order Value (₹)', key: 'totalAmount', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
+    { header: 'Order Value (₹)', key: 'totalAmount', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
     { header: 'PO Date', key: 'orderDate', render: (val) => <span className="font-mono">{new Date(val).toLocaleDateString('en-IN')}</span> },
     {
       header: 'Status', key: 'status', sortable: false,
@@ -84,7 +84,7 @@ export const PurchaseEntryPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Purchase Orders & Inward Entry</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Purchase order tracking through delivery</p>
         </div>
-        <button onClick={() => setModalOpen(true)} disabled={vendors.length === 0} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+        <button onClick={() => setModalOpen(true)} disabled={vendors.length === 0} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
           <ShoppingCart className="w-4 h-4" /> Create Purchase Order
         </button>
       </div>

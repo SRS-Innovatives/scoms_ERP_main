@@ -16,7 +16,7 @@ export const PlatformAnalyticsPage = () => {
   }, []);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (!analytics) return null;
@@ -61,7 +61,7 @@ export const PlatformAnalyticsPage = () => {
             {analytics.moduleAdoption.slice(0, 3).map((m) => (
               <div key={m.key} className="p-4 bg-slate-50 dark:bg-slate-850 rounded-xl space-y-2">
                 <h4 className="font-bold text-slate-700 dark:text-slate-300">{m.label}</h4>
-                <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400">{m.percentage}%</span>
+                <span className="text-2xl font-black text-brand-600 dark:text-brand-400">{m.percentage}%</span>
                 <p className="text-[10px] text-slate-500">{m.enabledCount} of {analytics.totalInstitutions} institutions.</p>
               </div>
             ))}

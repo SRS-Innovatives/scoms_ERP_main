@@ -103,7 +103,7 @@ export const DataTable = ({
           {selectedRows.length > 0 && onBulkAction && (
             <button
               onClick={() => onBulkAction(selectedRows)}
-              className="px-3 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs transition-all"
+              className="px-3 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs transition-all"
             >
               {bulkActionLabel} ({selectedRows.length})
             </button>
@@ -130,9 +130,9 @@ export const DataTable = ({
             <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 py-3 w-10">
-                  <button onClick={toggleSelectAll} className="text-slate-400 hover:text-indigo-600">
+                  <button onClick={toggleSelectAll} className="text-slate-400 hover:text-brand-600">
                     {selectedRows.length === paginatedData.length && paginatedData.length > 0 ? (
-                      <CheckSquare className="w-4 h-4 text-indigo-600" />
+                      <CheckSquare className="w-4 h-4 text-brand-600" />
                     ) : (
                       <Square className="w-4 h-4" />
                     )}
@@ -147,7 +147,7 @@ export const DataTable = ({
                     <div className="flex items-center gap-1">
                       <span>{col.header}</span>
                       {sortField === col.key && (
-                        sortDirection === 'asc' ? <ChevronUp className="w-3.5 h-3.5 text-indigo-500" /> : <ChevronDown className="w-3.5 h-3.5 text-indigo-500" />
+                        sortDirection === 'asc' ? <ChevronUp className="w-3.5 h-3.5 text-brand-500" /> : <ChevronDown className="w-3.5 h-3.5 text-brand-500" />
                       )}
                     </div>
                   </th>
@@ -161,12 +161,12 @@ export const DataTable = ({
                   <tr
                     key={row[keyField]}
                     className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors ${
-                      isSelected ? 'bg-indigo-50/40 dark:bg-indigo-950/20' : ''
+                      isSelected ? 'bg-brand-50/40 dark:bg-brand-950/20' : ''
                     }`}
                   >
                     <td className="px-4 py-3">
-                      <button onClick={() => toggleSelectRow(row[keyField])} className="text-slate-400 hover:text-indigo-600">
-                        {isSelected ? <CheckSquare className="w-4 h-4 text-indigo-600" /> : <Square className="w-4 h-4" />}
+                      <button onClick={() => toggleSelectRow(row[keyField])} className="text-slate-400 hover:text-brand-600">
+                        {isSelected ? <CheckSquare className="w-4 h-4 text-brand-600" /> : <Square className="w-4 h-4" />}
                       </button>
                     </td>
                     {columns.map((col) => (

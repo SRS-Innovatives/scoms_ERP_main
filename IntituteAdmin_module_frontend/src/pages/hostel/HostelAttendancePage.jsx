@@ -48,7 +48,7 @@ export const HostelAttendancePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -64,7 +64,7 @@ export const HostelAttendancePage = () => {
         </div>
         <div className="flex items-center gap-3">
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono" />
-          <button onClick={handleSave} disabled={saving || roster.length === 0} className="flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving || roster.length === 0} className="flex items-center gap-1.5 px-5 py-2.5 bg-success-600 hover:bg-success-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
             <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Roll Call'}
           </button>
         </div>
@@ -86,7 +86,7 @@ export const HostelAttendancePage = () => {
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {roster.map((r) => (
                 <tr key={r.bedId}>
-                  <td className="p-3 font-mono font-bold text-indigo-600">{r.student?.rollNumber}</td>
+                  <td className="p-3 font-mono font-bold text-brand-600">{r.student?.rollNumber}</td>
                   <td className="p-3 font-semibold text-slate-900 dark:text-white">{r.student?.firstName} {r.student?.lastName}</td>
                   <td className="p-3 text-slate-500">{r.hostel?.name} — Room {r.roomNumber}/{r.bedNumber}</td>
                   <td className="p-3">

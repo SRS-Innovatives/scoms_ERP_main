@@ -9,7 +9,7 @@ export const MobileBottomNav = ({ onOpenDrawer }) => {
         to="/student/dashboard"
         className={({ isActive }) =>
           `flex flex-col items-center gap-0.5 p-1 rounded-xl transition-all ${
-            isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400'
+            isActive ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-slate-500 dark:text-slate-400'
           }`
         }
       >
@@ -21,7 +21,7 @@ export const MobileBottomNav = ({ onOpenDrawer }) => {
         to="/student/classes"
         className={({ isActive }) =>
           `flex flex-col items-center gap-0.5 p-1 rounded-xl transition-all ${
-            isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400'
+            isActive ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-slate-500 dark:text-slate-400'
           }`
         }
       >
@@ -33,7 +33,7 @@ export const MobileBottomNav = ({ onOpenDrawer }) => {
         to="/student/assignments"
         className={({ isActive }) =>
           `flex flex-col items-center gap-0.5 p-1 rounded-xl transition-all ${
-            isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400'
+            isActive ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-slate-500 dark:text-slate-400'
           }`
         }
       >
@@ -45,12 +45,12 @@ export const MobileBottomNav = ({ onOpenDrawer }) => {
         to="/student/notifications"
         className={({ isActive }) =>
           `flex flex-col items-center gap-0.5 p-1 rounded-xl transition-all relative ${
-            isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400'
+            isActive ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-slate-500 dark:text-slate-400'
           }`
         }
       >
         <Bell className="w-5 h-5" />
-        <span className="absolute top-1 right-2 w-2 h-2 bg-rose-500 rounded-full"></span>
+        <span className="absolute top-1 right-2 w-2 h-2 bg-danger-500 rounded-full"></span>
         <span className="text-[10px]">Alerts</span>
       </NavLink>
 
@@ -58,7 +58,7 @@ export const MobileBottomNav = ({ onOpenDrawer }) => {
         to="/student/profile"
         className={({ isActive }) =>
           `flex flex-col items-center gap-0.5 p-1 rounded-xl transition-all ${
-            isActive ? 'text-indigo-600 dark:text-indigo-400 font-bold' : 'text-slate-500 dark:text-slate-400'
+            isActive ? 'text-brand-600 dark:text-brand-400 font-bold' : 'text-slate-500 dark:text-slate-400'
           }`
         }
       >

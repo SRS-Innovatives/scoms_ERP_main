@@ -83,10 +83,10 @@ export const InstitutionActivityPage = () => {
 
   const getActionBadgeColor = (action) => {
     const act = String(action).toUpperCase();
-    if (act.includes('CREATE')) return 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-    if (act.includes('DELETE')) return 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800';
-    if (act.includes('STATUS')) return 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800';
-    return 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+    if (act.includes('CREATE')) return 'bg-success-100 dark:bg-success-950/60 text-success-800 dark:text-success-300 border-success-200 dark:border-success-800';
+    if (act.includes('DELETE')) return 'bg-danger-100 dark:bg-danger-950/60 text-danger-800 dark:text-danger-300 border-danger-200 dark:border-danger-800';
+    if (act.includes('STATUS')) return 'bg-warning-100 dark:bg-warning-950/60 text-warning-800 dark:text-warning-300 border-warning-200 dark:border-warning-800';
+    return 'bg-brand-100 dark:bg-brand-950/60 text-brand-800 dark:text-brand-300 border-brand-200 dark:border-brand-800';
   };
 
   const formatTimestamp = (dateStr) => {
@@ -117,7 +117,7 @@ export const InstitutionActivityPage = () => {
       {/* KPI Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4">
-          <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 rounded-xl flex items-center justify-center border border-indigo-200/40">
+          <div className="w-12 h-12 bg-brand-100 dark:bg-brand-950/60 text-brand-600 rounded-xl flex items-center justify-center border border-brand-200/40">
             <Activity className="w-6 h-6" />
           </div>
           <div>
@@ -127,7 +127,7 @@ export const InstitutionActivityPage = () => {
         </div>
 
         <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4">
-          <div className="w-12 h-12 bg-amber-100 dark:bg-amber-950/60 text-amber-600 rounded-xl flex items-center justify-center border border-amber-200/40">
+          <div className="w-12 h-12 bg-warning-100 dark:bg-warning-950/60 text-warning-600 rounded-xl flex items-center justify-center border border-warning-200/40">
             <Layers className="w-6 h-6" />
           </div>
           <div>
@@ -137,7 +137,7 @@ export const InstitutionActivityPage = () => {
         </div>
 
         <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4">
-          <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 rounded-xl flex items-center justify-center border border-emerald-200/40">
+          <div className="w-12 h-12 bg-success-100 dark:bg-success-950/60 text-success-600 rounded-xl flex items-center justify-center border border-success-200/40">
             <User className="w-6 h-6" />
           </div>
           <div>
@@ -158,12 +158,12 @@ export const InstitutionActivityPage = () => {
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && fetchLogs(1)}
-              className="w-full pl-9 pr-4 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+              className="w-full pl-9 pr-4 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-brand-500"
             />
           </div>
           <button
             onClick={() => fetchLogs(1)}
-            className="px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl transition-all"
+            className="px-3.5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl transition-all"
           >
             Query
           </button>
@@ -199,14 +199,14 @@ export const InstitutionActivityPage = () => {
       {/* Main Logs Table */}
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : loadError ? (
-        <div className="glass-card p-12 rounded-2xl border border-rose-200 dark:border-rose-900 text-center space-y-3">
-          <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
+        <div className="glass-card p-12 rounded-2xl border border-danger-200 dark:border-danger-900 text-center space-y-3">
+          <ShieldAlert className="w-10 h-10 text-danger-400 mx-auto" />
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Couldn't load the activity log</h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto">{loadError}</p>
-          <button onClick={() => fetchLogs(page)} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">
+          <button onClick={() => fetchLogs(page)} className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">
             <RefreshCw className="w-3.5 h-3.5" /> Try again
           </button>
         </div>
@@ -252,7 +252,7 @@ export const InstitutionActivityPage = () => {
                           {log.institution?.name || 'Platform Admin'}
                         </span>
                         {log.institution?.code && (
-                          <span className="ml-1.5 font-mono text-[9px] font-bold text-indigo-600 dark:text-indigo-400 px-1 py-0.2 rounded bg-indigo-50 dark:bg-indigo-950">
+                          <span className="ml-1.5 font-mono text-[9px] font-bold text-brand-600 dark:text-brand-400 px-1 py-0.2 rounded bg-brand-50 dark:bg-brand-950">
                             {log.institution.code}
                           </span>
                         )}
@@ -278,7 +278,7 @@ export const InstitutionActivityPage = () => {
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <button
                         onClick={() => handleOpenDetails(log)}
-                        className="px-2.5 py-1.5 text-[10px] font-bold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/50 rounded-lg transition-colors inline-flex items-center gap-1"
+                        className="px-2.5 py-1.5 text-[10px] font-bold text-brand-600 hover:bg-brand-50 dark:text-brand-400 dark:hover:bg-brand-950/50 rounded-lg transition-colors inline-flex items-center gap-1"
                       >
                         <Eye className="w-3.5 h-3.5" /> Inspect Diff
                       </button>
@@ -309,7 +309,7 @@ export const InstitutionActivityPage = () => {
             {/* Modal Header */}
             <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900/80">
               <div className="flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-indigo-600" />
+                <Terminal className="w-5 h-5 text-brand-600" />
                 <div>
                   <h3 className="text-sm font-black text-slate-950 dark:text-slate-50">Audit Record Inspector</h3>
                   <p className="text-[10px] text-slate-500">ID: {selectedLog.id} • Action: {selectedLog.action}</p>
@@ -349,18 +349,18 @@ export const InstitutionActivityPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <h4 className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-rose-500"></span> Old State (Before)
+                    <span className="w-2 h-2 rounded-full bg-danger-500"></span> Old State (Before)
                   </h4>
-                  <pre className="p-4 rounded-xl bg-rose-50/50 dark:bg-rose-950/10 border border-rose-200/50 dark:border-rose-900/20 font-mono text-[10px] text-rose-800 dark:text-rose-300 overflow-x-auto max-h-[300px] leading-relaxed">
+                  <pre className="p-4 rounded-xl bg-danger-50/50 dark:bg-danger-950/10 border border-danger-200/50 dark:border-danger-900/20 font-mono text-[10px] text-danger-800 dark:text-danger-300 overflow-x-auto max-h-[300px] leading-relaxed">
                     {formatJson(selectedLog.oldValues)}
                   </pre>
                 </div>
 
                 <div className="space-y-1.5">
                   <h4 className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500"></span> New State (After)
+                    <span className="w-2 h-2 rounded-full bg-success-500"></span> New State (After)
                   </h4>
-                  <pre className="p-4 rounded-xl bg-emerald-50/50 dark:bg-emerald-950/10 border border-emerald-200/50 dark:border-emerald-900/20 font-mono text-[10px] text-emerald-800 dark:text-emerald-300 overflow-x-auto max-h-[300px] leading-relaxed">
+                  <pre className="p-4 rounded-xl bg-success-50/50 dark:bg-success-950/10 border border-success-200/50 dark:border-success-900/20 font-mono text-[10px] text-success-800 dark:text-success-300 overflow-x-auto max-h-[300px] leading-relaxed">
                     {formatJson(selectedLog.newValues)}
                   </pre>
                 </div>

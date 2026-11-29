@@ -63,11 +63,11 @@ export const HealthRecordsPage = () => {
     { header: 'Diagnosis / Action', key: 'diagnosis', render: (val, row) => <span className="text-xs">{val || row.actionTaken || '—'}</span> },
     {
       header: 'Referred', key: 'referredToHospital', sortable: false,
-      render: (val) => val ? <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400">Hospital</span> : <span className="text-slate-400 text-xs">—</span>,
+      render: (val) => val ? <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400">Hospital</span> : <span className="text-slate-400 text-xs">—</span>,
     },
     {
       header: 'Parent Notified', key: 'parentNotified', sortable: false,
-      render: (val) => val ? <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">Yes</span> : <span className="text-slate-400 text-xs">No</span>,
+      render: (val) => val ? <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400">Yes</span> : <span className="text-slate-400 text-xs">No</span>,
     },
   ];
 

@@ -23,7 +23,7 @@ export const MaterialLibraryPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -44,11 +44,11 @@ export const MaterialLibraryPage = () => {
             <div key={mat.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4">
               <div className="flex justify-between items-start">
                 <div className="flex items-center gap-3">
-                  <div className="p-3 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+                  <div className="p-3 rounded-2xl bg-brand-100 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
                     <FileText className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="font-mono text-[10px] font-bold text-indigo-600 px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950">
+                    <span className="font-mono text-[10px] font-bold text-brand-600 px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950">
                       {mat.fileType}{mat.fileSize ? ` • ${mat.fileSize}` : ''}
                     </span>
                     <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">{mat.title}</h3>
@@ -65,7 +65,7 @@ export const MaterialLibraryPage = () => {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => materialService.markOpened(mat.id)}
-                  className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl flex items-center gap-1.5 shadow-xs"
+                  className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 shadow-xs"
                 >
                   <ExternalLink className="w-4 h-4" /> Open Resource
                 </a>

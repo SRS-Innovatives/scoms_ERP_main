@@ -38,7 +38,7 @@ export const HomeworkListPage = () => {
             <p className="font-bold text-slate-900 dark:text-slate-100">{v}</p>
             <p className="text-[10px] text-slate-400">{row.subjectName}</p>
           </div>
-          {row.hasAttachment && <Paperclip className="w-3.5 h-3.5 text-sky-500 shrink-0" title="Has attachment" />}
+          {row.hasAttachment && <Paperclip className="w-3.5 h-3.5 text-info-500 shrink-0" title="Has attachment" />}
         </div>
       ),
     },
@@ -62,7 +62,7 @@ export const HomeworkListPage = () => {
       header: 'Status',
       key: 'status',
       render: (v) => (
-        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${v === 'PUBLISHED' ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
+        <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${v === 'PUBLISHED' ? 'bg-success-100 dark:bg-success-950 text-success-700 dark:text-success-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}`}>
           {v}
         </span>
       ),
@@ -78,14 +78,14 @@ export const HomeworkListPage = () => {
             Every homework post from every teacher, institution-wide — with description, attachment, and submission tracking.
           </p>
         </div>
-        <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400">
+        <span className="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 dark:bg-brand-950 text-brand-600 dark:text-brand-400">
           {homework.length} Posts
         </span>
       </div>
 
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : error ? (
         <ErrorState onRetry={fetchAll} />

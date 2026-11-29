@@ -169,13 +169,17 @@ const getIdCard = async (req, res, next) => {
     const [student, settings] = await Promise.all([
       prisma.student.findUnique({
         where: { id: req.user.studentId },
-        include: {
+        // only what the card shows — the full row also holds the Aadhaar number, religion and
+        // caste category, which must never travel to a phone for an ID card
+        select: {
+          id: true, firstName: true, lastName: true, admissionNumber: true, rollNumber: true, registerNumber: true,
+          bloodGroup: true, address: true, city: true, state: true, pincode: true,
           institution: { select: { name: true, code: true, logo: true, address: true, city: true, state: true, pincode: true } },
           user: { select: { avatar: true } },
           course: { select: { name: true } },
           department: { select: { name: true } },
           section: { select: { name: true, semester: { select: { name: true, academicYear: { select: { yearName: true } } } } } },
-          parents: { include: { parent: { select: { fatherName: true, fatherPhone: true, motherPhone: true, guardianPhone: true } } } },
+          parents: { take: 1, select: { parent: { select: { fatherName: true, fatherPhone: true, motherPhone: true, guardianPhone: true } } } },
         },
       }),
       prisma.institutionSettings.findUnique({
@@ -205,7 +209,10 @@ const getMyDegrees = async (req, res, next) => {
   try {
     const degrees = await prisma.degreeRecord.findMany({
       where: { studentId: req.user.studentId },
-      include: { issuingInstitution: { select: { id: true, name: true } } },
+      select: {
+        id: true, degreeName: true, degreeNumber: true, convocationDate: true, issuedDate: true, status: true,
+        issuingInstitution: { select: { id: true, name: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
     return sendSuccess(res, degrees, 'Degree records retrieved successfully');

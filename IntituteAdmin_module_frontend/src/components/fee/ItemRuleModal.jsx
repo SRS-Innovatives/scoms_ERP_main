@@ -11,7 +11,7 @@ const Chips = ({ values = [], choices, onChange }) => (
       const on = values.includes(v);
       return (
         <button key={v} type="button" onClick={() => onChange(on ? values.filter((x) => x !== v) : [...values, v])}
-          className={`px-2 py-1 rounded-lg text-[11px] font-semibold border ${on ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>{l}</button>
+          className={`px-2 py-1 rounded-lg text-[11px] font-semibold border ${on ? 'bg-brand-600 text-white border-brand-600' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>{l}</button>
       );
     })}
   </div>
@@ -113,7 +113,7 @@ export const ItemRuleModal = ({ headName, baseAmount, rule, options, onSave, onC
           <p className="text-xs font-bold text-slate-800 dark:text-slate-200">Who pays</p>
           <div className="flex gap-2 text-xs">
             {[[false, 'Every student'], [true, 'Only some students']].map(([v, l]) => (
-              <button key={l} type="button" onClick={() => setOnlySome(v)} className={`px-3 py-1.5 rounded-lg border font-semibold ${onlySome === v ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700' : 'border-slate-200 dark:border-slate-700'}`}>{l}</button>
+              <button key={l} type="button" onClick={() => setOnlySome(v)} className={`px-3 py-1.5 rounded-lg border font-semibold ${onlySome === v ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50 text-brand-700' : 'border-slate-200 dark:border-slate-700'}`}>{l}</button>
             ))}
           </div>
           {onlySome && <ConditionEditor value={when} onChange={setWhen} options={options} />}
@@ -123,7 +123,7 @@ export const ItemRuleModal = ({ headName, baseAmount, rule, options, onSave, onC
           <p className="text-xs font-bold text-slate-800 dark:text-slate-200">How much</p>
           <div className="flex flex-wrap gap-2 text-xs">
             {[['', `The head's amount (₹${Number(baseAmount || 0).toLocaleString('en-IN')})`], ['TRANSPORT_ROUTE', "The student's bus route fare"], ['HOSTEL_BED', "The student's hostel bed fee"]].map(([v, l]) => (
-              <button key={l} type="button" onClick={() => setPriceFrom(v)} className={`px-3 py-1.5 rounded-lg border font-semibold ${priceFrom === v ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700' : 'border-slate-200 dark:border-slate-700'}`}>{l}</button>
+              <button key={l} type="button" onClick={() => setPriceFrom(v)} className={`px-3 py-1.5 rounded-lg border font-semibold ${priceFrom === v ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50 text-brand-700' : 'border-slate-200 dark:border-slate-700'}`}>{l}</button>
             ))}
           </div>
           {priceFrom && (
@@ -140,12 +140,12 @@ export const ItemRuleModal = ({ headName, baseAmount, rule, options, onSave, onC
                     <label className={`${label} w-40`}>Price (₹)
                       <input type="number" min="0" value={a.amount} onChange={(e) => setAmounts((p) => p.map((x, j) => (j === i ? { ...x, amount: e.target.value } : x)))} className={field} />
                     </label>
-                    <button type="button" onClick={() => setAmounts((p) => p.filter((_, j) => j !== i))} className="p-2 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg"><Trash2 className="w-3.5 h-3.5" /></button>
+                    <button type="button" onClick={() => setAmounts((p) => p.filter((_, j) => j !== i))} className="p-2 text-danger-500 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg"><Trash2 className="w-3.5 h-3.5" /></button>
                   </div>
                   <ConditionEditor value={a.when} onChange={(w) => setAmounts((p) => p.map((x, j) => (j === i ? { ...x, when: w } : x)))} options={options} />
                 </div>
               ))}
-              <button type="button" onClick={() => setAmounts((p) => [...p, { when: {}, amount: '' }])} className="flex items-center gap-1 text-[11px] font-bold text-indigo-600 hover:underline">
+              <button type="button" onClick={() => setAmounts((p) => [...p, { when: {}, amount: '' }])} className="flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:underline">
                 <Plus className="w-3.5 h-3.5" /> Add a special price
               </button>
             </div>
@@ -156,7 +156,7 @@ export const ItemRuleModal = ({ headName, baseAmount, rule, options, onSave, onC
           <button type="button" onClick={() => onSave(null)} className="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Remove rule</button>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
-            <button type="button" onClick={save} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl">Save rule</button>
+            <button type="button" onClick={save} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Save rule</button>
           </div>
         </div>
       </div>

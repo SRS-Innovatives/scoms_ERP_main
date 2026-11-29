@@ -38,17 +38,17 @@ export const SubjectAnalysisPage = () => {
       .finally(() => setLoading(false));
   }, [examId, notifyError]);
 
-  const pctTone = (v) => (v === null ? 'text-slate-400' : v >= 75 ? 'text-emerald-600' : v >= 50 ? 'text-amber-600' : 'text-rose-600');
+  const pctTone = (v) => (v === null ? 'text-slate-400' : v >= 75 ? 'text-success-600' : v >= 50 ? 'text-warning-600' : 'text-danger-600');
 
   const columns = [
-    { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val || '—'}</span> },
+    { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val || '—'}</span> },
     { header: 'Subject', key: 'subject', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: academic.label('course'), key: 'className' },
     { header: `${academic.label('teacher')} In-charge`, key: 'teachers', sortable: false, render: (val) => (val?.length ? val.join(', ') : <span className="text-slate-400">Not assigned</span>) },
     { header: 'Appeared', key: 'appeared' },
     { header: 'Absent', key: 'absent' },
-    { header: 'Passed', key: 'passed', render: (val) => <span className="font-bold text-emerald-600">{val}</span> },
-    { header: 'Failed', key: 'failed', render: (val) => <span className="font-bold text-rose-600">{val}</span> },
+    { header: 'Passed', key: 'passed', render: (val) => <span className="font-bold text-success-600">{val}</span> },
+    { header: 'Failed', key: 'failed', render: (val) => <span className="font-bold text-danger-600">{val}</span> },
     { header: 'Average', key: 'average', render: (val, row) => (val === null ? '—' : `${val} / ${row.maxMarks}`) },
     { header: 'Pass %', key: 'passPct', render: (val) => <span className={`font-bold ${pctTone(val)}`}>{val === null ? 'No marks yet' : `${val}%`}</span> },
   ];
@@ -68,7 +68,7 @@ export const SubjectAnalysisPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : !rows.length ? (
         <EmptyState icon={BarChart3} title="Nothing to analyse yet" description={exams.length ? 'This exam has no schedule yet. Add subjects under Examination → Exam Schedule.' : 'Create an exam first under Examination → Exam Setup.'} />
       ) : (

@@ -71,14 +71,14 @@ export const StockInOutPage = () => {
   const itemColumns = [
     { header: 'Item Description', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Category', key: 'category', render: (val) => val || '—' },
-    { header: 'Current Stock', key: 'quantity', render: (val, row) => <span className={`font-mono font-bold ${val <= row.reorderLevel ? 'text-rose-600' : 'text-indigo-600'}`}>{val} {row.unit}</span> },
+    { header: 'Current Stock', key: 'quantity', render: (val, row) => <span className={`font-mono font-bold ${val <= row.reorderLevel ? 'text-danger-600' : 'text-brand-600'}`}>{val} {row.unit}</span> },
     { header: 'Reorder Level', key: 'reorderLevel', render: (val, row) => `${val} ${row.unit}` },
     { header: 'Store Location', key: 'location', render: (val) => val || '—' },
   ];
 
   const txnColumns = [
     { header: 'Item', key: 'stockItem', sortable: false, render: (val) => val?.name },
-    { header: 'Type', key: 'type', sortable: false, render: (val) => val === 'IN' ? <span className="flex items-center gap-1 text-emerald-600 font-bold"><ArrowDownCircle className="w-3.5 h-3.5" /> IN</span> : <span className="flex items-center gap-1 text-rose-600 font-bold"><ArrowUpCircle className="w-3.5 h-3.5" /> OUT</span> },
+    { header: 'Type', key: 'type', sortable: false, render: (val) => val === 'IN' ? <span className="flex items-center gap-1 text-success-600 font-bold"><ArrowDownCircle className="w-3.5 h-3.5" /> IN</span> : <span className="flex items-center gap-1 text-danger-600 font-bold"><ArrowUpCircle className="w-3.5 h-3.5" /> OUT</span> },
     { header: 'Quantity', key: 'quantity', sortable: false, render: (val, row) => `${val} ${row.stockItem?.unit}` },
     { header: 'Reason', key: 'reason', render: (val) => val || '—' },
     { header: 'By', key: 'performedBy', render: (val) => val || '—' },
@@ -96,7 +96,7 @@ export const StockInOutPage = () => {
           <button onClick={() => setItemModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold">
             <Plus className="w-4 h-4" /> Add Item
           </button>
-          <button onClick={() => setTxnModalOpen(true)} disabled={items.length === 0} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
+          <button onClick={() => setTxnModalOpen(true)} disabled={items.length === 0} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold disabled:opacity-50">
             <Boxes className="w-4 h-4" /> Record Stock In/Out
           </button>
         </div>

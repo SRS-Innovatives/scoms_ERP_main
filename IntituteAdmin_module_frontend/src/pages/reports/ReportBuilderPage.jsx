@@ -131,8 +131,8 @@ export const ReportBuilderPage = () => {
         <div className="flex flex-wrap gap-2">
           {saved.map((s) => (
             <div key={s.id} className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold">
-              <button onClick={() => loadSaved(s)} className="text-indigo-600 dark:text-indigo-400">{s.name}</button>
-              <button onClick={() => deleteSaved(s.id)} className="text-slate-400 hover:text-rose-500"><Trash2 className="w-3 h-3" /></button>
+              <button onClick={() => loadSaved(s)} className="text-brand-600 dark:text-brand-400">{s.name}</button>
+              <button onClick={() => deleteSaved(s.id)} className="text-slate-400 hover:text-danger-500"><Trash2 className="w-3 h-3" /></button>
             </div>
           ))}
         </div>
@@ -146,7 +146,7 @@ export const ReportBuilderPage = () => {
               <button
                 key={s.key}
                 onClick={() => selectSource(s.key)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold border ${dataSource === s.key ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold border ${dataSource === s.key ? 'bg-brand-600 text-white border-brand-600' : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'}`}
               >
                 {s.label}
               </button>
@@ -160,8 +160,8 @@ export const ReportBuilderPage = () => {
               <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">Fields</label>
               <div className="flex flex-wrap gap-2">
                 {currentSource.fields.map((f) => (
-                  <label key={f.key} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${selectedFields.includes(f.key) ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
-                    <input type="checkbox" checked={selectedFields.includes(f.key)} onChange={() => toggleField(f.key)} className="w-3.5 h-3.5 rounded text-indigo-600" />
+                  <label key={f.key} className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer border ${selectedFields.includes(f.key) ? 'bg-brand-50 dark:bg-brand-950/40 border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>
+                    <input type="checkbox" checked={selectedFields.includes(f.key)} onChange={() => toggleField(f.key)} className="w-3.5 h-3.5 rounded text-brand-600" />
                     {f.label}
                   </label>
                 ))}
@@ -171,7 +171,7 @@ export const ReportBuilderPage = () => {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Filters</label>
-                <button onClick={addFilter} className="flex items-center gap-1 text-xs font-semibold text-indigo-600"><Plus className="w-3.5 h-3.5" /> Add Filter</button>
+                <button onClick={addFilter} className="flex items-center gap-1 text-xs font-semibold text-brand-600"><Plus className="w-3.5 h-3.5" /> Add Filter</button>
               </div>
               <div className="space-y-2">
                 {filters.map((f, idx) => {
@@ -192,7 +192,7 @@ export const ReportBuilderPage = () => {
                       ) : (
                         <input type={fieldDef?.type === 'DATE' ? 'date' : fieldDef?.type === 'NUMBER' ? 'number' : 'text'} value={f.value} onChange={(e) => updateFilter(idx, { value: e.target.value })} className="flex-1 p-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs" />
                       )}
-                      <button onClick={() => removeFilter(idx)} className="text-rose-500 p-1"><X className="w-3.5 h-3.5" /></button>
+                      <button onClick={() => removeFilter(idx)} className="text-danger-500 p-1"><X className="w-3.5 h-3.5" /></button>
                     </div>
                   );
                 })}
@@ -219,7 +219,7 @@ export const ReportBuilderPage = () => {
             </div>
 
             <div className="flex items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <button onClick={runPreview} disabled={running} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"><Play className="w-3.5 h-3.5" /> Preview</button>
+              <button onClick={runPreview} disabled={running} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50"><Play className="w-3.5 h-3.5" /> Preview</button>
               <button onClick={() => runExport('CSV')} className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"><Download className="w-3.5 h-3.5" /> CSV</button>
               <button onClick={() => runExport('EXCEL')} className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"><Download className="w-3.5 h-3.5" /> Excel</button>
               <button onClick={() => runExport('PDF')} className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-semibold"><Download className="w-3.5 h-3.5" /> PDF</button>
@@ -232,7 +232,7 @@ export const ReportBuilderPage = () => {
       </div>
 
       {running ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : result ? (
         result.rows.length === 0 ? (
           <EmptyState title="No Matching Rows" description="Try adjusting your filters." icon={Wand2} />

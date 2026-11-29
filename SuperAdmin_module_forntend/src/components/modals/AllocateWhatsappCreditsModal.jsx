@@ -69,7 +69,7 @@ export const AllocateWhatsappCreditsModal = ({ isOpen, onClose, onAllocated, pla
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-success-600 hover:bg-success-700 rounded-xl shadow-xs disabled:opacity-50"
           >
             <Send className="w-4 h-4" /> {submitting ? 'Allocating...' : 'Allocate Credits'}
           </button>

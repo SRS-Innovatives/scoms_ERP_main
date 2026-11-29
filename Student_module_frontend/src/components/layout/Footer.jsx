@@ -20,7 +20,7 @@ export const Footer = () => {
         {links.length > 0 && (
           <div className="flex items-center gap-4">
             {links.map((l) => (
-              <Link key={l.path} to={l.path} className="hover:text-indigo-600 transition-colors">{l.label}</Link>
+              <Link key={l.path} to={l.path} className="hover:text-brand-600 transition-colors">{l.label}</Link>
             ))}
           </div>
         )}

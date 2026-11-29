@@ -117,7 +117,7 @@ export const AutomationEnginePage = () => {
     {
       header: 'Active', key: 'isActive', sortable: false,
       render: (val, row) => (
-        <button onClick={() => toggleActive(row)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${val ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
+        <button onClick={() => toggleActive(row)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${val ? 'bg-success-100 text-success-800' : 'bg-slate-100 text-slate-600'}`}>
           {val ? 'Active' : 'Inactive'}
         </button>
       ),
@@ -127,14 +127,14 @@ export const AutomationEnginePage = () => {
       render: (_, row) => (
         <div className="flex items-center gap-2">
           <button onClick={() => openEditModal(row)} className="p-1.5 bg-slate-100 dark:bg-slate-800 rounded-lg text-slate-600"><Edit className="w-3.5 h-3.5" /></button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 bg-rose-50 dark:bg-rose-950/40 rounded-lg text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 bg-danger-50 dark:bg-danger-950/40 rounded-lg text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },
   ];
 
   const eventColumns = [
-    { header: 'Event Type', key: 'eventType', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Event Type', key: 'eventType', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Payload', key: 'payload', sortable: false, render: (val) => <span className="text-[11px] font-mono text-slate-500 truncate max-w-md block">{JSON.stringify(val)}</span> },
     { header: 'When', key: 'createdAt', render: (val) => <span className="font-mono">{new Date(val).toLocaleString()}</span> },
   ];
@@ -150,7 +150,7 @@ export const AutomationEnginePage = () => {
           <button onClick={() => setTestFireOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl">
             <PlayCircle className="w-4 h-4" /><span>Test Fire Event</span>
           </button>
-          <button onClick={openAddModal} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 text-white text-xs font-semibold rounded-xl shadow-xs">
+          <button onClick={openAddModal} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 text-white text-xs font-semibold rounded-xl shadow-xs">
             <Plus className="w-4 h-4" /><span>New Rule</span>
           </button>
         </div>
@@ -159,7 +159,7 @@ export const AutomationEnginePage = () => {
       <Tabs tabs={[{ id: 'rules', label: 'Automation Rules', icon: Zap }, { id: 'history', label: 'Event History', icon: History }]} activeTab={tab} onChange={setTab} />
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={tab === 'rules' ? fetchRules : fetchEvents} />
       ) : tab === 'rules' ? (
@@ -203,7 +203,7 @@ export const AutomationEnginePage = () => {
             </select>
             <div className="flex items-center justify-end gap-2">
               <button onClick={() => setTestFireOpen(false)} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold text-xs">Cancel</button>
-              <button onClick={handleTestFire} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs">Fire Test Event</button>
+              <button onClick={handleTestFire} className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs">Fire Test Event</button>
             </div>
           </div>
         </div>

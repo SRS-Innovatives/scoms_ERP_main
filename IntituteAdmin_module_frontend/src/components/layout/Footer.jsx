@@ -12,7 +12,7 @@ export const Footer = () => {
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-600 dark:text-success-400 bg-success-50 dark:bg-success-950 px-2 py-0.5 rounded-full border border-success-200 dark:border-success-800">
           <ShieldCheck className="w-3 h-3" /> System Operational
         </span>
         <span>v3.4.0-Enterprise</span>

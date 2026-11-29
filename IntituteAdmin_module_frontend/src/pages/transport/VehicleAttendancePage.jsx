@@ -45,14 +45,14 @@ export const VehicleAttendancePage = () => {
       return <StatusBadge status="Completed" text={`${session} TRIP COMPLETE`} />;
     }
     return (
-      <button onClick={() => handleMarkComplete(row.id, session)} disabled={busyKey === key} className="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
+      <button onClick={() => handleMarkComplete(row.id, session)} disabled={busyKey === key} className="px-3 py-1 bg-brand-600 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
         {busyKey === key ? 'Marking...' : `Mark ${session === 'MORNING' ? 'Morning' : 'Evening'} Complete`}
       </button>
     );
   };
 
   const columns = [
-    { header: 'Bus Number', key: 'vehicleNumber', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Bus Number', key: 'vehicleNumber', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Route', key: 'routeName' },
     { header: 'Morning Trip', key: 'morning', sortable: false, render: (_, row) => tripCell(row, 'MORNING') },
     { header: 'Evening Trip', key: 'evening', sortable: false, render: (_, row) => tripCell(row, 'EVENING') },
@@ -69,7 +69,7 @@ export const VehicleAttendancePage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchTrips} />
       ) : (

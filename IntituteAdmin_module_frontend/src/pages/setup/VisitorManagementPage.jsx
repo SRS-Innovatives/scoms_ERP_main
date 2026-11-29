@@ -74,7 +74,7 @@ export const VisitorManagementPage = () => {
       render: (val, row) => val
         ? <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Checked out {new Date(val).toLocaleTimeString()}</span>
         : (
-          <button onClick={() => handleCheckOut(row)} className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400 hover:opacity-80">
+          <button onClick={() => handleCheckOut(row)} className="flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-lg bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400 hover:opacity-80">
             <LogOut className="w-3 h-3" /> On Campus — Check Out
           </button>
         ),

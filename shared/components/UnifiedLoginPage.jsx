@@ -12,11 +12,11 @@ import {
   ArrowRight,
   CheckCircle2,
   AlertCircle,
-  School,
   Sparkles,
   KeyRound,
   Smartphone,
 } from 'lucide-react';
+import { ScomsMark } from './ScomsLogo';
 
 export const MODULE_ROLES = [
   {
@@ -26,13 +26,13 @@ export const MODULE_ROLES = [
     icon: ShieldCheck,
     port: 5001,
     frontendPort: 5173,
-    color: 'text-amber-600',
-    bgColor: 'bg-amber-50',
-    borderColor: 'border-amber-200',
-    activeRing: 'ring-amber-600 border-amber-600',
+    color: 'text-warning-600',
+    bgColor: 'bg-warning-50',
+    borderColor: 'border-warning-200',
+    activeRing: 'ring-warning-600 border-warning-600',
     inputPlaceholder: 'superadmin@scoms.in',
     inputLabel: 'Super Admin Email',
-    buttonColor: 'bg-amber-600 hover:bg-amber-700 focus:ring-amber-600',
+    buttonColor: 'bg-warning-600 hover:bg-warning-700 focus:ring-warning-600',
     demoUser: {
       identifier: 'superadmin@scoms.in',
       password: 'Password@123',
@@ -49,13 +49,13 @@ export const MODULE_ROLES = [
     icon: Building2,
     port: 5002,
     frontendPort: 5174,
-    color: 'text-indigo-600',
-    bgColor: 'bg-indigo-50',
-    borderColor: 'border-indigo-200',
-    activeRing: 'ring-indigo-600 border-indigo-600',
+    color: 'text-brand-600',
+    bgColor: 'bg-brand-50',
+    borderColor: 'border-brand-200',
+    activeRing: 'ring-brand-600 border-brand-600',
     inputPlaceholder: 'admin@dpis-delhi.edu.in',
     inputLabel: 'Institute Admin Email',
-    buttonColor: 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-600',
+    buttonColor: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-600',
     demoUser: {
       identifier: 'admin@dpis-delhi.edu.in',
       password: 'Password@123',
@@ -72,13 +72,13 @@ export const MODULE_ROLES = [
     icon: UserCheck,
     port: 5003,
     frontendPort: 5175,
-    color: 'text-emerald-600',
-    bgColor: 'bg-emerald-50',
-    borderColor: 'border-emerald-200',
-    activeRing: 'ring-emerald-600 border-emerald-600',
+    color: 'text-success-600',
+    bgColor: 'bg-success-50',
+    borderColor: 'border-success-200',
+    activeRing: 'ring-success-600 border-success-600',
     inputPlaceholder: 'EMP-2025-0001 or email',
     inputLabel: 'Employee Code / Email',
-    buttonColor: 'bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-600',
+    buttonColor: 'bg-success-600 hover:bg-success-700 focus:ring-success-600',
     demoUser: {
       identifier: 'teacher@dpis-delhi.edu.in',
       password: 'Password@123',
@@ -95,13 +95,13 @@ export const MODULE_ROLES = [
     icon: GraduationCap,
     port: 5004,
     frontendPort: 5176,
-    color: 'text-purple-600',
-    bgColor: 'bg-purple-50',
-    borderColor: 'border-purple-200',
-    activeRing: 'ring-purple-600 border-purple-600',
+    color: 'text-brand-600',
+    bgColor: 'bg-brand-50',
+    borderColor: 'border-brand-200',
+    activeRing: 'ring-brand-600 border-brand-600',
     inputPlaceholder: 'ADM/2025/00001 or email',
     inputLabel: 'Admission Number / Email',
-    buttonColor: 'bg-purple-600 hover:bg-purple-700 focus:ring-purple-600',
+    buttonColor: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-600',
     demoUser: {
       identifier: 'arun.kumar@student.dpis.edu.in',
       password: 'Password@123',
@@ -353,24 +353,22 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
   };
 
   return (
-    <div className="flex min-h-screen bg-white font-sans text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+    <div className="flex min-h-screen bg-white font-sans text-slate-900 selection:bg-brand-100 selection:text-brand-900">
       
       {/* Left Pane - Branding & Graphic (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-5/12 xl:w-1/2 relative bg-[#0B0F19] overflow-hidden flex-col justify-between p-12">
         {/* Abstract Background Elements */}
         <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/30 rounded-full blur-3xl" />
-          <div className="absolute top-1/3 -right-20 w-80 h-80 bg-blue-500/20 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 left-1/4 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl" />
+          <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/3 -right-20 w-80 h-80 bg-info-500/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-40 left-1/4 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl" />
           {/* Subtle Grid overlay */}
           <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-50"></div>
         </div>
 
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-16">
-            <div className="w-12 h-12 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-xl">
-              <School className="w-7 h-7 text-white" />
-            </div>
+            <ScomsMark className="w-12 h-12 drop-shadow-xl" />
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
                 SCOMS <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-white border border-white/20">Enterprise</span>
@@ -380,7 +378,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
 
           <div className="space-y-6 max-w-md">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-slate-300 text-xs font-medium backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Unified Education Platform
+              <Sparkles className="w-3.5 h-3.5 text-brand-400" /> Unified Education Platform
             </div>
             <h2 className="text-4xl xl:text-5xl font-semibold text-white leading-[1.15] tracking-tight">
               Manage your institution with intelligent precision.
@@ -401,16 +399,14 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
       </div>
 
       {/* Right Pane - Login Form */}
-      <div className="w-full lg:w-7/12 xl:w-1/2 flex items-center justify-center p-6 sm:p-12 lg:p-16 xl:p-24 relative bg-gray-50/50">
+      <div className="w-full lg:w-7/12 xl:w-1/2 flex items-center justify-center p-6 sm:p-12 lg:p-16 xl:p-24 relative bg-slate-50/50">
         <div className="w-full max-w-[480px]">
           
           {/* Mobile Header (Visible only on small screens) */}
           <div className="flex lg:hidden items-center gap-3 mb-10">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-600/30">
-              <School className="w-6 h-6 text-white" />
-            </div>
+            <ScomsMark className="w-10 h-10" />
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              SCOMS <span className="text-indigo-600">ERP</span>
+              SCOMS <span className="text-brand-600">ERP</span>
             </h1>
           </div>
 
@@ -433,12 +429,12 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                   className={`relative text-left p-4 rounded-2xl border transition-all duration-200 group ${
                     isSelected 
                       ? `bg-white ${m.activeRing} shadow-sm ring-1` 
-                      : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                      : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
                   }`}
                 >
                   <div className="flex justify-between items-start mb-3">
-                    <div className={`p-2 rounded-lg ${isSelected ? m.bgColor : 'bg-gray-100 group-hover:bg-gray-200 transition-colors'}`}>
-                      <Icon className={`w-5 h-5 ${isSelected ? m.color : 'text-gray-500'}`} />
+                    <div className={`p-2 rounded-lg ${isSelected ? m.bgColor : 'bg-slate-100 group-hover:bg-slate-200 transition-colors'}`}>
+                      <Icon className={`w-5 h-5 ${isSelected ? m.color : 'text-slate-500'}`} />
                     </div>
                     {isSelected && (
                       <div className={`w-2 h-2 rounded-full ${m.bgColor.replace('bg-', 'bg-').replace('50', '500')}`} />
@@ -455,35 +451,35 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
 
           {/* Alerts */}
           {signedOutReason && !errorMessage && !successMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-100 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
-              <p className="text-sm font-medium text-amber-800">{signedOutReason}</p>
+            <div className="mb-6 p-4 rounded-xl bg-warning-50 border border-warning-100 flex items-start gap-3">
+              <AlertCircle className="w-5 h-5 text-warning-600 shrink-0" />
+              <p className="text-sm font-medium text-warning-800">{signedOutReason}</p>
             </div>
           )}
 
           {errorMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 flex items-start gap-3 animate-shake">
-              <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
-              <p className="text-sm font-medium text-red-800">{errorMessage}</p>
+            <div className="mb-6 p-4 rounded-xl bg-danger-50 border border-danger-100 flex items-start gap-3 animate-shake">
+              <AlertCircle className="w-5 h-5 text-danger-600 shrink-0" />
+              <p className="text-sm font-medium text-danger-800">{errorMessage}</p>
             </div>
           )}
 
           {successMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-100 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
-              <p className="text-sm font-medium text-emerald-800">{successMessage}</p>
+            <div className="mb-6 p-4 rounded-xl bg-success-50 border border-success-100 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-success-600 shrink-0" />
+              <p className="text-sm font-medium text-success-800">{successMessage}</p>
             </div>
           )}
 
           {otp && !pending && (
             <form onSubmit={verifyCode} className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4">
-                <Smartphone className="h-5 w-5 shrink-0 text-indigo-600" />
-                <p className="text-sm text-indigo-900">We sent a 6-digit code {otp.channel === 'EMAIL' ? 'by email to' : 'by SMS to'} <b>{otp.sentTo}</b>. It expires in 5 minutes.</p>
+              <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
+                <Smartphone className="h-5 w-5 shrink-0 text-brand-600" />
+                <p className="text-sm text-brand-900">We sent a 6-digit code {otp.channel === 'EMAIL' ? 'by email to' : 'by SMS to'} <b>{otp.sentTo}</b>. It expires in 5 minutes.</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="login-otp">Login code</label>
-                <input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" className="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] text-slate-900 focus:outline-none focus:ring-2" />
+                <input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] text-slate-900 focus:outline-none focus:ring-2" />
               </div>
               <button type="submit" disabled={loading || code.length !== 6} className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm ${activeModule.buttonColor} disabled:cursor-not-allowed disabled:opacity-60`}>
                 {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <>Verify and sign in <ArrowRight className="ml-1 h-4 w-4" /></>}
@@ -492,24 +488,24 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                 <button type="button" onClick={() => { setOtp(null); setCode(''); setSuccessMessage(''); setErrorMessage(''); }} className="font-medium text-slate-500 hover:text-slate-700">← Back</button>
                 {otp.resendAt > now
                   ? <span className="text-slate-400">Resend code in {Math.ceil((otp.resendAt - now) / 1000)}s</span>
-                  : <button type="button" onClick={resendCode} disabled={loading} className="font-medium text-indigo-600 hover:text-indigo-700">Resend code</button>}
+                  : <button type="button" onClick={resendCode} disabled={loading} className="font-medium text-brand-600 hover:text-brand-700">Resend code</button>}
               </div>
             </form>
           )}
 
           {pending && (
             <form onSubmit={setOwnPassword} className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
-                <KeyRound className="h-5 w-5 shrink-0 text-amber-600" />
-                <p className="text-sm text-amber-900">You signed in with a <b>temporary password</b>. Choose your own password to continue.</p>
+              <div className="flex items-start gap-3 rounded-xl border border-warning-100 bg-warning-50 p-4">
+                <KeyRound className="h-5 w-5 shrink-0 text-warning-600" />
+                <p className="text-sm text-warning-900">You signed in with a <b>temporary password</b>. Choose your own password to continue.</p>
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="new-password">New password</label>
-                <input id="new-password" type="password" autoComplete="new-password" autoFocus value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" className="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
+                <input id="new-password" type="password" autoComplete="new-password" autoFocus value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
               </div>
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="confirm-password">Type it again</label>
-                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="block w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
+                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
               </div>
               <button type="submit" disabled={loading} className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm ${activeModule.buttonColor} disabled:opacity-60`}>
                 {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <>Save password and continue <ArrowRight className="ml-1 h-4 w-4" /></>}
@@ -526,7 +522,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-gray-400" />
+                  <Mail className="h-5 w-5 text-slate-400" />
                 </div>
                 <input
                   type="text"
@@ -534,7 +530,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                   onChange={(e) => setIdentifier(e.target.value)}
                   placeholder={activeModule.inputPlaceholder}
                   required
-                  className="block w-full pl-11 pr-4 py-3 bg-white border border-gray-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-offset-0 focus:outline-none transition-shadow"
+                  className="block w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-offset-0 focus:outline-none transition-shadow"
                   style={{
                     '--tw-ring-color': `var(--tw-colors-${activeModule.color.split('-')[1]}-500)`
                   }}
@@ -548,14 +544,14 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                 <button
                   type="button"
                   onClick={() => navigate(activeModule.forgotPasswordUrl)}
-                  className="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors"
+                  className="text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors"
                 >
                   Forgot password?
                 </button>
               </div>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-slate-400" />
                 </div>
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -563,12 +559,12 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
                   required
-                  className="block w-full pl-11 pr-11 py-3 bg-white border border-gray-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-offset-0 focus:outline-none transition-shadow"
+                  className="block w-full pl-11 pr-11 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-offset-0 focus:outline-none transition-shadow"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 transition-colors"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                 </button>
@@ -584,7 +580,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <div className={`w-5 h-5 rounded border border-gray-300 bg-white peer-checked:${activeModule.buttonColor.split(' ')[0]} peer-checked:border-transparent transition-all`}></div>
+                  <div className={`w-5 h-5 rounded border border-slate-300 bg-white peer-checked:${activeModule.buttonColor.split(' ')[0]} peer-checked:border-transparent transition-all`}></div>
                   <CheckCircle2 className="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" />
                 </div>
                 <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Remember for 30 days</span>
@@ -614,7 +610,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
               <p className="text-xs text-slate-500 text-center flex flex-wrap items-center justify-center gap-2">
                 <span>Demo credentials pre-filled.</span>
                 <span className="flex items-center gap-1.5">
-                  Test Password: <code className="text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-gray-200">Password@123</code>
+                  Test Password: <code className="text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">Password@123</code>
                 </span>
               </p>
             </div>

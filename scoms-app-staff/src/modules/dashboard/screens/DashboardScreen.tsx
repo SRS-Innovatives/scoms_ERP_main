@@ -20,6 +20,7 @@ import { fetchDashboardSummary, StaffDashboardSummary } from '../services/dashbo
 import { useAppModules } from '../../../services/api/appModules';
 import { useModuleLayout } from '../../../navigation/moduleRegistry';
 import { useOpenModule } from '../../../navigation/useOpenModule';
+import { loose } from '../../../navigation/looseNavigation';
 import { ModuleKey } from '../../../navigation/moduleKeys';
 import { useOfflineAttendanceQueue } from '../../attendance/offline/useOfflineAttendance';
 import { OLD_WAITING_MS } from '../../attendance/offline/offlineAttendance';
@@ -64,8 +65,8 @@ export function DashboardScreen({ navigation }: Props) {
   const hasScreen = (screen: ModuleScreenName) => modules.some((m) => m.screen === screen);
   /** Opens one specific screen (a module key can back two screens, e.g. attendance). */
   const openScreen = (screen: ModuleScreenName) => {
-    if (tabs.some((m) => m.screen === screen)) return navigation.navigate(screen);
-    return navigation.navigate('More', { screen });
+    if (tabs.some((m) => m.screen === screen)) return loose(navigation).navigate(screen);
+    return loose(navigation).navigate('More', { screen });
   };
 
   // ONE request for the whole home screen (Staff_backend dashboardSummaryController)

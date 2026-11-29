@@ -79,10 +79,10 @@ export const DataTable = ({
       {canExport && (
         <div className="flex items-center justify-end gap-2 border-b border-slate-100 px-3 py-2 no-print dark:border-slate-800">
           <span className="mr-auto text-[11px] text-slate-400">{sp ? 'Export this page' : `Export all ${sortedData.length} rows`}</span>
-          <button type="button" onClick={() => runExport('excel')} disabled={!!exporting} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-900 dark:text-emerald-300 dark:hover:bg-emerald-950/40">
+          <button type="button" onClick={() => runExport('excel')} disabled={!!exporting} className="inline-flex items-center gap-1.5 rounded-lg border border-success-200 px-2.5 py-1.5 text-[11px] font-semibold text-success-700 hover:bg-success-50 disabled:opacity-50 dark:border-success-900 dark:text-success-300 dark:hover:bg-success-950/40">
             {exporting === 'excel' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileSpreadsheet className="h-3.5 w-3.5" />} Excel
           </button>
-          <button type="button" onClick={() => runExport('pdf')} disabled={!!exporting} className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50 dark:border-rose-900 dark:text-rose-300 dark:hover:bg-rose-950/40">
+          <button type="button" onClick={() => runExport('pdf')} disabled={!!exporting} className="inline-flex items-center gap-1.5 rounded-lg border border-danger-200 px-2.5 py-1.5 text-[11px] font-semibold text-danger-700 hover:bg-danger-50 disabled:opacity-50 dark:border-danger-900 dark:text-danger-300 dark:hover:bg-danger-950/40">
             <FileText className="h-3.5 w-3.5" /> PDF
           </button>
         </div>
@@ -97,7 +97,7 @@ export const DataTable = ({
                     type="checkbox"
                     checked={allSelected}
                     onChange={(e) => onSelectAll && onSelectAll(e.target.checked, paginatedData)}
-                    className="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500 cursor-pointer"
+                    className="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500 cursor-pointer"
                   />
                 </th>
               )}
@@ -113,9 +113,9 @@ export const DataTable = ({
                       <span className="text-slate-400">
                         {sortColumn === col.key ? (
                           sortDirection === 'asc' ? (
-                            <ChevronUp className="w-3.5 h-3.5 text-indigo-600" />
+                            <ChevronUp className="w-3.5 h-3.5 text-brand-600" />
                           ) : (
-                            <ChevronDown className="w-3.5 h-3.5 text-indigo-600" />
+                            <ChevronDown className="w-3.5 h-3.5 text-brand-600" />
                           )
                         ) : (
                           <ArrowUpDown className="w-3 h-3 opacity-40" />
@@ -157,7 +157,7 @@ export const DataTable = ({
                     key={row[keyField] || rIdx}
                     onClick={() => onRowClick && onRowClick(row)}
                     className={`transition-colors hover:bg-slate-50/80 dark:hover:bg-slate-800/40 ${
-                      isSelected ? 'bg-indigo-50/50 dark:bg-indigo-950/20' : (rowClassName ? rowClassName(row) : '')
+                      isSelected ? 'bg-brand-50/50 dark:bg-brand-950/20' : (rowClassName ? rowClassName(row) : '')
                     } ${onRowClick ? 'cursor-pointer' : ''}`}
                   >
                     {selectable && (
@@ -166,7 +166,7 @@ export const DataTable = ({
                           type="checkbox"
                           checked={isSelected}
                           onChange={(e) => onSelectRow && onSelectRow(row[keyField], e.target.checked, row)}
-                          className="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500 cursor-pointer"
+                          className="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500 cursor-pointer"
                         />
                       </td>
                     )}

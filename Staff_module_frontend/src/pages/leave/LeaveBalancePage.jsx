@@ -31,7 +31,7 @@ export const LeaveBalancePage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -47,7 +47,7 @@ export const LeaveBalancePage = () => {
         </div>
         <button
           onClick={() => navigate('/staff/leave/apply')}
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-xl"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 rounded-xl"
         >
           <Calendar className="w-4 h-4" /> Apply For Leave
         </button>

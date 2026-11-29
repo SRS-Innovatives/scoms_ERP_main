@@ -96,7 +96,7 @@ export const KnowledgeBasePage = () => {
       key: 'title',
       render: (val) => (
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-indigo-500 flex-shrink-0" />
+          <FileText className="w-4 h-4 text-brand-500 flex-shrink-0" />
           <span className="font-bold text-slate-800 dark:text-slate-200">{val}</span>
         </div>
       ),
@@ -114,7 +114,7 @@ export const KnowledgeBasePage = () => {
           <button onClick={() => openEditModal(row)} className="p-1 hover:bg-slate-100 dark:hover:bg-slate-800 rounded text-slate-600">
             <Edit className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded text-rose-600">
+          <button onClick={() => setDeleteTarget(row)} className="p-1 hover:bg-danger-50 dark:hover:bg-danger-950/50 rounded text-danger-600">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -123,7 +123,7 @@ export const KnowledgeBasePage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -134,7 +134,7 @@ export const KnowledgeBasePage = () => {
     <div className="space-y-6 text-xs font-semibold">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <PageHeader title="Knowledge Base & Documentation" subtitle="Manage help articles, tutorial docs and platform FAQs for onboarding tenants" />
-        <button onClick={openAddModal} className="px-4 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl flex items-center gap-1.5 self-start">
+        <button onClick={openAddModal} className="px-4 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 self-start">
           <Plus className="w-4 h-4" />
           <span>Add Help Article</span>
         </button>
@@ -156,7 +156,7 @@ export const KnowledgeBasePage = () => {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-3 py-1.5 rounded-lg whitespace-nowrap ${activeCategory === cat ? 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
+              className={`px-3 py-1.5 rounded-lg whitespace-nowrap ${activeCategory === cat ? 'bg-brand-50 dark:bg-brand-950/40 text-brand-600 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}`}
             >
               {cat}
             </button>
@@ -166,7 +166,7 @@ export const KnowledgeBasePage = () => {
 
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
         <div className="flex items-center gap-2">
-          <BookOpen className="w-5 h-5 text-indigo-500" />
+          <BookOpen className="w-5 h-5 text-brand-500" />
           <h3 className="font-bold text-sm text-slate-800 dark:text-slate-200">Articles ({filteredArticles.length})</h3>
         </div>
         {filteredArticles.length === 0 ? (
@@ -188,14 +188,14 @@ export const KnowledgeBasePage = () => {
               value={form.content}
               onChange={(e) => setForm((p) => ({ ...p, content: e.target.value }))}
               placeholder="Write the article content..."
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 dark:text-slate-200"
+              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
             ></textarea>
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl">
               Cancel
             </button>
-            <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50">
+            <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50">
               {submitting ? 'Saving...' : editingId ? 'Save Changes' : 'Publish Article'}
             </button>
           </div>
@@ -209,7 +209,7 @@ export const KnowledgeBasePage = () => {
             <button onClick={() => setDeleteTarget(null)} className="px-4 py-2 font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl">
               Cancel
             </button>
-            <button onClick={handleDelete} className="px-4 py-2 font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl">
+            <button onClick={handleDelete} className="px-4 py-2 font-bold text-white bg-danger-600 hover:bg-danger-700 rounded-xl">
               Delete
             </button>
           </div>

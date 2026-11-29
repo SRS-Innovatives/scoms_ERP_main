@@ -49,7 +49,7 @@ const STUDENT_APP_MODULES = [
 
   // Communication
   { key: 'announcements', label: 'Announcements & Circulars', group: 'Communication', requires: 'communication', roles: [S, P], routes: ['/announcements', '/circulars'] },
-  { key: 'messages', label: 'Messages (chat with teachers)', group: 'Communication', requires: 'messaging', roles: [S, P], routes: ['/messages'] },
+  { key: 'messages', label: 'Messages (chat with teachers)', group: 'Communication', requires: 'messaging', roles: [S], routes: ['/messages'] },
   { key: 'gallery', label: 'Photo Gallery', group: 'Communication', requires: 'gallery', roles: [S, P], routes: ['/gallery'] },
 
   // Campus life
@@ -130,7 +130,7 @@ const STAFF_APP_MODULES = [
   // Student life
   { key: 'events_clubs', label: 'Events & Clubs', group: 'Student Life', requires: 'events_clubs', roles: STAFF_ROLES, routes: ['/events', '/clubs'] },
   { key: 'achievements', label: 'Student Achievements', group: 'Student Life', requires: 'career_portfolio', roles: [T, H], routes: ['/achievements'] },
-  { key: 'appointments', label: 'Counselling Appointments', group: 'Student Life', requires: 'counselling', roles: [H, ...LEADERS], routes: ['/appointments'] },
+  { key: 'appointments', label: 'Counselling Appointments', group: 'Student Life', requires: 'counselling', roles: [T, H, ...LEADERS], routes: ['/appointments'] },
 
   // Role desks
   { key: 'library', label: 'Library Desk', group: 'Desks', requires: 'library', roles: [LB], routes: ['/library'] },

@@ -45,14 +45,14 @@ export const SmsManagerPage = () => {
 
   const walletColumns = [
     { header: 'Institution', key: 'institution', sortable: false, render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{v?.name}</span> },
-    { header: 'Code', key: 'institution2', sortable: false, render: (_, row) => <span className="font-mono text-xs text-indigo-600">{row.institution?.code}</span> },
+    { header: 'Code', key: 'institution2', sortable: false, render: (_, row) => <span className="font-mono text-xs text-brand-600">{row.institution?.code}</span> },
     { header: 'Total Allocated', key: 'totalAllocated', render: (v) => `${v.toLocaleString()} Credits` },
     { header: 'Used', key: 'totalUsed', render: (v) => `${v.toLocaleString()} Credits` },
     {
       header: 'Remaining Balance',
       key: 'balance',
       render: (v) => (
-        <span className={`font-bold ${v === 0 ? 'text-rose-600' : v < 100 ? 'text-amber-600' : 'text-emerald-600'}`}>
+        <span className={`font-bold ${v === 0 ? 'text-danger-600' : v < 100 ? 'text-warning-600' : 'text-success-600'}`}>
           {v.toLocaleString()} Credits
         </span>
       ),
@@ -67,7 +67,7 @@ export const SmsManagerPage = () => {
             setPreselectedInstitutionId(id);
             setAllocateModalOpen(true);
           }}
-          className="px-2.5 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded-lg text-xs font-semibold hover:bg-indigo-100"
+          className="px-2.5 py-1 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 rounded-lg text-xs font-semibold hover:bg-brand-100"
         >
           Allocate More
         </button>
@@ -78,7 +78,7 @@ export const SmsManagerPage = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center py-20">
-        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
       </div>
     );
   }
@@ -107,7 +107,7 @@ export const SmsManagerPage = () => {
             setPreselectedInstitutionId(null);
             setAllocateModalOpen(true);
           }}
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-xl shadow-sm"
         >
           <Send className="w-4 h-4" /> Allocate to Institution
         </button>
@@ -150,7 +150,7 @@ export const SmsManagerPage = () => {
                 wallet.recentAllocations.map((a) => (
                   <div key={a.id} className="flex justify-between items-center py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
                     <span className="font-semibold text-slate-700 dark:text-slate-300">{a.institution?.name}</span>
-                    <span className="text-emerald-600 font-mono font-bold">+{a.credits.toLocaleString()}</span>
+                    <span className="text-success-600 font-mono font-bold">+{a.credits.toLocaleString()}</span>
                   </div>
                 ))
               )}

@@ -49,7 +49,7 @@ const AssignRow = ({ paper, staff, roles, onAssigned }) => {
         {roles.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
       </select>
       <input value={roomLabel} onChange={(e) => setRoomLabel(e.target.value)} maxLength={100} placeholder={paper.room ? `Room (default ${paper.room})` : 'Room / hall (optional)'} className={`${inputCls} w-44`} />
-      <button onClick={assign} disabled={saving || !staffId} className="flex items-center gap-1 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+      <button onClick={assign} disabled={saving || !staffId} className="flex items-center gap-1 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
         {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />} Allot
       </button>
     </div>
@@ -116,7 +116,7 @@ export const ExamDutiesPage = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><ClipboardList className="w-5 h-5 text-indigo-600" /> Exam Duties</h1>
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2"><ClipboardList className="w-5 h-5 text-brand-600" /> Exam Duties</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Allot invigilation and superintendent duties for each paper. Staff are notified and print their Duty Allotment Letter from the Staff portal.</p>
         </div>
         {exams.length > 0 && (
@@ -127,7 +127,7 @@ export const ExamDutiesPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={() => load()} />
       ) : exams.length === 0 ? (
@@ -140,7 +140,7 @@ export const ExamDutiesPage = () => {
             {[['Papers', totals.papers], ['Duties allotted', totals.assigned], ['Papers without staff', totals.unstaffed], ['Staff on duty', totals.people]].map(([label, value]) => (
               <div key={label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">{label}</p>
-                <p className={`text-lg font-bold ${label === 'Papers without staff' && value > 0 ? 'text-amber-600' : 'text-slate-900 dark:text-white'}`}>{value}</p>
+                <p className={`text-lg font-bold ${label === 'Papers without staff' && value > 0 ? 'text-warning-600' : 'text-slate-900 dark:text-white'}`}>{value}</p>
               </div>
             ))}
           </div>
@@ -161,14 +161,14 @@ export const ExamDutiesPage = () => {
                 </div>
 
                 {p.duties.length === 0 ? (
-                  <p className="text-[11px] text-amber-600 flex items-center gap-1"><Users className="w-3.5 h-3.5" /> No staff allotted yet</p>
+                  <p className="text-[11px] text-warning-600 flex items-center gap-1"><Users className="w-3.5 h-3.5" /> No staff allotted yet</p>
                 ) : (
                   <div className="flex flex-wrap gap-2">
                     {p.duties.map((d) => (
-                      <span key={d.id} className="flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900 text-[11px] text-indigo-800 dark:text-indigo-200">
+                      <span key={d.id} className="flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-brand-50 dark:bg-brand-950/50 border border-brand-100 dark:border-brand-900 text-[11px] text-brand-800 dark:text-brand-200">
                         <strong>{roleLabel[d.role] || d.role}:</strong> {d.staff.firstName} {d.staff.lastName}
-                        {d.roomLabel && <span className="text-indigo-500">· {d.roomLabel}</span>}
-                        <button onClick={() => remove(d)} disabled={removing === d.id} title="Remove" className="p-0.5 rounded-full hover:bg-indigo-100 dark:hover:bg-indigo-900 disabled:opacity-50">
+                        {d.roomLabel && <span className="text-brand-500">· {d.roomLabel}</span>}
+                        <button onClick={() => remove(d)} disabled={removing === d.id} title="Remove" className="p-0.5 rounded-full hover:bg-brand-100 dark:hover:bg-brand-900 disabled:opacity-50">
                           {removing === d.id ? <Loader2 className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />}
                         </button>
                       </span>

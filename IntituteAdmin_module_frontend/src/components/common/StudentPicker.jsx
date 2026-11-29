@@ -134,7 +134,7 @@ export const StudentPicker = ({
           {loading ? (
             <div className="p-3 flex items-center gap-2 text-slate-500"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Searching…</div>
           ) : failed ? (
-            <div className="p-3 text-rose-600">Couldn't load students — try again.</div>
+            <div className="p-3 text-danger-600">Couldn't load students — try again.</div>
           ) : results.length === 0 ? (
             <div className="p-3 text-slate-500">{query.trim() ? `No student matches "${query.trim()}".` : 'No students yet.'}</div>
           ) : (
@@ -144,7 +144,7 @@ export const StudentPicker = ({
                   type="button"
                   key={s.id}
                   onClick={() => choose(s)}
-                  className="block w-full text-left px-3 py-2 hover:bg-indigo-50 dark:hover:bg-slate-800"
+                  className="block w-full text-left px-3 py-2 hover:bg-brand-50 dark:hover:bg-slate-800"
                 >
                   <span className="font-semibold text-slate-900 dark:text-white">{s.firstName} {s.lastName}</span>
                   <span className="ml-1.5 font-mono text-[10px] text-slate-500">{s.rollNumber || '—'} · {s.admissionNumber}</span>

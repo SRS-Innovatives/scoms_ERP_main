@@ -25,12 +25,12 @@ export const LateEntryPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <Clock className="w-5 h-5 text-amber-500" /> Late Entry Punch Log
+        <Clock className="w-5 h-5 text-warning-500" /> Late Entry Punch Log
       </h3>
       <p className="text-xs text-slate-500 -mt-2">Days this month marked LATE by your Institute Admin</p>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : lateRecords.length === 0 ? (
@@ -38,9 +38,9 @@ export const LateEntryPage = () => {
       ) : (
         <div className="space-y-2">
           {lateRecords.map((r) => (
-            <div key={r.id} className="p-3 bg-amber-50 dark:bg-amber-950/40 rounded-xl text-xs flex justify-between font-semibold">
+            <div key={r.id} className="p-3 bg-warning-50 dark:bg-warning-950/40 rounded-xl text-xs flex justify-between font-semibold">
               <span>{new Date(r.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })} {r.checkInTime ? `• Punch In: ${r.checkInTime}` : ''}</span>
-              <span className="text-amber-700">LATE</span>
+              <span className="text-warning-700">LATE</span>
             </div>
           ))}
         </div>

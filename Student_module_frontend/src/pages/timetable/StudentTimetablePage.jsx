@@ -25,11 +25,11 @@ export const StudentTimetablePage = () => {
   }, []);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
-    return <div className="glass-card p-8 rounded-3xl border border-rose-200 dark:border-rose-900 text-center text-xs text-rose-600 dark:text-rose-400">{error}</div>;
+    return <div className="glass-card p-8 rounded-3xl border border-danger-200 dark:border-danger-900 text-center text-xs text-danger-600 dark:text-danger-400">{error}</div>;
   }
 
   const today = DAY_NAMES[new Date().getDay()];
@@ -45,10 +45,10 @@ export const StudentTimetablePage = () => {
           <p className="text-xs text-slate-500 mt-1">Your section's real, published schedule</p>
         </div>
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
-          <button onClick={() => setViewMode('Daily')} className={`px-3 py-1.5 font-bold rounded-lg transition-all ${viewMode === 'Daily' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'}`}>
+          <button onClick={() => setViewMode('Daily')} className={`px-3 py-1.5 font-bold rounded-lg transition-all ${viewMode === 'Daily' ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'}`}>
             Today Schedule
           </button>
-          <button onClick={() => setViewMode('Weekly')} className={`px-3 py-1.5 font-bold rounded-lg transition-all ${viewMode === 'Weekly' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'}`}>
+          <button onClick={() => setViewMode('Weekly')} className={`px-3 py-1.5 font-bold rounded-lg transition-all ${viewMode === 'Weekly' ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'}`}>
             Weekly Master Grid
           </button>
         </div>
@@ -71,7 +71,7 @@ export const StudentTimetablePage = () => {
                     <div>
                       <h3 className="font-bold text-base text-slate-900 dark:text-slate-100">{cls.subject?.name || cls.label || 'Free Period'}</h3>
                       {cls.staff && <p className="text-xs text-slate-500 mt-1">Teacher: <span className="font-semibold text-slate-800 dark:text-slate-200">{staffDisplayName(cls.staff)}</span></p>}
-                      <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 mt-0.5 flex items-center gap-1">
+                      <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-0.5 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5" /> {cls.startTime} - {cls.endTime}
                         {cls.roomNumber && <span className="flex items-center gap-1 ml-2"><MapPin className="w-3.5 h-3.5" /> {cls.roomNumber}</span>}
                       </p>
@@ -97,7 +97,7 @@ export const StudentTimetablePage = () => {
                   <td className="p-3 font-bold text-slate-900 dark:text-slate-100">P{p}</td>
                   {DAYS.map((d) => {
                     const e = entries.find((x) => x.dayOfWeek === d && x.period === p);
-                    return <td key={d} className="p-3 font-semibold text-indigo-600 dark:text-indigo-400">{e ? (e.subject?.name || e.label) : '—'}</td>;
+                    return <td key={d} className="p-3 font-semibold text-brand-600 dark:text-brand-400">{e ? (e.subject?.name || e.label) : '—'}</td>;
                   })}
                 </tr>
               ))}

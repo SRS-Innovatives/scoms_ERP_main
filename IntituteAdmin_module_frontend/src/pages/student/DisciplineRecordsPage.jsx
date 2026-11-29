@@ -15,9 +15,9 @@ const STATUSES = ['OPEN', 'RESOLVED'];
 // anything an institution added itself — new categories always render, just without a
 // bespoke color until one is added here.
 const CATEGORY_STYLES = {
-  MINOR: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400',
-  MAJOR: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400',
-  SEVERE: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400',
+  MINOR: 'bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-400',
+  MAJOR: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400',
+  SEVERE: 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400',
 };
 const DEFAULT_CATEGORY_STYLE = 'bg-slate-100 text-slate-700 dark:bg-slate-500/15 dark:text-slate-400';
 
@@ -94,7 +94,7 @@ export const DisciplineRecordsPage = () => {
           value={val}
           onChange={(e) => handleStatusChange(row, e.target.value)}
           onClick={(e) => e.stopPropagation()}
-          className={`text-[10px] font-bold px-2 py-1 rounded-lg border-0 ${val === 'RESOLVED' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' : 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400'}`}
+          className={`text-[10px] font-bold px-2 py-1 rounded-lg border-0 ${val === 'RESOLVED' ? 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400' : 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400'}`}
         >
           {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
         </select>

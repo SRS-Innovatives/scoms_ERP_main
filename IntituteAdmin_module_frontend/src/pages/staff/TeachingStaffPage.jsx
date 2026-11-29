@@ -68,7 +68,7 @@ export const TeachingStaffPage = () => {
         </div>
       ),
     },
-    { header: 'Designation / Role', key: 'designation', render: (val) => <span className="font-bold text-indigo-600 dark:text-indigo-400">{val}</span> },
+    { header: 'Designation / Role', key: 'designation', render: (val) => <span className="font-bold text-brand-600 dark:text-brand-400">{val}</span> },
     { header: academic.label('department'), key: 'department', sortable: false, render: (val) => val?.name || '—' },
     { header: 'Highest Qualification', key: 'qualification', render: (val) => <span className="font-medium text-slate-700 dark:text-slate-300">{val || '—'}</span> },
     { header: 'Experience', key: 'experience', render: (val) => <span className="font-mono">{val || '—'}</span> },
@@ -86,11 +86,11 @@ export const TeachingStaffPage = () => {
 
         <div className="flex items-center gap-2">
           <div className="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-            <button onClick={() => setViewMode('table')} className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 shadow-xs text-indigo-600' : 'text-slate-400'}`}><List className="w-4 h-4" /></button>
-            <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'grid' ? 'bg-white dark:bg-slate-900 shadow-xs text-indigo-600' : 'text-slate-400'}`}><Grid className="w-4 h-4" /></button>
+            <button onClick={() => setViewMode('table')} className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'table' ? 'bg-white dark:bg-slate-900 shadow-xs text-brand-600' : 'text-slate-400'}`}><List className="w-4 h-4" /></button>
+            <button onClick={() => setViewMode('grid')} className={`p-1.5 rounded-lg text-xs font-semibold ${viewMode === 'grid' ? 'bg-white dark:bg-slate-900 shadow-xs text-brand-600' : 'text-slate-400'}`}><Grid className="w-4 h-4" /></button>
           </div>
 
-          <button onClick={() => navigate('/admin/staff/registration')} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-xs">
+          <button onClick={() => navigate('/admin/staff/registration')} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-xs">
             <Plus className="w-4 h-4" />
             <span>Add Teaching Staff</span>
           </button>

@@ -6,7 +6,7 @@ import { Inbox, CheckCircle2, XCircle } from 'lucide-react';
 import certificateService from '../../services/certificateService';
 
 const TYPE_LABELS = { BONAFIDE: 'Bonafide', TRANSFER: 'Transfer Certificate', CONDUCT: 'Conduct', COURSE_COMPLETION: 'Course Completion' };
-const STATUS_STYLES = { PENDING: 'bg-amber-100 text-amber-800', READY: 'bg-emerald-100 text-emerald-800', REJECTED: 'bg-rose-100 text-rose-800' };
+const STATUS_STYLES = { PENDING: 'bg-warning-100 text-warning-800', READY: 'bg-success-100 text-success-800', REJECTED: 'bg-danger-100 text-danger-800' };
 
 export const CertificateRequestsPage = () => {
   const { notifySuccess, notifyError } = useNotification();
@@ -57,7 +57,7 @@ export const CertificateRequestsPage = () => {
             <button
               onClick={() => handleDecision(row, 'APPROVE')}
               disabled={acting === row.id}
-              className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded-lg disabled:opacity-50"
+              className="p-1.5 text-success-600 hover:bg-success-50 dark:hover:bg-success-950 rounded-lg disabled:opacity-50"
               title="Approve & Issue"
             >
               <CheckCircle2 className="w-4 h-4" />
@@ -65,7 +65,7 @@ export const CertificateRequestsPage = () => {
             <button
               onClick={() => handleDecision(row, 'REJECT')}
               disabled={acting === row.id}
-              className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg disabled:opacity-50"
+              className="p-1.5 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg disabled:opacity-50"
               title="Reject"
             >
               <XCircle className="w-4 h-4" />

@@ -12,9 +12,9 @@ export const Breadcrumb = () => {
     <nav className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-5 overflow-x-auto py-1 no-print">
       <Link
         to="/student/dashboard"
-        className="flex items-center gap-1 hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition-colors shrink-0"
+        className="flex items-center gap-1 hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors shrink-0"
       >
-        <GraduationCap className="w-3.5 h-3.5 text-indigo-500" />
+        <GraduationCap className="w-3.5 h-3.5 text-brand-500" />
         <span>Student</span>
       </Link>
 
@@ -33,7 +33,7 @@ export const Breadcrumb = () => {
             ) : (
               <Link
                 to={to}
-                className="hover:text-indigo-600 dark:hover:text-indigo-400 font-medium transition-colors capitalize shrink-0"
+                className="hover:text-brand-600 dark:hover:text-brand-400 font-medium transition-colors capitalize shrink-0"
               >
                 {formatted}
               </Link>

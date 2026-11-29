@@ -25,7 +25,7 @@ export const AttendanceReportPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -71,8 +71,8 @@ export const AttendanceReportPage = () => {
                     <td className="p-3">{new Date(s.date).toLocaleDateString()}</td>
                     <td className="p-3">{s.section}</td>
                     <td className="p-3">{s.subject}</td>
-                    <td className="p-3 font-bold text-emerald-600">{s.presentCount}</td>
-                    <td className="p-3 font-bold text-rose-600">{s.absentCount}</td>
+                    <td className="p-3 font-bold text-success-600">{s.presentCount}</td>
+                    <td className="p-3 font-bold text-danger-600">{s.absentCount}</td>
                     <td className="p-3">{s.totalStudents}</td>
                   </tr>
                 ))}

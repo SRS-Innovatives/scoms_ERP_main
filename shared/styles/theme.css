@@ -1,0 +1,206 @@
+/*
+ * SCOMS design tokens — the ONE place the web portals get their colours from.
+ * Imported by every portal's src/index.css (after `@import "tailwindcss"`).
+ *
+ * Pages never name a raw colour (indigo, sky, emerald…). They use the roles below:
+ *
+ *   brand    primary actions, links, active menu item, focus      (logo indigo)
+ *   accent   the small "smart" highlight                           (logo cyan)
+ *   success  paid, present, approved, active, completed            (green)
+ *   warning  pending, due soon, late, needs attention              (amber)
+ *   danger   failed, absent, overdue, rejected, destructive        (red)
+ *   info     neutral notices, informational badges                  (sky)
+ *   slate    text, borders, surfaces (Tailwind's own neutral scale)
+ *
+ * To re-theme the whole application, change the `brand` scale below — nothing else.
+ * The mobile apps mirror these values in src/constants/theme.ts.
+ */
+@theme {
+  /* brand — logo indigo (#4F46E5 = brand-600) */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  /* accent — logo cyan (#22D3EE = accent-400) */
+  --color-accent-50: #ecfeff;
+  --color-accent-100: #cffafe;
+  --color-accent-200: #a5f3fc;
+  --color-accent-300: #67e8f9;
+  --color-accent-400: #22d3ee;
+  --color-accent-500: #06b6d4;
+  --color-accent-600: #0891b2;
+  --color-accent-700: #0e7490;
+  --color-accent-800: #155e75;
+  --color-accent-900: #164e63;
+  --color-accent-950: #083344;
+
+  /* success — green */
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-200: #a7f3d0;
+  --color-success-300: #6ee7b7;
+  --color-success-400: #34d399;
+  --color-success-500: #10b981;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+  --color-success-800: #065f46;
+  --color-success-900: #064e3b;
+  --color-success-950: #022c22;
+
+  /* warning — amber */
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-300: #fcd34d;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-warning-900: #78350f;
+  --color-warning-950: #451a03;
+
+  /* danger — red */
+  --color-danger-50: #fff1f2;
+  --color-danger-100: #ffe4e6;
+  --color-danger-200: #fecdd3;
+  --color-danger-300: #fda4af;
+  --color-danger-400: #fb7185;
+  --color-danger-500: #f43f5e;
+  --color-danger-600: #e11d48;
+  --color-danger-700: #be123c;
+  --color-danger-800: #9f1239;
+  --color-danger-900: #881337;
+  --color-danger-950: #4c0519;
+
+  /* info — sky */
+  --color-info-50: #f0f9ff;
+  --color-info-100: #e0f2fe;
+  --color-info-200: #bae6fd;
+  --color-info-300: #7dd3fc;
+  --color-info-400: #38bdf8;
+  --color-info-500: #0ea5e9;
+  --color-info-600: #0284c7;
+  --color-info-700: #0369a1;
+  --color-info-800: #075985;
+  --color-info-900: #0c4a6e;
+  --color-info-950: #082f49;
+
+  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-display: 'Sora', 'Inter', system-ui, sans-serif;
+}
+
+/* Surfaces / text / borders used through var(--…) across the portals */
+@layer base {
+  :root {
+    --bg-primary: #f8fafc;
+    --bg-card: #ffffff;
+    --border-color: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --accent-primary: var(--color-brand-600);
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg-primary: #0b0f19;
+    --bg-card: #151c2c;
+    --border-color: #242f46;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --accent-primary: var(--color-brand-400);
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* checkboxes, radios, range sliders and progress bars follow the brand colour */
+  :root {
+    accent-color: var(--color-brand-600);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-brand-950);
+  }
+  .dark ::selection {
+    background-color: var(--color-brand-700);
+    color: #ffffff;
+  }
+
+  /* One keyboard-focus ring everywhere (mouse clicks do not show it) */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline-offset: 0;
+  }
+
+  /* Slim, theme-matched scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-slate-300) transparent;
+  }
+  .dark * {
+    scrollbar-color: var(--color-slate-600) transparent;
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Status chip colours — the single definition of "what green / amber / red means" */
+@layer components {
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    padding: 0.125rem 0.625rem;
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+  .badge-success { background: var(--color-success-50); color: var(--color-success-700); border-color: var(--color-success-200); }
+  .badge-warning { background: var(--color-warning-50); color: var(--color-warning-700); border-color: var(--color-warning-200); }
+  .badge-danger  { background: var(--color-danger-50);  color: var(--color-danger-700);  border-color: var(--color-danger-200); }
+  .badge-info    { background: var(--color-info-50);    color: var(--color-info-700);    border-color: var(--color-info-200); }
+  .badge-brand   { background: var(--color-brand-50);   color: var(--color-brand-700);   border-color: var(--color-brand-200); }
+  .badge-neutral { background: var(--color-slate-100);  color: var(--color-slate-600);   border-color: var(--color-slate-200); }
+  .dark .badge-success { background: color-mix(in oklab, var(--color-success-500) 15%, transparent); color: var(--color-success-300); border-color: color-mix(in oklab, var(--color-success-500) 30%, transparent); }
+  .dark .badge-warning { background: color-mix(in oklab, var(--color-warning-500) 15%, transparent); color: var(--color-warning-300); border-color: color-mix(in oklab, var(--color-warning-500) 30%, transparent); }
+  .dark .badge-danger  { background: color-mix(in oklab, var(--color-danger-500) 15%, transparent);  color: var(--color-danger-300);  border-color: color-mix(in oklab, var(--color-danger-500) 30%, transparent); }
+  .dark .badge-info    { background: color-mix(in oklab, var(--color-info-500) 15%, transparent);    color: var(--color-info-300);    border-color: color-mix(in oklab, var(--color-info-500) 30%, transparent); }
+  .dark .badge-brand   { background: color-mix(in oklab, var(--color-brand-500) 18%, transparent);   color: var(--color-brand-300);   border-color: color-mix(in oklab, var(--color-brand-500) 35%, transparent); }
+  .dark .badge-neutral { background: var(--color-slate-800); color: var(--color-slate-300); border-color: var(--color-slate-700); }
+}

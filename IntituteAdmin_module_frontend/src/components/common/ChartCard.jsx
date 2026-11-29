@@ -10,12 +10,12 @@ export const ChartCard = ({ title, subtitle, type = 'bar', data = [], height = 2
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <BarChart2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <BarChart2 className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               {title}
             </h3>
             {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
           </div>
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.5 rounded-md flex items-center gap-1">
+          <span className="text-[11px] font-semibold text-success-600 dark:text-success-400 bg-success-50 dark:bg-success-950 px-2 py-0.5 rounded-md flex items-center gap-1">
             <TrendingUp className="w-3 h-3" /> Live Sync
           </span>
         </div>
@@ -31,7 +31,7 @@ export const ChartCard = ({ title, subtitle, type = 'bar', data = [], height = 2
                   ₹{(val / 1000).toFixed(0)}k
                 </span>
                 <div
-                  className="w-full max-w-[36px] bg-linear-to-t from-indigo-600 to-indigo-400 dark:from-indigo-700 dark:to-indigo-500 rounded-t-lg transition-all duration-500 group-hover:brightness-110 shadow-xs"
+                  className="w-full max-w-[36px] bg-linear-to-t from-brand-600 to-brand-400 dark:from-brand-700 dark:to-brand-500 rounded-t-lg transition-all duration-500 group-hover:brightness-110 shadow-xs"
                   style={{ height: `${heightPercent}%` }}
                 />
                 <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400 truncate w-full text-center">
@@ -51,7 +51,7 @@ export const ChartCard = ({ title, subtitle, type = 'bar', data = [], height = 2
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              <TrendingUp className="w-4 h-4 text-success-600 dark:text-success-400" />
               {title}
             </h3>
             {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}
@@ -65,7 +65,7 @@ export const ChartCard = ({ title, subtitle, type = 'bar', data = [], height = 2
               return (
                 <div key={idx} className="flex-1 flex flex-col items-center justify-end h-full group">
                   <div
-                    className="w-3 rounded-full bg-emerald-500 transition-all duration-300 group-hover:scale-125"
+                    className="w-3 rounded-full bg-success-500 transition-all duration-300 group-hover:scale-125"
                     style={{ height: `${rate - 40}%` }}
                   />
                   <span className="text-[10px] font-semibold text-slate-600 dark:text-slate-300 mt-2">{item.day}</span>
@@ -81,13 +81,13 @@ export const ChartCard = ({ title, subtitle, type = 'bar', data = [], height = 2
 
   if (type === 'pie' || type === 'donut') {
     const total = data.reduce((acc, curr) => acc + (curr.count || curr.amount || 0), 0);
-    const colors = ['bg-indigo-500', 'bg-sky-500', 'bg-emerald-500', 'bg-amber-500', 'bg-purple-500', 'bg-rose-500'];
+    const colors = ['bg-brand-500', 'bg-info-500', 'bg-success-500', 'bg-warning-500', 'bg-brand-500', 'bg-danger-500'];
 
     return (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs glass-card">
         <div className="mb-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <PieIcon className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+            <PieIcon className="w-4 h-4 text-brand-600 dark:text-brand-400" />
             {title}
           </h3>
           {subtitle && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>}

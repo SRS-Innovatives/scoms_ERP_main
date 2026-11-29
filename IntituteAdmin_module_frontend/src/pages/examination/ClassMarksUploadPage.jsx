@@ -15,9 +15,9 @@ const field = 'w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 d
 const Stat = ({ label, value, tone = 'slate' }) => {
   const tones = {
     slate: 'bg-slate-50 dark:bg-slate-800/60 text-slate-900 dark:text-white',
-    indigo: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300',
-    rose: 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300',
-    emerald: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300',
+    indigo: 'bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300',
+    rose: 'bg-danger-50 dark:bg-danger-950/40 text-danger-700 dark:text-danger-300',
+    emerald: 'bg-success-50 dark:bg-success-950/40 text-success-700 dark:text-success-300',
   };
   return (
     <div className={`p-3 rounded-xl text-center ${tones[tone]}`}>
@@ -170,7 +170,7 @@ export const ClassMarksUploadPage = () => {
             <Download className="w-4 h-4" /> {downloading ? 'Preparing…' : 'Download Excel template'}
           </button>
           <input ref={fileRef} type="file" accept=".xlsx,.csv" onChange={onFile} className="hidden" />
-          <button onClick={() => fileRef.current?.click()} disabled={!courseId || reading} className="flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold disabled:opacity-40">
+          <button onClick={() => fileRef.current?.click()} disabled={!courseId || reading} className="flex items-center gap-1.5 px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold disabled:opacity-40">
             <Upload className="w-4 h-4" /> {reading ? 'Reading…' : 'Upload filled Excel'}
           </button>
         </div>
@@ -181,7 +181,7 @@ export const ClassMarksUploadPage = () => {
       </div>
 
       {lastSaved && (
-        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/50 text-xs text-emerald-800 dark:text-emerald-300">
+        <div className="p-4 rounded-2xl bg-success-50 dark:bg-success-950/30 border border-success-200 dark:border-success-900/50 text-xs text-success-800 dark:text-success-300">
           <p className="font-bold flex items-center gap-1.5"><CheckCircle className="w-4 h-4" /> {lastSaved.saved} mark(s) saved from {lastSaved.file}</p>
           <p className="mt-1">{Object.entries(lastSaved.perSubject).map(([n, c]) => `${n}: ${c}`).join(' • ')}</p>
           <p className="mt-1 opacity-80">Submit / publish each subject as usual from Marks Entry and Result Publish.</p>
@@ -189,16 +189,16 @@ export const ClassMarksUploadPage = () => {
       )}
 
       {/* 3. preview */}
-      {reading && <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>}
+      {reading && <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>}
       {preview && (
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <p className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <FileSpreadsheet className="w-4 h-4 text-indigo-600" /> 3. Check {fileName} — nothing is saved yet
+              <FileSpreadsheet className="w-4 h-4 text-brand-600" /> 3. Check {fileName} — nothing is saved yet
             </p>
             <div className="flex gap-2">
               <button onClick={() => setPreview(null)} className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800"><X className="w-3.5 h-3.5" /> Discard</button>
-              <button onClick={save} disabled={saving || !preview.entries.length} className="flex items-center gap-1.5 px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold disabled:opacity-40">
+              <button onClick={save} disabled={saving || !preview.entries.length} className="flex items-center gap-1.5 px-5 py-2 bg-success-600 hover:bg-success-700 text-white rounded-xl text-xs font-bold disabled:opacity-40">
                 <Save className="w-4 h-4" /> {saving ? 'Saving…' : `Save ${preview.entries.length} mark(s)`}
               </button>
             </div>
@@ -226,11 +226,11 @@ export const ClassMarksUploadPage = () => {
                     <td className="p-2.5">{s.maxMarks}</td>
                     <td className="p-2.5">{s.inSheet ? s.filled : '—'}</td>
                     <td className="p-2.5">{s.inSheet ? s.absent : '—'}</td>
-                    <td className="p-2.5 font-bold text-indigo-600">{s.inSheet ? s.changed : '—'}</td>
+                    <td className="p-2.5 font-bold text-brand-600">{s.inSheet ? s.changed : '—'}</td>
                     <td className="p-2.5">
-                      {s.locked ? <span className="inline-flex items-center gap-1 text-amber-600 font-semibold"><Lock className="w-3 h-3" /> {s.lockReason}</span>
+                      {s.locked ? <span className="inline-flex items-center gap-1 text-warning-600 font-semibold"><Lock className="w-3 h-3" /> {s.lockReason}</span>
                         : !s.inSheet ? <span className="text-slate-400">not in the sheet</span>
-                          : <span className="text-emerald-600 font-semibold">open</span>}
+                          : <span className="text-success-600 font-semibold">open</span>}
                     </td>
                   </tr>
                 ))}
@@ -239,7 +239,7 @@ export const ClassMarksUploadPage = () => {
           </div>
 
           {preview.errors.length > 0 && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/40 rounded-xl text-xs text-rose-700 dark:text-rose-400">
+            <div className="p-3 bg-danger-50 dark:bg-danger-950/20 border border-danger-200 dark:border-danger-900/40 rounded-xl text-xs text-danger-700 dark:text-danger-400">
               <p className="font-bold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-3.5 h-3.5" /> {preview.errors.length} problem(s) — not saved:</p>
               <ul className="list-disc list-inside space-y-0.5 max-h-48 overflow-y-auto">
                 {preview.errors.map((e, i) => <li key={i}>Row {e.rowNumber} — {e.who}{e.subject ? `, ${e.subject}` : ''}: {e.reason}</li>)}
@@ -268,7 +268,7 @@ export const ClassMarksUploadPage = () => {
                   <tr><td colSpan={3 + shownSubjects.length} className="p-6 text-center text-slate-500">{onlyChanged ? 'No changes — everything in the sheet matches what is saved.' : 'No students in the sheet.'}</td></tr>
                 ) : shownRows.map((r) => (
                   <tr key={r.studentId}>
-                    <td className="p-2.5 font-mono font-bold text-indigo-600">{r.rollNumber || '—'}</td>
+                    <td className="p-2.5 font-mono font-bold text-brand-600">{r.rollNumber || '—'}</td>
                     <td className="p-2.5 font-semibold">{r.name}<span className="block font-mono text-[10px] text-slate-400">{r.admissionNumber}</span></td>
                     <td className="p-2.5 text-slate-500">{r.section || '—'}</td>
                     {shownSubjects.map((s) => {
@@ -276,7 +276,7 @@ export const ClassMarksUploadPage = () => {
                       if (!c) return <td key={s.scheduleId} className="p-2.5 text-center text-slate-300">·</td>;
                       const v = c.isAbsent ? 'AB' : c.marks;
                       return (
-                        <td key={s.scheduleId} className={`p-2.5 text-center ${c.changed ? 'bg-amber-50 dark:bg-amber-950/30 font-bold text-amber-800 dark:text-amber-300' : 'text-slate-500'}`} title={c.changed ? `was ${c.before ?? 'empty'}` : 'same as saved'}>
+                        <td key={s.scheduleId} className={`p-2.5 text-center ${c.changed ? 'bg-warning-50 dark:bg-warning-950/30 font-bold text-warning-800 dark:text-warning-300' : 'text-slate-500'}`} title={c.changed ? `was ${c.before ?? 'empty'}` : 'same as saved'}>
                           {v}
                           {c.changed && c.before !== null && <span className="block text-[9px] font-normal opacity-70">was {c.before}</span>}
                         </td>

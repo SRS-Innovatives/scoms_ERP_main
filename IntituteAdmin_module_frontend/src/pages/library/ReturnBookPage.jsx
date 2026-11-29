@@ -44,13 +44,13 @@ export const ReturnBookPage = () => {
     {
       header: 'Due Date', key: 'dueDate', render: (val) => {
         const overdue = new Date(val) < new Date();
-        return <span className={`font-mono font-semibold ${overdue ? 'text-rose-600' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}{overdue ? ' (Overdue)' : ''}</span>;
+        return <span className={`font-mono font-semibold ${overdue ? 'text-danger-600' : ''}`}>{new Date(val).toLocaleDateString('en-IN')}{overdue ? ' (Overdue)' : ''}</span>;
       },
     },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (id) => (
-        <button onClick={() => handleReturn(id)} disabled={busyId === id} className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
+        <button onClick={() => handleReturn(id)} disabled={busyId === id} className="flex items-center gap-1.5 px-3 py-1.5 bg-success-600 hover:bg-success-700 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
           <RotateCcw className="w-3.5 h-3.5" /> {busyId === id ? 'Processing...' : 'Confirm Return'}
         </button>
       ),

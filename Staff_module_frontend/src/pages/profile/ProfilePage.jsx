@@ -58,7 +58,7 @@ export const ProfilePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -75,9 +75,9 @@ export const ProfilePage = () => {
         <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
           <div className="relative shrink-0">
             {staff.user?.avatar ? (
-              <img src={staff.user.avatar} alt={`${staff.firstName} ${staff.lastName}`} className="w-24 h-24 rounded-3xl object-cover border-4 border-sky-500/30 shadow-lg" />
+              <img src={staff.user.avatar} alt={`${staff.firstName} ${staff.lastName}`} className="w-24 h-24 rounded-3xl object-cover border-4 border-brand-500/30 shadow-lg" />
             ) : (
-              <div className="w-24 h-24 rounded-3xl bg-sky-600 text-white flex items-center justify-center text-3xl font-black border-4 border-sky-500/30 shadow-lg">
+              <div className="w-24 h-24 rounded-3xl bg-brand-600 text-white flex items-center justify-center text-3xl font-black border-4 border-brand-500/30 shadow-lg">
                 {staff.firstName?.[0]}{staff.lastName?.[0]}
               </div>
             )}
@@ -86,7 +86,7 @@ export const ProfilePage = () => {
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading}
               title="Change photo"
-              className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-sky-600 hover:bg-sky-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
+              className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
             >
               {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
             </button>
@@ -94,7 +94,7 @@ export const ProfilePage = () => {
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">{staff.firstName} {staff.lastName}</h2>
-            <p className="text-xs font-semibold text-sky-600 dark:text-sky-400 mt-0.5">{staff.designation}</p>
+            <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-0.5">{staff.designation}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Dept: {staff.department?.name || '—'} • Employee ID: <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{staff.employeeCode}</span>
             </p>
@@ -103,7 +103,7 @@ export const ProfilePage = () => {
 
         <button
           onClick={() => navigate('/staff/profile/edit')}
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 rounded-xl transition-all shadow-sm"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 rounded-xl transition-all shadow-sm"
         >
           <Edit className="w-4 h-4" /> Edit Profile
         </button>
@@ -112,7 +112,7 @@ export const ProfilePage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2 flex items-center gap-2">
-            <User className="w-4 h-4 text-sky-500" /> Personal & Contact Details
+            <User className="w-4 h-4 text-brand-500" /> Personal & Contact Details
           </h3>
 
           <div className="grid grid-cols-2 gap-4 text-xs">
@@ -127,7 +127,7 @@ export const ProfilePage = () => {
 
         <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
           <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 pb-2 flex items-center gap-2">
-            <CreditCard className="w-4 h-4 text-emerald-500" /> Bank & Financial Details
+            <CreditCard className="w-4 h-4 text-success-500" /> Bank & Financial Details
           </h3>
 
           <div className="grid grid-cols-2 gap-4 text-xs">

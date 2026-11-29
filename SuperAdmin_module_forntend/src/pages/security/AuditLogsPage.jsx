@@ -47,7 +47,7 @@ export const AuditLogsPage = () => {
       <SearchBar value={search} onChange={setSearch} placeholder="Search by action, module, entity, IP, or user email..." />
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={() => fetchLogs(search)} />
       ) : (

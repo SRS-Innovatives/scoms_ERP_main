@@ -6,27 +6,27 @@ const NotificationContext = createContext();
 const TOAST_STYLES = {
   success: {
     icon: CheckCircle2,
-    accent: 'bg-emerald-500',
-    iconWrap: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-    bar: 'bg-emerald-500',
+    accent: 'bg-success-500',
+    iconWrap: 'bg-success-100 dark:bg-success-500/15 text-success-600 dark:text-success-400',
+    bar: 'bg-success-500',
   },
   error: {
     icon: AlertCircle,
-    accent: 'bg-rose-500',
-    iconWrap: 'bg-rose-100 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400',
-    bar: 'bg-rose-500',
+    accent: 'bg-danger-500',
+    iconWrap: 'bg-danger-100 dark:bg-danger-500/15 text-danger-600 dark:text-danger-400',
+    bar: 'bg-danger-500',
   },
   warning: {
     icon: AlertTriangle,
-    accent: 'bg-amber-500',
-    iconWrap: 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400',
-    bar: 'bg-amber-500',
+    accent: 'bg-warning-500',
+    iconWrap: 'bg-warning-100 dark:bg-warning-500/15 text-warning-600 dark:text-warning-400',
+    bar: 'bg-warning-500',
   },
   info: {
     icon: Info,
-    accent: 'bg-sky-500',
-    iconWrap: 'bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400',
-    bar: 'bg-sky-500',
+    accent: 'bg-brand-500',
+    iconWrap: 'bg-brand-100 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400',
+    bar: 'bg-brand-500',
   },
 };
 

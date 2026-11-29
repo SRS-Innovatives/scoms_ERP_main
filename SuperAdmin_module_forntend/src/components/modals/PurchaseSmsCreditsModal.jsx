@@ -61,7 +61,7 @@ export const PurchaseSmsCreditsModal = ({ isOpen, onClose, onPurchased }) => {
           <button
             type="submit"
             disabled={submitting}
-            className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50"
+            className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50"
           >
             <ShoppingCart className="w-4 h-4" /> {submitting ? 'Recording...' : 'Record Purchase'}
           </button>

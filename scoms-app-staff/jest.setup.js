@@ -25,6 +25,12 @@ jest.mock('@react-native-async-storage/async-storage', () => {
   return { __esModule: true, default: api, ...api };
 });
 
+// the camera / photo picker is native code
+jest.mock('react-native-image-picker', () => ({
+  launchCamera: jest.fn(() => Promise.resolve({ didCancel: true })),
+  launchImageLibrary: jest.fn(() => Promise.resolve({ didCancel: true })),
+}));
+
 jest.mock('react-native-keychain', () => ({
   setGenericPassword: jest.fn(() => Promise.resolve(true)),
   getGenericPassword: jest.fn(() => Promise.resolve(false)),

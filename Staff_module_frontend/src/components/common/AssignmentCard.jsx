@@ -9,7 +9,7 @@ export const AssignmentCard = ({ assignment, onEvaluateClick, onViewDetails }) =
     <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col justify-between hover:shadow-md transition-all">
       <div>
         <div className="flex items-start justify-between gap-3 mb-2">
-          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
             {assignment.class} • {assignment.subject}
           </span>
           <StatusBadge status={assignment.status} size="sm" />
@@ -41,7 +41,7 @@ export const AssignmentCard = ({ assignment, onEvaluateClick, onViewDetails }) =
           <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                submissionPercent >= 80 ? 'bg-emerald-500' : 'bg-sky-500'
+                submissionPercent >= 80 ? 'bg-success-500' : 'bg-brand-500'
               }`}
               style={{ width: `${submissionPercent}%` }}
             ></div>
@@ -52,7 +52,7 @@ export const AssignmentCard = ({ assignment, onEvaluateClick, onViewDetails }) =
       <div className="flex items-center gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
         <button
           onClick={() => onEvaluateClick && onEvaluateClick(assignment)}
-          className="flex-1 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 dark:hover:bg-sky-600 rounded-xl transition-all flex items-center justify-center gap-1.5"
+          className="flex-1 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-600 rounded-xl transition-all flex items-center justify-center gap-1.5"
         >
           <CheckCircle className="w-3.5 h-3.5" />
           <span>Evaluate</span>

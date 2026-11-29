@@ -44,7 +44,7 @@ export const ProgressReportPage = () => {
   }, [student, examId, notifyError]);
 
   const s = report?.student;
-  const resultTone = (r) => (r === 'PASS' ? 'text-emerald-700' : r === 'FAIL' ? 'text-rose-700' : 'text-slate-500');
+  const resultTone = (r) => (r === 'PASS' ? 'text-success-700' : r === 'FAIL' ? 'text-danger-700' : 'text-slate-500');
 
   return (
     <div className="space-y-6">
@@ -78,7 +78,7 @@ export const ProgressReportPage = () => {
             {exams.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
           </select>
         </div>
-        <button onClick={() => window.print()} disabled={!report} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold disabled:opacity-50">
+        <button onClick={() => window.print()} disabled={!report} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50">
           <Printer className="w-4 h-4" /> Print Report
         </button>
       </div>
@@ -86,7 +86,7 @@ export const ProgressReportPage = () => {
       {!student ? (
         <EmptyState icon={FileText} title="Choose a student" description="Search by name, admission number or roll number to build their report." />
       ) : loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : report && (
         <div className="print-container bg-white text-slate-900 p-8 rounded-2xl border border-slate-200 max-w-3xl">
           <PrintHeader title="STUDENT PROGRESS REPORT" subtitle={report.exam?.name || 'All examinations'} documentNo={s.admissionNumber} />

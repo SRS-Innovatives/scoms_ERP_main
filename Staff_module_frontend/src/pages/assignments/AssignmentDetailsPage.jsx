@@ -27,7 +27,7 @@ export const AssignmentDetailsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -46,7 +46,7 @@ export const AssignmentDetailsPage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 max-w-3xl">
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
             {asn.className} • {asn.subjectName}
           </span>
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-1">{asn.title}</h2>
@@ -54,7 +54,7 @@ export const AssignmentDetailsPage = () => {
         </div>
         <button
           onClick={() => navigate(`/staff/assignments/evaluate?id=${asn.id}`)}
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-xl shrink-0"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 rounded-xl shrink-0"
         >
           <CheckCircle className="w-4 h-4" /> Start Evaluation
         </button>
@@ -71,7 +71,7 @@ export const AssignmentDetailsPage = () => {
         </div>
         <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
           <span className="text-slate-500 flex items-center gap-1"><Users className="w-3.5 h-3.5" /> Submissions</span>
-          <p className="font-bold text-emerald-600 dark:text-emerald-400">{asn._count?.submissions ?? 0}</p>
+          <p className="font-bold text-success-600 dark:text-success-400">{asn._count?.submissions ?? 0}</p>
         </div>
       </div>
     </div>

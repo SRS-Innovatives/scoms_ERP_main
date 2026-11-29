@@ -41,7 +41,7 @@ export const ParentMessagePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-purple-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -52,7 +52,7 @@ export const ParentMessagePage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div>
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <MessageSquare className="w-5 h-5 text-purple-500" /> Parent Contact Directory
+          <MessageSquare className="w-5 h-5 text-brand-500" /> Parent Contact Directory
         </h3>
         <p className="text-xs text-slate-500 mt-1">
           SCOMS has no separate parent-login portal — contact parents directly by phone, or send a real SMS below.
@@ -77,14 +77,14 @@ export const ParentMessagePage = () => {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {primaryPhone && (
-                      <a href={`tel:${primaryPhone}`} className="p-2 text-emerald-600 bg-emerald-50 dark:bg-emerald-950 rounded-lg hover:bg-emerald-100">
+                      <a href={`tel:${primaryPhone}`} className="p-2 text-success-600 bg-success-50 dark:bg-success-950 rounded-lg hover:bg-success-100">
                         <PhoneCall className="w-4 h-4" />
                       </a>
                     )}
                     <button
                       onClick={() => setActiveStudentId(activeStudentId === c.studentId ? null : c.studentId)}
                       disabled={!primaryPhone}
-                      className="px-3 py-1.5 font-bold text-white bg-sky-600 rounded-lg disabled:opacity-40"
+                      className="px-3 py-1.5 font-bold text-white bg-brand-600 rounded-lg disabled:opacity-40"
                     >
                       Message
                     </button>
@@ -103,7 +103,7 @@ export const ParentMessagePage = () => {
                     <button
                       onClick={() => handleSend(c)}
                       disabled={sending || !draft.trim()}
-                      className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-lg disabled:opacity-50"
+                      className="flex items-center gap-1.5 px-4 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg disabled:opacity-50"
                     >
                       {sending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />} Send
                     </button>

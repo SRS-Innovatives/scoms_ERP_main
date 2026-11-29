@@ -10,9 +10,9 @@ import settingsService from '../../services/settingsService';
 
 const STATUS_STYLES = {
   DRAFT: 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
-  SUBMITTED: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
-  VERIFIED: 'bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-200',
-  APPROVED: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200',
+  SUBMITTED: 'bg-warning-100 text-warning-800 dark:bg-warning-900/60 dark:text-warning-200',
+  VERIFIED: 'bg-info-100 text-info-800 dark:bg-info-900/60 dark:text-info-200',
+  APPROVED: 'bg-success-100 text-success-800 dark:bg-success-900/60 dark:text-success-200',
 };
 
 const btn = 'px-3 py-2 text-xs font-bold rounded-xl disabled:opacity-50';
@@ -137,7 +137,7 @@ export const ResultPublishPage = () => {
           <span className="text-xs text-slate-600 dark:text-slate-300">
             Require marks to be <b>submitted → verified → approved</b> before publishing. Submitted marks are locked; changes go through correction requests.
           </span>
-          <input type="checkbox" checked={approvalRequired} onChange={handleToggleApproval} className="w-5 h-5 accent-indigo-600" />
+          <input type="checkbox" checked={approvalRequired} onChange={handleToggleApproval} className="w-5 h-5 accent-brand-600" />
         </label>
       </FormSection>
 
@@ -147,7 +147,7 @@ export const ResultPublishPage = () => {
             Show students their <b>mark card</b> — grade points, <b>SGPA / CGPA</b> and classification, printable — for published results.
             When off, students see only their published subject marks.
           </span>
-          <input type="checkbox" checked={marksheetEnabled} onChange={handleToggleMarksheet} className="w-5 h-5 accent-indigo-600" />
+          <input type="checkbox" checked={marksheetEnabled} onChange={handleToggleMarksheet} className="w-5 h-5 accent-brand-600" />
         </label>
       </FormSection>
 
@@ -158,7 +158,7 @@ export const ResultPublishPage = () => {
       </FormSection>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchSchedules} />
       ) : schedules.length === 0 ? (
@@ -172,29 +172,29 @@ export const ResultPublishPage = () => {
             return (
               <div
                 key={s.id}
-                className={`flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border ${s.isPublished ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}`}
+                className={`flex flex-wrap items-center justify-between gap-3 p-4 rounded-xl border ${s.isPublished ? 'bg-success-50 dark:bg-success-950/60 border-success-200' : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}`}
               >
                 <div>
-                  <p className={`font-bold ${s.isPublished ? 'text-emerald-900 dark:text-emerald-200' : 'text-slate-900 dark:text-white'}`}>
+                  <p className={`font-bold ${s.isPublished ? 'text-success-900 dark:text-success-200' : 'text-slate-900 dark:text-white'}`}>
                     {s.subject?.name} — {s._count?.studentMarks ?? 0} marks entered
                     <span className={`ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${STATUS_STYLES[status]}`}>{status}</span>
                   </p>
-                  <p className={`text-xs mt-0.5 ${s.isPublished ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500'}`}>
+                  <p className={`text-xs mt-0.5 ${s.isPublished ? 'text-success-700 dark:text-success-400' : 'text-slate-500'}`}>
                     {s.isPublished ? `Published on ${new Date(s.publishedAt).toLocaleString('en-IN')}. Visible on Student Portal.` : 'Not published — hidden from students.'}
                   </p>
                   {s.reviewRemarks && status === 'DRAFT' && (
-                    <p className="text-xs mt-0.5 text-rose-600">Returned: {s.reviewRemarks}</p>
+                    <p className="text-xs mt-0.5 text-danger-600">Returned: {s.reviewRemarks}</p>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {!s.isPublished && status === 'DRAFT' && (
-                    <button disabled={busy} onClick={() => run(s.id, () => examService.submitMarks(s.id), 'Marks submitted for verification')} className={`${btn} bg-amber-500 hover:bg-amber-600 text-white`}>Submit</button>
+                    <button disabled={busy} onClick={() => run(s.id, () => examService.submitMarks(s.id), 'Marks submitted for verification')} className={`${btn} bg-warning-500 hover:bg-warning-600 text-white`}>Submit</button>
                   )}
                   {!s.isPublished && status === 'SUBMITTED' && (
-                    <button disabled={busy} onClick={() => run(s.id, () => examService.verifyMarks(s.id), 'Marks verified')} className={`${btn} bg-sky-600 hover:bg-sky-700 text-white`}>Verify</button>
+                    <button disabled={busy} onClick={() => run(s.id, () => examService.verifyMarks(s.id), 'Marks verified')} className={`${btn} bg-info-600 hover:bg-info-700 text-white`}>Verify</button>
                   )}
                   {!s.isPublished && status === 'VERIFIED' && (
-                    <button disabled={busy} onClick={() => run(s.id, () => examService.approveMarks(s.id), 'Marks approved — ready to publish')} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white`}>Approve</button>
+                    <button disabled={busy} onClick={() => run(s.id, () => examService.approveMarks(s.id), 'Marks approved — ready to publish')} className={`${btn} bg-success-600 hover:bg-success-700 text-white`}>Approve</button>
                   )}
                   {!s.isPublished && status !== 'DRAFT' && (
                     <button disabled={busy} onClick={() => { setRemarks(''); setModal({ kind: 'return', id: s.id }); }} className={`${btn} bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200`}>Return</button>
@@ -203,7 +203,7 @@ export const ResultPublishPage = () => {
                     onClick={() => handleTogglePublish(s.id)}
                     disabled={busy || !canPublish}
                     title={canPublish ? '' : 'Marks must be approved before publishing'}
-                    className={`${btn} px-5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-md`}
+                    className={`${btn} px-5 bg-brand-600 hover:bg-brand-700 text-white shadow-md`}
                   >
                     {busy ? 'Working...' : s.isPublished ? 'Unpublish' : 'Publish Live'}
                   </button>
@@ -230,8 +230,8 @@ export const ResultPublishPage = () => {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <button disabled={busyId === c.id} onClick={() => run(c.id, () => examService.reviewCorrectionRequest(c.id, 'APPROVE'), 'Correction applied')} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white`}>Approve</button>
-                  <button disabled={busyId === c.id} onClick={() => { setRemarks(''); setModal({ kind: 'reject', id: c.id }); }} className={`${btn} bg-rose-600 hover:bg-rose-700 text-white`}>Reject</button>
+                  <button disabled={busyId === c.id} onClick={() => run(c.id, () => examService.reviewCorrectionRequest(c.id, 'APPROVE'), 'Correction applied')} className={`${btn} bg-success-600 hover:bg-success-700 text-white`}>Approve</button>
+                  <button disabled={busyId === c.id} onClick={() => { setRemarks(''); setModal({ kind: 'reject', id: c.id }); }} className={`${btn} bg-danger-600 hover:bg-danger-700 text-white`}>Reject</button>
                 </div>
               </div>
             ))}

@@ -25,13 +25,13 @@ export const TransportFeePage = () => {
   const columns = [
     { header: 'Corridor Name', key: 'routeName', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Route', key: 'startPoint', sortable: false, render: (_, row) => `${row.startPoint} → ${row.endPoint}` },
-    { header: 'Monthly Fee (₹)', key: 'monthlyFare', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
+    { header: 'Monthly Fee (₹)', key: 'monthlyFare', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
     { header: 'Annual Fee (₹)', key: 'monthlyFare2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-slate-700 dark:text-slate-300">₹{(row.monthlyFare * 12).toLocaleString()}</span> },
     { header: 'Bus Pass Holders', key: '_count', sortable: false, render: (val) => `${val?.mappings ?? 0} students` },
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

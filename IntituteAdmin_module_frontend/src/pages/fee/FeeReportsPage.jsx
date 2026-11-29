@@ -46,19 +46,19 @@ export const FeeReportsPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchReport} />
       ) : report ? (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-5 bg-indigo-50 dark:bg-indigo-950/60 rounded-2xl border border-indigo-100">
+            <div className="p-5 bg-brand-50 dark:bg-brand-950/60 rounded-2xl border border-brand-100">
               <p className="text-xs text-slate-500">Total Collected</p>
-              <p className="text-2xl font-black text-indigo-900 dark:text-indigo-200 font-mono">₹{report.totalCollected.toLocaleString()}</p>
+              <p className="text-2xl font-black text-brand-900 dark:text-brand-200 font-mono">₹{report.totalCollected.toLocaleString()}</p>
             </div>
-            <div className="p-5 bg-emerald-50 dark:bg-emerald-950/60 rounded-2xl border border-emerald-100">
+            <div className="p-5 bg-success-50 dark:bg-success-950/60 rounded-2xl border border-success-100">
               <p className="text-xs text-slate-500">Total Transactions</p>
-              <p className="text-2xl font-black text-emerald-900 dark:text-emerald-200 font-mono">{report.totalTransactions}</p>
+              <p className="text-2xl font-black text-success-900 dark:text-success-200 font-mono">{report.totalTransactions}</p>
             </div>
           </div>
 

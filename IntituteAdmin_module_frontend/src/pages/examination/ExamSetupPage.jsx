@@ -41,7 +41,7 @@ const AssessmentModal = ({ exam, exams, regulations, onClose, onSave, saving }) 
         </div>
         <div className="grid grid-cols-3 gap-2">
           {Object.entries(ASSESSMENT_LABELS).map(([k, label]) => (
-            <button key={k} onClick={() => setType(k)} className={`px-2 py-2 rounded-lg text-xs font-semibold border ${type === k ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>{label}</button>
+            <button key={k} onClick={() => setType(k)} className={`px-2 py-2 rounded-lg text-xs font-semibold border ${type === k ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}`}>{label}</button>
           ))}
         </div>
         {type === 'EXTERNAL' && (
@@ -51,11 +51,11 @@ const AssessmentModal = ({ exam, exams, regulations, onClose, onSave, saving }) 
               <p className="text-xs text-slate-400">No Internal exams in this academic year yet — mark your unit tests / CATs as Internal first.</p>
             ) : internals.map((e) => (
               <label key={e.id} className="flex items-center gap-2 text-xs cursor-pointer p-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                <input type="checkbox" checked={ids.includes(e.id)} onChange={() => toggle(e.id)} className="w-4 h-4 rounded text-indigo-600" />
+                <input type="checkbox" checked={ids.includes(e.id)} onChange={() => toggle(e.id)} className="w-4 h-4 rounded text-brand-600" />
                 <span className="font-semibold text-slate-800 dark:text-slate-200">{e.name}</span>
               </label>
             ))}
-            <p className={`text-[11px] ${enabled ? 'text-slate-500' : 'text-amber-600 dark:text-amber-400'}`}>
+            <p className={`text-[11px] ${enabled ? 'text-slate-500' : 'text-warning-600 dark:text-warning-400'}`}>
               {enabled
                 ? `Final % = average internal % × ${w}% + external % × ${100 - w}% (your institution's academic settings).`
                 : 'Internal assessment is switched off in your institution\'s academic settings, so results will use the external marks alone until it is enabled.'}
@@ -64,7 +64,7 @@ const AssessmentModal = ({ exam, exams, regulations, onClose, onSave, saving }) 
         )}
         <div className="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <button onClick={onClose} className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold text-xs">Cancel</button>
-          <button onClick={() => onSave({ assessmentType: type, internalExamIds: type === 'EXTERNAL' ? ids : [] })} disabled={saving} className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+          <button onClick={() => onSave({ assessmentType: type, internalExamIds: type === 'EXTERNAL' ? ids : [] })} disabled={saving} className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
             {saving ? 'Saving…' : 'Save'}
           </button>
         </div>
@@ -165,12 +165,12 @@ export const ExamSetupPage = () => {
     { header: 'Academic Year', key: 'academicYear', sortable: false, render: (val) => val?.yearName },
     {
       header: 'Result Type', key: 'assessmentType', render: (val, row) => (
-        <button onClick={() => setAssessmentExam(row)} title="Change Internal / External" className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'EXTERNAL' ? 'bg-indigo-100 text-indigo-700' : val === 'INTERNAL' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+        <button onClick={() => setAssessmentExam(row)} title="Change Internal / External" className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'EXTERNAL' ? 'bg-brand-100 text-brand-700' : val === 'INTERNAL' ? 'bg-warning-100 text-warning-700' : 'bg-slate-100 text-slate-600'}`}>
           {ASSESSMENT_LABELS[val || 'GENERAL']}{val === 'EXTERNAL' && Array.isArray(row.internalExamIds) && row.internalExamIds.length ? ` + ${row.internalExamIds.length} internal` : ''}
         </button>
       ),
     },
-    { header: 'Conducted By', key: 'conductedByInstitution', sortable: false, render: (val) => val ? <span className="font-semibold text-indigo-600 dark:text-indigo-400">{val.name}</span> : <span className="text-slate-400">Self</span> },
+    { header: 'Conducted By', key: 'conductedByInstitution', sortable: false, render: (val) => val ? <span className="font-semibold text-brand-600 dark:text-brand-400">{val.name}</span> : <span className="text-slate-400">Self</span> },
     { header: 'Schedules', key: '_count', sortable: false, render: (val) => `${val?.schedules ?? 0} Subjects` },
     { header: 'Start Date', key: 'startDate', render: (val) => <span className="font-mono">{new Date(val).toLocaleDateString('en-IN')}</span> },
     { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
@@ -193,7 +193,7 @@ export const ExamSetupPage = () => {
           <button
             onClick={() => handleHallTickets(row)}
             title={row.hallTicketsReleased ? 'Students can download hall tickets — click to withdraw' : 'Students cannot download hall tickets yet — click to release'}
-            className={`text-[11px] font-bold px-2 py-1.5 rounded-lg ${row.hallTicketsReleased ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}
+            className={`text-[11px] font-bold px-2 py-1.5 rounded-lg ${row.hallTicketsReleased ? 'bg-success-100 text-success-700' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}
           >
             {row.hallTicketsReleased ? 'Hall tickets released ✓' : 'Release hall tickets'}
           </button>

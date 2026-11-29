@@ -59,7 +59,7 @@ export const CarryForwardPanel = ({ savedMove }) => {
             {years.map((y) => <option key={y.id} value={y.id}>{y.yearName}{y.isCurrent ? ' (current)' : ''}</option>)}
           </select>
         </label>
-        <button type="button" onClick={loadPreview} disabled={!yearId || !!busy} className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 disabled:opacity-50 dark:border-indigo-900 dark:text-indigo-300">
+        <button type="button" onClick={loadPreview} disabled={!yearId || !!busy} className="inline-flex items-center gap-1.5 rounded-xl border border-brand-200 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50 dark:border-brand-900 dark:text-brand-300">
           {busy === 'preview' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Eye className="h-3.5 w-3.5" />} Preview
         </button>
       </div>
@@ -85,16 +85,16 @@ export const CarryForwardPanel = ({ savedMove }) => {
             </ul>
             {preview.count > preview.students.length && <p className="text-[11px] text-slate-400">Showing the {preview.students.length} largest of {preview.count}.</p>}
             {!savedMove ? (
-              <p className="text-[11px] text-amber-700">Choose "Move to the new year" above and save the policy first.</p>
+              <p className="text-[11px] text-warning-700">Choose "Move to the new year" above and save the policy first.</p>
             ) : !confirming ? (
-              <button type="button" onClick={() => setConfirming(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700">
+              <button type="button" onClick={() => setConfirming(true)} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-brand-700">
                 <MoveRight className="h-3.5 w-3.5" /> Move {inr(preview.total)} to {preview.toYear.yearName}
               </button>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-amber-50 p-2 dark:bg-amber-950/30">
-                <span className="text-amber-800 dark:text-amber-300">This closes {preview.count} student(s)&apos; old fees and can&apos;t be undone from here. Continue?</span>
+              <div className="flex flex-wrap items-center gap-2 rounded-lg bg-warning-50 p-2 dark:bg-warning-950/30">
+                <span className="text-warning-800 dark:text-warning-300">This closes {preview.count} student(s)&apos; old fees and can&apos;t be undone from here. Continue?</span>
                 <button type="button" onClick={() => setConfirming(false)} disabled={busy === 'run'} className="rounded-lg bg-white px-3 py-1.5 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">Cancel</button>
-                <button type="button" onClick={run} disabled={busy === 'run'} className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">
+                <button type="button" onClick={run} disabled={busy === 'run'} className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">
                   {busy === 'run' && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Yes, move them
                 </button>
               </div>

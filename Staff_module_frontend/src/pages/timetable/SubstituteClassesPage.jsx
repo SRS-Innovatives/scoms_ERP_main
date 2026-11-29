@@ -9,9 +9,9 @@ const card = 'glass-card p-6 rounded-2xl border border-slate-200 dark:border-sla
 const input = 'w-full p-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg';
 const btn = 'px-3 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50';
 const STATUS_STYLE = {
-  PENDING: 'bg-amber-100 text-amber-700',
-  APPROVED: 'bg-emerald-100 text-emerald-700',
-  REJECTED: 'bg-rose-100 text-rose-700',
+  PENDING: 'bg-warning-100 text-warning-700',
+  APPROVED: 'bg-success-100 text-success-700',
+  REJECTED: 'bg-danger-100 text-danger-700',
   CANCELLED: 'bg-slate-100 text-slate-600',
 };
 
@@ -27,7 +27,7 @@ const RequestLine = ({ r, children }) => (
         {fmtDate(r.date)} · Period {r.entry?.period} ({r.entry?.startTime}-{r.entry?.endTime}) · {r.entry?.subject?.name || '—'}
       </p>
       <p className="text-slate-600 dark:text-slate-300">{sectionName(r.entry)}{r.entry?.roomNumber ? ` · Room ${r.entry.roomNumber}` : ''} · {r.reason}</p>
-      {r.substituteStaff && <p className="text-emerald-600">Covered by {personName(r.substituteStaff)}</p>}
+      {r.substituteStaff && <p className="text-success-600">Covered by {personName(r.substituteStaff)}</p>}
       {r.reviewRemarks && <p className="text-slate-500">Remarks: {r.reviewRemarks}</p>}
     </div>
     {children}
@@ -107,13 +107,13 @@ export const SubstituteClassesPage = () => {
     }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
 
   return (
     <div className="space-y-6">
       <div className={card}>
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Clock className="w-5 h-5 text-amber-500" /> Classes I'm Covering
+          <Clock className="w-5 h-5 text-warning-500" /> Classes I'm Covering
         </h3>
         {covering.length === 0 ? (
           <p className="text-xs text-slate-500">No upcoming substitute classes assigned to you.</p>
@@ -124,7 +124,7 @@ export const SubstituteClassesPage = () => {
 
       <div className={card}>
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Send className="w-5 h-5 text-indigo-500" /> Request Cover
+          <Send className="w-5 h-5 text-brand-500" /> Request Cover
         </h3>
         {classes.length === 0 ? (
           <p className="text-xs text-slate-500">You have no timetabled classes.</p>
@@ -149,9 +149,9 @@ export const SubstituteClassesPage = () => {
               <span className="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Reason</span>
               <input value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} placeholder="e.g. Medical leave" className={input} />
             </label>
-            {dateMismatch && <p className="md:col-span-4 text-rose-600">That date is not a {selected.dayOfWeek.toLowerCase()}.</p>}
+            {dateMismatch && <p className="md:col-span-4 text-danger-600">That date is not a {selected.dayOfWeek.toLowerCase()}.</p>}
             <div className="md:col-span-4">
-              <button type="submit" disabled={submitting || dateMismatch} className={`${btn} px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white`}>{submitting ? 'Sending...' : 'Send Request'}</button>
+              <button type="submit" disabled={submitting || dateMismatch} className={`${btn} px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white`}>{submitting ? 'Sending...' : 'Send Request'}</button>
             </div>
           </form>
         )}
@@ -178,7 +178,7 @@ export const SubstituteClassesPage = () => {
       {queue && (
         <div className={card}>
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <UserCheck className="w-5 h-5 text-emerald-500" /> Cover Approvals
+            <UserCheck className="w-5 h-5 text-success-500" /> Cover Approvals
           </h3>
           {queue.length === 0 ? (
             <p className="text-xs text-slate-500">No pending cover requests.</p>
@@ -189,7 +189,7 @@ export const SubstituteClassesPage = () => {
                   <RequestLine r={r}>
                     <div className="flex items-center gap-2">
                       <span className="text-xs text-slate-500">{personName(r.originalStaff)}</span>
-                      <button disabled={busyId === r.id} onClick={() => openAssign(r.id)} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white`}>Assign</button>
+                      <button disabled={busyId === r.id} onClick={() => openAssign(r.id)} className={`${btn} bg-success-600 hover:bg-success-700 text-white`}>Assign</button>
                     </div>
                   </RequestLine>
                   {assign.id === r.id && (
@@ -198,9 +198,9 @@ export const SubstituteClassesPage = () => {
                         <option value="">{assign.options.length ? 'Select free teacher' : 'No free teacher found'}</option>
                         {assign.options.map((s) => <option key={s.id} value={s.id}>{personName(s)} ({s.employeeCode})</option>)}
                       </select>
-                      <button disabled={!assign.staffId || busyId === r.id} onClick={() => act(r.id, () => timetableService.reviewSubstituteRequest(r.id, { decision: 'APPROVE', substituteStaffId: assign.staffId }), 'Substitute assigned')} className={`${btn} bg-emerald-600 text-white`}>Approve</button>
+                      <button disabled={!assign.staffId || busyId === r.id} onClick={() => act(r.id, () => timetableService.reviewSubstituteRequest(r.id, { decision: 'APPROVE', substituteStaffId: assign.staffId }), 'Substitute assigned')} className={`${btn} bg-success-600 text-white`}>Approve</button>
                       <input value={assign.remarks} onChange={(e) => setAssign({ ...assign, remarks: e.target.value })} placeholder="Reason to reject" className={`${input} max-w-xs`} />
-                      <button disabled={!assign.remarks.trim() || busyId === r.id} onClick={() => act(r.id, () => timetableService.reviewSubstituteRequest(r.id, { decision: 'REJECT', remarks: assign.remarks }), 'Request rejected')} className={`${btn} bg-rose-600 text-white`}>Reject</button>
+                      <button disabled={!assign.remarks.trim() || busyId === r.id} onClick={() => act(r.id, () => timetableService.reviewSubstituteRequest(r.id, { decision: 'REJECT', remarks: assign.remarks }), 'Request rejected')} className={`${btn} bg-danger-600 text-white`}>Reject</button>
                     </div>
                   )}
                 </div>

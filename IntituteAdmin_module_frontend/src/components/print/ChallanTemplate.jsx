@@ -66,7 +66,7 @@ export const ChallanTemplate = ({ challanData }) => {
                   <p><span className="text-slate-500">Name:</span> <span className="font-bold text-slate-900">{data.studentName}</span></p>
                   <p><span className="text-slate-500">Roll / Reg No:</span> <span className="font-mono font-semibold">{data.rollNo} / {data.regNo}</span></p>
                   <p><span className="text-slate-500">{academic.label('course')}:</span> <span className="font-semibold">{data.course}</span></p>
-                  <p><span className="text-slate-500">Issue Date:</span> <span className="font-semibold">{data.issueDate}</span> | <span className="text-rose-600 font-bold">Due: {data.dueDate}</span></p>
+                  <p><span className="text-slate-500">Issue Date:</span> <span className="font-semibold">{data.issueDate}</span> | <span className="text-danger-600 font-bold">Due: {data.dueDate}</span></p>
                 </div>
 
                 {/* Items */}
@@ -86,7 +86,7 @@ export const ChallanTemplate = ({ challanData }) => {
                     ))}
                     <tr className="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-800">
                       <td className="p-1 border-r border-slate-300 text-right">TOTAL:</td>
-                      <td className="p-1 text-right font-mono text-indigo-900">₹{data.totalAmount.toLocaleString()}</td>
+                      <td className="p-1 text-right font-mono text-brand-900">₹{data.totalAmount.toLocaleString()}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -117,7 +117,7 @@ export const ChallanTemplate = ({ challanData }) => {
       <div className="flex items-center justify-center gap-3 no-print mt-4">
         <button
           onClick={handlePrint}
-          className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all"
         >
           <Printer className="w-4 h-4" />
           <span>Print 3-Part Bank Challan</span>

@@ -60,7 +60,7 @@ export const FeeCollectionDeskPage = () => {
     }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={fetchAll} />;
 
   return (
@@ -70,7 +70,7 @@ export const FeeCollectionDeskPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Fee Collection Desk</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Collect student fee payments and issue receipts</p>
         </div>
-        <button onClick={() => { setForm(emptyCollect); setLastReceipt(null); setFormOpen(true); }} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md">
+        <button onClick={() => { setForm(emptyCollect); setLastReceipt(null); setFormOpen(true); }} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">
           <Plus className="w-4 h-4" /> Collect Payment
         </button>
       </div>
@@ -84,7 +84,7 @@ export const FeeCollectionDeskPage = () => {
             { label: 'Total Collected (All Time)', value: dashboard.totalCollected, icon: Receipt },
           ].map((s) => (
             <div key={s.label} className="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
-              <s.icon className="w-4 h-4 text-sky-500 mb-2" />
+              <s.icon className="w-4 h-4 text-brand-500 mb-2" />
               <p className="text-lg font-bold text-slate-900 dark:text-slate-100">₹{(s.value || 0).toLocaleString('en-IN')}</p>
               <p className="text-[11px] text-slate-500">{s.label}</p>
             </div>
@@ -95,13 +95,13 @@ export const FeeCollectionDeskPage = () => {
       {formOpen && (
         <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><Wallet className="w-4 h-4 text-sky-500" /> Collect Fee Payment</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><Wallet className="w-4 h-4 text-brand-500" /> Collect Fee Payment</h3>
             <button onClick={() => setFormOpen(false)} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
           </div>
           {lastReceipt ? (
-            <div className="p-4 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 rounded-xl text-xs">
-              <p className="font-bold text-emerald-700 dark:text-emerald-400">Receipt #{lastReceipt.receiptNumber}</p>
-              <p className="text-emerald-600 dark:text-emerald-500">Amount ₹{lastReceipt.amount} recorded successfully.</p>
+            <div className="p-4 bg-success-50 dark:bg-success-950/30 border border-success-200 dark:border-success-800 rounded-xl text-xs">
+              <p className="font-bold text-success-700 dark:text-success-400">Receipt #{lastReceipt.receiptNumber}</p>
+              <p className="text-success-600 dark:text-success-500">Amount ₹{lastReceipt.amount} recorded successfully.</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -140,7 +140,7 @@ export const FeeCollectionDeskPage = () => {
                 </div>
               </div>
               <div className="flex justify-end">
-                <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md disabled:opacity-50">
+                <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md disabled:opacity-50">
                   <Save className="w-4 h-4" /> {submitting ? 'Collecting...' : 'Collect & Generate Receipt'}
                 </button>
               </div>
@@ -173,11 +173,11 @@ export const FeeCollectionDeskPage = () => {
                   <tr key={a.id} className="border-t border-slate-100 dark:border-slate-800">
                     <td className="p-3 font-semibold text-slate-800 dark:text-slate-200">{a.student?.firstName} {a.student?.lastName} <span className="text-slate-400 font-normal">({a.student?.rollNumber})</span></td>
                     <td className="p-3 text-slate-600 dark:text-slate-400">{a.feeStructure?.name}</td>
-                    <td className="p-3 font-bold text-rose-600">₹{a.dueAmount}</td>
+                    <td className="p-3 font-bold text-danger-600">₹{a.dueAmount}</td>
                     <td className="p-3 font-mono text-[10px] text-slate-400">{a.studentId}</td>
                     <td className="p-3 font-mono text-[10px] text-slate-400">{a.id}</td>
                     <td className="p-3">
-                      <button onClick={() => openCollect(a)} className="px-3 py-1.5 text-[11px] font-bold text-sky-700 bg-sky-50 dark:bg-sky-950 dark:text-sky-300 rounded-lg hover:bg-sky-100">
+                      <button onClick={() => openCollect(a)} className="px-3 py-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 dark:bg-brand-950 dark:text-brand-300 rounded-lg hover:bg-brand-100">
                         Collect
                       </button>
                     </td>

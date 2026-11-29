@@ -39,9 +39,9 @@ export const CircularsPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
-        <div className="p-8 rounded-2xl border border-rose-200 dark:border-rose-900 text-center text-xs text-rose-600 dark:text-rose-400">{error}</div>
+        <div className="p-8 rounded-2xl border border-danger-200 dark:border-danger-900 text-center text-xs text-danger-600 dark:text-danger-400">{error}</div>
       ) : circulars.length === 0 ? (
         <div className="p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">No circulars issued yet.</div>
       ) : (
@@ -49,16 +49,16 @@ export const CircularsPage = () => {
           {circulars.map((c) => (
             <div key={c.id} className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 shrink-0"><FileText className="w-5 h-5" /></div>
+                <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950 text-brand-600 shrink-0"><FileText className="w-5 h-5" /></div>
                 <div className="min-w-0">
-                  <p className="font-mono text-[11px] font-bold text-indigo-600">{c.refNo} · {new Date(c.issueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
+                  <p className="font-mono text-[11px] font-bold text-brand-600">{c.refNo} · {new Date(c.issueDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</p>
                   <h3 className="font-bold text-sm text-slate-900 dark:text-white">{c.title}</h3>
                   {c.description && <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{c.description}</p>}
                   <p className="text-[11px] text-slate-500 mt-1">Issued by {c.issuedBy}</p>
                 </div>
               </div>
               {c.hasAttachment && (
-                <button onClick={() => download(c)} disabled={downloading === c.id} className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50">
+                <button onClick={() => download(c)} disabled={downloading === c.id} className="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-brand-600 hover:bg-brand-700 text-white disabled:opacity-50">
                   {downloading === c.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Download
                 </button>
               )}

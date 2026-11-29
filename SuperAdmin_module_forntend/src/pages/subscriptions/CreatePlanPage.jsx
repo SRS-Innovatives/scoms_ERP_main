@@ -101,7 +101,7 @@ export const CreatePlanPage = () => {
     } catch (err) { showError(err.message); } finally { setSaving(false); }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-indigo-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-brand-600" /></div>;
 
   return (
     <form onSubmit={save} className="mx-auto max-w-5xl space-y-5 text-xs">
@@ -112,7 +112,7 @@ export const CreatePlanPage = () => {
         </div>
         <div className="flex gap-2">
           <button type="button" onClick={() => navigate('/super-admin/plans')} className="rounded-xl bg-slate-100 px-4 py-2 font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">Cancel</button>
-          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2 font-bold text-white hover:bg-indigo-700 disabled:opacity-50">
+          <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-5 py-2 font-bold text-white hover:bg-brand-700 disabled:opacity-50">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save plan
           </button>
         </div>
@@ -194,8 +194,8 @@ export const CreatePlanPage = () => {
               {follow.update.map((u) => (
                 <li key={u.id} className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
                   <b>{u.name}</b>
-                  {u.changes.modulesOn.length > 0 && <span className="block text-emerald-700">+ {u.changes.modulesOn.map((m) => m.label).join(', ')}</span>}
-                  {u.changes.modulesOff.length > 0 && <span className="block text-rose-700">− {u.changes.modulesOff.map((m) => m.label).join(', ')} (data kept, only hidden)</span>}
+                  {u.changes.modulesOn.length > 0 && <span className="block text-success-700">+ {u.changes.modulesOn.map((m) => m.label).join(', ')}</span>}
+                  {u.changes.modulesOff.length > 0 && <span className="block text-danger-700">− {u.changes.modulesOff.map((m) => m.label).join(', ')} (data kept, only hidden)</span>}
                   {(u.changes.featuresOn.length > 0 || u.changes.featuresOff.length > 0) && <span className="block text-slate-500">{u.changes.featuresOn.length} sub-module(s) on, {u.changes.featuresOff.length} off</span>}
                 </li>
               ))}
@@ -203,7 +203,7 @@ export const CreatePlanPage = () => {
             {follow.skippedCustomised.length > 0 && <p className="text-slate-500">{follow.skippedCustomised.length} customised institution(s) are left as they are.</p>}
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <button type="button" onClick={() => navigate('/super-admin/plans')} className="rounded-lg bg-slate-100 px-4 py-2 font-semibold dark:bg-slate-800">Not now</button>
-              <button type="button" onClick={applyToInstitutions} disabled={saving} className="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">Update {follow.update.length} institution(s)</button>
+              <button type="button" onClick={applyToInstitutions} disabled={saving} className="rounded-lg bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50">Update {follow.update.length} institution(s)</button>
             </div>
           </div>
         )}

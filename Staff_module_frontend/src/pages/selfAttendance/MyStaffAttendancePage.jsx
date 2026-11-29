@@ -6,10 +6,10 @@ import ErrorState from '../../components/common/ErrorState';
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const STATUS_COLOR = {
-  PRESENT: 'bg-emerald-500 text-white',
-  LATE: 'bg-amber-500 text-white',
-  ABSENT: 'bg-rose-500 text-white',
-  HALF_DAY: 'bg-sky-400 text-white',
+  PRESENT: 'bg-success-500 text-white',
+  LATE: 'bg-warning-500 text-white',
+  ABSENT: 'bg-danger-500 text-white',
+  HALF_DAY: 'bg-brand-400 text-white',
   LEAVE: 'bg-slate-400 text-white',
 };
 
@@ -51,7 +51,7 @@ export const MyStaffAttendancePage = () => {
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <div>
           <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-emerald-500" /> My Attendance Log & Calendar Heatmap
+            <ShieldCheck className="w-5 h-5 text-success-500" /> My Attendance Log & Calendar Heatmap
           </h3>
           <p className="text-xs text-slate-500">Marked by your Institute Admin • {MONTH_NAMES[month]} {year}</p>
         </div>
@@ -60,7 +60,7 @@ export const MyStaffAttendancePage = () => {
           <button onClick={() => changeMonth(1)} className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><ChevronRight className="w-4 h-4" /></button>
           {!loading && data && (
             <div className="text-right text-xs">
-              <span className="font-extrabold text-emerald-600 dark:text-emerald-400 text-lg">{data.punctualityRate}%</span>
+              <span className="font-extrabold text-success-600 dark:text-success-400 text-lg">{data.punctualityRate}%</span>
               <p className="text-slate-400">Punctuality Rate</p>
             </div>
           )}
@@ -68,7 +68,7 @@ export const MyStaffAttendancePage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchAttendance} />
       ) : (
@@ -97,7 +97,7 @@ export const MyStaffAttendancePage = () => {
 
           <div className="grid grid-cols-3 gap-4 text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
             <div className="text-center"><p className="text-2xl font-black text-slate-900 dark:text-slate-100">{data.presentCount}</p><p className="text-slate-400">Present Days</p></div>
-            <div className="text-center"><p className="text-2xl font-black text-amber-600">{data.lateCount}</p><p className="text-slate-400">Late Days</p></div>
+            <div className="text-center"><p className="text-2xl font-black text-warning-600">{data.lateCount}</p><p className="text-slate-400">Late Days</p></div>
             <div className="text-center"><p className="text-2xl font-black text-slate-900 dark:text-slate-100">{data.totalMarked}</p><p className="text-slate-400">Days Marked</p></div>
           </div>
         </>

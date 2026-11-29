@@ -42,7 +42,7 @@ export const AdmissionReportPage = () => {
   }, [students]);
 
   const columns = [
-    { header: 'Reg No', key: 'registerNumber', render: (val, row) => <span className="font-mono font-bold text-indigo-600">{val || row.admissionNumber}</span> },
+    { header: 'Reg No', key: 'registerNumber', render: (val, row) => <span className="font-mono font-bold text-brand-600">{val || row.admissionNumber}</span> },
     { header: 'Student Name', key: 'firstName', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</span> },
     { header: 'Gender', key: 'gender' },
     { header: academic.label('course'), key: 'course', sortable: false, render: (val) => val?.name || '—' },
@@ -67,7 +67,7 @@ export const AdmissionReportPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : (

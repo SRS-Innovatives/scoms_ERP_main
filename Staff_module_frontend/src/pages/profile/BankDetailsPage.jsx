@@ -78,7 +78,7 @@ export const BankDetailsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -89,19 +89,19 @@ export const BankDetailsPage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl">
       <div className="flex items-center justify-between mb-4 border-b border-slate-200 dark:border-slate-800 pb-3">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <CreditCard className="w-5 h-5 text-emerald-500" /> Salary Account & Bank Info
+          <CreditCard className="w-5 h-5 text-success-500" /> Salary Account & Bank Info
         </h3>
         {!editing ? (
           <div className="flex items-center gap-2">
             <button type="button" onClick={() => (full ? setFull(null) : loadFull())} disabled={revealing} className="flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
               {revealing ? <Loader2 className="w-3 h-3 animate-spin" /> : full ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />} {full ? 'Hide' : 'Show full'}
             </button>
-            <button onClick={startEdit} disabled={revealing} className="flex items-center gap-1 text-[11px] font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2.5 py-1 rounded-lg border border-sky-200 dark:border-sky-800">
+            <button onClick={startEdit} disabled={revealing} className="flex items-center gap-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-950/60 px-2.5 py-1 rounded-lg border border-brand-200 dark:border-brand-800">
               <Edit3 className="w-3 h-3" /> Edit
             </button>
           </div>
         ) : (
-          <span className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-200 dark:border-emerald-800">
+          <span className="flex items-center gap-1 text-[11px] font-semibold text-success-600 dark:text-success-400 bg-success-50 dark:bg-success-950/60 px-2.5 py-1 rounded-lg border border-success-200 dark:border-success-800">
             <Lock className="w-3 h-3" /> Only you can see this
           </span>
         )}
@@ -116,7 +116,7 @@ export const BankDetailsPage = () => {
           <input placeholder="PAN Number" value={form.panNumber} onChange={(e) => setForm({ ...form, panNumber: e.target.value.toUpperCase() })} className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl font-mono" />
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => { setEditing(false); setForm(details); }} className="px-4 py-2 text-slate-600 dark:text-slate-300 font-semibold">Cancel</button>
-            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-5 py-2 bg-sky-600 text-white rounded-xl font-bold disabled:opacity-50"><Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save'}</button>
+            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-5 py-2 bg-brand-600 text-white rounded-xl font-bold disabled:opacity-50"><Save className="w-3.5 h-3.5" /> {saving ? 'Saving...' : 'Save'}</button>
           </div>
         </form>
       ) : (

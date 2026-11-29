@@ -24,8 +24,8 @@ export const FeedbackSummaryPage = () => {
       header: 'Average Rating',
       key: 'averageRating',
       render: (v) => (
-        <span className="flex items-center gap-1 font-bold text-amber-600">
-          <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" /> {v} / 5
+        <span className="flex items-center gap-1 font-bold text-warning-600">
+          <Star className="w-3.5 h-3.5 fill-warning-500 text-warning-500" /> {v} / 5
         </span>
       ),
     },

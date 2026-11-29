@@ -6,9 +6,9 @@ export const Footer = () => {
       <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
         <p>© 2026 SCOMS SaaS Platform - Multi-Tenant Enterprise ERP. All rights reserved.</p>
         <div className="flex items-center gap-4">
-          <a href="#" className="hover:text-indigo-600 transition-colors">API Docs</a>
-          <a href="#" className="hover:text-indigo-600 transition-colors">Security Center</a>
-          <a href="#" className="hover:text-indigo-600 transition-colors">SLA Status</a>
+          <a href="#" className="hover:text-brand-600 transition-colors">API Docs</a>
+          <a href="#" className="hover:text-brand-600 transition-colors">Security Center</a>
+          <a href="#" className="hover:text-brand-600 transition-colors">SLA Status</a>
         </div>
       </div>
     </footer>

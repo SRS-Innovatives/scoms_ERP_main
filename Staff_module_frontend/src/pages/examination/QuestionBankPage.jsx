@@ -43,7 +43,7 @@ export const QuestionBankPage = () => {
   });
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -60,13 +60,13 @@ export const QuestionBankPage = () => {
         <div className="flex gap-2">
           <button
             onClick={() => navigate('/staff/exams/generator')}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-sky-700 bg-sky-50 dark:bg-sky-950 dark:text-sky-300 border border-sky-200 dark:border-sky-800 rounded-xl"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-brand-700 bg-brand-50 dark:bg-brand-950 dark:text-brand-300 border border-brand-200 dark:border-brand-800 rounded-xl"
           >
-            <Sparkles className="w-4 h-4 text-amber-500" /> Paper Generator
+            <Sparkles className="w-4 h-4 text-warning-500" /> Paper Generator
           </button>
           <button
             onClick={() => navigate('/staff/exams/create-q')}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-xl"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 rounded-xl"
           >
             <Plus className="w-4 h-4" /> Add Question
           </button>
@@ -96,15 +96,15 @@ export const QuestionBankPage = () => {
             <div key={q.id} className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                     {q.subject?.name} {q.chapter ? `• ${q.chapter}` : ''}
                   </span>
                   {q.topic && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                       Topic: {q.topic}
                     </span>
                   )}
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-warning-100 dark:bg-warning-950 text-warning-700 dark:text-warning-300">
                     Diff: {q.difficulty}
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export const QuestionBankPage = () => {
               {Array.isArray(q.options) && q.options.length > 0 && (
                 <div className="grid grid-cols-2 gap-2 mt-3 text-xs">
                   {q.options.map((opt, idx) => (
-                    <div key={idx} className={`p-2 rounded-lg border ${opt === q.correctAnswer ? 'bg-emerald-50 border-emerald-300 text-emerald-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+                    <div key={idx} className={`p-2 rounded-lg border ${opt === q.correctAnswer ? 'bg-success-50 border-success-300 text-success-800 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
                       {String.fromCharCode(65 + idx)}. {opt}
                     </div>
                   ))}

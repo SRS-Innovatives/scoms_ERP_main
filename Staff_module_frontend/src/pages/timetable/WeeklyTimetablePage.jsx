@@ -25,7 +25,7 @@ export const WeeklyTimetablePage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -41,7 +41,7 @@ export const WeeklyTimetablePage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-sky-500" /> Weekly Master Teaching Schedule
+          <Calendar className="w-5 h-5 text-brand-500" /> Weekly Master Teaching Schedule
         </h3>
       </div>
 
@@ -59,7 +59,7 @@ export const WeeklyTimetablePage = () => {
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800 font-semibold">
               {periods.map((p) => (
                 <tr key={p} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                  <td className="p-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sky-600 dark:text-sky-400 font-bold">P{p}</td>
+                  <td className="p-3 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-brand-600 dark:text-brand-400 font-bold">P{p}</td>
                   {DAYS.map((d) => {
                     const e = cellFor(d, p);
                     return (

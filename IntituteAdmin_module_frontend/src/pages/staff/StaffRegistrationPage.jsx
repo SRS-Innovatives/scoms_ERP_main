@@ -217,7 +217,7 @@ Give this to them yourself — they set their own password at the first login.`)
                 </div>
               ) : f.fieldType === 'CHECKBOX' ? (
                 <label key={f.fieldKey} className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300 pt-6">
-                  <input type="checkbox" checked={!!customFields[f.fieldKey]} onChange={setCustomField(f.fieldKey)} className="w-4 h-4 rounded text-indigo-600" />
+                  <input type="checkbox" checked={!!customFields[f.fieldKey]} onChange={setCustomField(f.fieldKey)} className="w-4 h-4 rounded text-brand-600" />
                   {f.label}{f.required && ' *'}
                 </label>
               ) : (
@@ -240,7 +240,7 @@ Give this to them yourself — they set their own password at the first login.`)
       <div className="flex justify-end pt-2">
         <button
           type="submit"
-          className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-xs shadow-md transition-all"
+          className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold text-xs shadow-md transition-all"
         >
           <Save className="w-4 h-4" />
           <span>Register Staff Employee</span>

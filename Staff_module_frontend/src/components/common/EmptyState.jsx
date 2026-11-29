@@ -12,7 +12,7 @@ export const EmptyState = ({ title = 'No Data Found', message = 'There are no it
       {actionLabel && onAction && (
         <button
           onClick={onAction}
-          className="px-4 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 rounded-xl transition-all shadow-sm"
+          className="px-4 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 rounded-xl transition-all shadow-sm"
         >
           {actionLabel}
         </button>

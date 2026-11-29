@@ -109,7 +109,7 @@ export const AlumniManagementPage = () => {
         </div>
       ),
     },
-    { header: 'Graduation Year', key: 'graduationYear', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Graduation Year', key: 'graduationYear', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: academic.label('course'), key: 'courseName', render: (val) => val || '—' },
     { header: 'Current Employer', key: 'currentEmployer', render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val || '—'}</span> },
     { header: 'Designation', key: 'currentDesignation', render: (val) => val || '—' },
@@ -117,8 +117,8 @@ export const AlumniManagementPage = () => {
       header: 'Contact', key: 'email', sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          {row.email && <a href={`mailto:${row.email}`} title={row.email} onClick={(e) => e.stopPropagation()}><Mail className="w-3.5 h-3.5 text-slate-400 hover:text-indigo-600" /></a>}
-          {row.linkedinUrl && <a href={row.linkedinUrl} target="_blank" rel="noreferrer" title="LinkedIn" onClick={(e) => e.stopPropagation()}><Link2 className="w-3.5 h-3.5 text-slate-400 hover:text-indigo-600" /></a>}
+          {row.email && <a href={`mailto:${row.email}`} title={row.email} onClick={(e) => e.stopPropagation()}><Mail className="w-3.5 h-3.5 text-slate-400 hover:text-brand-600" /></a>}
+          {row.linkedinUrl && <a href={row.linkedinUrl} target="_blank" rel="noreferrer" title="LinkedIn" onClick={(e) => e.stopPropagation()}><Link2 className="w-3.5 h-3.5 text-slate-400 hover:text-brand-600" /></a>}
           {!row.email && !row.linkedinUrl && <span className="text-slate-400">—</span>}
         </div>
       ),
@@ -127,10 +127,10 @@ export const AlumniManagementPage = () => {
       header: 'Actions', key: 'actions', sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
             <Edit className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>

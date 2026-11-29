@@ -11,6 +11,20 @@ const fe = require('./fieldEncryption');
 const BATCH = 100;
 const delegate = (prisma, model) => prisma[model.charAt(0).toLowerCase() + model.slice(1)];
 
+// `{ not: null }` is only valid on optional columns — Prisma rejects it on a required one (e.g. DisciplineRecord.description)
+let requiredCache = null;
+const isRequired = (model, field) => {
+  if (!requiredCache) {
+    requiredCache = new Set();
+    const { Prisma } = require('@prisma/client');
+    for (const m of Prisma.dmmf.datamodel.models) for (const f of m.fields) if (f.isRequired) requiredCache.add(`${m.name}.${f.name}`);
+  }
+  return requiredCache.has(`${model}.${field}`);
+};
+const needsWorkFor = (model, f, stalePrefix) => ({
+  AND: [...(isRequired(model, f) ? [] : [{ [f]: { not: null } }]), { [f]: { not: '' } }, { NOT: { [f]: { startsWith: stalePrefix } } }],
+});
+
 /**
  * → { [model]: { pending, encrypted, skipped } }
  * apply: false = count only. only: { Model: [ids] } = just those rows. log(line) for progress.
@@ -24,7 +38,7 @@ const encryptExisting = async (prisma, { apply = false, only = null, log = () =>
     const db = delegate(prisma, model);
     const needsWork = {
       ...(only ? { id: { in: only[model] } } : {}),
-      OR: fields.map((f) => ({ AND: [{ [f]: { not: null } }, { [f]: { not: '' } }, { NOT: { [f]: { startsWith: stalePrefix } } }] })),
+      OR: fields.map((f) => needsWorkFor(model, f, stalePrefix)),
     };
     const pending = await db.count({ where: needsWork });
     const r = { pending, encrypted: 0, skipped: 0 };

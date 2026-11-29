@@ -53,14 +53,14 @@ export const BiometricImportPage = () => {
   const sessionColumns = [
     { header: 'Date', key: 'date', render: (val) => <span className="font-mono">{val}</span> },
     { header: `${academic.label('course')} / ${academic.label('section')}`, key: 'className', render: (val) => <span className="font-semibold text-slate-900 dark:text-white">{val}</span> },
-    { header: 'Present', key: 'present', render: (val) => <span className="font-bold text-emerald-600">{val}</span> },
-    { header: 'Absent', key: 'absent', render: (val) => <span className="font-bold text-rose-600">{val}</span> },
+    { header: 'Present', key: 'present', render: (val) => <span className="font-bold text-success-600">{val}</span> },
+    { header: 'Absent', key: 'absent', render: (val) => <span className="font-bold text-danger-600">{val}</span> },
     { header: 'Other (Late/Leave/OD)', key: 'other' },
   ];
   const errorColumns = [
     { header: 'Row', key: 'row', render: (val) => val ?? '—' },
     { header: 'Admission No', key: 'admissionNumber', render: (val) => <span className="font-mono">{val || '—'}</span> },
-    { header: 'Problem', key: 'error', render: (val) => <span className="text-rose-600">{val}</span> },
+    { header: 'Problem', key: 'error', render: (val) => <span className="text-danger-600">{val}</span> },
   ];
 
   return (
@@ -73,17 +73,17 @@ export const BiometricImportPage = () => {
       <FormSection title="1. Upload device export" subtitle="CSV or Excel with columns: Admission Number, Date — optional: In Time, Status (P / A / LATE / LEAVE / HD / OD)" icon={Fingerprint}>
         <div className="space-y-4 text-xs">
           <div className="flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-600 rounded-xl cursor-pointer hover:border-indigo-400">
-              <Upload className="w-4 h-4 text-indigo-600" />
+            <label className="flex items-center gap-2 px-4 py-2.5 bg-slate-50 dark:bg-slate-800 border border-dashed border-slate-300 dark:border-slate-600 rounded-xl cursor-pointer hover:border-brand-400">
+              <Upload className="w-4 h-4 text-brand-600" />
               <span className="font-semibold text-slate-700 dark:text-slate-200">{file ? file.name : 'Choose .csv / .xlsx file'}</span>
               <input type="file" accept=".csv,.xlsx" className="hidden" onChange={(e) => reset(e.target.files?.[0] || null)} />
             </label>
-            <button type="button" onClick={downloadTemplate} className="flex items-center gap-1.5 text-indigo-600 font-semibold hover:underline">
+            <button type="button" onClick={downloadTemplate} className="flex items-center gap-1.5 text-brand-600 font-semibold hover:underline">
               <Download className="w-3.5 h-3.5" /> Download sample file
             </button>
           </div>
           <label className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300">
-            <input type="checkbox" checked={markAbsent} onChange={(e) => { setMarkAbsent(e.target.checked); setPreview(null); }} className="w-4 h-4 rounded text-indigo-600" />
+            <input type="checkbox" checked={markAbsent} onChange={(e) => { setMarkAbsent(e.target.checked); setPreview(null); }} className="w-4 h-4 rounded text-brand-600" />
             Mark students with no punch as ABSENT (only for the {academic.label('section').toLowerCase()}s and dates in the file)
           </label>
           <p className="text-slate-500">A row with no Status counts as PRESENT. Re-importing the same day updates that day's sheet instead of duplicating it.</p>
@@ -91,7 +91,7 @@ export const BiometricImportPage = () => {
             <button type="button" disabled={!file || busy} onClick={() => run('preview')} className="flex items-center gap-1.5 px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-800 dark:text-slate-200 rounded-lg font-semibold disabled:opacity-50">
               {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Preview
             </button>
-            <button type="button" disabled={!preview || preview.committed || !preview.sessions?.length || busy} onClick={() => run('commit')} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold disabled:opacity-50">
+            <button type="button" disabled={!preview || preview.committed || !preview.sessions?.length || busy} onClick={() => run('commit')} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50">
               <CheckCircle2 className="w-4 h-4" /> Import {preview?.sessions?.length ? `${preview.sessions.length} sheet(s)` : ''}
             </button>
           </div>
@@ -100,7 +100,7 @@ export const BiometricImportPage = () => {
 
       {preview && (
         <>
-          <div className={`flex items-center gap-2 p-3 rounded-xl text-xs font-semibold ${preview.committed ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40' : 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40'}`}>
+          <div className={`flex items-center gap-2 p-3 rounded-xl text-xs font-semibold ${preview.committed ? 'bg-success-50 text-success-700 dark:bg-success-950/40' : 'bg-brand-50 text-brand-700 dark:bg-brand-950/40'}`}>
             <CheckCircle2 className="w-4 h-4" />
             {preview.committed
               ? `Saved — ${preview.validRows} punch(es), ${preview.sessionsCreated} new and ${preview.sessionsUpdated} updated sheet(s).`

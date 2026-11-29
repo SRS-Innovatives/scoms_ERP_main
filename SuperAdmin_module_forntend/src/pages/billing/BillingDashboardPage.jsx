@@ -24,7 +24,7 @@ export const BillingDashboardPage = () => {
   return (
     <div className="space-y-6">
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState title="Failed to load billing stats" onRetry={loadStats} />
       ) : (

@@ -24,7 +24,7 @@ export const MyExamDutiesPage = () => {
   useEffect(load, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -49,7 +49,7 @@ export const MyExamDutiesPage = () => {
           {schedules.map((s) => (
             <div key={s.id} className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] font-bold px-2.5 py-1 rounded bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+                <span className="text-[11px] font-bold px-2.5 py-1 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                   {s.exam?.examType?.replace('_', ' ')}
                 </span>
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-2">{s.exam?.name} — {s.subject?.name}</h3>
@@ -58,14 +58,14 @@ export const MyExamDutiesPage = () => {
 
               <div className="flex items-center gap-6 text-xs text-slate-600 dark:text-slate-300">
                 <span className="flex items-center gap-1 font-semibold">
-                  <Calendar className="w-4 h-4 text-sky-500" /> {new Date(s.examDate).toLocaleDateString('en-IN')}
+                  <Calendar className="w-4 h-4 text-brand-500" /> {new Date(s.examDate).toLocaleDateString('en-IN')}
                 </span>
                 <span className="flex items-center gap-1 font-semibold">
-                  <Clock className="w-4 h-4 text-amber-500" /> {s.startTime} - {s.endTime}
+                  <Clock className="w-4 h-4 text-warning-500" /> {s.startTime} - {s.endTime}
                 </span>
                 <button
                   onClick={() => navigate(`/staff/exams/marks-entry?scheduleId=${s.id}`)}
-                  className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+                  className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl"
                 >
                   <ClipboardList className="w-4 h-4" /> Enter Marks
                 </button>

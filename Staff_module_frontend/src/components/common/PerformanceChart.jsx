@@ -9,7 +9,7 @@ export const PerformanceChart = ({ title, type = 'bar', data = [], height = 200,
     <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">{title}</h4>
-        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 border border-sky-200 dark:border-sky-800">
+        <span className="text-[11px] font-medium px-2 py-0.5 rounded bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border border-brand-200 dark:border-brand-800">
           {periodLabel}
         </span>
       </div>
@@ -34,7 +34,7 @@ export const PerformanceChart = ({ title, type = 'bar', data = [], height = 200,
                 {/* Bar */}
                 <div className="w-full max-w-[28px] bg-slate-100 dark:bg-slate-800 rounded-t-lg overflow-hidden flex items-end h-full">
                   <div
-                    className="w-full bg-gradient-to-t from-sky-600 to-sky-400 dark:from-sky-500 dark:to-sky-300 rounded-t-lg transition-all duration-700 ease-out group-hover:brightness-110"
+                    className="w-full bg-gradient-to-t from-brand-600 to-brand-400 dark:from-brand-500 dark:to-brand-300 rounded-t-lg transition-all duration-700 ease-out group-hover:brightness-110"
                     style={{ height: `${heightPercent}%` }}
                   ></div>
                 </div>

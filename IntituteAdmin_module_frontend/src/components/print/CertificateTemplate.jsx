@@ -73,7 +73,7 @@ export const CertificateTemplate = ({ type = 'bonafide', certData }) => {
             <div className="space-y-3 text-xs font-sans">
               <div className="grid grid-cols-2 gap-4 border-b pb-2">
                 <p><span className="font-semibold text-slate-600">1. Name of the Student:</span> <span className="font-bold text-slate-900 uppercase">{student.name}</span></p>
-                <p><span className="font-semibold text-slate-600">2. Register / Roll No:</span> <span className="font-mono font-bold text-indigo-900">{student.regNo}</span></p>
+                <p><span className="font-semibold text-slate-600">2. Register / Roll No:</span> <span className="font-mono font-bold text-brand-900">{student.regNo}</span></p>
               </div>
               <div className="grid grid-cols-2 gap-4 border-b pb-2">
                 <p><span className="font-semibold text-slate-600">3. Father's / Guardian Name:</span> <span className="font-bold">{student.fatherName}</span></p>
@@ -88,8 +88,8 @@ export const CertificateTemplate = ({ type = 'bonafide', certData }) => {
                 <p><span className="font-semibold text-slate-600">8. Reason for Leaving:</span> <span className="font-bold">{student.reasonForLeaving}</span></p>
               </div>
               <div className="grid grid-cols-2 gap-4 border-b pb-2">
-                <p><span className="font-semibold text-slate-600">9. Character & Conduct:</span> <span className="font-bold text-emerald-700">{student.conduct}</span></p>
-                <p><span className="font-semibold text-slate-600">10. Fee Dues Pending:</span> <span className="font-bold text-emerald-700">NIL (ALL FEES CLEARED)</span></p>
+                <p><span className="font-semibold text-slate-600">9. Character & Conduct:</span> <span className="font-bold text-success-700">{student.conduct}</span></p>
+                <p><span className="font-semibold text-slate-600">10. Fee Dues Pending:</span> <span className="font-bold text-success-700">NIL (ALL FEES CLEARED)</span></p>
               </div>
             </div>
           )}
@@ -100,7 +100,7 @@ export const CertificateTemplate = ({ type = 'bonafide', certData }) => {
               <span className="font-bold underline uppercase">{student.name}</span> (Reg No:{' '}
               <span className="font-bold font-mono">{student.regNo}</span>) has been a student of <span className="font-bold">{student.course}</span> from{' '}
               <span className="font-bold">2021 to 2025</span>. His / Her character and conduct during the entire period of study in this institution have been{' '}
-              <span className="font-bold text-emerald-800 underline uppercase">EXCELLENT</span>.
+              <span className="font-bold text-success-800 underline uppercase">EXCELLENT</span>.
             </p>
           )}
 
@@ -141,7 +141,7 @@ export const CertificateTemplate = ({ type = 'bonafide', certData }) => {
       <div className="flex items-center justify-center no-print mt-4">
         <button
           onClick={() => window.print()}
-          className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all"
+          className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all"
         >
           <Printer className="w-4 h-4" />
           <span>Print Official Certificate</span>

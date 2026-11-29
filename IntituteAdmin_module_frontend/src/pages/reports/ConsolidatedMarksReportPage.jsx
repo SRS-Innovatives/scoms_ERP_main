@@ -101,7 +101,7 @@ export const ConsolidatedMarksReportPage = () => {
   };
 
   if (loadingOptions) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (optionsError) {
@@ -136,7 +136,7 @@ export const ConsolidatedMarksReportPage = () => {
               {sections.map((s) => <option key={s.id} value={s.id}>{sectionLabel(s)}</option>)}
             </select>
           </div>
-          <button onClick={generate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold">
+          <button onClick={generate} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-bold">
             <RefreshCw className="w-3.5 h-3.5" /> Generate
           </button>
         </ReportConfigBox>
@@ -182,7 +182,7 @@ export const ConsolidatedMarksReportPage = () => {
       </ReportConfigBox>
 
       {loadingReport ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : reportError ? (
         <ErrorState onRetry={generate} />
       ) : !report || report.subjects.length === 0 ? (
@@ -214,7 +214,7 @@ export const ConsolidatedMarksReportPage = () => {
               <tbody>
                 {filteredRows.map((row) => (
                   <tr key={row.studentId}>
-                    <td className="p-2 border border-slate-200 dark:border-slate-700 font-mono font-bold text-indigo-600">{row.rollNumber || '—'}</td>
+                    <td className="p-2 border border-slate-200 dark:border-slate-700 font-mono font-bold text-brand-600">{row.rollNumber || '—'}</td>
                     <td className="p-2 border border-slate-200 dark:border-slate-700 font-semibold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</td>
                     {showAdmissionNo && <td className="p-2 border border-slate-200 dark:border-slate-700 font-mono">{row.admissionNumber}</td>}
                     {row.subjectMarks.map((sm) => {
@@ -239,7 +239,7 @@ export const ConsolidatedMarksReportPage = () => {
                     )}
                     {showResult && (
                       <td className="p-2 border border-slate-200 dark:border-slate-700 text-center font-bold">
-                        {row.result === 'PASS' ? <span className="text-emerald-600">PASS</span> : row.result === 'FAIL' ? <span className="text-rose-600">FAIL</span> : '—'}
+                        {row.result === 'PASS' ? <span className="text-success-600">PASS</span> : row.result === 'FAIL' ? <span className="text-danger-600">FAIL</span> : '—'}
                       </td>
                     )}
                     <td className="p-2 border border-slate-200 dark:border-slate-700 text-center font-mono">{row.rank || '—'}</td>

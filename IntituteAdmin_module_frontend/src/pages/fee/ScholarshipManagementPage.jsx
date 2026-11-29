@@ -66,17 +66,17 @@ export const ScholarshipManagementPage = () => {
 
   const columns = [
     { header: 'Student', key: 'student', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.firstName} {val?.lastName}</span> },
-    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-indigo-600">{row.student?.rollNumber}</span> },
-    { header: 'Scholarship Scheme', key: 'scholarshipName', render: (val) => <span className="font-semibold text-indigo-600">{val || '—'}</span> },
+    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-brand-600">{row.student?.rollNumber}</span> },
+    { header: 'Scholarship Scheme', key: 'scholarshipName', render: (val) => <span className="font-semibold text-brand-600">{val || '—'}</span> },
     { header: 'Reference No', key: 'scholarshipRef', render: (val) => <span className="font-mono text-xs">{val || '—'}</span> },
     { header: 'Fee Structure', key: 'feeStructure', sortable: false, render: (val) => val?.name },
-    { header: 'Concession Amount (₹)', key: 'discountAmount', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
+    { header: 'Concession Amount (₹)', key: 'discountAmount', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
     {
       header: 'Actions',
       key: 'id',
       sortable: false,
       render: (_, row) => (
-        <button onClick={() => openModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+        <button onClick={() => openModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
           <Edit3 className="w-3.5 h-3.5" />
         </button>
       ),
@@ -96,7 +96,7 @@ export const ScholarshipManagementPage = () => {
           <button
             key={t.key}
             onClick={() => { setTab(t.key); if (t.key === 'register') fetchAll(); }}
-            className={`px-4 py-2 text-xs font-bold border-b-2 -mb-px ${tab === t.key ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
+            className={`px-4 py-2 text-xs font-bold border-b-2 -mb-px ${tab === t.key ? 'border-brand-600 text-brand-600' : 'border-transparent text-slate-500 hover:text-slate-700'}`}
           >
             {t.label}
           </button>
@@ -115,7 +115,7 @@ export const ScholarshipManagementPage = () => {
   }
 
   if (loading) {
-    return <div className="space-y-6">{header}<div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div></div>;
+    return <div className="space-y-6">{header}<div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div></div>;
   }
 
   if (error) {

@@ -72,7 +72,7 @@ export const StaffLeavePage = () => {
   });
 
   const columns = [
-    { header: 'Emp ID', key: 'staff', sortable: false, render: (val) => <span className="font-mono font-bold text-indigo-600">{val?.employeeCode}</span> },
+    { header: 'Emp ID', key: 'staff', sortable: false, render: (val) => <span className="font-mono font-bold text-brand-600">{val?.employeeCode}</span> },
     { header: 'Staff', key: 'staff2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.staff?.firstName} {row.staff?.lastName}</span> },
     { header: 'Designation', key: 'staff3', sortable: false, render: (_, row) => row.staff?.designation },
     { header: 'Dates', key: 'startDate', sortable: false, render: (_, row) => <span className="font-mono">{new Date(row.startDate).toLocaleDateString('en-IN')} – {new Date(row.endDate).toLocaleDateString('en-IN')}</span> },
@@ -82,8 +82,8 @@ export const StaffLeavePage = () => {
       header: 'Action', key: 'id', sortable: false,
       render: (id, row) => row.status === 'PENDING' && (
         <div className="flex gap-1.5">
-          <button disabled={busyId === id} onClick={() => handleDecision(id, 'APPROVED')} className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded-lg"><Check className="w-3.5 h-3.5" /></button>
-          <button disabled={busyId === id} onClick={() => handleDecision(id, 'REJECTED')} className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg"><X className="w-3.5 h-3.5" /></button>
+          <button disabled={busyId === id} onClick={() => handleDecision(id, 'APPROVED')} className="p-1.5 text-success-600 hover:bg-success-50 dark:hover:bg-success-950 rounded-lg"><Check className="w-3.5 h-3.5" /></button>
+          <button disabled={busyId === id} onClick={() => handleDecision(id, 'REJECTED')} className="p-1.5 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg"><X className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },
@@ -96,7 +96,7 @@ export const StaffLeavePage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Staff Leave Management</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Leave applications and approvals for teaching & non-teaching staff</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">
           <Plus className="w-4 h-4" /> Apply for Leave
         </button>
       </div>

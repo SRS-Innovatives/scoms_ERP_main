@@ -37,7 +37,7 @@ export const SendPasswordButton = ({ target, name }) => {
             <div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-bold text-slate-900 dark:text-white">Send a new password — {name}</h3><button type="button" onClick={() => setOpen(false)} className="text-slate-400"><X className="h-5 w-5" /></button></div>
             {handOver ? (
               <div className="space-y-3">
-                <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+                <p className="rounded-xl border border-warning-300 bg-warning-50 p-3 text-warning-900 dark:border-warning-800 dark:bg-warning-950/30 dark:text-warning-200">
                   There is no mobile or email on file, so nothing could be sent. Give this to the person yourself — it must be changed at the first login:
                 </p>
                 <p>Login ID: <b className="font-mono">{handOver.loginId}</b></p>
@@ -54,7 +54,7 @@ export const SendPasswordButton = ({ target, name }) => {
                 <p className="text-slate-600 dark:text-slate-300">A new temporary password is sent by SMS to the registered mobile (and by email). Their current password stops working, they are signed out everywhere, and they choose their own password at the next login.</p>
                 <div className="flex justify-end gap-2">
                   <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold dark:bg-slate-800">Cancel</button>
-                  <button type="button" onClick={send} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Send</button>
+                  <button type="button" onClick={send} disabled={busy} className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Send</button>
                 </div>
               </div>
             )}

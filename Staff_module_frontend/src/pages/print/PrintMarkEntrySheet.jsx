@@ -39,7 +39,7 @@ export const PrintMarkEntrySheet = () => {
   }, [scheduleId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -63,7 +63,7 @@ export const PrintMarkEntrySheet = () => {
       </div>
 
       {loadingDetail || !detail ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : (
         <PrintLayout title="EXAMINATION MARKS ENTRY BROADSHEET" documentNo={`MRK-BS-${detail.schedule.id.slice(0, 8).toUpperCase()}`}>
           <div className="text-xs space-y-4">

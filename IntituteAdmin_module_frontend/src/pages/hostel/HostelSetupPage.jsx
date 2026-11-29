@@ -48,11 +48,11 @@ export const HostelSetupPage = () => {
   };
 
   const columns = [
-    { header: 'Hostel Block Name', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Home className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Hostel Block Name', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Home className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'Type', key: 'type' },
     { header: 'Resident Warden', key: 'warden', render: (val) => val || '—' },
     { header: 'Total Capacity', key: 'capacity', render: (val) => `${val} Beds` },
-    { header: 'Occupied Beds', key: 'occupiedBeds', render: (val) => <span className="font-bold text-indigo-600">{val} Occupied</span> },
+    { header: 'Occupied Beds', key: 'occupiedBeds', render: (val) => <span className="font-bold text-brand-600">{val} Occupied</span> },
     { header: 'Mess & Dining Type', key: 'messType', render: (val) => val || '—' },
   ];
 

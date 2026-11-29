@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../../shared/styles/theme.css"; /* colours, status badges, focus ring — the one place to re-theme */
 @source "../../shared";
 
 /* Bind Tailwind v4's dark: variant to the .dark class (set by ThemeContext)
@@ -6,23 +7,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
-  :root {
-    --bg-primary: #f8fafc;
-    --bg-card: #ffffff;
-    --border-color: #e2e8f0;
-    --text-main: #0f172a;
-    --text-muted: #64748b;
-    --accent-primary: #0284c7;
-  }
 
-  .dark {
-    --bg-primary: #0f172a;
-    --bg-card: #1e293b;
-    --border-color: #334155;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --accent-primary: #38bdf8;
-  }
 
   body {
     background-color: var(--bg-primary);

@@ -178,7 +178,7 @@ router.post('/clubs/join', blockParentWrite('Joining a club'), clubController.jo
 // Grievances
 router.use('/grievances', requireModule('grievance_feedback'));
 router.get('/grievances', grievanceController.getMyGrievances);
-router.post('/grievances', shadowPermission(PERMISSIONS.GRIEVANCES_SUBMIT), grievanceController.submitGrievance);
+router.post('/grievances', blockParentWrite('Submitting a grievance'), shadowPermission(PERMISSIONS.GRIEVANCES_SUBMIT), grievanceController.submitGrievance);
 
 // Study Materials
 router.get('/materials', shadowPermission(PERMISSIONS.MATERIALS_VIEW), materialController.getMaterials);
@@ -200,7 +200,7 @@ router.post('/certificate-requests', requireModule('certificates'), certificateC
 router.use('/messages', requireModule('messaging'));
 router.get('/messages/teachers', messageController.getMyTeachers);
 router.get('/messages/conversation', messageController.getConversation);
-router.post('/messages', messageController.sendMessage);
+router.post('/messages', blockParentWrite('Messaging a teacher'), messageController.sendMessage);
 
 // Question Bank (practice material)
 router.get('/question-bank', requireModule('examination'), questionBankController.getQuestions);

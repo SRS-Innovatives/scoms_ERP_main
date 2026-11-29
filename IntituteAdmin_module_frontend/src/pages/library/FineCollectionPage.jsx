@@ -42,15 +42,15 @@ export const FineCollectionPage = () => {
 
   const columns = [
     { header: 'Student Name', key: 'student', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.firstName} {val?.lastName}</span> },
-    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-indigo-600">{row.student?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-brand-600">{row.student?.rollNumber}</span> },
     { header: 'Book Title', key: 'book', sortable: false, render: (val) => val?.title },
-    { header: 'Overdue Days', key: 'returnedAt', sortable: false, render: (_, row) => <span className="font-mono text-rose-600 font-bold">{daysOverdue(row)} Days</span> },
-    { header: 'Fine Dues (₹)', key: 'fineAmount', render: (val) => <span className="font-mono font-bold text-rose-600">₹{val}</span> },
+    { header: 'Overdue Days', key: 'returnedAt', sortable: false, render: (_, row) => <span className="font-mono text-danger-600 font-bold">{daysOverdue(row)} Days</span> },
+    { header: 'Fine Dues (₹)', key: 'fineAmount', render: (val) => <span className="font-mono font-bold text-danger-600">₹{val}</span> },
     { header: 'Status', key: 'finePaid', render: (val) => <StatusBadge status={val ? 'PAID' : 'PENDING'} /> },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (id, row) => !row.finePaid && (
-        <button onClick={() => handleCollect(id)} disabled={busyId === id} className="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
+        <button onClick={() => handleCollect(id)} disabled={busyId === id} className="px-3 py-1 bg-brand-600 text-white rounded-lg text-xs font-semibold disabled:opacity-50">
           {busyId === id ? 'Collecting...' : 'Collect Fine'}
         </button>
       ),

@@ -69,7 +69,7 @@ export const PlacementDeskPage = () => {
     }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={fetchAll} />;
 
   return (
@@ -79,7 +79,7 @@ export const PlacementDeskPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Placement Cell</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Post internships/placements and review student applications</p>
         </div>
-        <button onClick={() => { setForm(emptyForm); setFormOpen(true); }} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md">
+        <button onClick={() => { setForm(emptyForm); setFormOpen(true); }} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">
           <Plus className="w-4 h-4" /> New Posting
         </button>
       </div>
@@ -87,7 +87,7 @@ export const PlacementDeskPage = () => {
       {formOpen && (
         <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><Briefcase className="w-4 h-4 text-sky-500" /> New Job Posting</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><Briefcase className="w-4 h-4 text-brand-500" /> New Job Posting</h3>
             <button onClick={() => setFormOpen(false)} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -101,7 +101,7 @@ export const PlacementDeskPage = () => {
             </div>
             <div><label className="block font-semibold mb-1">Eligibility</label><input value={form.eligibility} onChange={(e) => setForm({ ...form, eligibility: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
             <div><label className="block font-semibold mb-1">Description</label><textarea rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl" /></div>
-            <div className="flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md disabled:opacity-50"><Save className="w-4 h-4" /> {submitting ? 'Publishing...' : 'Publish Posting'}</button></div>
+            <div className="flex justify-end"><button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md disabled:opacity-50"><Save className="w-4 h-4" /> {submitting ? 'Publishing...' : 'Publish Posting'}</button></div>
           </form>
         </div>
       )}
@@ -123,9 +123,9 @@ export const PlacementDeskPage = () => {
                     <td className="p-2 font-semibold text-slate-800 dark:text-slate-200">{a.student?.firstName} {a.student?.lastName} ({a.student?.rollNumber})</td>
                     <td className="p-2">{a.status}</td>
                     <td className="p-2 flex gap-1">
-                      <button onClick={() => updateStatus(a.id, 'SHORTLISTED')} className="px-2 py-1 bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg text-[11px] font-semibold">Shortlist</button>
-                      <button onClick={() => updateStatus(a.id, 'SELECTED')} className="px-2 py-1 bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 rounded-lg text-[11px] font-semibold">Select</button>
-                      <button onClick={() => updateStatus(a.id, 'REJECTED')} className="px-2 py-1 bg-rose-50 dark:bg-rose-950 text-rose-700 dark:text-rose-300 rounded-lg text-[11px] font-semibold">Reject</button>
+                      <button onClick={() => updateStatus(a.id, 'SHORTLISTED')} className="px-2 py-1 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300 rounded-lg text-[11px] font-semibold">Shortlist</button>
+                      <button onClick={() => updateStatus(a.id, 'SELECTED')} className="px-2 py-1 bg-success-50 dark:bg-success-950 text-success-700 dark:text-success-300 rounded-lg text-[11px] font-semibold">Select</button>
+                      <button onClick={() => updateStatus(a.id, 'REJECTED')} className="px-2 py-1 bg-danger-50 dark:bg-danger-950 text-danger-700 dark:text-danger-300 rounded-lg text-[11px] font-semibold">Reject</button>
                     </td>
                   </tr>
                 ))}
@@ -143,16 +143,16 @@ export const PlacementDeskPage = () => {
             <div key={p.id} className="glass-card p-4 rounded-2xl border border-slate-200 dark:border-slate-800">
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${p.status === 'CLOSED' ? 'bg-slate-100 text-slate-500' : 'bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300'}`}>{p.type} • {p.status}</span>
+                  <span className={`px-2 py-0.5 rounded text-[9px] font-bold uppercase ${p.status === 'CLOSED' ? 'bg-slate-100 text-slate-500' : 'bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300'}`}>{p.type} • {p.status}</span>
                   <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-1">{p.title}</h3>
                   <p className="text-[11px] text-slate-500">{p.company} {p.location ? `• ${p.location}` : ''}</p>
                 </div>
               </div>
               <p className="text-[11px] text-slate-400 mt-2">{p._count?.applications || 0} application(s)</p>
               <div className="flex gap-2 mt-3">
-                <button onClick={() => viewApplications(p)} className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-sky-700 bg-sky-50 dark:bg-sky-950 dark:text-sky-300 rounded-lg hover:bg-sky-100"><Users className="w-3 h-3" /> Applications</button>
+                <button onClick={() => viewApplications(p)} className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-brand-700 bg-brand-50 dark:bg-brand-950 dark:text-brand-300 rounded-lg hover:bg-brand-100"><Users className="w-3 h-3" /> Applications</button>
                 {p.status !== 'CLOSED' && (
-                  <button onClick={() => handleClose(p.id)} className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-rose-700 bg-rose-50 dark:bg-rose-950 dark:text-rose-300 rounded-lg hover:bg-rose-100"><XCircle className="w-3 h-3" /> Close</button>
+                  <button onClick={() => handleClose(p.id)} className="flex items-center gap-1 px-3 py-1.5 text-[11px] font-bold text-danger-700 bg-danger-50 dark:bg-danger-950 dark:text-danger-300 rounded-lg hover:bg-danger-100"><XCircle className="w-3 h-3" /> Close</button>
                 )}
               </div>
             </div>

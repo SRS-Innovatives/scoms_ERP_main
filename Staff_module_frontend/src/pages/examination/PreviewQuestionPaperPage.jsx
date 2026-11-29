@@ -24,7 +24,7 @@ export const PreviewQuestionPaperPage = () => {
         <p>No question paper draft found. Build one in the Question Paper Generator first.</p>
         <button
           onClick={() => navigate('/staff/exams/generator')}
-          className="px-4 py-2 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl"
+          className="px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl"
         >
           Go to Paper Generator
         </button>

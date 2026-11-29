@@ -49,7 +49,7 @@ export const MySubjectsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -70,10 +70,10 @@ export const MySubjectsPage = () => {
             <div
               key={sub.id}
               onClick={() => navigate(`/student/subjects/${sub.id}`)}
-              className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 cursor-pointer hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors"
+              className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 cursor-pointer hover:border-brand-300 dark:hover:border-brand-700 transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950">
+                <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-950">
                   {sub.code}
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">{sub.type}</span>
@@ -82,7 +82,7 @@ export const MySubjectsPage = () => {
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">{sub.name}</h3>
                 <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                  <User className="w-3.5 h-3.5 text-indigo-500" /> {academic.label('teacher')}: <span className="font-semibold text-slate-700 dark:text-slate-300">{sub.faculty}</span>
+                  <User className="w-3.5 h-3.5 text-brand-500" /> {academic.label('teacher')}: <span className="font-semibold text-slate-700 dark:text-slate-300">{sub.faculty}</span>
                 </p>
               </div>
 
@@ -93,13 +93,13 @@ export const MySubjectsPage = () => {
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase">Attendance</p>
-                  <p className={`font-bold ${sub.attendance === null ? 'text-slate-400' : sub.attendance < 75 ? 'text-rose-600' : 'text-emerald-600'}`}>
+                  <p className={`font-bold ${sub.attendance === null ? 'text-slate-400' : sub.attendance < 75 ? 'text-danger-600' : 'text-success-600'}`}>
                     {sub.attendance === null ? '—' : `${sub.attendance}%`}
                   </p>
                 </div>
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase">Marks</p>
-                  <p className="font-bold text-indigo-600">
+                  <p className="font-bold text-brand-600">
                     {sub.marks ? `${sub.marks.obtained} / ${sub.marks.max}` : '—'}
                   </p>
                 </div>

@@ -63,7 +63,7 @@ export const ResumeBuilderPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -93,10 +93,10 @@ export const ResumeBuilderPage = () => {
           <FormInput label="Academic Projects (comma separated)" value={projects} onChange={setProjects} />
 
           <div className="flex gap-2 pt-2">
-            <button type="submit" disabled={saving} className="flex-1 py-3 font-bold text-white bg-indigo-600 rounded-xl flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex-1 py-3 font-bold text-white bg-brand-600 rounded-xl flex items-center justify-center gap-1.5 shadow-xs disabled:opacity-50">
               <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Resume'}
             </button>
-            <button type="button" onClick={() => window.print()} className="px-4 py-3 font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-950 rounded-xl flex items-center justify-center gap-1.5">
+            <button type="button" onClick={() => window.print()} className="px-4 py-3 font-bold text-brand-600 bg-brand-50 dark:bg-brand-950 rounded-xl flex items-center justify-center gap-1.5">
               <Printer className="w-4 h-4" /> Print
             </button>
           </div>
@@ -108,27 +108,27 @@ export const ResumeBuilderPage = () => {
 
           {summary && (
             <div className="border-t pt-2 space-y-1">
-              <h4 className="font-bold uppercase text-[10px] text-indigo-600">Summary</h4>
+              <h4 className="font-bold uppercase text-[10px] text-brand-600">Summary</h4>
               <p>{summary}</p>
             </div>
           )}
 
           <div className="border-t pt-2 space-y-1">
-            <h4 className="font-bold uppercase text-[10px] text-indigo-600">Education</h4>
+            <h4 className="font-bold uppercase text-[10px] text-brand-600">Education</h4>
             <p className="font-bold">{profile.course?.name} - {profile.institution?.name}</p>
             <p className="text-slate-500">GPA: {gpa || '—'} / 10.0</p>
           </div>
 
           {skills && (
             <div className="border-t pt-2 space-y-1">
-              <h4 className="font-bold uppercase text-[10px] text-indigo-600">Skills</h4>
+              <h4 className="font-bold uppercase text-[10px] text-brand-600">Skills</h4>
               <p>{skills}</p>
             </div>
           )}
 
           {projects && (
             <div className="border-t pt-2 space-y-1">
-              <h4 className="font-bold uppercase text-[10px] text-indigo-600">Projects</h4>
+              <h4 className="font-bold uppercase text-[10px] text-brand-600">Projects</h4>
               <p>{projects}</p>
             </div>
           )}

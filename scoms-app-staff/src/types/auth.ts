@@ -40,6 +40,8 @@ export interface AuthUser {
   institutionName?: string | null;
   institution?: Institution;
   staff?: StaffSummary | null;
+  /** What this role may do (GET /auth/me) — e.g. 'events.manage'; screens hide actions the role cannot use. */
+  permissions?: string[] | null;
 }
 
 /** Login codes are on for this portal: no session yet — the 6-digit code was sent (SMS, or email). */

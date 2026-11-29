@@ -42,15 +42,15 @@ export const ClassMarksheetsPdf = ({ examId, examName }) => {
   };
 
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs dark:border-indigo-900 dark:bg-indigo-950/20 no-print">
-      <div className="flex items-center gap-2 font-bold text-indigo-900 dark:text-indigo-200"><Users className="h-4 w-4" /> Whole class</div>
+    <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-brand-200 bg-brand-50/60 p-4 text-xs dark:border-brand-900 dark:bg-brand-950/20 no-print">
+      <div className="flex items-center gap-2 font-bold text-brand-900 dark:text-brand-200"><Users className="h-4 w-4" /> Whole class</div>
       <label className="min-w-[16rem] flex-1 font-semibold text-slate-600 dark:text-slate-300">{academic.label('section')}
         <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} className="mt-1 block w-full rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900">
           <option value="">Choose…</option>
           {sections.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
         </select>
       </label>
-      <button type="button" onClick={download} disabled={!examId || !sectionId || busy} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2.5 font-bold text-white hover:bg-indigo-700 disabled:opacity-50">
+      <button type="button" onClick={download} disabled={!examId || !sectionId || busy} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2.5 font-bold text-white hover:bg-brand-700 disabled:opacity-50">
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />} {busy ? 'Creating PDF…' : 'Download all marksheets (PDF)'}
       </button>
       <p className="w-full text-[11px] text-slate-500">One PDF: a class result summary (pass %, average, ranks) and then one page per student with marks, SGPA / CGPA and rank.</p>

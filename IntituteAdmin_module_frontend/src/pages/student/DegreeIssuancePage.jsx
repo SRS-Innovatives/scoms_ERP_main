@@ -121,7 +121,7 @@ export const DegreeIssuancePage = () => {
       ) : '—',
     },
     { header: 'Degree', key: 'degreeName', render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val}</span> },
-    { header: 'Registry No.', key: 'degreeNumber', render: (val) => val ? <span className="font-mono text-indigo-600">{val}</span> : '—' },
+    { header: 'Registry No.', key: 'degreeNumber', render: (val) => val ? <span className="font-mono text-brand-600">{val}</span> : '—' },
     { header: 'Issuing Authority', key: 'issuingInstitution', sortable: false, render: (val) => val ? <span className="font-semibold text-slate-700 dark:text-slate-300">{val.name}</span> : <span className="text-slate-400">Self</span> },
     { header: 'Convocation', key: 'convocationDate', render: (val) => val ? new Date(val).toLocaleDateString('en-IN') : '—' },
     { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val === 'ISSUED' ? 'Issued' : val === 'REVOKED' ? 'Revoked' : 'Pending'} size="sm" /> },
@@ -130,16 +130,16 @@ export const DegreeIssuancePage = () => {
       render: (_, row) => (
         <div className="flex items-center gap-2">
           {row.status === 'PENDING' && (
-            <button onClick={() => openIssueModal(row)} title="Issue Degree" className="p-1.5 text-slate-500 hover:text-emerald-600 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950">
+            <button onClick={() => openIssueModal(row)} title="Issue Degree" className="p-1.5 text-slate-500 hover:text-success-600 rounded-lg hover:bg-success-50 dark:hover:bg-success-950">
               <CheckCircle className="w-3.5 h-3.5" />
             </button>
           )}
           {row.status === 'ISSUED' && (
-            <button onClick={() => setRevokeTarget(row)} title="Revoke Degree" className="p-1.5 text-slate-500 hover:text-amber-600 rounded-lg hover:bg-amber-50 dark:hover:bg-amber-950">
+            <button onClick={() => setRevokeTarget(row)} title="Revoke Degree" className="p-1.5 text-slate-500 hover:text-warning-600 rounded-lg hover:bg-warning-50 dark:hover:bg-warning-950">
               <Ban className="w-3.5 h-3.5" />
             </button>
           )}
-          <button onClick={() => setDeleteTarget(row)} title="Delete Record" className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+          <button onClick={() => setDeleteTarget(row)} title="Delete Record" className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>

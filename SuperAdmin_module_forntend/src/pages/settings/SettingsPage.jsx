@@ -60,7 +60,7 @@ export const SettingsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -81,7 +81,7 @@ export const SettingsPage = () => {
           <button
             onClick={() => setActiveTab('General')}
             className={`w-full text-left px-3 py-2 text-xs font-semibold rounded-xl transition-all ${
-              activeTab === 'General' ? 'bg-indigo-600 text-white font-bold shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              activeTab === 'General' ? 'bg-brand-600 text-white font-bold shadow-xs' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             General
@@ -110,7 +110,7 @@ export const SettingsPage = () => {
           <p className="text-[11px] text-slate-400 pt-2">Last updated {config.updatedAt ? new Date(config.updatedAt).toLocaleString() : 'never'}.</p>
 
           <div className="pt-2">
-            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50">
               <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Platform Settings'}
             </button>
           </div>

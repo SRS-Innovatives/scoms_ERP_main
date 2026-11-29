@@ -25,7 +25,7 @@ export const HomeworkDetailPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -36,7 +36,7 @@ export const HomeworkDetailPage = () => {
     return (
       <div className="glass-card p-8 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl text-center text-xs text-slate-500">
         Homework post not found.
-        <button onClick={() => navigate('/admin/homework')} className="mt-3 flex items-center gap-1 mx-auto text-indigo-600 font-semibold">
+        <button onClick={() => navigate('/admin/homework')} className="mt-3 flex items-center gap-1 mx-auto text-brand-600 font-semibold">
           <ArrowLeft className="w-4 h-4" /> Back to Homework
         </button>
       </div>
@@ -56,13 +56,13 @@ export const HomeworkDetailPage = () => {
 
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
-      <button onClick={() => navigate('/admin/homework')} className="flex items-center gap-1 text-xs font-semibold text-indigo-600">
+      <button onClick={() => navigate('/admin/homework')} className="flex items-center gap-1 text-xs font-semibold text-brand-600">
         <ArrowLeft className="w-4 h-4" /> Back to Homework
       </button>
 
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
         <div>
-          <p className="text-[11px] font-bold text-indigo-600 uppercase tracking-wider">{hw.className} • {hw.subjectName}</p>
+          <p className="text-[11px] font-bold text-brand-600 uppercase tracking-wider">{hw.className} • {hw.subjectName}</p>
           <h1 className="text-lg font-bold text-slate-900 dark:text-white">{hw.title}</h1>
           <p className="text-xs text-slate-500 mt-1">
             Posted by {hw.staff?.firstName} {hw.staff?.lastName} ({hw.staff?.user?.email})
@@ -104,7 +104,7 @@ export const HomeworkDetailPage = () => {
               <a
                 href={hw.attachmentUrl}
                 download={`${hw.title.replace(/[^a-z0-9]+/gi, '_')}.${attachmentExt}`}
-                className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/40"
+                className="inline-flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg font-semibold text-brand-600 hover:bg-brand-50 dark:hover:bg-brand-950/40"
               >
                 <FileText className="w-4 h-4" /> Download Attachment ({attachmentExt.toUpperCase()})
                 <Download className="w-3.5 h-3.5" />
@@ -135,7 +135,7 @@ export const HomeworkDetailPage = () => {
                 <td className="px-4 py-2.5 font-bold text-slate-900 dark:text-slate-100">{r.name}</td>
                 <td className="px-4 py-2.5">
                   {r.submission ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-600 font-semibold"><CheckCircle2 className="w-3.5 h-3.5" /> Submitted</span>
+                    <span className="inline-flex items-center gap-1 text-success-600 font-semibold"><CheckCircle2 className="w-3.5 h-3.5" /> Submitted</span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-slate-400 font-semibold"><XCircle className="w-3.5 h-3.5" /> Not Submitted</span>
                   )}

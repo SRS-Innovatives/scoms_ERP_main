@@ -19,7 +19,7 @@ export const PrivacyGate = ({ children }) => {
       .catch(() => setState({ loading: false, required: false, notice: null }));
   }, []);
 
-  if (state.loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (state.loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (!state.required || !state.notice) return children;
 
   const accept = async () => {
@@ -39,7 +39,7 @@ export const PrivacyGate = ({ children }) => {
     <div className="mx-auto max-w-3xl">
       <div className="glass-card space-y-5 rounded-3xl border border-slate-200 p-6 dark:border-slate-800">
         <div className="flex items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950"><ShieldCheck className="h-6 w-6" /></div>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-100 text-brand-600 dark:bg-brand-950"><ShieldCheck className="h-6 w-6" /></div>
           <div>
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">{n.title}</h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{n.intro}</p>
@@ -58,8 +58,8 @@ export const PrivacyGate = ({ children }) => {
           <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
           <span>I have read this notice and agree to my school using my (my child&apos;s) personal data as described. A parent agrees for their child.</span>
         </label>
-        {error && <p className="text-sm text-rose-600">{error}</p>}
-        <button type="button" onClick={accept} disabled={!agreed || saving} className="w-full rounded-2xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50">
+        {error && <p className="text-sm text-danger-600">{error}</p>}
+        <button type="button" onClick={accept} disabled={!agreed || saving} className="w-full rounded-2xl bg-brand-600 py-3 text-sm font-bold text-white hover:bg-brand-700 disabled:opacity-50">
           {saving ? 'Saving…' : 'I agree — continue'}
         </button>
       </div>

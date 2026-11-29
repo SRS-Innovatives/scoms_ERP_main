@@ -29,7 +29,7 @@ export const SmsLanguageSection = () => {
   const chose = data ? Object.entries(data.familiesChose || {}).filter(([, n]) => n > 0) : [];
   return (
     <FormSection title="SMS Language for Families" icon={Languages}>
-      {!data ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-indigo-600" /> : (
+      {!data ? <Loader2 className="mx-auto h-6 w-6 animate-spin text-brand-600" /> : (
         <div className="space-y-4 text-xs">
           <p className="text-slate-500 dark:text-slate-400">
             The language of the SMS the system sends to parents and students — absence alerts, fee reminders, login codes and login details, admission test dates.
@@ -38,12 +38,12 @@ export const SmsLanguageSection = () => {
           </p>
           <div className="grid gap-3 md:grid-cols-3">
             {data.options.map((o) => (
-              <label key={o.code} className={`cursor-pointer rounded-xl border p-3 transition ${lang === o.code ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700'}`}>
+              <label key={o.code} className={`cursor-pointer rounded-xl border p-3 transition ${lang === o.code ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500 dark:bg-brand-950/30' : 'border-slate-200 dark:border-slate-700'}`}>
                 <span className="flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
                     <input type="radio" name="sms-language" value={o.code} checked={lang === o.code} onChange={() => setLang(o.code)} /> {o.label}
                   </span>
-                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${o.partsPerSms > 1 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700'}`}>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${o.partsPerSms > 1 ? 'bg-warning-100 text-warning-800' : 'bg-success-100 text-success-700'}`}>
                     {o.partsPerSms > 1 ? `about ${o.partsPerSms} credits / SMS` : '1 credit / SMS'}
                   </span>
                 </span>
@@ -57,7 +57,7 @@ export const SmsLanguageSection = () => {
               </label>
             ))}
           </div>
-          <p className="rounded-lg bg-amber-50 p-2.5 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+          <p className="rounded-lg bg-warning-50 p-2.5 text-warning-800 dark:bg-warning-950/30 dark:text-warning-200">
             Tamil and Hindi SMS are sent as Unicode SMS: one SMS holds 70 characters instead of 160, so each message uses about 2 SMS credits instead of 1.
             Login codes and login details are always sent and never use credits.
           </p>
@@ -65,7 +65,7 @@ export const SmsLanguageSection = () => {
             <p className="text-slate-500">Families who chose their own language: {chose.map(([c, n]) => `${n} ${data.options.find((o) => o.code === c)?.label || c}`).join(', ')} — they keep it whatever you choose here.</p>
           )}
           <div className="flex justify-end">
-            <button type="button" onClick={save} disabled={saving || lang === data.smsLanguage} className="flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-2.5 text-xs font-bold text-white shadow-md disabled:opacity-50">
+            <button type="button" onClick={save} disabled={saving || lang === data.smsLanguage} className="flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-xs font-bold text-white shadow-md disabled:opacity-50">
               <Save className="h-4 w-4" /> {saving ? 'Saving…' : 'Save SMS language'}
             </button>
           </div>

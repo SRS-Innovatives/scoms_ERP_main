@@ -233,8 +233,8 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
               <Field label="Parent Contact Number (for SMS)" required value={formData.parentPhone} onChange={set('parentPhone')} placeholder="+91 94440 00000" />
               <Field label="Annual Family Income (INR)" value={formData.annualIncome} onChange={set('annualIncome')} placeholder="e.g. 2,50,000" />
             </div>
-            <label className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
-              <input type="checkbox" checked={formData.parentConsent} onChange={setBool('parentConsent')} className="mt-0.5 w-3.5 h-3.5 rounded accent-emerald-600" />
+            <label className="mt-4 flex items-start gap-2 rounded-xl border border-success-200 bg-success-50 p-3 text-xs text-success-900 dark:border-success-900 dark:bg-success-950/30 dark:text-success-200">
+              <input type="checkbox" checked={formData.parentConsent} onChange={setBool('parentConsent')} className="mt-0.5 w-3.5 h-3.5 rounded accent-success-600" />
               <span><b>The parent / guardian signed the data consent form</b> (Digital Personal Data Protection Act). Recorded with your name. If not ticked, the parent is asked to accept the privacy notice at their first login.</span>
             </label>
           </FormSection>
@@ -329,14 +329,14 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
               <div>
                 <Field label="Transport Facility" as="select" value={formData.transport} onChange={set('transport')} options={['None', 'Bus Route 04 (Velachery)', 'Bus Route 12 (Anna Nagar)']} />
                 <label className="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                  <input type="checkbox" checked={formData.transportRequired} onChange={setBool('transportRequired')} className="w-3.5 h-3.5 rounded accent-indigo-600" />
+                  <input type="checkbox" checked={formData.transportRequired} onChange={setBool('transportRequired')} className="w-3.5 h-3.5 rounded accent-brand-600" />
                   Student requires campus transport
                 </label>
               </div>
               <div>
                 <Field label="Hostel Accommodation" as="select" value={formData.hostel} onChange={set('hostel')} options={['Day Scholar', 'Bhavani Boys Hostel', 'Kaveri Girls Hostel']} />
                 <label className="flex items-center gap-2 mt-2 text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                  <input type="checkbox" checked={formData.hostelRequired} onChange={setBool('hostelRequired')} className="w-3.5 h-3.5 rounded accent-indigo-600" />
+                  <input type="checkbox" checked={formData.hostelRequired} onChange={setBool('hostelRequired')} className="w-3.5 h-3.5 rounded accent-brand-600" />
                   Student requires hostel accommodation
                 </label>
               </div>
@@ -350,7 +350,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
             <div className="flex items-start gap-5 mb-6">
               <div className="relative shrink-0">
                 {formData.photo ? (
-                  <img src={formData.photo} alt="Student" className="w-24 h-24 rounded-2xl object-cover border-2 border-indigo-500" />
+                  <img src={formData.photo} alt="Student" className="w-24 h-24 rounded-2xl object-cover border-2 border-brand-500" />
                 ) : (
                   <div className="w-24 h-24 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 flex items-center justify-center">
                     <User className="w-10 h-10 text-slate-300 dark:text-slate-600" />
@@ -359,7 +359,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md"
+                  className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md"
                   title="Upload photo"
                 >
                   <Camera className="w-4 h-4" />
@@ -368,7 +368,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
                   <button
                     type="button"
                     onClick={() => setFormData((prev) => ({ ...prev, photo: '' }))}
-                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-md"
+                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-danger-500 hover:bg-danger-600 text-white flex items-center justify-center shadow-md"
                     title="Remove photo"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -401,7 +401,7 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
                   </div>
                 ) : f.fieldType === 'CHECKBOX' ? (
                   <label key={f.fieldKey} className="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300 pt-6">
-                    <input type="checkbox" checked={!!formData.customFields[f.fieldKey]} onChange={setCustomField(f.fieldKey)} className="w-4 h-4 rounded text-indigo-600" />
+                    <input type="checkbox" checked={!!formData.customFields[f.fieldKey]} onChange={setCustomField(f.fieldKey)} className="w-4 h-4 rounded text-brand-600" />
                     {f.label}{f.required && ' *'}
                   </label>
                 ) : (
@@ -429,12 +429,12 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
           ) : <div />}
 
           {currentStep < steps.length ? (
-            <button type="button" onClick={() => setCurrentStep((prev) => prev + 1)} className="flex items-center gap-1.5 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all">
+            <button type="button" onClick={() => setCurrentStep((prev) => prev + 1)} className="flex items-center gap-1.5 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs shadow-md transition-all">
               <span>Next Step</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           ) : (
-            <button type="submit" disabled={submitting} className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs shadow-lg transition-all disabled:opacity-50">
+            <button type="submit" disabled={submitting} className="flex items-center gap-2 px-6 py-2.5 bg-success-600 hover:bg-success-700 text-white rounded-xl font-bold text-xs shadow-lg transition-all disabled:opacity-50">
               {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle className="w-4 h-4" />}
               <span>{submitting ? 'Submitting...' : 'Complete Admission'}</span>
             </button>

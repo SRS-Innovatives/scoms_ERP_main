@@ -47,7 +47,7 @@ export const ClassStrengthPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -57,7 +57,7 @@ export const ClassStrengthPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-        <Users className="w-5 h-5 text-indigo-500" /> Class Strength & Demographics Summary
+        <Users className="w-5 h-5 text-brand-500" /> Class Strength & Demographics Summary
       </h3>
 
       {strengths.length === 0 ? (
@@ -71,7 +71,7 @@ export const ClassStrengthPage = () => {
                 <div className="flex justify-between"><span>Total Strength:</span><span className="font-bold">{s.total}</span></div>
                 <div className="flex justify-between"><span>Boys:</span><span>{s.boys}</span></div>
                 <div className="flex justify-between"><span>Girls:</span><span>{s.girls}</span></div>
-                <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700 font-semibold text-sky-600 dark:text-sky-400">
+                <div className="flex justify-between pt-1 border-t border-slate-200 dark:border-slate-700 font-semibold text-brand-600 dark:text-brand-400">
                   <span>Avg Attendance:</span><span>{s.avgAttendance}</span>
                 </div>
               </div>

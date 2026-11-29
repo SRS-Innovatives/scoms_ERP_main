@@ -29,7 +29,7 @@ export const AssignedClassesPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -46,11 +46,11 @@ export const AssignedClassesPage = () => {
       </div>
 
       {classTeacherSections.length > 0 && (
-        <div className="glass-card p-5 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20">
-          <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300 mb-3">{academic.label('classTeacher')} of</p>
+        <div className="glass-card p-5 rounded-2xl border border-success-200 dark:border-success-900 bg-success-50/40 dark:bg-success-950/20">
+          <p className="text-xs font-bold text-success-800 dark:text-success-300 mb-3">{academic.label('classTeacher')} of</p>
           <div className="flex flex-wrap gap-3">
             {classTeacherSections.map((s) => (
-              <div key={s.id} className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900 text-xs">
+              <div key={s.id} className="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-success-200 dark:border-success-900 text-xs">
                 <p className="font-bold text-slate-900 dark:text-slate-100">{[s.semester?.course?.name, s.name].filter(Boolean).join(' - ')}</p>
                 <p className="text-[11px] text-slate-500">{s._count?.students ?? 0} students · daily attendance &amp; leave approval</p>
               </div>
@@ -77,7 +77,7 @@ export const AssignedClassesPage = () => {
               <div key={m.id} className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:shadow-lg transition-all">
                 <div className="flex items-start justify-between mb-3">
                   <div>
-                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                       {sectionUnit}: {m.section?.name}
                     </span>
                     <h3 className="text-lg font-extrabold text-slate-900 dark:text-slate-100 mt-1">{semester?.course?.name}</h3>
@@ -88,12 +88,12 @@ export const AssignedClassesPage = () => {
                 </div>
 
                 <p className="text-xs font-bold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-sky-500" /> Subject: {m.subject?.name}
+                  <BookOpen className="w-4 h-4 text-brand-500" /> Subject: {m.subject?.name}
                 </p>
 
                 <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-4 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <span className="flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5 text-indigo-500" /> {m.section?._count?.students ?? 0} Enrolled Students
+                    <Users className="w-3.5 h-3.5 text-brand-500" /> {m.section?._count?.students ?? 0} Enrolled Students
                   </span>
                   <span>{academic.label('semester')}: {semester?.name}</span>
                 </div>
@@ -101,7 +101,7 @@ export const AssignedClassesPage = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => navigate('/staff/attendance/take')}
-                    className="flex-1 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 dark:bg-sky-500 rounded-xl transition-all flex items-center justify-center gap-1"
+                    className="flex-1 py-2 text-xs font-semibold text-white bg-brand-600 hover:bg-brand-700 dark:bg-brand-500 rounded-xl transition-all flex items-center justify-center gap-1"
                   >
                     <span>Take Attendance</span>
                     <ChevronRight className="w-3.5 h-3.5" />

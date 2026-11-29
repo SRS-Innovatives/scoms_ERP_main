@@ -76,7 +76,7 @@ export const StudentLeaveRequestsPage = () => {
     { header: 'Class', key: 'className', render: (v) => v || '—' },
     {
       header: 'Class Teacher', key: 'classTeacherName', sortable: false,
-      render: (v) => v || <span className="text-amber-600 font-semibold">Not assigned</span>,
+      render: (v) => v || <span className="text-warning-600 font-semibold">Not assigned</span>,
     },
     { header: 'Type', key: 'type', render: (v) => <span className="text-xs font-semibold">{v}</span> },
     {
@@ -105,8 +105,8 @@ export const StudentLeaveRequestsPage = () => {
       header: 'Action', key: 'id', sortable: false,
       render: (id, row) => row.status === 'PENDING' && (
         <div className="flex gap-1.5">
-          <button title="Approve" disabled={busyId === id} onClick={() => handleDecision(id, 'APPROVED')} className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded-lg disabled:opacity-50"><Check className="w-3.5 h-3.5" /></button>
-          <button title="Reject" disabled={busyId === id} onClick={() => handleDecision(id, 'REJECTED')} className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
+          <button title="Approve" disabled={busyId === id} onClick={() => handleDecision(id, 'APPROVED')} className="p-1.5 text-success-600 hover:bg-success-50 dark:hover:bg-success-950 rounded-lg disabled:opacity-50"><Check className="w-3.5 h-3.5" /></button>
+          <button title="Reject" disabled={busyId === id} onClick={() => handleDecision(id, 'REJECTED')} className="p-1.5 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },

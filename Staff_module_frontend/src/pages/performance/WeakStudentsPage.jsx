@@ -23,7 +23,7 @@ export const WeakStudentsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-rose-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-danger-600" /></div>;
   }
 
   if (error) {
@@ -36,7 +36,7 @@ export const WeakStudentsPage = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 text-rose-600 dark:text-rose-400">
+      <div className="flex items-center gap-2 text-danger-600 dark:text-danger-400">
         <AlertCircle className="w-5 h-5" />
         <h2 className="text-lg font-bold">Remedial Action Needed - At-Risk / Weak Students</h2>
       </div>

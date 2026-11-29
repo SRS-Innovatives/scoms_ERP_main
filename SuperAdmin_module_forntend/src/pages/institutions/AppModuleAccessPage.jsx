@@ -38,7 +38,7 @@ const Toggle = ({ on, disabled, onClick, title }) => (
     title={title}
     aria-pressed={on}
     className={`w-9 h-5 rounded-full p-0.5 transition-colors duration-200 ${
-      disabled ? 'bg-slate-100 dark:bg-slate-800 cursor-not-allowed' : on ? 'bg-emerald-600' : 'bg-slate-300 dark:bg-slate-600'
+      disabled ? 'bg-slate-100 dark:bg-slate-800 cursor-not-allowed' : on ? 'bg-success-600' : 'bg-slate-300 dark:bg-slate-600'
     }`}
   >
     <div className={`w-4 h-4 bg-white rounded-full shadow transition-transform duration-200 ${on && !disabled ? 'translate-x-4' : ''}`} />
@@ -185,7 +185,7 @@ export const AppModuleAccessPage = () => {
 
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -199,7 +199,7 @@ export const AppModuleAccessPage = () => {
                 placeholder="Search by name, code..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-brand-500"
               />
             </div>
             <div className="space-y-2 max-h-[560px] overflow-y-auto pr-1">
@@ -214,15 +214,15 @@ export const AppModuleAccessPage = () => {
                       onClick={() => handleSelectInstitution(inst)}
                       className={`w-full text-left p-3.5 rounded-xl border transition-all duration-200 flex flex-col gap-1 ${
                         isSelected
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md shadow-indigo-600/10'
+                          ? 'bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-600/10'
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
                       <div className="flex justify-between items-start w-full">
-                        <span className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${isSelected ? 'bg-indigo-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
+                        <span className={`font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ${isSelected ? 'bg-brand-700 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>
                           {inst.code}
                         </span>
-                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-indigo-200' : 'text-slate-500'}`}>{inst.type}</span>
+                        <span className={`text-[10px] font-semibold ${isSelected ? 'text-brand-200' : 'text-slate-500'}`}>{inst.type}</span>
                       </div>
                       <h4 className={`text-xs font-bold truncate w-full ${isSelected ? 'text-white' : 'text-slate-900 dark:text-slate-100'}`}>{inst.name}</h4>
                     </button>
@@ -243,13 +243,13 @@ export const AppModuleAccessPage = () => {
               <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-5">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
                   <div>
-                    <span className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400 px-2.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950 border border-indigo-200/40">
+                    <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400 px-2.5 py-0.5 rounded bg-brand-50 dark:bg-brand-950 border border-brand-200/40">
                       {selectedInst.code}
                     </span>
                     <h2 className="text-lg font-black text-slate-950 dark:text-slate-50 mt-1">{selectedInst.name}</h2>
                   </div>
                   {hasChanges && (
-                    <div className="animate-pulse bg-amber-500/10 text-amber-700 dark:text-amber-400 text-[10px] font-bold px-3 py-1 rounded-full border border-amber-500/30">
+                    <div className="animate-pulse bg-warning-500/10 text-warning-700 dark:text-warning-400 text-[10px] font-bold px-3 py-1 rounded-full border border-warning-500/30">
                       Unsaved changes
                     </div>
                   )}
@@ -268,7 +268,7 @@ export const AppModuleAccessPage = () => {
                       }}
                       className={`px-3.5 py-2 text-xs font-bold rounded-xl border flex items-center gap-1.5 ${
                         app === t.key
-                          ? 'bg-indigo-600 text-white border-indigo-600'
+                          ? 'bg-brand-600 text-white border-brand-600'
                           : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800'
                       } disabled:opacity-50 disabled:cursor-not-allowed`}
                     >
@@ -279,7 +279,7 @@ export const AppModuleAccessPage = () => {
                 </div>
 
                 <div className="flex items-start gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                  <Info className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                  <Info className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
                   <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                     Login, Dashboard, Profile, Notifications and Settings are always available. A module marked
                     <Lock className="inline w-3 h-3 mx-1" />needs to be turned on for this institution under Institution Modules first.
@@ -293,7 +293,7 @@ export const AppModuleAccessPage = () => {
 
                 {loadingMatrix || !matrix ? (
                   <div className="flex justify-center py-16">
-                    <Loader2 className="w-6 h-6 animate-spin text-indigo-600" />
+                    <Loader2 className="w-6 h-6 animate-spin text-brand-600" />
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
@@ -304,7 +304,7 @@ export const AppModuleAccessPage = () => {
                           {roles.map((role) => (
                             <th key={role} className="py-2 px-3 text-center w-32">
                               <div className="font-bold uppercase tracking-wider text-[10px]">{columnLabel(role)}</div>
-                              <div className="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">{visibleCount(role)} visible</div>
+                              <div className="text-[10px] font-semibold text-brand-600 dark:text-brand-400">{visibleCount(role)} visible</div>
                               <div className="flex justify-center gap-1 mt-1">
                                 <button onClick={() => setRoleAll(role, true)} className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800" title={`Show all for ${columnLabel(role)}`}>
                                   <Eye className="w-3.5 h-3.5" />
@@ -336,7 +336,7 @@ export const AppModuleAccessPage = () => {
                                   {showForRoles && Array.isArray(m.forRoles) && (
                                     <div className="flex flex-wrap gap-1 mt-1">
                                       {allColumnRoles > 0 && m.forRoles.length >= allColumnRoles ? (
-                                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">Every staff role</span>
+                                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-success-50 dark:bg-success-950 text-success-700 dark:text-success-400">Every staff role</span>
                                       ) : (
                                         m.forRoles.map((r) => (
                                           <span key={r} className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
@@ -396,7 +396,7 @@ export const AppModuleAccessPage = () => {
                       <button
                         onClick={handleSave}
                         disabled={saving}
-                        className="px-4 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl flex items-center gap-1.5 disabled:opacity-50"
+                        className="px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 disabled:opacity-50"
                       >
                         {saving ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving...</> : <><Save className="w-3.5 h-3.5" /> Save</>}
                       </button>

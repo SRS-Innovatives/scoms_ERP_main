@@ -24,14 +24,14 @@ export const EventDutiesPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <CalendarDays className="w-5 h-5 text-amber-500" /> Campus Events Calendar
+        <CalendarDays className="w-5 h-5 text-warning-500" /> Campus Events Calendar
       </h3>
       <p className="text-xs text-slate-500 -mt-3">
         Upcoming institution events. Duty/role assignment per event is not tracked yet — contact your Institute Admin for coordination duties.
       </p>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : events.length === 0 ? (

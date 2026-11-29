@@ -60,8 +60,8 @@ export const AssetRegisterPage = () => {
   };
 
   const columns = [
-    { header: 'Asset Tag ID', key: 'assetTag', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
-    { header: 'Asset Description', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Package className="w-4 h-4 text-indigo-600" />{val}</span> },
+    { header: 'Asset Tag ID', key: 'assetTag', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
+    { header: 'Asset Description', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Package className="w-4 h-4 text-brand-600" />{val}</span> },
     { header: 'Category', key: 'category' },
     { header: 'Campus Location', key: 'location', render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val || '—'}</span> },
     { header: 'Quantity', key: 'quantity', render: (val) => <span className="font-mono font-bold">{val} Units</span> },

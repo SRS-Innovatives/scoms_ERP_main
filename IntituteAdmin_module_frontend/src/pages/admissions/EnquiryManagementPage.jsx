@@ -16,11 +16,11 @@ const SOURCES = ['WALK_IN', 'PHONE', 'WEBSITE', 'REFERRAL', 'SOCIAL_MEDIA', 'OTH
 const STATUSES = ['NEW', 'CONTACTED', 'FOLLOW_UP', 'CONVERTED', 'LOST'];
 
 const STATUS_STYLES = {
-  NEW: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-400',
-  CONTACTED: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400',
-  FOLLOW_UP: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400',
-  CONVERTED: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400',
-  LOST: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-400',
+  NEW: 'bg-brand-100 text-brand-700 dark:bg-brand-500/15 dark:text-brand-400',
+  CONTACTED: 'bg-info-100 text-info-700 dark:bg-info-500/15 dark:text-info-400',
+  FOLLOW_UP: 'bg-warning-100 text-warning-700 dark:bg-warning-500/15 dark:text-warning-400',
+  CONVERTED: 'bg-success-100 text-success-700 dark:bg-success-500/15 dark:text-success-400',
+  LOST: 'bg-danger-100 text-danger-700 dark:bg-danger-500/15 dark:text-danger-400',
 };
 
 export const EnquiryManagementPage = () => {
@@ -88,7 +88,7 @@ export const EnquiryManagementPage = () => {
       header: 'Contact', key: 'phone', sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2 text-xs">
-          <a href={`tel:${row.phone}`} className="flex items-center gap-1 text-slate-500 hover:text-indigo-600" onClick={(e) => e.stopPropagation()}>
+          <a href={`tel:${row.phone}`} className="flex items-center gap-1 text-slate-500 hover:text-brand-600" onClick={(e) => e.stopPropagation()}>
             <Phone className="w-3 h-3" /> {row.phone}
           </a>
           {row.email && <Mail className="w-3 h-3 text-slate-400" title={row.email} />}

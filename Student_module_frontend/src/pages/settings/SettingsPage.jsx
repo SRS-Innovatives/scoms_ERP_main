@@ -50,7 +50,7 @@ export const SettingsPage = () => {
             <h4 className="font-bold text-slate-800 dark:text-slate-200">Dark Theme Mode</h4>
             <p className="text-[11px] text-slate-400">Toggle dark / light glassmorphism interface</p>
           </div>
-          <button onClick={toggleTheme} className="px-3 py-1.5 bg-indigo-600 text-white rounded-xl font-bold">
+          <button onClick={toggleTheme} className="px-3 py-1.5 bg-brand-600 text-white rounded-xl font-bold">
             {isDark ? 'Dark Mode On' : 'Light Mode On'}
           </button>
         </div>
@@ -62,7 +62,7 @@ export const SettingsPage = () => {
 
       <form onSubmit={handleChangePassword} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
         <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-          <Lock className="w-4 h-4 text-indigo-500" /> Change Portal Password
+          <Lock className="w-4 h-4 text-brand-500" /> Change Portal Password
         </h4>
         <input
           type="password"

@@ -88,19 +88,19 @@ export const InstitutionPlanPanel = ({ institutionId, onChanged }) => {
           {s.onPlan ? (
             <p className="text-lg font-bold text-slate-900 dark:text-slate-100">
               {s.plan.name}{s.addOns.length > 0 && <span className="text-sm font-semibold text-slate-500"> + {s.addOns.map((a) => a.name).join(', ')}</span>}
-              {s.customised && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">customised</span>}
-              {s.plan.kind === 'CUSTOM' && <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-bold text-violet-700 dark:bg-violet-950/50 dark:text-violet-300">custom plan</span>}
+              {s.customised && <span className="ml-2 rounded-full bg-warning-100 px-2 py-0.5 text-[11px] font-bold text-warning-800 dark:bg-warning-950/50 dark:text-warning-300">customised</span>}
+              {s.plan.kind === 'CUSTOM' && <span className="ml-2 rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-bold text-brand-700 dark:bg-brand-950/50 dark:text-brand-300">custom plan</span>}
             </p>
           ) : <p className="text-lg font-bold text-slate-500">No plan — modules set by hand</p>}
           <p className="text-slate-500">{s.students} active students{s.studentLimit ? ` of ${s.studentLimit}` : ''} · renews {date(s.renewalDate)}</p>
-          {s.nearLimit && <p className="mt-1 flex items-center gap-1 font-semibold text-amber-700"><AlertTriangle className="h-3.5 w-3.5" />{s.overLimit ? 'Over' : 'Near'} the student limit ({s.usagePercent}%)</p>}
+          {s.nearLimit && <p className="mt-1 flex items-center gap-1 font-semibold text-warning-700"><AlertTriangle className="h-3.5 w-3.5" />{s.overLimit ? 'Over' : 'Near'} the student limit ({s.usagePercent}%)</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setChange({ planId: data.institution.planId || '', addOns: data.institution.planAddOns || [], when: '', createDifferenceInvoice: true })} className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 font-bold text-white hover:bg-indigo-700">
+          <button type="button" onClick={() => setChange({ planId: data.institution.planId || '', addOns: data.institution.planAddOns || [], when: '', createDifferenceInvoice: true })} className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-3.5 py-2 font-bold text-white hover:bg-brand-700">
             <ArrowRightLeft className="h-4 w-4" /> {s.onPlan ? 'Change plan' : 'Choose a plan'}
           </button>
           {s.customised && (
-            <button type="button" onClick={reset} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 px-3.5 py-2 font-semibold text-amber-800 disabled:opacity-50 dark:border-amber-800 dark:text-amber-300">
+            <button type="button" onClick={reset} disabled={busy} className="inline-flex items-center gap-1.5 rounded-xl border border-warning-300 px-3.5 py-2 font-semibold text-warning-800 disabled:opacity-50 dark:border-warning-800 dark:text-warning-300">
               <RotateCcw className="h-4 w-4" /> Reset to plan
             </button>
           )}
@@ -113,9 +113,9 @@ export const InstitutionPlanPanel = ({ institutionId, onChanged }) => {
       </div>
 
       {data.pending && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-200 bg-indigo-50 p-3 dark:border-indigo-900 dark:bg-indigo-950/30">
-          <span className="flex items-center gap-1.5 text-indigo-900 dark:text-indigo-200"><CalendarClock className="h-4 w-4" /> Moves to <b>{data.pending.planName}</b> on {date(data.pending.effectiveDate)} (renewal).</span>
-          <button type="button" onClick={cancelPending} disabled={busy} className="font-semibold text-indigo-700 underline dark:text-indigo-300">Cancel this change</button>
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 p-3 dark:border-brand-900 dark:bg-brand-950/30">
+          <span className="flex items-center gap-1.5 text-brand-900 dark:text-brand-200"><CalendarClock className="h-4 w-4" /> Moves to <b>{data.pending.planName}</b> on {date(data.pending.effectiveDate)} (renewal).</span>
+          <button type="button" onClick={cancelPending} disabled={busy} className="font-semibold text-brand-700 underline dark:text-brand-300">Cancel this change</button>
         </div>
       )}
 
@@ -155,14 +155,14 @@ export const InstitutionPlanPanel = ({ institutionId, onChanged }) => {
               <div className="space-y-2 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
                 {preview.unchanged ? <p className="text-slate-600">No modules change.</p> : (
                   <>
-                    {preview.changes.modulesOn.length > 0 && <p className="text-emerald-700"><b>Will switch on:</b> {preview.changes.modulesOn.map((m) => m.label).join(', ')}</p>}
-                    {preview.changes.modulesOff.length > 0 && <p className="text-rose-700"><b>Will switch off:</b> {preview.changes.modulesOff.map((m) => m.label).join(', ')} — the data is kept, only hidden</p>}
+                    {preview.changes.modulesOn.length > 0 && <p className="text-success-700"><b>Will switch on:</b> {preview.changes.modulesOn.map((m) => m.label).join(', ')}</p>}
+                    {preview.changes.modulesOff.length > 0 && <p className="text-danger-700"><b>Will switch off:</b> {preview.changes.modulesOff.map((m) => m.label).join(', ')} — the data is kept, only hidden</p>}
                     {(preview.changes.featuresOn.length + preview.changes.featuresOff.length) > 0 && <p className="text-slate-600">Sub-modules: {preview.changes.featuresOn.length} on, {preview.changes.featuresOff.length} off</p>}
                   </>
                 )}
-                {preview.lostExtras.length > 0 && <p className="text-amber-700">Extras ticked by hand that go away: {preview.lostExtras.map((m) => m.label).join(', ')}</p>}
+                {preview.lostExtras.length > 0 && <p className="text-warning-700">Extras ticked by hand that go away: {preview.lostExtras.map((m) => m.label).join(', ')}</p>}
                 <p className="text-slate-700 dark:text-slate-200"><b>New yearly amount:</b> {inr(preview.quote.annual)} + GST{preview.quote.minimumApplied ? ' (the yearly minimum)' : ''}{preview.currentQuote ? ` (now ${inr(preview.currentQuote.annual)})` : ''} · {preview.quote.studentCount} students</p>
-                {preview.studentLimit?.over && <p className="text-amber-700">This plan's limit is {preview.studentLimit.limit} students — they have {preview.studentLimit.students} (a warning only).</p>}
+                {preview.studentLimit?.over && <p className="text-warning-700">This plan's limit is {preview.studentLimit.limit} students — they have {preview.studentLimit.students} (a warning only).</p>}
                 <div className="flex flex-wrap gap-3">
                   <label className="flex items-center gap-1.5"><input type="radio" name="when" checked={preview.effective === 'NOW'} onChange={() => setChange({ ...change, when: 'NOW' })} /> Apply now</label>
                   <label className={`flex items-center gap-1.5 ${preview.renewalDate ? '' : 'opacity-40'}`}><input type="radio" name="when" disabled={!preview.renewalDate} checked={preview.effective === 'RENEWAL'} onChange={() => setChange({ ...change, when: 'RENEWAL' })} /> At renewal ({date(preview.renewalDate)})</label>
@@ -175,7 +175,7 @@ export const InstitutionPlanPanel = ({ institutionId, onChanged }) => {
             )}
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <button type="button" onClick={() => setChange(null)} className="rounded-lg bg-slate-100 px-4 py-2 font-semibold dark:bg-slate-800">Cancel</button>
-              <button type="button" onClick={apply} disabled={!preview || previewing || busy} className="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">
+              <button type="button" onClick={apply} disabled={!preview || previewing || busy} className="rounded-lg bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50">
                 {busy ? 'Saving…' : preview?.effective === 'RENEWAL' ? 'Schedule for renewal' : 'Apply plan'}
               </button>
             </div>
@@ -198,7 +198,7 @@ export const InstitutionPlanPanel = ({ institutionId, onChanged }) => {
             <p className="text-slate-500">Counted on {invoice.studentCount} active students today. The invoice is created as Pending — review it under Billing before sending.</p>
             <div className="flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
               <button type="button" onClick={() => setInvoice(null)} className="rounded-lg bg-slate-100 px-4 py-2 font-semibold dark:bg-slate-800">Cancel</button>
-              <button type="button" onClick={createInvoice} disabled={busy} className="rounded-lg bg-indigo-600 px-4 py-2 font-bold text-white disabled:opacity-50">{busy ? 'Creating…' : 'Create invoice'}</button>
+              <button type="button" onClick={createInvoice} disabled={busy} className="rounded-lg bg-brand-600 px-4 py-2 font-bold text-white disabled:opacity-50">{busy ? 'Creating…' : 'Create invoice'}</button>
             </div>
           </div>
         )}

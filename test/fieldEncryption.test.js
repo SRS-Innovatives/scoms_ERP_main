@@ -120,6 +120,12 @@ const rawStudent = (id) => raw.student.findUnique({ where: { id }, select: { aad
       assert.strictEqual(again.Student.pending, 0, 'nothing left the second time');
     });
 
+    await test('the dry run over the whole database works for every encrypted model (required and optional fields)', async () => {
+      const dry = await encryptExisting(prisma, {}); // count only — no `only` filter, like the real script
+      assert.deepStrictEqual(Object.keys(dry).sort(), Object.keys(fe.ENCRYPTED_FIELDS).sort());
+      for (const r of Object.values(dry)) assert.ok(Number.isInteger(r.pending) && r.encrypted === 0);
+    });
+
     await test('key rotation: the old key keeps reading; the conversion re-encrypts with the new key', async () => {
       const oldKey = process.env.FIELD_ENCRYPTION_KEY;
       const oldId = fe.keys().current.id;

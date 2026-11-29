@@ -28,7 +28,7 @@ export const AuditLogsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   const columns = [
-    { header: 'User Account', key: 'user', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><User className="w-4 h-4 text-indigo-600" />{val?.email || 'System'}</span> },
+    { header: 'User Account', key: 'user', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><User className="w-4 h-4 text-brand-600" />{val?.email || 'System'}</span> },
     { header: 'Role', key: 'user2', sortable: false, render: (_, row) => row.user?.role || '—' },
     { header: 'Module', key: 'module', render: (val) => <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-slate-100 text-slate-700">{val}</span> },
     { header: 'Action', key: 'action', render: (val) => <span className="font-semibold text-slate-800 dark:text-slate-200">{val.replace(/_/g, ' ')}</span> },
@@ -37,7 +37,7 @@ export const AuditLogsPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

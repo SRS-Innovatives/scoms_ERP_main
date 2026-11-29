@@ -7,9 +7,9 @@ import scholarshipApprovalService from '../../services/scholarshipApprovalServic
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const STATUS_STYLES = {
-  PENDING: 'bg-amber-100 text-amber-700',
-  APPROVED: 'bg-emerald-100 text-emerald-700',
-  REJECTED: 'bg-rose-100 text-rose-700',
+  PENDING: 'bg-warning-100 text-warning-700',
+  APPROVED: 'bg-success-100 text-success-700',
+  REJECTED: 'bg-danger-100 text-danger-700',
   REVOKED: 'bg-slate-100 text-slate-600',
 };
 
@@ -66,7 +66,7 @@ export const ScholarshipApprovalPage = () => {
         </div>
         <div className="inline-flex p-1 bg-slate-100 dark:bg-slate-800 rounded-xl text-xs font-semibold">
           {['PENDING', 'APPROVED', 'REJECTED'].map((s) => (
-            <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg ${status === s ? 'bg-white dark:bg-slate-900 text-sky-600 shadow-sm' : 'text-slate-500'}`}>
+            <button key={s} onClick={() => setStatus(s)} className={`px-3 py-1.5 rounded-lg ${status === s ? 'bg-white dark:bg-slate-900 text-brand-600 shadow-sm' : 'text-slate-500'}`}>
               {s.charAt(0) + s.slice(1).toLowerCase()}
             </button>
           ))}
@@ -74,7 +74,7 @@ export const ScholarshipApprovalPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : items.length === 0 ? (
@@ -87,7 +87,7 @@ export const ScholarshipApprovalPage = () => {
           {items.map((a) => (
             <div key={a.id} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
               <div className="flex flex-wrap items-start gap-3">
-                <span className="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600"><Award className="w-5 h-5" /></span>
+                <span className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/40 text-brand-600"><Award className="w-5 h-5" /></span>
                 <div className="flex-1 min-w-[220px]">
                   <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                     {a.student?.firstName} {a.student?.lastName}
@@ -99,7 +99,7 @@ export const ScholarshipApprovalPage = () => {
                   {a.reviewRemarks && a.status !== 'PENDING' && <p className="text-xs mt-1 text-slate-600 dark:text-slate-300">Remarks: {a.reviewRemarks}</p>}
                 </div>
                 <div className="text-right space-y-2">
-                  <p className="text-lg font-black text-emerald-600">{inr(a.amount)}</p>
+                  <p className="text-lg font-black text-success-600">{inr(a.amount)}</p>
                   <span className={`inline-block text-[10px] font-bold px-2 py-1 rounded-lg ${STATUS_STYLES[a.status]}`}>{a.status}</span>
                 </div>
               </div>
@@ -114,15 +114,15 @@ export const ScholarshipApprovalPage = () => {
                       placeholder="Reason for rejecting (shown to the student)"
                       className="flex-1 min-w-[220px] px-3 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800"
                     />
-                    <button disabled={!remarks.trim() || acting === a.id} onClick={() => decide(a, 'REJECT', remarks)} className="px-3 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg disabled:opacity-50">Confirm reject</button>
+                    <button disabled={!remarks.trim() || acting === a.id} onClick={() => decide(a, 'REJECT', remarks)} className="px-3 py-2 text-xs font-bold text-white bg-danger-600 hover:bg-danger-700 rounded-lg disabled:opacity-50">Confirm reject</button>
                     <button onClick={() => { setRejecting(null); setRemarks(''); }} className="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">Cancel</button>
                   </div>
                 ) : (
                   <div className="mt-3 flex gap-2">
-                    <button disabled={acting === a.id} onClick={() => decide(a, 'APPROVE')} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg disabled:opacity-50">
+                    <button disabled={acting === a.id} onClick={() => decide(a, 'APPROVE')} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-white bg-success-600 hover:bg-success-700 rounded-lg disabled:opacity-50">
                       {acting === a.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle className="w-3.5 h-3.5" />} Approve
                     </button>
-                    <button disabled={acting === a.id} onClick={() => { setRejecting(a.id); setRemarks(''); }} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 rounded-lg">
+                    <button disabled={acting === a.id} onClick={() => { setRejecting(a.id); setRemarks(''); }} className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold text-danger-600 bg-danger-50 hover:bg-danger-100 dark:bg-danger-950/40 rounded-lg">
                       <XCircle className="w-3.5 h-3.5" /> Reject
                     </button>
                   </div>

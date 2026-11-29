@@ -23,10 +23,10 @@ export const FeeCategorySetupPage = () => {
   useEffect(() => { loadCategories(); }, [loadCategories]);
 
   const columns = [
-    { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: 'Code', key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: 'Fee Head', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Structures Configured', key: 'structureCount' },
-    { header: 'Total Amount Configured (₹)', key: 'totalConfigured', render: (val) => <span className="font-mono font-bold text-emerald-600">₹{val.toLocaleString()}</span> },
+    { header: 'Total Amount Configured (₹)', key: 'totalConfigured', render: (val) => <span className="font-mono font-bold text-success-600">₹{val.toLocaleString()}</span> },
   ];
 
   return (
@@ -37,7 +37,7 @@ export const FeeCategorySetupPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={loadCategories} />
       ) : (

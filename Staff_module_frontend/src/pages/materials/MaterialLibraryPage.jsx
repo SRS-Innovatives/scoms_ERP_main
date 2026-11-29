@@ -45,14 +45,14 @@ export const MaterialLibraryPage = () => {
         </div>
         <button
           onClick={() => navigate('/staff/materials/upload')}
-          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-xl"
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-brand-600 rounded-xl"
         >
           <Plus className="w-4 h-4" /> Share Material
         </button>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : materials.length === 0 ? (
@@ -64,7 +64,7 @@ export const MaterialLibraryPage = () => {
           {materials.map((mat) => (
             <div key={mat.id} className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-start justify-between gap-3">
               <div className="flex items-start gap-3 min-w-0">
-                <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 border border-sky-200 dark:border-sky-800 shrink-0">
+                <div className="p-3 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 border border-brand-200 dark:border-brand-800 shrink-0">
                   <FileText className="w-6 h-6" />
                 </div>
                 <div className="min-w-0">
@@ -82,7 +82,7 @@ export const MaterialLibraryPage = () => {
                 <a href={mat.fileUrl} target="_blank" rel="noreferrer" className="p-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">
                   <ExternalLink className="w-5 h-5" />
                 </a>
-                <button onClick={() => setConfirming(mat)} className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-xl">
+                <button onClick={() => setConfirming(mat)} className="p-2 text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-xl">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>

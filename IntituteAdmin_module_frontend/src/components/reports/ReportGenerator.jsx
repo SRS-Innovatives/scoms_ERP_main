@@ -58,7 +58,7 @@ export const ReportGenerator = ({ reportCode, onBack }) => {
   };
 
   if (loadingDef) {
-    return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>;
   }
 
   if (!definition) return null;
@@ -66,7 +66,7 @@ export const ReportGenerator = ({ reportCode, onBack }) => {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <button onClick={onBack} className="text-xs font-semibold text-slate-500 hover:text-indigo-600">← Back to Catalog</button>
+        <button onClick={onBack} className="text-xs font-semibold text-slate-500 hover:text-brand-600">← Back to Catalog</button>
       </div>
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
@@ -83,7 +83,7 @@ export const ReportGenerator = ({ reportCode, onBack }) => {
           <button
             onClick={handleGenerate}
             disabled={generating}
-            className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50"
+            className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50"
           >
             {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
             {generating ? 'Generating...' : 'Generate Report'}
@@ -106,7 +106,7 @@ export const ReportGenerator = ({ reportCode, onBack }) => {
               placeholder="e.g. Monthly Attendance — CSE Section A"
               className="flex-1 px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg"
             />
-            <button onClick={handleSave} className="px-4 py-2 text-xs font-bold text-white bg-indigo-600 rounded-lg">Save</button>
+            <button onClick={handleSave} className="px-4 py-2 text-xs font-bold text-white bg-brand-600 rounded-lg">Save</button>
           </div>
         )}
       </div>

@@ -65,7 +65,7 @@ export const AchievementEntryPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -84,7 +84,7 @@ export const AchievementEntryPage = () => {
     <div className="space-y-6 max-w-2xl">
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-          <Award className="w-5 h-5 text-amber-500" /> Log Student Achievement / Certificate
+          <Award className="w-5 h-5 text-warning-500" /> Log Student Achievement / Certificate
         </h3>
 
         <form onSubmit={handleSave} className="space-y-4 text-xs">
@@ -125,7 +125,7 @@ export const AchievementEntryPage = () => {
           </div>
 
           <div className="flex justify-end pt-2">
-            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-5 py-2.5 font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md disabled:opacity-50">
+            <button type="submit" disabled={saving} className="flex items-center gap-1.5 px-5 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md disabled:opacity-50">
               <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Record Achievement'}
             </button>
           </div>

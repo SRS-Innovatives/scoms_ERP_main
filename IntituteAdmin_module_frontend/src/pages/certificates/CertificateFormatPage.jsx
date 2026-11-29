@@ -87,7 +87,7 @@ export const CertificateFormatPage = () => {
   };
 
   if (loadingCatalog) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (catalogError) {
@@ -103,7 +103,7 @@ export const CertificateFormatPage = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <FileCheck className="w-5 h-5 text-indigo-500" /> Customize Certificate Format
+          <FileCheck className="w-5 h-5 text-brand-500" /> Customize Certificate Format
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Rewrite the wording, header, footer, and signatory for each certificate type your institution issues.
@@ -116,7 +116,7 @@ export const CertificateFormatPage = () => {
             key={c.code}
             onClick={() => setSelectedCode(c.code)}
             className={`px-3 py-1.5 text-[11px] font-semibold rounded-lg transition-colors ${
-              selectedCode === c.code ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
+              selectedCode === c.code ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200'
             }`}
           >
             {c.name}{c.isCustomized && <span className="ml-1 opacity-70">•</span>}
@@ -125,7 +125,7 @@ export const CertificateFormatPage = () => {
       </div>
 
       {loadingFormat || !form ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Editor */}
@@ -201,7 +201,7 @@ export const CertificateFormatPage = () => {
             </div>
 
             <div className="flex items-center gap-2 pt-2">
-              <button onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50">
+              <button onClick={handleSave} disabled={saving} className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50">
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save Format
               </button>
               <button onClick={handleReset} disabled={saving} className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl hover:bg-slate-200 disabled:opacity-50">

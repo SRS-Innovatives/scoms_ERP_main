@@ -16,6 +16,19 @@ export const MODULE_KEYS = {
   materials: 'materials',
   gallery: 'gallery',
   transport: 'transport',
+  subjects: 'subjects',
+  id_card: 'id_card',
+  house: 'house',
+  documents: 'documents',
+  degrees: 'degrees',
+  library: 'library',
+  hostel: 'hostel',
+  events_clubs: 'events_clubs',
+  messages: 'messages',
+  grievance_feedback: 'grievance_feedback',
+  appointments: 'appointments',
+  placements: 'placements',
+  career_portfolio: 'career_portfolio',
   discipline: 'discipline',
   health: 'health',
   ptm: 'ptm',
@@ -40,6 +53,19 @@ export const LEGACY_REQUIRES: Record<string, string | null> = {
   materials: null,
   gallery: 'gallery',
   transport: 'transport',
+  subjects: null,
+  id_card: null,
+  house: null,
+  documents: null,
+  degrees: 'convocation',
+  library: 'library',
+  hostel: 'hostel',
+  events_clubs: 'events_clubs',
+  messages: 'messaging',
+  grievance_feedback: 'grievance_feedback',
+  appointments: 'counselling',
+  placements: 'placement',
+  career_portfolio: 'career_portfolio',
   discipline: 'discipline',
   health: 'health',
   ptm: 'ptm',
@@ -47,3 +73,6 @@ export const LEGACY_REQUIRES: Record<string, string | null> = {
 
 /** Fallback only: modules that exist for parents only (catalog roles: [PARENT]). */
 export const PARENT_ONLY_KEYS: readonly string[] = ['discipline', 'health', 'ptm'];
+
+/** Fallback only: modules that exist for the student alone (catalog roles: [STUDENT]) — a parent never sees them. */
+export const STUDENT_ONLY_KEYS: readonly string[] = ['messages', 'placements', 'career_portfolio'];

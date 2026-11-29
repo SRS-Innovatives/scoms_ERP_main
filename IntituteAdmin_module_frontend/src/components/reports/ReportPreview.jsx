@@ -28,12 +28,12 @@ export const ReportPreview = ({ result, definition, filters, onGenerateAgain }) 
           {institution?.logo ? (
             <img src={institution.logo} alt={institution.name} className="w-11 h-11 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
           ) : (
-            <div className="w-11 h-11 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-black text-sm shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-brand-600 text-white flex items-center justify-center font-black text-sm shrink-0">
               {institution?.code?.[0] || institution?.name?.[0] || 'S'}
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-[10px] font-bold text-indigo-600 uppercase tracking-wider truncate">{institution?.name || 'SCOMS'}</p>
+            <p className="text-[10px] font-bold text-brand-600 uppercase tracking-wider truncate">{institution?.name || 'SCOMS'}</p>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">{result.report.name}</h3>
             <p className="text-[11px] text-slate-500 mt-0.5">
               Generated {new Date(result.generatedAt).toLocaleString()} by {getGeneratedByLabel()}
@@ -54,7 +54,7 @@ export const ReportPreview = ({ result, definition, filters, onGenerateAgain }) 
             filters={filters}
             allowedFormats={definition?.allowedFormats}
           />
-          <button onClick={onGenerateAgain} className="text-[11px] font-semibold text-indigo-600 hover:underline">
+          <button onClick={onGenerateAgain} className="text-[11px] font-semibold text-brand-600 hover:underline">
             Generate Again
           </button>
         </div>

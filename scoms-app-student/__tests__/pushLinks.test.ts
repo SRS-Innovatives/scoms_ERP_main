@@ -21,7 +21,10 @@ test('web links map to the app modules', () => {
   expect(moduleForLink('/student/scholarships')).toBe('fees');
   expect(moduleForLink('/student/attendance')).toBe('attendance');
   expect(moduleForLink('/student/ptm-notes')).toBe('ptm');
-  expect(moduleForLink('/student/messages')).toBeNull();
+  expect(moduleForLink('/student/messages')).toBe('messages');
+  expect(moduleForLink('/student/library')).toBe('library');
+  expect(moduleForLink('/student/appointments')).toBe('appointments');
+  expect(moduleForLink('/student/something-unknown')).toBeNull();
   expect(moduleForLink('/notifications')).toBeNull();
   expect(moduleForLink(undefined)).toBeNull();
 });

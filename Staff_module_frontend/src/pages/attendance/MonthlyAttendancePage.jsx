@@ -5,7 +5,7 @@ import { useNotification } from '../../context/NotificationContext';
 import ErrorState from '../../components/common/ErrorState';
 
 const STATUS_LABEL = { PRESENT: 'P', ABSENT: 'A', LATE: 'L', LEAVE: 'LV', ON_DUTY: 'OD', HALF_DAY: 'HD' };
-const STATUS_COLOR = { PRESENT: 'text-emerald-600', ABSENT: 'text-rose-600', LATE: 'text-amber-600', LEAVE: 'text-violet-600', ON_DUTY: 'text-sky-600', HALF_DAY: 'text-orange-600' };
+const STATUS_COLOR = { PRESENT: 'text-success-600', ABSENT: 'text-danger-600', LATE: 'text-warning-600', LEAVE: 'text-brand-600', ON_DUTY: 'text-brand-600', HALF_DAY: 'text-warning-600' };
 
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -49,7 +49,7 @@ export const MonthlyAttendancePage = () => {
   }, [selectedSectionId, month, year]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -62,7 +62,7 @@ export const MonthlyAttendancePage = () => {
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
         <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Calendar className="w-5 h-5 text-indigo-500" /> Monthly Class Attendance Grid
+          <Calendar className="w-5 h-5 text-brand-500" /> Monthly Class Attendance Grid
         </h3>
 
         {mappings.length > 0 && (
@@ -85,7 +85,7 @@ export const MonthlyAttendancePage = () => {
       {mappings.length === 0 ? (
         <p className="text-xs text-slate-500 text-center py-8">No assigned classes yet.</p>
       ) : loadingGrid ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : grid.days.length === 0 ? (
         <p className="text-xs text-slate-500 text-center py-8">
           No attendance recorded yet for {selectedLabel?.section?.name} in {MONTH_NAMES[month - 1]} {year}.

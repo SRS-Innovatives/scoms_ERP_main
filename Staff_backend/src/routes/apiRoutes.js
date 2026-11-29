@@ -29,6 +29,7 @@ const appointmentController = require('../controllers/appointmentController');
 const parentMeetingController = require('../controllers/parentMeetingController');
 const smsController = require('../controllers/smsController');
 const achievementController = require('../controllers/achievementController');
+const studentLookupController = require('../controllers/studentLookupController');
 const researchController = require('../controllers/researchController');
 const galleryController = require('../controllers/galleryController');
 const academicCalendarController = require('../controllers/academicCalendarController');
@@ -191,6 +192,7 @@ router.post('/events/:eventId/attendance', shadowPermission(PERMISSIONS.EVENTS_M
 
 // Lab Equipment & Asset Register
 router.use('/lab', requireModule('inventory'));
+router.get('/lab/students', shadowPermission(PERMISSIONS.LAB_MANAGE), studentLookupController.searchMyStudents); // the picker for "issue to a student"
 router.get('/lab/assets', shadowPermission(PERMISSIONS.LAB_MANAGE), labController.getLabAssets);
 router.post('/lab/assets', shadowPermission(PERMISSIONS.LAB_MANAGE), labController.createLabAsset);
 router.get('/lab/issues', shadowPermission(PERMISSIONS.LAB_MANAGE), labController.getIssuedEquipment);
@@ -209,6 +211,8 @@ router.get('/parent-meetings/students', shadowPermission(PERMISSIONS.PTM_MANAGE)
 router.post('/parent-meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), parentMeetingController.createNote);
 
 // SMS Broadcast Center & History
+router.get('/sms/sections', smsController.getMySections); // classes I can message
+router.get('/sms/preview', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.previewBroadcast); // how many SMS, before sending
 router.post('/sms/broadcast', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.broadcastToSection);
 router.post('/sms/send-to-parent', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.sendToParent);
 router.get('/sms/history', smsController.getMyHistory);
@@ -216,6 +220,7 @@ router.get('/sms/parent-contacts', smsController.getParentContacts);
 
 // Student Achievements / Event Certificate Entry
 router.use('/achievements', requireModule('career_portfolio'));
+router.get('/achievements/students', shadowPermission(PERMISSIONS.ACHIEVEMENTS_MANAGE), studentLookupController.searchMyStudents); // the picker
 router.get('/achievements', shadowPermission(PERMISSIONS.ACHIEVEMENTS_MANAGE), achievementController.getAchievements);
 router.post('/achievements', shadowPermission(PERMISSIONS.ACHIEVEMENTS_MANAGE), achievementController.createAchievement);
 

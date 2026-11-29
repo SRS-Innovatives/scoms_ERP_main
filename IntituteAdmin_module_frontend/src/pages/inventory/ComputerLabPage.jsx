@@ -48,7 +48,7 @@ export const ComputerLabPage = () => {
 
   const columns = [
     { header: 'Lab Name', key: 'labName', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
-    { header: 'System Count', key: 'pcCount', render: (val) => <span className="font-mono font-bold text-indigo-600">{val} PCs</span> },
+    { header: 'System Count', key: 'pcCount', render: (val) => <span className="font-mono font-bold text-brand-600">{val} PCs</span> },
     { header: 'Hardware Specification', key: 'specifications', render: (val) => val || '—' },
     { header: 'OS & Licensed Software', key: 'operatingSystem', render: (val) => val || '—' },
     { header: 'LAN Connectivity', key: 'network', render: (val) => val ? <StatusBadge status="Active" text={val} /> : '—' },
@@ -61,7 +61,7 @@ export const ComputerLabPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Computer Lab Infrastructure</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">High-performance workstations, network connectivity & software licenses</p>
         </div>
-        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-semibold">
+        <button onClick={() => setModalOpen(true)} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-semibold">
           <Monitor className="w-4 h-4" /> Add Computer Lab
         </button>
       </div>

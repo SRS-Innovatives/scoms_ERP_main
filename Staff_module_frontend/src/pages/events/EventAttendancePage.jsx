@@ -59,7 +59,7 @@ export const EventAttendancePage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -88,7 +88,7 @@ export const EventAttendancePage = () => {
       </div>
 
       {loadingRegs ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-sky-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : registrations.length === 0 ? (
         <div className="glass-card p-8 rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-500">
           No students have registered for this event yet.
@@ -97,12 +97,12 @@ export const EventAttendancePage = () => {
         <div className="glass-card rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800">
           <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50/50 dark:bg-slate-900/50">
             <p className="text-xs text-slate-500">
-              Present: <span className="font-bold text-emerald-600">{presentCount}</span> / {registrations.length} registered
+              Present: <span className="font-bold text-success-600">{presentCount}</span> / {registrations.length} registered
             </p>
             <button
               onClick={handleSave}
               disabled={saving}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl disabled:opacity-50"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />} Save Attendance
             </button>
@@ -118,7 +118,7 @@ export const EventAttendancePage = () => {
                   {r.student?.firstName} {r.student?.lastName} — {r.student?.section?.name} (Roll {r.student?.rollNumber})
                 </span>
                 {attendedMap[r.id] ? (
-                  <span className="flex items-center gap-1 text-emerald-600 font-bold"><CheckCircle2 className="w-4 h-4" /> Present</span>
+                  <span className="flex items-center gap-1 text-success-600 font-bold"><CheckCircle2 className="w-4 h-4" /> Present</span>
                 ) : (
                   <span className="flex items-center gap-1 text-slate-400"><Circle className="w-4 h-4" /> Absent</span>
                 )}

@@ -53,10 +53,10 @@ export const SuperAdminProfilePage = () => {
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center gap-4">
         <div className="relative shrink-0">
           {user?.avatar ? (
-            <img src={user.avatar} alt={user?.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-indigo-500" />
+            <img src={user.avatar} alt={user?.name} className="w-16 h-16 rounded-2xl object-cover border-2 border-brand-500" />
           ) : (
-            <div className="w-16 h-16 rounded-2xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center">
-              <UserIcon className="w-7 h-7 text-indigo-400" />
+            <div className="w-16 h-16 rounded-2xl border-2 border-brand-500 bg-brand-50 dark:bg-brand-950 flex items-center justify-center">
+              <UserIcon className="w-7 h-7 text-brand-400" />
             </div>
           )}
           <button
@@ -64,7 +64,7 @@ export const SuperAdminProfilePage = () => {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             title="Change photo"
-            className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
+            className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
           >
             {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Camera className="w-3.5 h-3.5" />}
           </button>
@@ -72,7 +72,7 @@ export const SuperAdminProfilePage = () => {
         </div>
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">{user?.name}</h2>
-          <p className="text-xs text-indigo-600 font-semibold">{user?.role} • SCOMS Platform Master</p>
+          <p className="text-xs text-brand-600 font-semibold">{user?.role} • SCOMS Platform Master</p>
           <p className="text-xs text-slate-500">{user?.email}</p>
         </div>
       </div>
@@ -84,7 +84,7 @@ export const SuperAdminProfilePage = () => {
         <FormInput label="Change Password" type="password" placeholder="Enter new password" />
 
         <div className="flex justify-end pt-2">
-          <button type="submit" className="px-6 py-2.5 font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs">
+          <button type="submit" className="px-6 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs">
             Save Profile Changes
           </button>
         </div>

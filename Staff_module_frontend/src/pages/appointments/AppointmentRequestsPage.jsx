@@ -37,7 +37,7 @@ export const AppointmentRequestsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -47,7 +47,7 @@ export const AppointmentRequestsPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <CalendarCheck2 className="w-5 h-5 text-sky-500" /> Student Appointment Requests
+        <CalendarCheck2 className="w-5 h-5 text-brand-500" /> Student Appointment Requests
       </h3>
 
       {appointments.length === 0 ? (
@@ -76,15 +76,15 @@ export const AppointmentRequestsPage = () => {
                   <td className="p-3 text-right">
                     {a.status === 'PENDING' ? (
                       <div className="flex items-center justify-end gap-1.5">
-                        <button onClick={() => handleDecision(a, 'APPROVED')} disabled={acting === a.id} className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950 rounded-lg disabled:opacity-50" title="Approve">
+                        <button onClick={() => handleDecision(a, 'APPROVED')} disabled={acting === a.id} className="p-1.5 text-success-600 hover:bg-success-50 dark:hover:bg-success-950 rounded-lg disabled:opacity-50" title="Approve">
                           <CheckCircle className="w-4 h-4" />
                         </button>
-                        <button onClick={() => handleDecision(a, 'REJECTED')} disabled={acting === a.id} className="p-1.5 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950 rounded-lg disabled:opacity-50" title="Reject">
+                        <button onClick={() => handleDecision(a, 'REJECTED')} disabled={acting === a.id} className="p-1.5 text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950 rounded-lg disabled:opacity-50" title="Reject">
                           <XCircle className="w-4 h-4" />
                         </button>
                       </div>
                     ) : a.status === 'APPROVED' ? (
-                      <button onClick={() => handleDecision(a, 'COMPLETED')} disabled={acting === a.id} className="px-2.5 py-1 text-[10px] font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-lg disabled:opacity-50">
+                      <button onClick={() => handleDecision(a, 'COMPLETED')} disabled={acting === a.id} className="px-2.5 py-1 text-[10px] font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg disabled:opacity-50">
                         Mark Completed
                       </button>
                     ) : (

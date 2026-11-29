@@ -9,7 +9,7 @@ const CYCLE = { YEARLY: 'yearly', HALF_YEARLY: 'half-yearly', MONTHLY: 'monthly'
 /** Settings → Your Plan: what the institution has, its usage and renewal, and what an upgrade would add. */
 export const YourPlanPage = () => {
   const s = usePlanStatus();
-  if (!s) return <div className="flex justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-indigo-600" /></div>;
+  if (!s) return <div className="flex justify-center py-20"><Loader2 className="h-7 w-7 animate-spin text-brand-600" /></div>;
 
   return (
     <div className="mx-auto max-w-4xl space-y-5 text-xs">
@@ -26,18 +26,18 @@ export const YourPlanPage = () => {
         <>
           <StudentLimitBanner />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-900 dark:bg-indigo-950/30 md:col-span-1">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-indigo-700 dark:text-indigo-300"><BadgeCheck className="h-4 w-4" /> Plan</p>
-              <p className="mt-1 text-2xl font-black text-indigo-900 dark:text-indigo-100">{s.plan.name}</p>
-              {s.plan.kind === 'CUSTOM' && <p className="text-indigo-700 dark:text-indigo-300">Made for your institution</p>}
-              <p className="text-indigo-800 dark:text-indigo-200">Billed {CYCLE[s.plan.billingCycle] || 'yearly'}</p>
+            <div className="rounded-2xl border border-brand-200 bg-brand-50 p-4 dark:border-brand-900 dark:bg-brand-950/30 md:col-span-1">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-brand-700 dark:text-brand-300"><BadgeCheck className="h-4 w-4" /> Plan</p>
+              <p className="mt-1 text-2xl font-black text-brand-900 dark:text-brand-100">{s.plan.name}</p>
+              {s.plan.kind === 'CUSTOM' && <p className="text-brand-700 dark:text-brand-300">Made for your institution</p>}
+              <p className="text-brand-800 dark:text-brand-200">Billed {CYCLE[s.plan.billingCycle] || 'yearly'}</p>
             </div>
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-slate-500"><Users className="h-4 w-4" /> Students</p>
               <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">{s.students.toLocaleString('en-IN')}{s.studentLimit ? <span className="text-sm font-semibold text-slate-500"> / {s.studentLimit.toLocaleString('en-IN')}</span> : ''}</p>
               {s.studentLimit && (
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                  <div className={`h-full ${s.nearLimit ? 'bg-amber-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, s.usagePercent)}%` }} />
+                  <div className={`h-full ${s.nearLimit ? 'bg-warning-500' : 'bg-success-500'}`} style={{ width: `${Math.min(100, s.usagePercent)}%` }} />
                 </div>
               )}
               <p className="mt-1 text-slate-500">{s.staff.toLocaleString('en-IN')} staff{s.staffLimit ? ` of ${s.staffLimit}` : ''}</p>
@@ -45,20 +45,20 @@ export const YourPlanPage = () => {
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase text-slate-500"><CalendarClock className="h-4 w-4" /> Renewal</p>
               <p className="mt-1 text-lg font-bold text-slate-900 dark:text-white">{date(s.renewalDate)}</p>
-              {s.pendingChange && <p className="text-indigo-700 dark:text-indigo-300">A plan change takes effect on {date(s.pendingChange.effectiveDate)}.</p>}
+              {s.pendingChange && <p className="text-brand-700 dark:text-brand-300">A plan change takes effect on {date(s.pendingChange.effectiveDate)}.</p>}
             </div>
           </div>
 
           {s.addOns.length > 0 && (
             <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <p className="mb-2 flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100"><Puzzle className="h-4 w-4 text-indigo-500" /> Add-ons</p>
-              <div className="flex flex-wrap gap-2">{s.addOns.map((a) => <span key={a.code} className="rounded-lg bg-indigo-50 px-2.5 py-1 font-semibold text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">{a.name}</span>)}</div>
+              <p className="mb-2 flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100"><Puzzle className="h-4 w-4 text-brand-500" /> Add-ons</p>
+              <div className="flex flex-wrap gap-2">{s.addOns.map((a) => <span key={a.code} className="rounded-lg bg-brand-50 px-2.5 py-1 font-semibold text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">{a.name}</span>)}</div>
             </div>
           )}
 
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p className="mb-2 font-bold text-slate-800 dark:text-slate-100">Included ({s.modules.length} modules)</p>
-            <div className="flex flex-wrap gap-1.5">{s.modules.map((m) => <span key={m.key} className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">{m.label}</span>)}</div>
+            <div className="flex flex-wrap gap-1.5">{s.modules.map((m) => <span key={m.key} className="rounded-md bg-success-50 px-2 py-0.5 text-success-800 dark:bg-success-950/40 dark:text-success-300">{m.label}</span>)}</div>
           </div>
 
           {s.upsell.length > 0 && (

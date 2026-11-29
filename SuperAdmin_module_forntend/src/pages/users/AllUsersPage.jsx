@@ -43,12 +43,12 @@ export const AllUsersPage = () => {
   const groupInfo = GROUP_LABELS[group];
 
   const columns = [
-    { header: 'User ID', key: 'userCode', render: (v) => <span className="font-mono font-bold text-indigo-600 dark:text-indigo-400 text-[11px] whitespace-nowrap">{v || '—'}</span> },
+    { header: 'User ID', key: 'userCode', render: (v) => <span className="font-mono font-bold text-brand-600 dark:text-brand-400 text-[11px] whitespace-nowrap">{v || '—'}</span> },
     { header: 'Name', key: 'name', render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{v}</span> },
     { header: 'Email', key: 'email' },
     { header: 'Phone', key: 'phone' },
     { header: 'Institution', key: 'institution' },
-    { header: 'Platform Role', key: 'role', render: (v) => <span className="px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-bold text-xs">{v}</span> },
+    { header: 'Platform Role', key: 'role', render: (v) => <span className="px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300 font-bold text-xs">{v}</span> },
     { header: 'Last Login', key: 'lastLogin' },
     { header: 'Status', key: 'status', render: (v) => <StatusBadge status={v} size="sm" /> }
   ];
@@ -62,7 +62,7 @@ export const AllUsersPage = () => {
       />
       {loading ? (
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+          <Loader2 className="w-8 h-8 animate-spin text-brand-600" />
         </div>
       ) : (
         <DataTable columns={columns} data={users} searchPlaceholder="Search users by name, email, mobile..." />

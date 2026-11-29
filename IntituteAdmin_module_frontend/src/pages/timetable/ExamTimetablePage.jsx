@@ -52,7 +52,7 @@ export const ExamTimetablePage = () => {
     { header: 'Date', key: 'examDate', render: (val) => <span className="font-semibold text-slate-900 dark:text-white">{fmtDate(val)}</span> },
     { header: 'Time', key: 'startTime', render: (val, row) => `${val} – ${row.endTime}` },
     { header: academic.label('course'), key: 'cls' },
-    { header: 'Subject Code', key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val || '—'}</span> },
+    { header: 'Subject Code', key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val || '—'}</span> },
     { header: 'Subject', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Max / Pass', key: 'maxMarks', render: (val, row) => `${val} / ${row.passMarks}` },
     { header: 'Venue', key: 'venue' },
@@ -75,14 +75,14 @@ export const ExamTimetablePage = () => {
             <option value="">All {academic.label('course').toLowerCase()}s</option>
             {classes.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <button onClick={() => window.print()} disabled={!rows.length} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold disabled:opacity-50">
+          <button onClick={() => window.print()} disabled={!rows.length} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold disabled:opacity-50">
             <Printer className="w-4 h-4" /> Print
           </button>
         </div>
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
       ) : !exams.length ? (
         <EmptyState icon={CalendarDays} title="No exams yet" description="Create an exam and its schedule under Examination → Exam Setup / Exam Schedule." />
       ) : !rows.length ? (

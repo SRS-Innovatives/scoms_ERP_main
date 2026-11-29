@@ -84,7 +84,7 @@ export const FeeHeadsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -95,7 +95,7 @@ export const FeeHeadsPage = () => {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-          <Layers className="w-5 h-5 text-indigo-500" /> Fee Head Master
+          <Layers className="w-5 h-5 text-brand-500" /> Fee Head Master
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400">
           Create unlimited, fully custom fee heads (Tuition, Transport, Hostel, ...) — no code changes needed. The Fee Structure Builder picks from this list.
@@ -126,7 +126,7 @@ export const FeeHeadsPage = () => {
                   <td className="p-3">
                     <button
                       onClick={() => handleToggleActive(h)}
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${h.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${h.active ? 'bg-success-100 text-success-700' : 'bg-slate-200 text-slate-600'}`}
                     >
                       {h.active ? 'Active' : 'Inactive'}
                     </button>
@@ -153,7 +153,7 @@ export const FeeHeadsPage = () => {
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={taxApplicable} onChange={(e) => setTaxApplicable(e.target.checked)} /> Tax Applicable</label>
               <label className="flex items-center gap-1.5"><input type="checkbox" checked={lateFeeApplicable} onChange={(e) => setLateFeeApplicable(e.target.checked)} /> Late Fee Applicable</label>
             </div>
-            <button type="submit" disabled={saving} className="w-full px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg disabled:opacity-50">
+            <button type="submit" disabled={saving} className="w-full px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-lg disabled:opacity-50">
               {saving ? 'Saving...' : 'Create Fee Head'}
             </button>
           </form>

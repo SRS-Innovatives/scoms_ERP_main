@@ -7,7 +7,7 @@ export const ScheduleTimeline = ({ schedules = [] }) => {
     <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <Calendar className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+          <Calendar className="w-4 h-4 text-brand-600 dark:text-brand-400" />
           Today's Schedule Timeline
         </h4>
         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">

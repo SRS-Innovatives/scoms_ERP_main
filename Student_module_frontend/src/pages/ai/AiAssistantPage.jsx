@@ -93,37 +93,37 @@ export const AiAssistantPage = () => {
       )}
 
       {topics.length === 0 && (
-        <div className="glass-card p-4 rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-950/30 text-xs text-amber-700 dark:text-amber-400 flex items-center gap-2">
+        <div className="glass-card p-4 rounded-2xl border border-warning-200 dark:border-warning-900 bg-warning-50/60 dark:bg-warning-950/30 text-xs text-warning-700 dark:text-warning-400 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           No textbook chapters have been uploaded yet — the tutor will still answer, but from general knowledge instead of your specific syllabus.
         </div>
       )}
 
       <div className="glass-card rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col h-[480px]">
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-indigo-50/50 dark:bg-indigo-950/30 flex items-center justify-between">
+        <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-brand-50/50 dark:bg-brand-950/30 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-amber-500" />
+            <Sparkles className="w-5 h-5 text-warning-500" />
             <h3 className="font-bold text-xs text-slate-900 dark:text-slate-100">SCOMS AI Tutor Bot</h3>
           </div>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500 text-white">Online</span>
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-success-500 text-white">Online</span>
         </div>
 
         <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
           {messages.map((m, idx) => (
             <div key={idx} className={`flex items-start gap-3 ${m.sender === 'user' ? 'flex-row-reverse' : ''}`}>
-              <div className={`p-2 rounded-xl text-white ${m.sender === 'user' ? 'bg-indigo-600' : 'bg-purple-600'}`}>
+              <div className={`p-2 rounded-xl text-white ${m.sender === 'user' ? 'bg-brand-600' : 'bg-brand-600'}`}>
                 {m.sender === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
               </div>
               <div className="max-w-md space-y-1.5">
                 <div className={`p-4 rounded-2xl leading-relaxed whitespace-pre-wrap ${
                   m.sender === 'user'
-                    ? 'bg-indigo-600 text-white font-semibold'
+                    ? 'bg-brand-600 text-white font-semibold'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
                 }`}>
                   {m.text}
                 </div>
                 {m.simulated && (
-                  <p className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">⚠ Simulated — ask your Institute Admin to have the AI provider configured</p>
+                  <p className="text-[10px] text-warning-600 dark:text-warning-400 font-semibold">⚠ Simulated — ask your Institute Admin to have the AI provider configured</p>
                 )}
                 {m.groundedInChapters?.length > 0 && (
                   <p className="text-[10px] text-slate-400 flex items-center gap-1"><BookOpen className="w-3 h-3" /> From: {m.groundedInChapters.join(', ')}</p>
@@ -142,7 +142,7 @@ export const AiAssistantPage = () => {
             placeholder="Ask a question about your selected chapter..."
             className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border rounded-xl text-xs"
           />
-          <button type="submit" className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl flex items-center gap-1.5 text-xs">
+          <button type="submit" className="px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl flex items-center gap-1.5 text-xs">
             <Send className="w-4 h-4" /> Ask AI
           </button>
         </form>

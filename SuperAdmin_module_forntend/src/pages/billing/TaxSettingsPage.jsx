@@ -79,7 +79,7 @@ export const TaxSettingsPage = () => {
               rows={3}
               value={form.companyAddress}
               onChange={(e) => setForm({ ...form, companyAddress: e.target.value })}
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 dark:text-slate-200"
+              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
             />
           </div>
 
@@ -87,7 +87,7 @@ export const TaxSettingsPage = () => {
             <button
               type="submit"
               disabled={saving}
-              className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-xs disabled:opacity-50"
+              className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-xs disabled:opacity-50"
             >
               {saving ? <ShieldCheck className="w-4 h-4 animate-pulse" /> : <Save className="w-4 h-4" />}
               {saving ? 'Saving...' : 'Save GST Profile'}

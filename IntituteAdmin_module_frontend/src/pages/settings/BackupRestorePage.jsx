@@ -36,7 +36,7 @@ export const BackupRestorePage = () => {
           <button
             onClick={handleBackup}
             disabled={requesting}
-            className="flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs rounded-xl shadow-md transition-all disabled:opacity-50"
           >
             <Download className={`w-4 h-4 ${requesting ? 'animate-spin' : ''}`} />
             <span>{requesting ? 'Logging Request...' : 'Request Backup Snapshot'}</span>

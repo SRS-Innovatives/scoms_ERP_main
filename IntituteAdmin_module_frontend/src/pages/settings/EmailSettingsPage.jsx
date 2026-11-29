@@ -40,7 +40,7 @@ export const EmailSettingsPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -71,7 +71,7 @@ export const EmailSettingsPage = () => {
         </div>
         <p className="text-[11px] text-slate-400 mt-3">SMTP credentials (username/password/API key) are configured on the server and never exposed through this form.</p>
         <div className="mt-6 flex justify-end">
-          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-indigo-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
+          <button onClick={handleSave} disabled={saving} className="flex items-center gap-2 px-6 py-2.5 bg-brand-600 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
             <Save className="w-4 h-4" />
             <span>{saving ? 'Saving...' : 'Save SMTP Settings'}</span>
           </button>

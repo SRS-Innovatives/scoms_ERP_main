@@ -49,7 +49,7 @@ export const SmsCenterPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-rose-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-danger-600" /></div>;
   }
 
   if (error) {
@@ -94,7 +94,7 @@ export const SmsCenterPage = () => {
       <button
         onClick={handleSend}
         disabled={sending || !message.trim()}
-        className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl disabled:opacity-50"
+        className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-danger-600 hover:bg-danger-700 rounded-xl disabled:opacity-50"
       >
         {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         {sending ? 'Sending...' : 'Send Bulk SMS Broadcast'}

@@ -5,13 +5,13 @@ export const NotificationItem = ({ notification, onClick }) => {
   const getIcon = (cat) => {
     switch (cat) {
       case 'assignment':
-        return <BookOpen className="w-4 h-4 text-sky-600 dark:text-sky-400" />;
+        return <BookOpen className="w-4 h-4 text-brand-600 dark:text-brand-400" />;
       case 'leave':
-        return <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
+        return <Calendar className="w-4 h-4 text-success-600 dark:text-success-400" />;
       case 'message':
-        return <MessageSquare className="w-4 h-4 text-purple-600 dark:text-purple-400" />;
+        return <MessageSquare className="w-4 h-4 text-brand-600 dark:text-brand-400" />;
       default:
-        return <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400" />;
+        return <AlertCircle className="w-4 h-4 text-warning-600 dark:text-warning-400" />;
     }
   };
 
@@ -20,7 +20,7 @@ export const NotificationItem = ({ notification, onClick }) => {
       onClick={() => onClick && onClick(notification)}
       className={`p-3 rounded-xl border transition-all cursor-pointer flex items-start gap-3 ${
         notification.unread
-          ? 'bg-sky-50/60 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800 font-medium'
+          ? 'bg-brand-50/60 dark:bg-brand-950/40 border-brand-200 dark:border-brand-800 font-medium'
           : 'bg-white/60 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 opacity-80 hover:opacity-100'
       }`}
     >

@@ -8,8 +8,8 @@ export const StatusBadge = ({ status, text }) => {
 
   if (s === 'paid' || s === 'active' || s === 'completed' || s === 'approved' || s === 'success' || s === 'present') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-        <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-100 dark:bg-success-950/60 text-success-800 dark:text-success-300 border border-success-200 dark:border-success-800">
+        <CheckCircle className="w-3.5 h-3.5 text-success-600 dark:text-success-400 shrink-0" />
         {label}
       </span>
     );
@@ -17,8 +17,8 @@ export const StatusBadge = ({ status, text }) => {
 
   if (s === 'pending' || s === 'partial' || s === 'processing' || s === 'in progress' || s === 'late' || s === 'issued / unpaid') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-        <Clock className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-100 dark:bg-warning-950/60 text-warning-800 dark:text-warning-300 border border-warning-200 dark:border-warning-800">
+        <Clock className="w-3.5 h-3.5 text-warning-600 dark:text-warning-400 shrink-0" />
         {label}
       </span>
     );
@@ -26,8 +26,8 @@ export const StatusBadge = ({ status, text }) => {
 
   if (s === 'absent' || s === 'rejected' || s === 'overdue' || s === 'failed' || s === 'unpaid' || s === 'inactive') {
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
-        <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-danger-100 dark:bg-danger-950/60 text-danger-800 dark:text-danger-300 border border-danger-200 dark:border-danger-800">
+        <XCircle className="w-3.5 h-3.5 text-danger-600 dark:text-danger-400 shrink-0" />
         {label}
       </span>
     );

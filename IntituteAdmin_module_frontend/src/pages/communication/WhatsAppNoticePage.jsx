@@ -9,14 +9,14 @@ export const WhatsAppNoticePage = () => {
   const [reloadKey, setReloadKey] = useState(0);
 
   const columns = [
-    { header: 'Recipient', key: 'recipientPhone', render: (val) => <span className="font-mono font-bold text-emerald-600">{val}</span> },
+    { header: 'Recipient', key: 'recipientPhone', render: (val) => <span className="font-mono font-bold text-success-600">{val}</span> },
     { header: 'Message', key: 'message', render: (val) => <span className="text-slate-700 dark:text-slate-300 truncate max-w-xs block">{val}</span> },
     { header: 'Purpose', key: 'purpose', render: (val) => val || '—' },
     { header: 'Provider', key: 'provider' },
     {
       header: 'Status', key: 'status', sortable: false,
       render: (val) => (
-        <span className={`flex items-center gap-1 font-semibold text-xs ${val === 'SENT' ? 'text-emerald-600' : val === 'FAILED' ? 'text-rose-600' : 'text-amber-600'}`}>
+        <span className={`flex items-center gap-1 font-semibold text-xs ${val === 'SENT' ? 'text-success-600' : val === 'FAILED' ? 'text-danger-600' : 'text-warning-600'}`}>
           {val === 'SENT' ? <CheckCircle2 className="w-3.5 h-3.5" /> : val === 'FAILED' ? <XCircle className="w-3.5 h-3.5" /> : null}
           {val}
         </span>
@@ -34,7 +34,7 @@ export const WhatsAppNoticePage = () => {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md"
+          className="flex items-center gap-2 px-5 py-2.5 bg-success-600 hover:bg-success-700 text-white font-bold text-xs rounded-xl shadow-md"
         >
           <Send className="w-4 h-4" />
           <span>Compose WhatsApp Broadcast</span>

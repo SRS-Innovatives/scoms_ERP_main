@@ -103,8 +103,8 @@ export const CircularsPage = () => {
   const filtered = rows.filter((r) => !q || [r.refNo, r.title, r.issuedBy].some((v) => String(v || '').toLowerCase().includes(q)));
 
   const columns = [
-    { header: 'Ref No', key: 'refNo', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
-    { header: 'Subject / Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><FileText className="w-4 h-4 text-indigo-600 shrink-0" />{val}</span> },
+    { header: 'Ref No', key: 'refNo', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
+    { header: 'Subject / Title', key: 'title', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><FileText className="w-4 h-4 text-brand-600 shrink-0" />{val}</span> },
     { header: 'Issue Date', key: 'issueDate', render: (val) => <span className="font-mono">{new Date(val).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</span> },
     { header: 'Issued By', key: 'issuedBy', render: (val) => <span className="font-semibold">{val}</span> },
     { header: 'Audience', key: 'audience', render: (val) => <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold">{AUDIENCE_LABEL[val] || val}</span> },
@@ -113,10 +113,10 @@ export const CircularsPage = () => {
       render: (_, row) => (
         <div className="flex items-center gap-3 text-xs">
           {row.hasAttachment && (
-            <button onClick={() => downloadCircular(circularService.getById, row, notifyError)} className="flex items-center gap-1 text-indigo-600 font-bold hover:underline"><Download className="w-3.5 h-3.5" /> PDF</button>
+            <button onClick={() => downloadCircular(circularService.getById, row, notifyError)} className="flex items-center gap-1 text-brand-600 font-bold hover:underline"><Download className="w-3.5 h-3.5" /> PDF</button>
           )}
-          <button onClick={() => openEdit(row)} title="Edit" className="text-slate-500 hover:text-indigo-600"><Pencil className="w-3.5 h-3.5" /></button>
-          <button onClick={() => setToDelete(row)} title="Delete" className="text-slate-500 hover:text-rose-600"><Trash2 className="w-3.5 h-3.5" /></button>
+          <button onClick={() => openEdit(row)} title="Edit" className="text-slate-500 hover:text-brand-600"><Pencil className="w-3.5 h-3.5" /></button>
+          <button onClick={() => setToDelete(row)} title="Delete" className="text-slate-500 hover:text-danger-600"><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },

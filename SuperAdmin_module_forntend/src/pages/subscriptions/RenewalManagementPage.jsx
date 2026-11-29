@@ -47,13 +47,13 @@ export const RenewalManagementPage = () => {
 
   const columns = [
     { header: 'Institution Name', key: 'institution', sortable: false, render: (val) => <span className="font-bold text-slate-800 dark:text-slate-200">{val?.name}</span> },
-    { header: 'Subscription Plan', key: 'plan', sortable: false, render: (val) => <span className="font-semibold text-indigo-600 dark:text-indigo-400">{val?.name}</span> },
+    { header: 'Subscription Plan', key: 'plan', sortable: false, render: (val) => <span className="font-semibold text-brand-600 dark:text-brand-400">{val?.name}</span> },
     { header: 'Expiry Date', key: 'endDate', render: (val) => <span className="font-mono text-xs">{new Date(val).toLocaleDateString()}</span> },
     {
       header: 'Time Remaining',
       key: 'daysLeft',
       render: (val) => (
-        <span className={`font-bold ${val === 0 ? 'text-rose-600' : val <= 30 ? 'text-amber-600' : 'text-slate-700 dark:text-slate-300'}`}>
+        <span className={`font-bold ${val === 0 ? 'text-danger-600' : val <= 30 ? 'text-warning-600' : 'text-slate-700 dark:text-slate-300'}`}>
           {val === 0 ? 'Expired' : `${val} Days Remaining`}
         </span>
       )
@@ -62,7 +62,7 @@ export const RenewalManagementPage = () => {
       header: 'Renewal Status',
       key: 'renewalStatus',
       render: (val) => (
-        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'Active' ? 'bg-emerald-50 text-emerald-700' : val === 'Expiring Soon' ? 'bg-amber-50 text-amber-700' : 'bg-rose-50 text-rose-700'}`}>
+        <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${val === 'Active' ? 'bg-success-50 text-success-700' : val === 'Expiring Soon' ? 'bg-warning-50 text-warning-700' : 'bg-danger-50 text-danger-700'}`}>
           {val}
         </span>
       )
@@ -75,7 +75,7 @@ export const RenewalManagementPage = () => {
         <button
           disabled={row.renewalStatus === 'Active' || sending === row.id}
           onClick={() => handleRemind(row)}
-          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold text-white transition-all ${row.renewalStatus === 'Active' ? 'bg-slate-300 dark:bg-slate-800 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-700'} disabled:opacity-50`}
+          className={`px-2.5 py-1 rounded-lg text-[10px] font-bold text-white transition-all ${row.renewalStatus === 'Active' ? 'bg-slate-300 dark:bg-slate-800 cursor-not-allowed' : 'bg-brand-600 hover:bg-brand-700'} disabled:opacity-50`}
         >
           {sending === row.id ? 'Sending...' : 'Dispatch Reminder'}
         </button>
@@ -84,7 +84,7 @@ export const RenewalManagementPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

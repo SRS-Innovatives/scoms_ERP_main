@@ -59,19 +59,19 @@ export const PendingFeesPage = () => {
 
   const columns = [
     { header: <input type="checkbox" checked={allShown} onChange={toggleAll} className="w-4 h-4 rounded" aria-label="Select all" />, key: 'select', sortable: false, render: (_, row) => <input type="checkbox" checked={selected.has(row.id)} onChange={() => toggle(row.id)} className="w-4 h-4 rounded" aria-label="Select" /> },
-    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-rose-600">{val?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student', sortable: false, render: (val) => <span className="font-mono font-bold text-danger-600">{val?.rollNumber}</span> },
     { header: 'Student Name', key: 'student2', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.student?.firstName} {row.student?.lastName}</span> },
     { header: academic.label('course'), key: 'student3', sortable: false, render: (_, row) => row.student?.course?.name },
     { header: 'Fee Structure', key: 'feeStructure', sortable: false, render: (val) => val?.name },
     { header: 'Due Date', key: 'feeStructure2', sortable: false, render: (_, row) => <span className="font-mono">{new Date(row.feeStructure?.dueDate).toLocaleDateString('en-IN')}</span> },
-    { header: 'Pending Amount (₹)', key: 'dueAmount', render: (val) => <span className="font-mono font-bold text-rose-600">₹{val.toLocaleString()}</span> },
+    { header: 'Pending Amount (₹)', key: 'dueAmount', render: (val) => <span className="font-mono font-bold text-danger-600">₹{val.toLocaleString()}</span> },
     { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
     {
       header: 'Actions',
       key: 'id',
       sortable: false,
       render: () => (
-        <button onClick={() => navigate('/admin/fee/collect')} className="px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-semibold">
+        <button onClick={() => navigate('/admin/fee/collect')} className="px-3 py-1 bg-brand-600 text-white rounded-lg text-xs font-semibold">
           Collect Fee
         </button>
       ),
@@ -95,7 +95,7 @@ export const PendingFeesPage = () => {
         <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300" title="Text the parent / student too — uses SMS credits">
           <input type="checkbox" checked={withSms} onChange={(e) => setWithSms(e.target.checked)} className="w-4 h-4 rounded" /> Also send SMS
         </label>
-        <button onClick={sendReminders} disabled={sending || selected.size === 0} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50">
+        <button onClick={sendReminders} disabled={sending || selected.size === 0} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50">
           <BellRing className="w-3.5 h-3.5" /> {sending ? 'Sending…' : `Send reminder${selected.size ? ` (${selected.size})` : ''}`}
         </button>
         </div>

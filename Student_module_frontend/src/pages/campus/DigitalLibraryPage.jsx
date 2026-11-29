@@ -41,7 +41,7 @@ export const DigitalLibraryPage = () => {
   const returned = issues.filter((i) => i.status === 'RETURNED');
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -69,14 +69,14 @@ export const DigitalLibraryPage = () => {
                     <StatusBadge status={overdue ? 'Inactive' : 'Active'} text={overdue ? 'OVERDUE' : 'ON LOAN'} size="sm" />
                   </div>
                   <p className="text-xs text-slate-500">Author: {bk.book?.author}</p>
-                  <p className={`text-xs font-semibold ${overdue ? 'text-rose-600' : 'text-slate-600'}`}>
+                  <p className={`text-xs font-semibold ${overdue ? 'text-danger-600' : 'text-slate-600'}`}>
                     Return Due Date: {new Date(bk.dueDate).toLocaleDateString('en-IN')}
                   </p>
 
                   <button
                     onClick={() => handleRenew(bk.id, bk.book?.title)}
                     disabled={busyId === bk.id || overdue}
-                    className="w-full py-2 text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50"
+                    className="w-full py-2 text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950 rounded-xl flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw className="w-3.5 h-3.5" /> {busyId === bk.id ? 'Renewing...' : overdue ? 'Return at Library Desk First' : 'Renew Book Loan'}
                   </button>
@@ -101,7 +101,7 @@ export const DigitalLibraryPage = () => {
                     <td className="p-3 font-semibold">{bk.book?.title}</td>
                     <td className="p-3">{new Date(bk.issuedAt).toLocaleDateString('en-IN')}</td>
                     <td className="p-3">{new Date(bk.returnedAt).toLocaleDateString('en-IN')}</td>
-                    <td className="p-3">{bk.fineAmount > 0 ? <span className={bk.finePaid ? 'text-emerald-600' : 'text-rose-600'}>₹{bk.fineAmount} {bk.finePaid ? '(Paid)' : '(Due)'}</span> : '—'}</td>
+                    <td className="p-3">{bk.fineAmount > 0 ? <span className={bk.finePaid ? 'text-success-600' : 'text-danger-600'}>₹{bk.fineAmount} {bk.finePaid ? '(Paid)' : '(Due)'}</span> : '—'}</td>
                   </tr>
                 ))}
               </tbody>

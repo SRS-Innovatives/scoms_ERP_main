@@ -30,7 +30,7 @@ const screens = (list: { screen: string }[]) => list.map((m) => m.screen);
 test('everything visible → first 3 tab-eligible modules are tabs, the rest go to More', () => {
   const { tabs, more } = buildModuleLayout(() => true);
   expect(screens(tabs)).toEqual(['Attendance', 'Timetable', 'Homework']);
-  expect(screens(more)).toEqual(['Fees', 'Examination', 'Certificates', 'Leave', 'Announcements', 'AcademicCalendar', 'Materials', 'Transport', 'Gallery', 'Discipline', 'Health', 'PtmNotes']);
+  expect(screens(more)).toEqual(['Fees', 'Examination', 'Certificates', 'Leave', 'Announcements', 'AcademicCalendar', 'Materials', 'Transport', 'Gallery', 'Subjects', 'IdCard', 'House', 'Documents', 'Degrees', 'Library', 'Hostel', 'EventsClubs', 'Messages', 'GrievanceFeedback', 'Appointments', 'Placements', 'CareerPortfolio', 'Discipline', 'Health', 'PtmNotes']);
   expect(tabs.length).toBeLessThanOrEqual(MAX_MODULE_TABS);
 });
 
@@ -43,7 +43,7 @@ test('parent-corner modules never become tabs and are marked for the Parent Corn
 test('a hidden module disappears and the next one takes its tab slot', () => {
   const { tabs, more } = buildModuleLayout((k) => k !== 'attendance');
   expect(screens(tabs)).toEqual(['Timetable', 'Homework', 'Fees']);
-  expect(screens(more)).toEqual(['Examination', 'Certificates', 'Leave', 'Announcements', 'AcademicCalendar', 'Materials', 'Transport', 'Gallery', 'Discipline', 'Health', 'PtmNotes']);
+  expect(screens(more)).toEqual(['Examination', 'Certificates', 'Leave', 'Announcements', 'AcademicCalendar', 'Materials', 'Transport', 'Gallery', 'Subjects', 'IdCard', 'House', 'Documents', 'Degrees', 'Library', 'Hostel', 'EventsClubs', 'Messages', 'GrievanceFeedback', 'Appointments', 'Placements', 'CareerPortfolio', 'Discipline', 'Health', 'PtmNotes']);
   expect(screens([...tabs, ...more])).not.toContain('Attendance');
 });
 

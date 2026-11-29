@@ -23,6 +23,17 @@ export const MODULE_KEYS = {
   messages: 'messages',
   driver: 'driver',
   early_warning: 'early_warning',
+  my_attendance: 'my_attendance',
+  events_clubs: 'events_clubs',
+  research: 'research',
+  appointments: 'appointments',
+  achievements: 'achievements',
+  scholarship_approvals: 'scholarship_approvals',
+  sms: 'sms',
+  question_bank: 'question_bank',
+  gallery: 'gallery',
+  lab: 'lab',
+  expenses: 'expenses',
 } as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[keyof typeof MODULE_KEYS];
@@ -51,6 +62,17 @@ export const LEGACY_REQUIRES: Record<ModuleKey, string | null> = {
   messages: 'messaging',
   driver: 'transport',
   early_warning: null,
+  my_attendance: 'attendance',
+  events_clubs: 'events_clubs',
+  research: 'research',
+  appointments: 'counselling',
+  achievements: 'career_portfolio',
+  scholarship_approvals: 'fee',
+  sms: null,
+  question_bank: 'examination',
+  gallery: 'gallery',
+  lab: 'inventory',
+  expenses: 'expense_management',
 };
 
 export const ROLES = {

@@ -37,23 +37,23 @@ export const LiveBusCard = () => {
   return (
     <div className="glass-card max-w-3xl space-y-3 rounded-3xl border border-slate-200 p-5 dark:border-slate-800">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><Bus className="h-5 w-5 text-purple-600" /> Where is my bus?</h3>
+        <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white"><Bus className="h-5 w-5 text-brand-600" /> Where is my bus?</h3>
         {trip ? (
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${trip.signal === 'LIVE' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${trip.signal === 'LIVE' ? 'bg-success-100 text-success-700' : 'bg-warning-100 text-warning-800'}`}>
             <Signal className="h-3.5 w-3.5" />{trip.signal === 'LIVE' ? `Live · ${trip.session === 'MORNING' ? 'morning' : 'evening'} trip` : trip.signal === 'WAITING' ? 'Trip started — waiting for the bus position' : `Last seen ${ago(trip.lastAt)}`}
           </span>
         ) : <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-500 dark:bg-slate-800">The bus is not on a trip right now</span>}
       </div>
       {trip && d.eta && (
-        <div className="flex flex-wrap gap-4 rounded-2xl bg-purple-50 p-3 text-sm dark:bg-purple-950/30">
-          <span className="flex items-center gap-1.5 font-bold text-purple-800 dark:text-purple-200"><Clock className="h-4 w-4" /> About {d.eta.minutes} min away</span>
-          <span className="flex items-center gap-1.5 text-purple-700 dark:text-purple-300"><MapPin className="h-4 w-4" /> {d.eta.distanceKm} km from {d.stop?.name}</span>
+        <div className="flex flex-wrap gap-4 rounded-2xl bg-brand-50 p-3 text-sm dark:bg-brand-950/30">
+          <span className="flex items-center gap-1.5 font-bold text-brand-800 dark:text-brand-200"><Clock className="h-4 w-4" /> About {d.eta.minutes} min away</span>
+          <span className="flex items-center gap-1.5 text-brand-700 dark:text-brand-300"><MapPin className="h-4 w-4" /> {d.eta.distanceKm} km from {d.stop?.name}</span>
         </div>
       )}
       {d.route.stops.length > 0 ? (
         <LeafletMap markers={markers} line={d.trail?.length > 1 ? d.trail.map((p) => [p.lat, p.lng]) : null} fit={fit} fitKey={bus ? 'bus' : 'route'} height={340} />
       ) : <p className="text-xs text-slate-500">The school has not put this route's stops on the map yet.</p>}
-      {!d.stop && <p className="text-xs text-amber-700">Your stop is not set yet — the school will add it. You will still see the bus.</p>}
+      {!d.stop && <p className="text-xs text-warning-700">Your stop is not set yet — the school will add it. You will still see the bus.</p>}
       <p className="text-[11px] text-slate-400">You get a notification when the bus starts, when it is near your stop and when it reaches school. Times are estimates.</p>
     </div>
   );

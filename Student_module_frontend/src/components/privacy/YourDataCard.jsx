@@ -54,10 +54,10 @@ export const YourDataCard = () => {
   return (
     <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
       <div>
-        <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><Database className="w-4 h-4 text-indigo-500" /> Your Data</h4>
+        <h4 className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2"><Database className="w-4 h-4 text-brand-500" /> Your Data</h4>
         <p className="text-[11px] text-slate-400 mt-0.5">Under India&apos;s Digital Personal Data Protection Act you can get a copy of your data and ask for corrections or deletion.</p>
       </div>
-      <button type="button" onClick={download} disabled={downloading} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold disabled:opacity-50">
+      <button type="button" onClick={download} disabled={downloading} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-bold disabled:opacity-50">
         {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />} Download my data
       </button>
 
@@ -81,7 +81,7 @@ export const YourDataCard = () => {
             <div key={r.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
               <div className="flex justify-between gap-2"><span className="font-semibold">{r.type === 'DELETION' ? 'Delete' : 'Correct'} — {STATUS[r.status] || r.status}</span><span className="text-slate-400">{new Date(r.createdAt).toLocaleDateString('en-IN')}</span></div>
               <p className="mt-1 text-slate-600 dark:text-slate-300">{r.details}</p>
-              {r.response && <p className="mt-1 text-emerald-700 dark:text-emerald-400">School: {r.response}</p>}
+              {r.response && <p className="mt-1 text-success-700 dark:text-success-400">School: {r.response}</p>}
               {!r.response && <p className="mt-1 text-slate-400">The school answers by {new Date(r.dueAt).toLocaleDateString('en-IN')}.</p>}
             </div>
           ))}

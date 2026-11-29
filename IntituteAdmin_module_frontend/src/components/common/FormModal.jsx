@@ -31,7 +31,7 @@ export const FormModal = ({
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             {Icon && (
-              <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400">
+              <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400">
                 <Icon className="w-5 h-5" />
               </div>
             )}
@@ -103,7 +103,7 @@ export const FormModal = ({
                       accept={f.accept}
                       required={f.required && !values[f.name]}
                       onChange={(e) => onChange(f.name, e.target.files?.[0] || null)}
-                      className="w-full text-slate-700 dark:text-slate-300 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold"
+                      className="w-full text-slate-700 dark:text-slate-300 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-brand-50 file:text-brand-700 file:font-semibold"
                     />
                     {f.hint && <p className="mt-1 text-[11px] text-slate-500">{f.hint}</p>}
                   </div>
@@ -113,7 +113,7 @@ export const FormModal = ({
                       type="checkbox"
                       checked={!!values[f.name]}
                       onChange={(e) => onChange(f.name, e.target.checked)}
-                      className="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500"
+                      className="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500"
                     />
                     {f.label}
                   </label>
@@ -143,7 +143,7 @@ export const FormModal = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all disabled:opacity-50"
+              className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg text-xs font-semibold shadow-sm transition-all disabled:opacity-50"
             >
               {isSubmitting ? 'Saving...' : submitLabel}
             </button>

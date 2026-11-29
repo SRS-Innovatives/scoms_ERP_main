@@ -112,7 +112,7 @@ export const ImportQuestionsPage = () => {
   };
 
   if (loadingSubjects) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -130,14 +130,14 @@ export const ImportQuestionsPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-        <UploadCloud className="w-5 h-5 text-indigo-500" /> Bulk Import Questions (CSV)
+        <UploadCloud className="w-5 h-5 text-brand-500" /> Bulk Import Questions (CSV)
       </h3>
 
       <div className="flex items-center justify-between text-xs">
         <p className="text-slate-500 dark:text-slate-400">
           Columns: chapter, topic, type, difficulty, marks, questionText, options (separated by <code>|</code>), correctAnswer
         </p>
-        <button onClick={downloadTemplate} className="flex items-center gap-1 text-sky-600 dark:text-sky-400 font-semibold shrink-0 ml-2">
+        <button onClick={downloadTemplate} className="flex items-center gap-1 text-brand-600 dark:text-brand-400 font-semibold shrink-0 ml-2">
           <Download className="w-3.5 h-3.5" /> Template
         </button>
       </div>
@@ -154,7 +154,7 @@ export const ImportQuestionsPage = () => {
       <button
         onClick={handleImport}
         disabled={!file || importing}
-        className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50"
+        className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50"
       >
         {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <UploadCloud className="w-4 h-4" />}
         {importing ? 'Importing...' : 'Import Questions'}
@@ -162,13 +162,13 @@ export const ImportQuestionsPage = () => {
 
       {result && (
         <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
-          <p className="flex items-center gap-1.5 font-semibold text-emerald-600 dark:text-emerald-400">
+          <p className="flex items-center gap-1.5 font-semibold text-success-600 dark:text-success-400">
             <CheckCircle2 className="w-3.5 h-3.5" /> {result.succeeded} of {result.total} imported successfully.
           </p>
           {result.failures.length > 0 && (
             <div className="pt-1 border-t border-slate-200 dark:border-slate-700 mt-1 space-y-0.5 max-h-32 overflow-y-auto">
               {result.failures.map((f, idx) => (
-                <p key={idx} className="flex items-start gap-1.5 text-rose-600 dark:text-rose-400">
+                <p key={idx} className="flex items-start gap-1.5 text-danger-600 dark:text-danger-400">
                   <XCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" /> {f}
                 </p>
               ))}

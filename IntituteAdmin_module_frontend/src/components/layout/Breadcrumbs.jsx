@@ -16,7 +16,7 @@ export const Breadcrumbs = () => {
     <nav className="flex items-center gap-2 py-3 px-6 bg-slate-50/50 dark:bg-slate-900/40 border-b border-slate-200/60 dark:border-slate-800 text-xs no-print">
       <Link
         to="/admin/dashboard"
-        className="flex items-center gap-1 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 font-medium transition-colors"
+        className="flex items-center gap-1 text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400 font-medium transition-colors"
       >
         <Home className="w-3.5 h-3.5" />
         <span>Admin Dashboard</span>
@@ -36,7 +36,7 @@ export const Breadcrumbs = () => {
             ) : (
               <Link
                 to={routeTo}
-                className="text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 font-medium transition-colors truncate"
+                className="text-slate-500 hover:text-brand-600 dark:text-slate-400 dark:hover:text-brand-400 font-medium transition-colors truncate"
               >
                 {formatBreadcrumb(name)}
               </Link>

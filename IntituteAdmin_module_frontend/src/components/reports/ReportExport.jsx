@@ -36,10 +36,10 @@ export const ReportExport = ({ reportCode, reportName, filters, allowedFormats =
   };
 
   const BUTTONS = [
-    { format: 'PDF', label: 'PDF', icon: FileText, className: 'bg-rose-600 hover:bg-rose-700' },
-    { format: 'EXCEL', label: 'Excel', icon: FileSpreadsheet, className: 'bg-emerald-600 hover:bg-emerald-700' },
+    { format: 'PDF', label: 'PDF', icon: FileText, className: 'bg-danger-600 hover:bg-danger-700' },
+    { format: 'EXCEL', label: 'Excel', icon: FileSpreadsheet, className: 'bg-success-600 hover:bg-success-700' },
     { format: 'CSV', label: 'CSV', icon: FileDown, className: 'bg-slate-700 hover:bg-slate-800' },
-    { format: 'PRINT', label: 'Print', icon: Printer, className: 'bg-indigo-600 hover:bg-indigo-700' },
+    { format: 'PRINT', label: 'Print', icon: Printer, className: 'bg-brand-600 hover:bg-brand-700' },
   ].filter((b) => allowedFormats.includes(b.format));
 
   return (

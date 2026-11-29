@@ -40,7 +40,7 @@ export const SubjectAttendancePage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -50,7 +50,7 @@ export const SubjectAttendancePage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mb-4 pb-2 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2">
-        <BookOpen className="w-5 h-5 text-sky-500" /> Subject-wise Attendance Statistics
+        <BookOpen className="w-5 h-5 text-brand-500" /> Subject-wise Attendance Statistics
       </h3>
 
       {rows.length === 0 ? (
@@ -64,7 +64,7 @@ export const SubjectAttendancePage = () => {
                 <p className="text-xs text-slate-500 mt-0.5">Sessions Conducted: {r.sessionsConducted}</p>
               </div>
               <div className="text-right">
-                <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                <span className="text-base font-extrabold text-success-600 dark:text-success-400">
                   {r.avgPercent !== null ? `${r.avgPercent}%` : 'No data'}
                 </span>
               </div>

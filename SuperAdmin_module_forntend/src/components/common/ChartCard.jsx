@@ -7,32 +7,32 @@ import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 // validated ramps (see dataviz skill palette reference).
 const THEMES = {
   indigo: {
-    barClass: 'bg-gradient-to-t from-indigo-600 to-indigo-400 dark:from-indigo-500 dark:to-indigo-300',
-    trackClass: 'bg-indigo-50 dark:bg-slate-800',
-    textClass: 'text-indigo-600 dark:text-indigo-400',
-    badgeClass: 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800',
-    dotClass: 'bg-indigo-500',
+    barClass: 'bg-gradient-to-t from-brand-600 to-brand-400 dark:from-brand-500 dark:to-brand-300',
+    trackClass: 'bg-brand-50 dark:bg-slate-800',
+    textClass: 'text-brand-600 dark:text-brand-400',
+    badgeClass: 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-800',
+    dotClass: 'bg-brand-500',
   },
   amber: {
-    barClass: 'bg-gradient-to-t from-amber-600 to-amber-400 dark:from-amber-500 dark:to-amber-300',
-    trackClass: 'bg-amber-50 dark:bg-slate-800',
-    textClass: 'text-amber-600 dark:text-amber-400',
-    badgeClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800',
-    dotClass: 'bg-amber-500',
+    barClass: 'bg-gradient-to-t from-warning-600 to-warning-400 dark:from-warning-500 dark:to-warning-300',
+    trackClass: 'bg-warning-50 dark:bg-slate-800',
+    textClass: 'text-warning-600 dark:text-warning-400',
+    badgeClass: 'bg-warning-50 dark:bg-warning-950/60 text-warning-600 dark:text-warning-400 border-warning-200 dark:border-warning-800',
+    dotClass: 'bg-warning-500',
   },
   emerald: {
-    barClass: 'bg-gradient-to-t from-emerald-600 to-emerald-400 dark:from-emerald-500 dark:to-emerald-300',
-    trackClass: 'bg-emerald-50 dark:bg-slate-800',
-    textClass: 'text-emerald-600 dark:text-emerald-400',
-    badgeClass: 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
-    dotClass: 'bg-emerald-500',
+    barClass: 'bg-gradient-to-t from-success-600 to-success-400 dark:from-success-500 dark:to-success-300',
+    trackClass: 'bg-success-50 dark:bg-slate-800',
+    textClass: 'text-success-600 dark:text-success-400',
+    badgeClass: 'bg-success-50 dark:bg-success-950/60 text-success-600 dark:text-success-400 border-success-200 dark:border-success-800',
+    dotClass: 'bg-success-500',
   },
   violet: {
-    barClass: 'bg-gradient-to-t from-violet-600 to-violet-400 dark:from-violet-500 dark:to-violet-300',
-    trackClass: 'bg-violet-50 dark:bg-slate-800',
-    textClass: 'text-violet-600 dark:text-violet-400',
-    badgeClass: 'bg-violet-50 dark:bg-violet-950/60 text-violet-600 dark:text-violet-400 border-violet-200 dark:border-violet-800',
-    dotClass: 'bg-violet-500',
+    barClass: 'bg-gradient-to-t from-brand-600 to-brand-400 dark:from-brand-500 dark:to-brand-300',
+    trackClass: 'bg-brand-50 dark:bg-slate-800',
+    textClass: 'text-brand-600 dark:text-brand-400',
+    badgeClass: 'bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-800',
+    dotClass: 'bg-brand-500',
   },
 };
 
@@ -80,7 +80,7 @@ export const ChartCard = ({ title, subtitle, data = [], height = 200, color = 'i
         <div className="flex items-center gap-2 shrink-0">
           {trendPct !== null && (
             <span className={`inline-flex items-center gap-0.5 text-[10px] font-bold tabular-nums ${
-              trendPct > 0 ? 'text-emerald-600 dark:text-emerald-400' : trendPct < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400'
+              trendPct > 0 ? 'text-success-600 dark:text-success-400' : trendPct < 0 ? 'text-danger-600 dark:text-danger-400' : 'text-slate-400'
             }`}>
               {trendPct > 0 ? <TrendingUp className="w-3 h-3" /> : trendPct < 0 ? <TrendingDown className="w-3 h-3" /> : <Minus className="w-3 h-3" />}
               {trendPct > 0 ? '+' : ''}{trendPct}%

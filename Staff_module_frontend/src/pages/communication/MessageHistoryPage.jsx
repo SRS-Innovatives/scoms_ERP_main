@@ -5,9 +5,9 @@ import { useNotification } from '../../context/NotificationContext';
 import ErrorState from '../../components/common/ErrorState';
 
 const STATUS_STYLE = {
-  SENT: 'text-emerald-600 dark:text-emerald-400',
-  SIMULATED: 'text-sky-600 dark:text-sky-400',
-  FAILED: 'text-rose-600 dark:text-rose-400',
+  SENT: 'text-success-600 dark:text-success-400',
+  SIMULATED: 'text-brand-600 dark:text-brand-400',
+  FAILED: 'text-danger-600 dark:text-danger-400',
 };
 
 const PURPOSE_LABEL = {
@@ -33,7 +33,7 @@ export const MessageHistoryPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -43,7 +43,7 @@ export const MessageHistoryPage = () => {
   return (
     <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
       <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-        <Clock className="w-5 h-5 text-sky-500" /> Sent Broadcast & Notification History
+        <Clock className="w-5 h-5 text-brand-500" /> Sent Broadcast & Notification History
       </h3>
 
       {logs.length === 0 ? (

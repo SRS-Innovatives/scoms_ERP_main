@@ -76,8 +76,8 @@ export const AcademicStructureEditor = ({ catalog, type, value = {}, onChange })
   return (
     <div className="space-y-5">
       {/* Hierarchy preview */}
-      <div className="p-3 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900">
-        <p className="text-[10px] font-bold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-2">Academic hierarchy</p>
+      <div className="p-3 rounded-xl bg-brand-50/60 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900">
+        <p className="text-[10px] font-bold uppercase tracking-wide text-brand-700 dark:text-brand-300 mb-2">Academic hierarchy</p>
         <div className="flex flex-wrap items-center gap-1 text-xs font-semibold text-slate-800 dark:text-slate-100">
           <span>Institution</span>
           <ChevronRight className="w-3 h-3 text-slate-400" />
@@ -99,7 +99,7 @@ export const AcademicStructureEditor = ({ catalog, type, value = {}, onChange })
             <label key={level} className="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
               <input
                 type="checkbox"
-                className="rounded border-slate-300 text-indigo-600"
+                className="rounded border-slate-300 text-brand-600"
                 checked={Boolean(preview.levels[level])}
                 onChange={(e) => update('levels', level, e.target.checked)}
               />
@@ -166,11 +166,11 @@ export const AcademicStructureEditor = ({ catalog, type, value = {}, onChange })
             </div>
             <div className="flex flex-wrap items-center gap-4 text-xs text-slate-700 dark:text-slate-300">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" className="rounded border-slate-300 text-indigo-600" checked={Boolean(preview.regulations.creditsEnabled)} onChange={(e) => update('regulations', 'creditsEnabled', e.target.checked)} />
+                <input type="checkbox" className="rounded border-slate-300 text-brand-600" checked={Boolean(preview.regulations.creditsEnabled)} onChange={(e) => update('regulations', 'creditsEnabled', e.target.checked)} />
                 Subjects carry credits
               </label>
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" className="rounded border-slate-300 text-indigo-600" checked={Boolean(preview.regulations.internalAssessmentEnabled)} onChange={(e) => update('regulations', 'internalAssessmentEnabled', e.target.checked)} />
+                <input type="checkbox" className="rounded border-slate-300 text-brand-600" checked={Boolean(preview.regulations.internalAssessmentEnabled)} onChange={(e) => update('regulations', 'internalAssessmentEnabled', e.target.checked)} />
                 Internal assessment
               </label>
               {preview.regulations.internalAssessmentEnabled && (

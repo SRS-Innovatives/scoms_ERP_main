@@ -55,23 +55,23 @@ export const RankListPage = () => {
       header: 'Rank',
       key: 'rank',
       render: (val) => (
-        <span className="w-7 h-7 rounded-full bg-amber-100 text-amber-900 font-bold flex items-center justify-center font-mono">
+        <span className="w-7 h-7 rounded-full bg-warning-100 text-warning-900 font-bold flex items-center justify-center font-mono">
           #{val}
         </span>
       ),
     },
     { header: 'Student Name', key: 'student', sortable: false, render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val?.firstName} {val?.lastName}</span> },
-    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-indigo-600">{row.student?.rollNumber}</span> },
+    { header: 'Roll No', key: 'student2', sortable: false, render: (_, row) => <span className="font-mono font-bold text-brand-600">{row.student?.rollNumber}</span> },
     { header: academic.label('section'), key: 'student3', sortable: false, render: (_, row) => row.student?.section?.name || '—' },
     { header: 'Total', key: 'total', sortable: false, render: (_, row) => <span className="font-mono">{row.total} / {row.maxTotal}</span> },
-    { header: 'Percentage', key: 'percentage', render: (val) => <span className="font-mono font-bold text-emerald-600 text-sm">{val}%</span> },
+    { header: 'Percentage', key: 'percentage', render: (val) => <span className="font-mono font-bold text-success-600 text-sm">{val}%</span> },
     {
       header: 'Honors',
       key: 'rank2',
       sortable: false,
       render: (_, row) => {
         const honor = honorFor(row.rank);
-        return honor ? <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-xs">{honor}</span> : '—';
+        return honor ? <span className="px-2.5 py-1 rounded-full text-xs font-extrabold bg-warning-500 text-white shadow-xs">{honor}</span> : '—';
       },
     },
   ];
@@ -89,7 +89,7 @@ export const RankListPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={fetchRankList} />
       ) : rankList.length === 0 ? (
@@ -101,7 +101,7 @@ export const RankListPage = () => {
           {subjectAnalysis.length > 0 && (
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
               <div className="p-4 bg-slate-50 dark:bg-slate-800/60 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-indigo-600" />
+                <BarChart3 className="w-4 h-4 text-brand-600" />
                 <h3 className="font-bold text-sm text-slate-900 dark:text-white">Subject-wise Class Average</h3>
               </div>
               <table className="w-full text-left text-xs">
@@ -117,7 +117,7 @@ export const RankListPage = () => {
                   {subjectAnalysis.map((s) => (
                     <tr key={s.subject}>
                       <td className="p-3 font-bold text-slate-900 dark:text-white">{s.subject}</td>
-                      <td className="p-3 font-mono font-bold text-indigo-600">{s.average}</td>
+                      <td className="p-3 font-mono font-bold text-brand-600">{s.average}</td>
                       <td className="p-3 font-mono text-slate-500">{s.maxMarks}</td>
                       <td className="p-3 text-slate-500">{s.studentsAppeared}</td>
                     </tr>

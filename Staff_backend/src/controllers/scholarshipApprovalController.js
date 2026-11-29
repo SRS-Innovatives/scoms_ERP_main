@@ -32,7 +32,7 @@ const getApprovals = async (req, res, next) => {
         feeAssignment: { select: { totalAmount: true, discountAmount: true, paidAmount: true, dueAmount: true, feeStructure: { select: { name: true } } } },
       },
       orderBy: { createdAt: 'desc' },
-      take: 500,
+      take: 200,
     });
     const fromStudent = await studentInitiatedIds(applications);
     return sendSuccess(res, applications.filter((a) => fromStudent.has(a.id)), 'Scholarship applications retrieved');
@@ -44,7 +44,9 @@ const getApprovals = async (req, res, next) => {
 /** POST /scholarship-approvals/:id/review  { decision: APPROVE | REJECT, remarks } */
 const reviewApplication = async (req, res, next) => {
   try {
-    const { decision, remarks } = req.body;
+    const { decision } = req.body;
+    const remarks = typeof req.body.remarks === 'string' ? req.body.remarks.trim() : undefined;
+    if (remarks && remarks.length > 500) throw new ValidationError('The remarks can be at most 500 characters');
     const application = await prisma.concessionApplication.findFirst({
       where: { id: req.params.id, institutionId: req.institutionId },
       select: { id: true, requestedById: true, student: { select: { sectionId: true } } },

@@ -52,17 +52,17 @@ export const StudentFeeStatusPanel = ({ studentId, refreshKey = 0, onChanged }) 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
       {(held.length > 0 || (holds.exemptTypes || []).length > 0) && (
-        <div className={`p-4 rounded-2xl border text-xs ${held.length ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900' : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900'}`}>
-          <p className="font-bold flex items-center gap-1.5 text-rose-700 dark:text-rose-300"><ShieldAlert className="w-4 h-4" /> {held.length ? 'On fee hold' : 'Hold exempted'}</p>
+        <div className={`p-4 rounded-2xl border text-xs ${held.length ? 'bg-danger-50 dark:bg-danger-950/40 border-danger-200 dark:border-danger-900' : 'bg-warning-50 dark:bg-warning-950/30 border-warning-200 dark:border-warning-900'}`}>
+          <p className="font-bold flex items-center gap-1.5 text-danger-700 dark:text-danger-300"><ShieldAlert className="w-4 h-4" /> {held.length ? 'On fee hold' : 'Hold exempted'}</p>
           {held.length > 0 && <p className="mt-1 text-slate-700 dark:text-slate-300">Blocked: {held.map((h) => holds.labels?.[h] || h).join(', ')}. Paying {inr(holds.amountToClear)} releases it.</p>}
-          {(holds.exemptTypes || []).length > 0 && <p className="mt-1 text-amber-700 dark:text-amber-300">Exempted: {holds.exemptTypes.join(', ').toLowerCase().replace(/_/g, ' ')}</p>}
+          {(holds.exemptTypes || []).length > 0 && <p className="mt-1 text-warning-700 dark:text-warning-300">Exempted: {holds.exemptTypes.join(', ').toLowerCase().replace(/_/g, ' ')}</p>}
         </div>
       )}
       {credit.balance > 0 && (
-        <div className="p-4 rounded-2xl border text-xs bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900">
-          <p className="font-bold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300"><Wallet className="w-4 h-4" /> Fee credit: {inr(credit.balance)}</p>
+        <div className="p-4 rounded-2xl border text-xs bg-success-50 dark:bg-success-950/30 border-success-200 dark:border-success-900">
+          <p className="font-bold flex items-center gap-1.5 text-success-700 dark:text-success-300"><Wallet className="w-4 h-4" /> Fee credit: {inr(credit.balance)}</p>
           <div className="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onClick={() => open('use')} className="px-2.5 py-1.5 font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Pay dues from credit</button>
+            <button type="button" onClick={() => open('use')} className="px-2.5 py-1.5 font-bold text-white bg-success-600 hover:bg-success-700 rounded-lg">Pay dues from credit</button>
             {credit.canRefund && <button type="button" onClick={() => open('refund')} className="inline-flex items-center gap-1 px-2.5 py-1.5 font-semibold bg-white dark:bg-slate-800 rounded-lg"><Undo2 className="w-3 h-3" /> Refund</button>}
             {credit.canTransfer && credit.siblings?.length > 0 && <button type="button" onClick={() => open('transfer')} className="inline-flex items-center gap-1 px-2.5 py-1.5 font-semibold bg-white dark:bg-slate-800 rounded-lg"><ArrowRightLeft className="w-3 h-3" /> Move to sibling</button>}
           </div>
@@ -96,7 +96,7 @@ export const StudentFeeStatusPanel = ({ studentId, refreshKey = 0, onChanged }) 
             )}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setAction(null)} className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
-              <button type="submit" disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-60">
+              <button type="submit" disabled={busy} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-60">
                 {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Confirm
               </button>
             </div>

@@ -91,7 +91,7 @@ export const ProgramSetupPage = () => {
   };
 
   const columns = [
-    { header: `${programUnit} Code`, key: 'code', render: (val) => <span className="font-mono font-bold text-indigo-600">{val}</span> },
+    { header: `${programUnit} Code`, key: 'code', render: (val) => <span className="font-mono font-bold text-brand-600">{val}</span> },
     { header: `${programUnit} Name`, key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: 'Level', key: 'level' },
     { header: academic.label('department'), key: 'department', sortable: false, render: (val) => val?.name || '-' },
@@ -103,10 +103,10 @@ export const ProgramSetupPage = () => {
       sortable: false,
       render: (_, row) => (
         <div className="flex items-center gap-2">
-          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-950">
+          <button onClick={() => openEditModal(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg hover:bg-brand-50 dark:hover:bg-brand-950">
             <Edit className="w-3.5 h-3.5" />
           </button>
-          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950">
+          <button onClick={() => setDeleteTarget(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950">
             <Trash2 className="w-3.5 h-3.5" />
           </button>
         </div>

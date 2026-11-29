@@ -76,7 +76,7 @@ export const MessageLogList = ({ fetchLogs, columns, label, searchPlaceholder, e
         </select>
         <label className="text-[11px] text-slate-500">From <input type="date" value={from} onChange={reset(setFrom)} className={input} /></label>
         <label className="text-[11px] text-slate-500">To <input type="date" value={to} onChange={reset(setTo)} className={input} /></label>
-        {loading && <Loader2 className="mb-2 h-4 w-4 animate-spin text-indigo-600" />}
+        {loading && <Loader2 className="mb-2 h-4 w-4 animate-spin text-brand-600" />}
       </div>
       <DataTable
         columns={columns}

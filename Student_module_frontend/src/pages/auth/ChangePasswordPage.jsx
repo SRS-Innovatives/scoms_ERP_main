@@ -37,7 +37,7 @@ export const ChangePasswordPage = () => {
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
       <div className="glass-card max-w-md w-full p-8 rounded-3xl border border-slate-800 shadow-2xl bg-slate-900/90 text-white space-y-5">
-        <h2 className="text-xl font-bold flex items-center gap-2"><Lock className="w-5 h-5 text-indigo-400" /> Change Password</h2>
+        <h2 className="text-xl font-bold flex items-center gap-2"><Lock className="w-5 h-5 text-brand-400" /> Change Password</h2>
         <form onSubmit={handleSubmit} className="space-y-4 text-xs">
           <input
             type="password"
@@ -63,11 +63,11 @@ export const ChangePasswordPage = () => {
             onChange={(e) => setConfirmPassword(e.target.value)}
             className="w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white"
           />
-          <button type="submit" disabled={saving} className="w-full py-2.5 font-bold text-white bg-indigo-600 hover:bg-indigo-500 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={saving} className="w-full py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-500 rounded-xl disabled:opacity-50">
             {saving ? 'Updating...' : 'Change Password'}
           </button>
         </form>
-        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 text-xs text-indigo-400 hover:underline">
+        <button onClick={() => navigate(-1)} className="inline-flex items-center gap-1 text-xs text-brand-400 hover:underline">
           <ArrowLeft className="w-3.5 h-3.5" /> Back
         </button>
       </div>

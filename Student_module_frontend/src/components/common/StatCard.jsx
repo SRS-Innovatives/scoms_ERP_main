@@ -2,12 +2,12 @@ import React from 'react';
 
 export const StatCard = ({ title, value, subtitle, icon: Icon, color = 'indigo', onClick, badgeText }) => {
   const colorMap = {
-    indigo: 'bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 border-indigo-200 dark:border-indigo-800',
-    emerald: 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800',
-    amber: 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800',
-    rose: 'bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-800',
-    sky: 'bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 border-sky-200 dark:border-sky-800',
-    purple: 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-800'
+    indigo: 'bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-800',
+    emerald: 'bg-success-50 dark:bg-success-950/40 text-success-600 dark:text-success-400 border-success-200 dark:border-success-800',
+    amber: 'bg-warning-50 dark:bg-warning-950/40 text-warning-600 dark:text-warning-400 border-warning-200 dark:border-warning-800',
+    rose: 'bg-danger-50 dark:bg-danger-950/40 text-danger-600 dark:text-danger-400 border-danger-200 dark:border-danger-800',
+    sky: 'bg-info-50 dark:bg-info-950/40 text-info-600 dark:text-info-400 border-info-200 dark:border-info-800',
+    purple: 'bg-brand-50 dark:bg-brand-950/40 text-brand-600 dark:text-brand-400 border-brand-200 dark:border-brand-800'
   };
 
   return (

@@ -38,6 +38,17 @@ import { AcademicCalendarScreen } from '../modules/calendar/screens/AcademicCale
 import { PtmNotesScreen } from '../modules/ptm/screens/PtmNotesScreen';
 import { MaterialsScreen } from '../modules/materials/screens/MaterialsScreen';
 import { ExamDutiesScreen } from '../modules/examDuties/screens/ExamDutiesScreen';
+import { MyAttendanceScreen } from '../modules/selfAttendance/screens/MyAttendanceScreen';
+import { EventsClubsScreen } from '../modules/events/screens/EventsClubsScreen';
+import { ResearchScreen } from '../modules/research/screens/ResearchScreen';
+import { AppointmentsScreen } from '../modules/appointments/screens/AppointmentsScreen';
+import { AchievementsScreen } from '../modules/achievements/screens/AchievementsScreen';
+import { ScholarshipApprovalsScreen } from '../modules/scholarship/screens/ScholarshipApprovalsScreen';
+import { SmsScreen } from '../modules/sms/screens/SmsScreen';
+import { QuestionBankScreen } from '../modules/questionBank/screens/QuestionBankScreen';
+import { GalleryScreen } from '../modules/gallery/screens/GalleryScreen';
+import { LabScreen } from '../modules/lab/screens/LabScreen';
+import { ExpensesScreen } from '../modules/expenses/screens/ExpensesScreen';
 import { MessagesScreen } from '../modules/messages/screens/MessagesScreen';
 import { DriverScreen } from '../modules/driver/screens/DriverScreen';
 import { AtRiskScreen } from '../modules/atRisk/screens/AtRiskScreen';
@@ -88,7 +99,7 @@ function gated(key: ModuleKey, label: string, Screen: React.ComponentType<any>):
   return GatedScreen;
 }
 
-const { TEACHER, HOD, PRINCIPAL, VICE_PRINCIPAL, STAFF, LIBRARIAN, TRANSPORT_MANAGER, HOSTEL_WARDEN, EXAM_ADMIN, PLACEMENT_OFFICER } = ROLES;
+const { TEACHER, HOD, PRINCIPAL, VICE_PRINCIPAL, STAFF, ACCOUNTANT, LIBRARIAN, TRANSPORT_MANAGER, HOSTEL_WARDEN, EXAM_ADMIN, PLACEMENT_OFFICER } = ROLES;
 const TEACHING = [TEACHER, HOD];
 const LEADERS = [PRINCIPAL, VICE_PRINCIPAL];
 // attendance.approve (checked strictly on the server): HOD, Principal, VP
@@ -119,6 +130,8 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   entry('hostel', 'Hostel', 'Hostel', 'apartment', true, [HOSTEL_WARDEN], 'desk', HostelScreen),
   entry('exam_setup', 'ExamSetup', 'Exam Setup', 'fact-check', true, [EXAM_ADMIN], 'desk', ExamSetupScreen),
   entry('placement', 'Placement', 'Placement', 'work', true, [PLACEMENT_OFFICER], 'desk', PlacementScreen),
+  // expenses.view / expenses.create: Accountant — logs expenses; deciding them stays with the school office
+  entry('expenses', 'Expenses', 'Expenses', 'receipt-long', true, [ACCOUNTANT], 'desk', ExpensesScreen),
   // Approvals: the main tabs for Principal / VP; in More for teachers (their tabs are full)
   entry('student_leave', 'StudentLeave', 'Leave Approvals', 'fact-check', true, [...TEACHING, ...LEADERS], 'teaching', StudentLeaveScreen),
   entry('attendance', 'AttendanceCorrections', 'Corrections', 'rule', true, CORRECTION_REVIEWERS, 'teaching', AttendanceCorrectionsScreen, 'attendance_corrections'),
@@ -126,13 +139,33 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   entry('early_warning', 'AtRisk', 'Students at Risk', 'warning-amber', true, [...TEACHING, ...LEADERS], 'teaching', AtRiskScreen),
   // materials.view: Teacher, HOD, Staff (sharing needs materials.upload — Teacher, HOD)
   entry('materials', 'Materials', 'Study Materials', 'library-books', false, [...TEACHING, STAFF], 'teaching', MaterialsScreen),
+  // questions.* : Teacher, HOD — works from the subjects you are assigned to teach (an Exam Admin teaches none, so it is not offered)
+  entry('question_bank', 'QuestionBank', 'Question Bank', 'quiz', false, TEACHING, 'teaching', QuestionBankScreen),
+  // class teachers decide scholarship applications of their own class (the server enforces it; others see why it is empty)
+  entry('scholarship_approvals', 'ScholarshipApprovals', 'Scholarships', 'card-giftcard', false, TEACHING, 'teaching', ScholarshipApprovalsScreen),
+  // achievements.manage: Teacher, HOD — only for students of classes you teach
+  entry('achievements', 'Achievements', 'Achievements', 'emoji-events', false, TEACHING, 'teaching', AchievementsScreen),
+  // appointments.manage: Teacher, HOD, Principal, VP — requests booked with the signed-in person
+  entry('appointments', 'Appointments', 'Appointments', 'event-available', false, [...TEACHING, ...LEADERS], 'teaching', AppointmentsScreen),
+  // lab.manage: Teacher, HOD — lab equipment of the school; issuing only to students of classes you teach
+  entry('lab', 'Lab', 'Lab Equipment', 'build', false, TEACHING, 'desk', LabScreen),
   entry('timetable', 'Timetable', 'Timetable', 'calendar-today', true, OWN_TIMETABLE, 'work', TimetableScreen),
   entry('leave', 'Leave', 'My Leave', 'event-available', false, ALL_STAFF_ROLES, 'work', LeaveScreen),
+  entry('my_attendance', 'MyAttendance', 'My Attendance', 'event-note', false, ALL_STAFF_ROLES, 'work', MyAttendanceScreen),
+  // research.manage: Teacher, HOD
+  entry('research', 'Research', 'Research', 'science', false, TEACHING, 'work', ResearchScreen),
   entry('exam_duties', 'ExamDuties', 'Exam Duties', 'assignment-ind', false, ALL_STAFF_ROLES, 'work', ExamDutiesScreen),
   entry('announcements', 'Notices', 'Notices', 'campaign', false, ALL_STAFF_ROLES, 'communication', NoticesScreen),
   entry('academic_calendar', 'AcademicCalendar', 'Calendar', 'calendar-month', false, ALL_STAFF_ROLES, 'communication', AcademicCalendarScreen),
+  // everyone sees events and clubs; marking event attendance needs events.manage (Teacher, HOD)
+  entry('events_clubs', 'EventsClubs', 'Events & Clubs', 'event', false, ALL_STAFF_ROLES, 'communication', EventsClubsScreen),
   // ptm.manage: Teacher, HOD, Principal, VP — notes only for students of classes you teach
   entry('ptm', 'PtmNotes', 'PTM Notes', 'forum', false, [...TEACHING, ...LEADERS], 'communication', PtmNotesScreen),
+  // notifications.send for Teacher and HOD only: SMS goes to the parents of classes you are assigned to, and the
+  // Principal / VP are not assigned to any (hidden by default in the catalog — it spends the school's SMS credits)
+  entry('sms', 'Sms', 'SMS to Parents', 'sms', false, TEACHING, 'communication', SmsScreen),
+  // gallery.manage: Teacher, HOD, Principal, VP — add photos to existing albums
+  entry('gallery', 'Gallery', 'Photo Gallery', 'photo-library', false, [...TEACHING, ...LEADERS], 'communication', GalleryScreen),
   // messaging.access; hidden by default (catalog defaultHidden) until Super Admin turns it on
   entry('messages', 'Messages', 'Messages', 'chat', false, [...TEACHING, ...LEADERS, STAFF], 'communication', MessagesScreen),
 ];

@@ -49,7 +49,7 @@ export const FeedbackPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -71,7 +71,7 @@ export const FeedbackPage = () => {
               <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">{sub.name}</h3>
 
               {sub.alreadySubmitted ? (
-                <div className="flex items-center gap-2 text-emerald-600 font-semibold py-2">
+                <div className="flex items-center gap-2 text-success-600 font-semibold py-2">
                   <CheckCircle2 className="w-5 h-5" /> Feedback submitted (rated {sub.myRating}/5) — thank you!
                 </div>
               ) : (
@@ -84,7 +84,7 @@ export const FeedbackPage = () => {
                         onClick={() => setDraft(sub.id, 'rating', n)}
                         className="p-0.5"
                       >
-                        <Star className={`w-6 h-6 ${(drafts[sub.id]?.rating || 0) >= n ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                        <Star className={`w-6 h-6 ${(drafts[sub.id]?.rating || 0) >= n ? 'fill-warning-400 text-warning-400' : 'text-slate-300'}`} />
                       </button>
                     ))}
                   </div>
@@ -98,7 +98,7 @@ export const FeedbackPage = () => {
                   <button
                     onClick={() => handleSubmit(sub.id)}
                     disabled={submitting === sub.id}
-                    className="px-5 py-2 font-bold text-white bg-indigo-600 rounded-xl disabled:opacity-50"
+                    className="px-5 py-2 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50"
                   >
                     {submitting === sub.id ? 'Submitting...' : 'Submit Anonymous Rating'}
                   </button>

@@ -59,7 +59,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
                 {student?.institution || 'Loading...'}
               </h1>
               {isParent && (
-                <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300">
+                <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-brand-100 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300">
                   Parent View
                 </span>
               )}
@@ -76,7 +76,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
           <div className="relative shrink-0">
             <button
               onClick={() => setShowChildSwitcher(!showChildSwitcher)}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-violet-700 dark:text-violet-300 bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800 rounded-xl hover:bg-violet-100 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 rounded-xl hover:bg-brand-100 transition-all"
             >
               <Users className="w-3.5 h-3.5" />
               <span className="hidden md:inline">{student?.name || 'Select child'}</span>
@@ -90,7 +90,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
                     key={child.id}
                     onClick={() => { switchChild(child.id); setShowChildSwitcher(false); }}
                     className={`w-full flex items-center justify-between px-3 py-2 text-xs font-medium rounded-xl transition-colors ${
-                      child.id === activeChildId ? 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      child.id === activeChildId ? 'bg-brand-50 dark:bg-brand-950/50 text-brand-700 dark:text-brand-300' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     <span>{child.firstName} {child.lastName}</span>
@@ -108,7 +108,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
           <input
             type="text"
             placeholder="Search subjects, assignments, exams, study materials..."
-            className="w-full pl-10 pr-4 py-2 text-xs bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 text-slate-800 dark:text-slate-200"
+            className="w-full pl-10 pr-4 py-2 text-xs bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 text-slate-800 dark:text-slate-200"
           />
         </div>
 
@@ -118,9 +118,9 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
           {isPathAllowed('/student/id-card') && (
           <button
             onClick={() => navigate('/student/id-card')}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-xl hover:bg-indigo-100 transition-all"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 rounded-xl hover:bg-brand-100 transition-all"
           >
-            <QrCode className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <QrCode className="w-4 h-4 text-brand-600 dark:text-brand-400" />
             <span>Digital ID Card</span>
           </button>
           )}
@@ -131,7 +131,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
             className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             title="Toggle Theme"
           >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+            {isDark ? <Sun className="w-4 h-4 text-warning-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
           </button>
 
           {/* Personal notifications — homework posted, absence marks, fee dues */}
@@ -146,7 +146,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
             >
               <Megaphone className="w-4 h-4" />
               {announcements.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white dark:ring-slate-900"></span>
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-danger-500 rounded-full ring-2 ring-white dark:ring-slate-900"></span>
               )}
             </button>
 
@@ -154,7 +154,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
               <div className="absolute right-0 mt-2 w-80 sm:w-96 glass-card rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-4 z-50 animate-fadeIn bg-white dark:bg-slate-900">
                 <div className="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-800 pb-2">
                   <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Campus Alerts & Notices</h4>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                     {announcements.length}
                   </span>
                 </div>
@@ -191,15 +191,15 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
               className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             >
               {student?.photo ? (
-                <img src={student.photo} alt={student?.name} className="w-8 h-8 rounded-xl object-cover border border-indigo-400" />
+                <img src={student.photo} alt={student?.name} className="w-8 h-8 rounded-xl object-cover border border-brand-400" />
               ) : (
-                <span className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs border border-indigo-400">
+                <span className="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-xs border border-brand-400">
                   {initials}
                 </span>
               )}
               <div className="hidden lg:block text-left max-w-[140px]">
                 <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">{student?.name}</p>
-                <p className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold truncate">{student?.admissionNo}</p>
+                <p className="text-[10px] text-brand-600 dark:text-brand-400 font-semibold truncate">{student?.admissionNo}</p>
               </div>
               <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden lg:block" />
             </button>
@@ -216,7 +216,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
                   onClick={() => setShowProfileMenu(false)}
                   className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
                 >
-                  <User className="w-4 h-4 text-indigo-500" /> My Academic Profile
+                  <User className="w-4 h-4 text-brand-500" /> My Academic Profile
                 </Link>
 
                 <Link
@@ -224,7 +224,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
                   onClick={() => setShowProfileMenu(false)}
                   className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors"
                 >
-                  <Settings className="w-4 h-4 text-amber-500" /> Preferences & Security
+                  <Settings className="w-4 h-4 text-warning-500" /> Preferences & Security
                 </Link>
 
                 <div className="border-t border-slate-200 dark:border-slate-800 my-1"></div>
@@ -235,7 +235,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
                     setShowProfileMenu(false);
                     navigate('/student/login');
                   }}
-                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors"
+                  className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-danger-600 dark:text-danger-400 hover:bg-danger-50 dark:hover:bg-danger-950/50 rounded-xl transition-colors"
                 >
                   <LogOut className="w-4 h-4" /> {isParent ? 'Parent Logout' : 'Student Logout'}
                 </button>

@@ -71,7 +71,7 @@ export const AdminProfilePage = () => {
   };
 
   if (loading || !profile) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   const displayName = profile.institution?.principalName || profile.staff?.designation || 'Institute Admin';
@@ -86,10 +86,10 @@ export const AdminProfilePage = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex items-center gap-4">
         <div className="relative shrink-0">
           {profile.avatar ? (
-            <img src={profile.avatar} alt={displayName} className="w-20 h-20 rounded-2xl object-cover border-2 border-indigo-500" />
+            <img src={profile.avatar} alt={displayName} className="w-20 h-20 rounded-2xl object-cover border-2 border-brand-500" />
           ) : (
-            <div className="w-20 h-20 rounded-2xl border-2 border-indigo-500 bg-indigo-50 dark:bg-indigo-950 flex items-center justify-center">
-              <UserIcon className="w-9 h-9 text-indigo-400" />
+            <div className="w-20 h-20 rounded-2xl border-2 border-brand-500 bg-brand-50 dark:bg-brand-950 flex items-center justify-center">
+              <UserIcon className="w-9 h-9 text-brand-400" />
             </div>
           )}
           <button
@@ -97,7 +97,7 @@ export const AdminProfilePage = () => {
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
             title="Change photo"
-            className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
+            className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center shadow-md disabled:opacity-50"
           >
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
           </button>
@@ -105,7 +105,7 @@ export const AdminProfilePage = () => {
         </div>
         <div>
           <h2 className="text-lg font-bold text-slate-900 dark:text-white">{displayName}</h2>
-          <p className="text-xs font-semibold text-indigo-600">{profile.role?.replace(/_/g, ' ')} • {profile.institution?.name}</p>
+          <p className="text-xs font-semibold text-brand-600">{profile.role?.replace(/_/g, ' ')} • {profile.institution?.name}</p>
           <p className="text-xs text-slate-500 mt-0.5">{profile.email}</p>
           {profile.userCode && <p className="text-[11px] font-mono text-slate-400 mt-0.5">{profile.userCode}</p>}
         </div>
@@ -113,7 +113,7 @@ export const AdminProfilePage = () => {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-3">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <ShieldCheck className="w-4 h-4 text-indigo-500" /> Account Details
+          <ShieldCheck className="w-4 h-4 text-brand-500" /> Account Details
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
           <div><span className="text-slate-500 block mb-0.5">Email Address</span><span className="font-semibold text-slate-800 dark:text-slate-200">{profile.email || '—'}</span></div>
@@ -126,7 +126,7 @@ export const AdminProfilePage = () => {
 
       <form onSubmit={handleChangePassword} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 space-y-4">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-          <KeyRound className="w-4 h-4 text-indigo-500" /> Change Password
+          <KeyRound className="w-4 h-4 text-brand-500" /> Change Password
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
@@ -146,7 +146,7 @@ export const AdminProfilePage = () => {
           </div>
         </div>
         <div className="flex justify-end">
-          <button type="submit" disabled={changingPassword} className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-50">
+          <button type="submit" disabled={changingPassword} className="flex items-center gap-1.5 px-5 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-50">
             {changingPassword ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Update Password
           </button>
         </div>

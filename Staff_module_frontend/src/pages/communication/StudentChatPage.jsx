@@ -56,7 +56,7 @@ export const StudentChatPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -80,10 +80,10 @@ export const StudentChatPage = () => {
             key={s.userId}
             onClick={() => setSelected(s)}
             className={`w-full text-left p-3 text-xs border-b border-slate-100 dark:border-slate-800/60 flex items-center gap-2 ${
-              selected?.userId === s.userId ? 'bg-sky-50 dark:bg-sky-950/50' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
+              selected?.userId === s.userId ? 'bg-brand-50 dark:bg-brand-950/50' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'
             }`}
           >
-            <User className="w-4 h-4 text-sky-500 shrink-0" />
+            <User className="w-4 h-4 text-brand-500 shrink-0" />
             <div className="min-w-0">
               <p className="font-bold text-slate-800 dark:text-slate-200 truncate">{s.firstName} {s.lastName}</p>
               <p className="text-[10px] text-slate-400 truncate">Roll #{s.rollNumber} • {s.section?.name}</p>
@@ -104,7 +104,7 @@ export const StudentChatPage = () => {
           ) : (
             messages.map((m) => (
               <div key={m.id} className={`flex flex-col ${m.senderId !== selected.userId ? 'items-end' : 'items-start'}`}>
-                <div className={`p-3 rounded-2xl max-w-md ${m.senderId !== selected.userId ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'}`}>
+                <div className={`p-3 rounded-2xl max-w-md ${m.senderId !== selected.userId ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200'}`}>
                   {m.content}
                 </div>
                 <span className="text-[9px] text-slate-400 mt-0.5">{new Date(m.createdAt).toLocaleString()}</span>
@@ -122,7 +122,7 @@ export const StudentChatPage = () => {
             placeholder="Type message to student..."
             className="flex-1 px-4 py-2 bg-slate-100 dark:bg-slate-800 border rounded-xl text-xs"
           />
-          <button type="submit" disabled={sending} className="px-5 py-2 bg-sky-600 text-white font-bold rounded-xl text-xs flex items-center gap-1 disabled:opacity-50">
+          <button type="submit" disabled={sending} className="px-5 py-2 bg-brand-600 text-white font-bold rounded-xl text-xs flex items-center gap-1 disabled:opacity-50">
             <Send className="w-4 h-4" /> Send
           </button>
         </form>

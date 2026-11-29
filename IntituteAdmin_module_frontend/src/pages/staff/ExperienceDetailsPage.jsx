@@ -38,14 +38,14 @@ export const ExperienceDetailsPage = () => {
 
   const columns = [
     { header: 'Staff Name', key: 'staffName', render: (val, row) => <span className="font-bold text-slate-900 dark:text-white">{val} <span className="font-mono text-[10px] text-slate-400">({row.empId})</span></span> },
-    { header: 'Institution / Company', key: 'organization', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Briefcase className="w-4 h-4 text-indigo-600" />{val}</span> },
-    { header: 'Role Held', key: 'roleTitle', render: (val) => <span className="font-semibold text-indigo-600">{val}</span> },
+    { header: 'Institution / Company', key: 'organization', render: (val) => <span className="font-bold text-slate-900 dark:text-white flex items-center gap-2"><Briefcase className="w-4 h-4 text-brand-600" />{val}</span> },
+    { header: 'Role Held', key: 'roleTitle', render: (val) => <span className="font-semibold text-brand-600">{val}</span> },
     { header: 'Service Period', key: 'fromDate', sortable: false, render: (_, row) => <span className="font-mono">{new Date(row.fromDate).toLocaleDateString('en-IN')} – {row.toDate ? new Date(row.toDate).toLocaleDateString('en-IN') : 'Present'}</span> },
     { header: 'Duration', key: 'toDate', sortable: false, render: (_, row) => <span className="font-mono font-bold">{durationLabel(row.fromDate, row.toDate)}</span> },
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

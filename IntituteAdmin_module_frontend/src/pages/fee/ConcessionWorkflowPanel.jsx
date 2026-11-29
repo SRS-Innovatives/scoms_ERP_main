@@ -10,9 +10,9 @@ const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const btn = 'px-3 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50';
 const emptyScheme = { code: '', name: '', type: 'SCHOLARSHIP', valueType: 'PERCENT', value: '', maxAmount: '', description: '', isActive: true };
 const STATUS_STYLES = {
-  PENDING: 'bg-amber-100 text-amber-700',
-  APPROVED: 'bg-emerald-100 text-emerald-700',
-  REJECTED: 'bg-rose-100 text-rose-700',
+  PENDING: 'bg-warning-100 text-warning-700',
+  APPROVED: 'bg-success-100 text-success-700',
+  REJECTED: 'bg-danger-100 text-danger-700',
   REVOKED: 'bg-slate-200 text-slate-600',
 };
 
@@ -72,18 +72,18 @@ export const ConcessionSchemesPanel = () => {
   };
 
   const columns = [
-    { header: 'Code', key: 'code', render: (v) => <span className="font-mono font-bold text-indigo-600">{v}</span> },
+    { header: 'Code', key: 'code', render: (v) => <span className="font-mono font-bold text-brand-600">{v}</span> },
     { header: 'Scheme', key: 'name', render: (v) => <span className="font-bold text-slate-900 dark:text-white">{v}</span> },
     { header: 'Type', key: 'type' },
     { header: 'Value', key: 'value', render: (v, row) => (row.valueType === 'PERCENT' ? `${v}%${row.maxAmount ? ` (max ${inr(row.maxAmount)})` : ''}` : inr(v)) },
     { header: 'Used', key: '_count', sortable: false, render: (v) => v?.applications ?? 0 },
-    { header: 'Status', key: 'isActive', render: (v) => <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${v ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}`}>{v ? 'ACTIVE' : 'INACTIVE'}</span> },
+    { header: 'Status', key: 'isActive', render: (v) => <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${v ? 'bg-success-100 text-success-700' : 'bg-slate-200 text-slate-600'}`}>{v ? 'ACTIVE' : 'INACTIVE'}</span> },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (_, row) => (
         <div className="flex gap-1">
-          <button onClick={() => open(row)} className="p-1.5 text-slate-500 hover:text-indigo-600 rounded-lg"><Edit3 className="w-3.5 h-3.5" /></button>
-          <button onClick={() => remove(row)} className="p-1.5 text-slate-500 hover:text-rose-600 rounded-lg"><Trash2 className="w-3.5 h-3.5" /></button>
+          <button onClick={() => open(row)} className="p-1.5 text-slate-500 hover:text-brand-600 rounded-lg"><Edit3 className="w-3.5 h-3.5" /></button>
+          <button onClick={() => remove(row)} className="p-1.5 text-slate-500 hover:text-danger-600 rounded-lg"><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       ),
     },
@@ -92,10 +92,10 @@ export const ConcessionSchemesPanel = () => {
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <button onClick={() => open(null)} className={`${btn} flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white`}><Plus className="w-4 h-4" /> New Scheme</button>
+        <button onClick={() => open(null)} className={`${btn} flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white`}><Plus className="w-4 h-4" /> New Scheme</button>
       </div>
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : schemes.length === 0 ? (
         <EmptyState title="No Concession Schemes" description="Create reusable schemes like Merit 50%, Sports Quota or Staff Ward." icon={Award} />
       ) : (
@@ -205,14 +205,14 @@ export const ConcessionRequestsPanel = () => {
       header: 'Student', key: 'student', sortable: false,
       render: (v, row) => (
         <div>
-          <span className="font-bold text-slate-900 dark:text-white">{v?.firstName} {v?.lastName} <span className="font-mono text-indigo-600">{v?.rollNumber || v?.admissionNumber}</span></span>
+          <span className="font-bold text-slate-900 dark:text-white">{v?.firstName} {v?.lastName} <span className="font-mono text-brand-600">{v?.rollNumber || v?.admissionNumber}</span></span>
           {row.appliedByStudent && <p className="text-[10px] text-slate-500">Applied by student{v?.section?.name ? ` · ${v.section.name}` : ''}</p>}
         </div>
       ),
     },
     { header: 'Scheme', key: 'scheme', sortable: false, render: (v) => v?.name },
     { header: 'Fee', key: 'feeAssignment', sortable: false, render: (v) => <span>{v?.feeStructure?.name} · {inr(v?.totalAmount)}</span> },
-    { header: 'Amount', key: 'amount', render: (v) => <span className="font-mono font-bold text-emerald-600">{inr(v)}</span> },
+    { header: 'Amount', key: 'amount', render: (v) => <span className="font-mono font-bold text-success-600">{inr(v)}</span> },
     { header: 'Reason', key: 'reason', render: (v, row) => <span title={row.reviewRemarks || ''}>{v}{row.referenceNo ? ` (Ref ${row.referenceNo})` : ''}</span> },
     { header: 'Status', key: 'status', render: (v) => <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${STATUS_STYLES[v]}`}>{v}</span> },
     {
@@ -222,14 +222,14 @@ export const ConcessionRequestsPanel = () => {
           {/* A student's own application is decided by their class teacher (Staff portal) —
               the office only follows it, unless the class has no class teacher */}
           {row.status === 'PENDING' && row.canReview === false && (
-            <span className="text-[11px] font-semibold text-sky-700 dark:text-sky-300 bg-sky-50 dark:bg-sky-950/40 px-2 py-1 rounded-lg" title="Applied by the student — their class teacher approves it in the Staff portal">
+            <span className="text-[11px] font-semibold text-info-700 dark:text-info-300 bg-info-50 dark:bg-info-950/40 px-2 py-1 rounded-lg" title="Applied by the student — their class teacher approves it in the Staff portal">
               Class teacher decides{row.classTeacherName ? ` — ${row.classTeacherName}` : ''}
             </span>
           )}
           {row.status === 'PENDING' && row.canReview !== false && (
             <>
-              <button disabled={busyId === row.id} onClick={() => act(row.id, () => feeService.reviewConcession(row.id, 'APPROVE'), 'Concession approved and applied')} className={`${btn} bg-emerald-600 hover:bg-emerald-700 text-white`}>Approve</button>
-              <button disabled={busyId === row.id} onClick={() => { setRemarks(''); setRemarksFor({ id: row.id, kind: 'reject' }); }} className={`${btn} bg-rose-600 hover:bg-rose-700 text-white`}>Reject</button>
+              <button disabled={busyId === row.id} onClick={() => act(row.id, () => feeService.reviewConcession(row.id, 'APPROVE'), 'Concession approved and applied')} className={`${btn} bg-success-600 hover:bg-success-700 text-white`}>Approve</button>
+              <button disabled={busyId === row.id} onClick={() => { setRemarks(''); setRemarksFor({ id: row.id, kind: 'reject' }); }} className={`${btn} bg-danger-600 hover:bg-danger-700 text-white`}>Reject</button>
             </>
           )}
           {row.status === 'APPROVED' && (
@@ -245,13 +245,13 @@ export const ConcessionRequestsPanel = () => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex gap-2">
           {['PENDING', 'APPROVED', 'REJECTED', 'REVOKED'].map((s) => (
-            <button key={s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>{s}</button>
+            <button key={s} onClick={() => setStatus(s)} className={`${btn} ${status === s ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}`}>{s}</button>
           ))}
         </div>
-        <button onClick={openRequest} className={`${btn} flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white`}><FilePlus className="w-4 h-4" /> Request Concession</button>
+        <button onClick={openRequest} className={`${btn} flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white`}><FilePlus className="w-4 h-4" /> Request Concession</button>
       </div>
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : rows.length === 0 ? (
         <EmptyState title={`No ${status.toLowerCase()} requests`} description="Concession requests move here as they are reviewed." icon={Award} />
       ) : (

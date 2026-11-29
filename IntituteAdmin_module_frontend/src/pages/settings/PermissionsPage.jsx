@@ -38,7 +38,7 @@ export const PermissionsPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -71,7 +71,7 @@ export const PermissionsPage = () => {
                     const has = r.permissions.some((p) => p.startsWith(`${mod}.`));
                     return (
                       <td key={r.role} className="p-3 border-r text-center">
-                        {has ? <Check className="w-4 h-4 text-emerald-600 mx-auto" /> : '-'}
+                        {has ? <Check className="w-4 h-4 text-success-600 mx-auto" /> : '-'}
                       </td>
                     );
                   })}

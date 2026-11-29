@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { navigationConfig } from '../../routes/navigationConfig';
 import { ChevronDown, ChevronRight, Search, Sparkles, X } from 'lucide-react';
+import { ScomsMark } from '../../../../shared/components/ScomsLogo';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import { useInstitution } from '../../context/InstitutionContext';
 import { feeService } from '../../services/feeService';
@@ -9,7 +10,7 @@ import { feeService } from '../../services/feeService';
 // Sidebar live badges: every 15 minutes, plus right away when an action that changes them
 // fires window 'scoms:refresh-badges' (see the services) — not on every page change.
 const LIVE_BADGE_REFRESH_MS = 15 * 60 * 1000;
-const FEE_BADGE = { OVERDUE: { text: 'Overdue', cls: 'bg-rose-500' }, DUE: { text: 'Due', cls: 'bg-amber-500' } };
+const FEE_BADGE = { OVERDUE: { text: 'Overdue', cls: 'bg-danger-500' }, DUE: { text: 'Due', cls: 'bg-warning-500' } };
 
 export const StudentSidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
@@ -90,14 +91,12 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
             {institution?.logo ? (
               <img src={institution.logo} alt={institution.name} className="w-9 h-9 rounded-xl object-cover shadow-md shrink-0" />
             ) : (
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-indigo-700 flex items-center justify-center text-white font-black text-lg shadow-md shrink-0">
-                {institution?.code?.[0] || institution?.name?.[0] || 'S'}
-              </div>
+              <ScomsMark className="w-9 h-9" />
             )}
             {isOpen && (
               <div className="min-w-0">
                 <h2 className="text-sm font-black text-slate-900 dark:text-slate-100 tracking-tight truncate">{institution?.name || 'Loading...'}</h2>
-                <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-widest">Student Portal</span>
+                <span className="text-[10px] font-bold text-brand-600 dark:text-brand-400 uppercase tracking-widest">Student Portal</span>
               </div>
             )}
           </div>
@@ -113,9 +112,9 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
 
         {/* Student Mini Profile Summary */}
         {isOpen && (
-          <div className="p-3 border-b border-slate-200 dark:border-slate-800 shrink-0 bg-indigo-50/40 dark:bg-indigo-950/20">
+          <div className="p-3 border-b border-slate-200 dark:border-slate-800 shrink-0 bg-brand-50/40 dark:bg-brand-950/20">
             <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs border border-indigo-400 shrink-0">
+              <span className="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold text-xs border border-brand-400 shrink-0">
                 {student?.name ? `${student.name[0]}${student.name.split(' ')[1]?.[0] || ''}` : '..'}
               </span>
               <div className="min-w-0">
@@ -136,7 +135,7 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
                 value={navSearch}
                 onChange={(e) => setNavSearch(e.target.value)}
                 placeholder="Search student features..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-200"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 text-slate-800 dark:text-slate-200"
               />
             </div>
           </div>
@@ -159,7 +158,7 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
                   className={({ isActive }) =>
                     `flex items-center rounded-xl text-xs font-semibold transition-all ${isOpen ? 'justify-between px-3 py-2.5' : 'justify-center py-2.5'} ${
                       isActive
-                        ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/30'
+                        ? 'bg-brand-600 text-white shadow-sm shadow-brand-500/30'
                         : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`
                   }
@@ -169,7 +168,7 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
                     {isOpen && <span>{item.title}</span>}
                   </div>
                   {isOpen && item.badge && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500 text-white font-bold">
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand-500 text-white font-bold">
                       {item.badge}
                     </span>
                   )}
@@ -184,18 +183,18 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
                   title={!isOpen ? item.title : undefined}
                   className={`w-full flex items-center rounded-xl text-xs font-semibold transition-all ${isOpen ? 'justify-between px-3 py-2.5' : 'justify-center py-2.5'} ${
                     isParentActive
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
+                      ? 'bg-brand-50 dark:bg-brand-950/60 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   <div className={`flex items-center ${isOpen ? 'gap-3' : ''}`}>
-                    <Icon className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                    <Icon className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
                     {isOpen && <span>{item.title}</span>}
                   </div>
                   {isOpen && (
                     <div className="flex items-center gap-1.5">
                       {item.badge && (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500 text-white font-bold">
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-warning-500 text-white font-bold">
                           {item.badge}
                         </span>
                       )}
@@ -223,14 +222,14 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
                         className={({ isActive }) =>
                           `flex items-center justify-between px-3 py-2 rounded-lg text-[11px] font-medium transition-all ${
                             isActive
-                              ? 'bg-indigo-600 text-white font-bold shadow-xs'
+                              ? 'bg-brand-600 text-white font-bold shadow-xs'
                               : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-200'
                           }`
                         }
                       >
                         <span>{child.title}</span>
                         {child.badge && (
-                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-rose-500 text-white font-bold">
+                          <span className="text-[9px] px-1.5 py-0.2 rounded bg-danger-500 text-white font-bold">
                             {child.badge}
                           </span>
                         )}
@@ -253,15 +252,15 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
           <div className="p-3 border-t border-slate-200 dark:border-slate-800 shrink-0">
             <NavLink
               to="/student/ai"
-              className="block p-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white text-xs font-bold shadow-md hover:brightness-110 transition-all"
+              className="block p-3 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-600 text-white text-xs font-bold shadow-md hover:brightness-110 transition-all"
             >
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="w-4 h-4 text-amber-300" /> AI Study Assistant
+                  <Sparkles className="w-4 h-4 text-warning-300" /> AI Study Assistant
                 </span>
                 <ChevronRight className="w-4 h-4" />
               </div>
-              <p className="text-[10px] font-normal text-indigo-100 mt-0.5">Instant concept explanations & study plan</p>
+              <p className="text-[10px] font-normal text-brand-100 mt-0.5">Instant concept explanations & study plan</p>
             </NavLink>
           </div>
         )}

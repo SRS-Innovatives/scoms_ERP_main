@@ -151,6 +151,10 @@ const ROLE_PERMISSIONS = {
     PERMISSIONS.RESEARCH_MANAGE,
     PERMISSIONS.GALLERY_MANAGE,
     PERMISSIONS.EVENTS_MANAGE,
+    // HODs prepare subject papers too (the Question Bank module lists them; they could add questions but not generate)
+    PERMISSIONS.QUESTIONS_GENERATE_PAPER,
+    // SMS to the parents of the classes they teach (limited per person per day: STAFF_SMS_DAILY_LIMIT)
+    PERMISSIONS.NOTIFICATIONS_SEND,
   ],
 
   [ROLES.TEACHER]: [
@@ -182,6 +186,12 @@ const ROLE_PERMISSIONS = {
     // PTM notes — teachers hold most parent meetings; the server still limits a note to
     // students of classes the teacher teaches (parentMeetingController)
     PERMISSIONS.PTM_MANAGE,
+    // Counselling appointments — students book with the teachers of their own class, so the
+    // teacher must be able to see and answer those requests (the list is limited to requests
+    // booked with them: appointmentController filters by staffId = me).
+    PERMISSIONS.APPOINTMENTS_MANAGE,
+    // SMS to the parents of the classes they teach (limited per person per day: STAFF_SMS_DAILY_LIMIT)
+    PERMISSIONS.NOTIFICATIONS_SEND,
   ],
 
   [ROLES.STAFF]: [

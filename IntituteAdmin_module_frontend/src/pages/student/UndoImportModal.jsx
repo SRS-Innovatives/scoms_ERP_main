@@ -47,7 +47,7 @@ export const UndoImportModal = ({ importId, onClose, onDone }) => {
       >
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-rose-50 p-2.5 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400"><Trash2 className="h-5 w-5" /></div>
+            <div className="rounded-xl bg-danger-50 p-2.5 text-danger-600 dark:bg-danger-950/60 dark:text-danger-400"><Trash2 className="h-5 w-5" /></div>
             <div>
               <h3 className="text-base font-bold text-slate-900 dark:text-white">Undo this import?</h3>
               {preview && <p className="text-xs text-slate-500 dark:text-slate-400">{preview.file || 'Excel file'} · imported {when(preview.importedAt)}</p>}
@@ -61,7 +61,7 @@ export const UndoImportModal = ({ importId, onClose, onDone }) => {
         )}
 
         {error && (
-          <div className="mb-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/30 dark:text-rose-300">
+          <div className="mb-4 flex items-start gap-2 rounded-xl border border-danger-200 bg-danger-50 p-3 text-xs text-danger-700 dark:border-danger-900 dark:bg-danger-950/30 dark:text-danger-300">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
           </div>
         )}
@@ -69,13 +69,13 @@ export const UndoImportModal = ({ importId, onClose, onDone }) => {
         {preview && (
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-center dark:border-rose-900 dark:bg-rose-950/30">
-                <p className="text-xl font-bold text-rose-700 dark:text-rose-300">{preview.willRemove}</p>
-                <p className="text-[10px] uppercase tracking-wide text-rose-600 dark:text-rose-400">will be removed</p>
+              <div className="rounded-xl border border-danger-200 bg-danger-50 p-3 text-center dark:border-danger-900 dark:bg-danger-950/30">
+                <p className="text-xl font-bold text-danger-700 dark:text-danger-300">{preview.willRemove}</p>
+                <p className="text-[10px] uppercase tracking-wide text-danger-600 dark:text-danger-400">will be removed</p>
               </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center dark:border-emerald-900 dark:bg-emerald-950/30">
-                <p className="text-xl font-bold text-emerald-700 dark:text-emerald-300">{preview.willKeep}</p>
-                <p className="text-[10px] uppercase tracking-wide text-emerald-600 dark:text-emerald-400">will stay</p>
+              <div className="rounded-xl border border-success-200 bg-success-50 p-3 text-center dark:border-success-900 dark:bg-success-950/30">
+                <p className="text-xl font-bold text-success-700 dark:text-success-300">{preview.willKeep}</p>
+                <p className="text-[10px] uppercase tracking-wide text-success-600 dark:text-success-400">will stay</p>
               </div>
             </div>
 
@@ -87,14 +87,14 @@ export const UndoImportModal = ({ importId, onClose, onDone }) => {
             )}
 
             {preview.willKeep > 0 && (
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950/30">
-                <p className="mb-1.5 flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300"><ShieldCheck className="h-4 w-4" /> These students stay — they already have records</p>
-                <ul className="max-h-40 space-y-1 overflow-y-auto text-amber-900 dark:text-amber-200">
+              <div className="rounded-xl border border-warning-200 bg-warning-50 p-3 dark:border-warning-900 dark:bg-warning-950/30">
+                <p className="mb-1.5 flex items-center gap-1.5 font-bold text-warning-800 dark:text-warning-300"><ShieldCheck className="h-4 w-4" /> These students stay — they already have records</p>
+                <ul className="max-h-40 space-y-1 overflow-y-auto text-warning-900 dark:text-warning-200">
                   {preview.kept.map((k) => (
                     <li key={k.id}><b>{k.name}</b> <span className="font-mono text-[10px]">({k.admissionNumber})</span> — {k.reasons.join(', ')}</li>
                   ))}
                 </ul>
-                <p className="mt-1.5 text-[11px] text-amber-700 dark:text-amber-400">To remove them, use Student → Withdrawal / Transfer.</p>
+                <p className="mt-1.5 text-[11px] text-warning-700 dark:text-warning-400">To remove them, use Student → Withdrawal / Transfer.</p>
               </div>
             )}
 
@@ -116,7 +116,7 @@ export const UndoImportModal = ({ importId, onClose, onDone }) => {
             {preview && !nothingToRemove ? 'Keep the students' : 'Close'}
           </button>
           {preview && !nothingToRemove && (
-            <button type="button" onClick={confirm} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-rose-700 disabled:opacity-50">
+            <button type="button" onClick={confirm} disabled={busy} className="inline-flex items-center gap-1.5 rounded-lg bg-danger-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-danger-700 disabled:opacity-50">
               {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
               {busy ? 'Removing…' : `Remove ${preview.willRemove} student${preview.willRemove === 1 ? '' : 's'}`}
             </button>

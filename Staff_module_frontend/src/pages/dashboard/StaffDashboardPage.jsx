@@ -209,7 +209,7 @@ export const StaffDashboardPage = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/staff/attendance/take')}
-              className="px-4 py-2 text-xs font-bold text-[#4a3bb0] bg-white hover:bg-violet-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-[#4a3bb0] bg-white hover:bg-brand-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
             >
               <CheckCircle className="w-4 h-4 text-[#239e8e]" />
               <span>Take Class Attendance</span>
@@ -308,10 +308,10 @@ export const StaffDashboardPage = () => {
           <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-purple-500" />
+                <CalendarClock className="w-4 h-4 text-brand-500" />
                 Student Leave Requests
               </h4>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 dark:bg-brand-950 text-brand-700 dark:text-brand-300">
                 {pendingLeaves.length} Pending
               </span>
             </div>
@@ -339,7 +339,7 @@ export const StaffDashboardPage = () => {
           </h4>
           <button
             onClick={() => navigate('/staff/assignments/list')}
-            className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:underline"
+            className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline"
           >
             View All Assignments →
           </button>

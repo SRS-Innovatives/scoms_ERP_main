@@ -10,8 +10,8 @@ const date = (d) => (d ? new Date(d).toLocaleDateString('en-IN', { day: 'numeric
 const dateTime = (d) => (d ? new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
 const toInput = (d) => (d ? new Date(d).toISOString().slice(0, 10) : '');
 const TONE = {
-  ENQUIRY: 'border-t-slate-400', APPLIED: 'border-t-indigo-400', DOCUMENTS: 'border-t-teal-400', TEST: 'border-t-amber-400',
-  OFFER: 'border-t-violet-400', ENROLLED: 'border-t-emerald-400', ADMITTED: 'border-t-emerald-600', LOST: 'border-t-rose-400',
+  ENQUIRY: 'border-t-slate-400', APPLIED: 'border-t-brand-400', DOCUMENTS: 'border-t-accent-400', TEST: 'border-t-warning-400',
+  OFFER: 'border-t-brand-400', ENROLLED: 'border-t-success-400', ADMITTED: 'border-t-success-600', LOST: 'border-t-danger-400',
 };
 const NEXT = { ENQUIRY: 'APPLIED', APPLIED: 'DOCUMENTS', DOCUMENTS: 'TEST', TEST: 'OFFER', OFFER: 'ENROLLED' };
 
@@ -67,10 +67,10 @@ const CardDialog = ({ card, stages, counsellors, onClose, onChanged, onAdmit }) 
           <p><span className="text-slate-500">Stage:</span> <b>{stages.find((s) => s.key === card.stage)?.label}</b></p>
           <p><span className="text-slate-500">Class:</span> <b>{card.className || '—'}</b></p>
           <p><span className="text-slate-500">Parent:</span> {card.parentName || '—'}</p>
-          <p><span className="text-slate-500">Phone:</span> <a href={`tel:${card.phone}`} className="font-semibold text-indigo-600">{card.phone}</a></p>
+          <p><span className="text-slate-500">Phone:</span> <a href={`tel:${card.phone}`} className="font-semibold text-brand-600">{card.phone}</a></p>
           <p><span className="text-slate-500">Source:</span> {card.source}</p>
           {card.testAt && <p><span className="text-slate-500">Test:</span> {dateTime(card.testAt)}, {card.testVenue}{card.testResult ? ` — ${card.testResult}` : ''}</p>}
-          {card.lostReason && <p className="col-span-2 text-rose-700"><span className="text-slate-500">Lost:</span> {card.lostReason}</p>}
+          {card.lostReason && <p className="col-span-2 text-danger-700"><span className="text-slate-500">Lost:</span> {card.lostReason}</p>}
         </div>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -90,7 +90,7 @@ const CardDialog = ({ card, stages, counsellors, onClose, onChanged, onAdmit }) 
             <p className="font-bold text-slate-800 dark:text-slate-100">Move to</p>
             <div className="flex flex-wrap gap-1.5">
               {targets.map((s) => (
-                <button key={s.key} type="button" onClick={() => { setMove({ ...move, toStage: s.key }); setSeatWarning(''); }} className={`rounded-lg border px-2.5 py-1 font-semibold ${move.toStage === s.key ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/40' : 'border-slate-200 dark:border-slate-700'}`}>{s.label}</button>
+                <button key={s.key} type="button" onClick={() => { setMove({ ...move, toStage: s.key }); setSeatWarning(''); }} className={`rounded-lg border px-2.5 py-1 font-semibold ${move.toStage === s.key ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-950/40' : 'border-slate-200 dark:border-slate-700'}`}>{s.label}</button>
               ))}
             </div>
             {move.toStage === 'LOST' && (
@@ -105,16 +105,16 @@ const CardDialog = ({ card, stages, counsellors, onClose, onChanged, onAdmit }) 
             )}
             {card.kind === 'ENQUIRY' && move.toStage === 'APPLIED' && <p className="text-slate-500">Creates the application with these details — nothing to type again.</p>}
             {seatWarning && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-2 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warning-50 p-2 text-warning-800 dark:bg-warning-950/40 dark:text-warning-300">
                 <span className="flex items-center gap-1"><AlertTriangle className="h-4 w-4" />{seatWarning}</span>
-                <button type="button" onClick={() => doMove(true)} disabled={busy} className="rounded-md bg-amber-600 px-2.5 py-1 font-bold text-white">Offer anyway</button>
+                <button type="button" onClick={() => doMove(true)} disabled={busy} className="rounded-md bg-warning-600 px-2.5 py-1 font-bold text-white">Offer anyway</button>
               </div>
             )}
             <div className="flex flex-wrap justify-end gap-2">
               {card.kind === 'APPLICATION' && ['OFFER', 'ENROLLED', 'TEST', 'DOCUMENTS', 'APPLIED'].includes(card.stage) && (
-                <button type="button" onClick={() => onAdmit(card)} className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 px-3 py-1.5 font-bold text-emerald-700 dark:border-emerald-800 dark:text-emerald-300"><UserCheck className="h-3.5 w-3.5" /> Admit as student</button>
+                <button type="button" onClick={() => onAdmit(card)} className="inline-flex items-center gap-1 rounded-lg border border-success-300 px-3 py-1.5 font-bold text-success-700 dark:border-success-800 dark:text-success-300"><UserCheck className="h-3.5 w-3.5" /> Admit as student</button>
               )}
-              <button type="button" onClick={() => doMove(false)} disabled={busy || !move.toStage} className="rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy ? 'Moving…' : 'Move'}</button>
+              <button type="button" onClick={() => doMove(false)} disabled={busy || !move.toStage} className="rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy ? 'Moving…' : 'Move'}</button>
             </div>
           </div>
         )}
@@ -157,7 +157,7 @@ const ScheduleTestDialog = ({ ids, onClose, onDone }) => {
         <label className="block font-semibold">Venue<input value={f.venue} onChange={(e) => setF({ ...f, venue: e.target.value })} placeholder="e.g. Main block, Hall B" className={`${field} mt-1 block w-full`} /></label>
         <div className="flex gap-4"><label className="flex items-center gap-1.5"><input type="checkbox" checked={f.sms} onChange={(e) => setF({ ...f, sms: e.target.checked })} /> SMS the parents</label><label className="flex items-center gap-1.5"><input type="checkbox" checked={f.email} onChange={(e) => setF({ ...f, email: e.target.checked })} /> Email the parents</label></div>
         <p className="text-slate-500">Only families before the offer stage are scheduled; anyone already offered, enrolled or lost is skipped.</p>
-        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold dark:bg-slate-800">Cancel</button><button type="button" onClick={go} disabled={busy || !f.testAt || !f.venue} className="rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy ? 'Scheduling…' : 'Schedule'}</button></div>
+        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold dark:bg-slate-800">Cancel</button><button type="button" onClick={go} disabled={busy || !f.testAt || !f.venue} className="rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy ? 'Scheduling…' : 'Schedule'}</button></div>
       </div>
     </Overlay>
   );
@@ -179,7 +179,7 @@ const MessageDialog = ({ stage, stages, filters, onClose }) => {
         {f.channel === 'EMAIL' && <input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} placeholder="Subject" className={`${field} w-full`} />}
         <textarea rows={4} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} placeholder="Dear {name}, please pay the admission fee by Friday to confirm the seat. — {institution}" className={`${field} w-full`} />
         <p className="text-slate-500">{'{name}'} and {'{institution}'} are filled in for each family. {f.channel === 'SMS' ? `${f.message.length}/300 characters · uses SMS credits.` : ''}</p>
-        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold dark:bg-slate-800">Cancel</button><button type="button" onClick={go} disabled={busy || !f.message.trim()} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Send className="h-3.5 w-3.5" />{busy ? 'Sending…' : 'Send'}</button></div>
+        <div className="flex justify-end gap-2"><button type="button" onClick={onClose} className="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold dark:bg-slate-800">Cancel</button><button type="button" onClick={go} disabled={busy || !f.message.trim()} className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50"><Send className="h-3.5 w-3.5" />{busy ? 'Sending…' : 'Send'}</button></div>
       </div>
     </Overlay>
   );
@@ -195,19 +195,19 @@ const Board = ({ filters, counsellors, refreshKey, onOpen, onRefresh }) => {
     const qs = new URLSearchParams(Object.fromEntries(Object.entries(filters).filter(([, v]) => v))).toString();
     apiCall(`/admissions/pipeline?${qs}`).then((r) => setData(r.data)).catch((e) => notifyError(e.message));
   }, [filters, refreshKey, notifyError]);
-  if (!data) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-indigo-600" /></div>;
+  if (!data) return <div className="flex justify-center py-16"><Loader2 className="h-7 w-7 animate-spin text-brand-600" /></div>;
   const toggle = (id) => setSelected((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   return (
     <div className="space-y-3">
       {data.seats.length > 0 && (
         <div className="flex flex-wrap gap-2 text-[11px]">
-          {data.seats.map((s) => <span key={s.id} className={`rounded-lg px-2 py-1 font-semibold ${s.remaining <= 0 ? 'bg-rose-100 text-rose-700' : s.remaining <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}`}><Armchair className="mr-1 inline h-3 w-3" />{s.className}{s.academicYear ? ` (${s.academicYear})` : ''}: {s.filled}/{s.seats} offered</span>)}
+          {data.seats.map((s) => <span key={s.id} className={`rounded-lg px-2 py-1 font-semibold ${s.remaining <= 0 ? 'bg-danger-100 text-danger-700' : s.remaining <= 3 ? 'bg-warning-100 text-warning-800' : 'bg-success-50 text-success-700'}`}><Armchair className="mr-1 inline h-3 w-3" />{s.className}{s.academicYear ? ` (${s.academicYear})` : ''}: {s.filled}/{s.seats} offered</span>)}
         </div>
       )}
       {selected.length > 0 && (
-        <div className="flex items-center justify-between rounded-xl bg-indigo-50 p-2 text-xs dark:bg-indigo-950/30">
+        <div className="flex items-center justify-between rounded-xl bg-brand-50 p-2 text-xs dark:bg-brand-950/30">
           <span><b>{selected.length}</b> application(s) selected</span>
-          <span className="flex gap-2"><button type="button" onClick={() => setSelected([])} className="font-semibold text-slate-500">Clear</button><button type="button" onClick={() => setTestFor(selected)} className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white"><CalendarClock className="h-3.5 w-3.5" /> Schedule test / interview</button></span>
+          <span className="flex gap-2"><button type="button" onClick={() => setSelected([])} className="font-semibold text-slate-500">Clear</button><button type="button" onClick={() => setTestFor(selected)} className="inline-flex items-center gap-1 rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white"><CalendarClock className="h-3.5 w-3.5" /> Schedule test / interview</button></span>
         </div>
       )}
       <div className="flex gap-3 overflow-x-auto pb-3">
@@ -215,12 +215,12 @@ const Board = ({ filters, counsellors, refreshKey, onOpen, onRefresh }) => {
           <div key={c.stage} className={`flex w-64 shrink-0 flex-col rounded-2xl border border-t-4 border-slate-200 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/60 ${TONE[c.stage]}`}>
             <div className="flex items-center justify-between px-3 py-2">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-100">{c.label} <span className="font-semibold text-slate-400">{c.count}</span></span>
-              {c.count > 0 && c.stage !== 'ADMITTED' && <button type="button" onClick={() => setMessageStage(c.stage)} title="Message everyone in this stage" className="text-slate-400 hover:text-indigo-600"><Send className="h-3.5 w-3.5" /></button>}
+              {c.count > 0 && c.stage !== 'ADMITTED' && <button type="button" onClick={() => setMessageStage(c.stage)} title="Message everyone in this stage" className="text-slate-400 hover:text-brand-600"><Send className="h-3.5 w-3.5" /></button>}
             </div>
             <div className="max-h-[60vh] flex-1 space-y-2 overflow-y-auto px-2 pb-2">
               {c.cards.length === 0 && <p className="px-1 py-4 text-center text-[11px] text-slate-400">Nobody here</p>}
               {c.cards.map((card) => (
-                <div key={`${card.kind}-${card.id}`} className={`cursor-pointer rounded-xl border bg-white p-2.5 text-[11px] shadow-sm hover:border-indigo-300 dark:bg-slate-900 ${card.overdue ? 'border-rose-300 dark:border-rose-800' : 'border-slate-200 dark:border-slate-800'}`} onClick={() => onOpen(card)}>
+                <div key={`${card.kind}-${card.id}`} className={`cursor-pointer rounded-xl border bg-white p-2.5 text-[11px] shadow-sm hover:border-brand-300 dark:bg-slate-900 ${card.overdue ? 'border-danger-300 dark:border-danger-800' : 'border-slate-200 dark:border-slate-800'}`} onClick={() => onOpen(card)}>
                   <div className="flex items-start justify-between gap-1">
                     <p className="font-bold text-slate-900 dark:text-white">{card.name}</p>
                     {card.kind === 'APPLICATION' && ['APPLIED', 'DOCUMENTS', 'TEST'].includes(card.stage) && (
@@ -230,9 +230,9 @@ const Board = ({ filters, counsellors, refreshKey, onOpen, onRefresh }) => {
                   <p className="text-slate-500">{card.className || '—'}{card.number ? ` · ${card.number}` : ''}</p>
                   <p className="mt-1 flex items-center gap-1 text-slate-500"><Phone className="h-3 w-3" />{card.phone}</p>
                   <div className="mt-1 flex flex-wrap gap-1">
-                    {card.followUpDate && <span className={`rounded px-1.5 py-0.5 ${card.overdue ? 'bg-rose-100 text-rose-700' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>Follow up {date(card.followUpDate)}</span>}
-                    {card.testAt && card.stage === 'TEST' && <span className="rounded bg-amber-100 px-1.5 py-0.5 text-amber-800">{card.testResult || dateTime(card.testAt)}</span>}
-                    {card.counsellor && <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-indigo-700 dark:bg-indigo-950/40 dark:text-indigo-300">{card.counsellor}</span>}
+                    {card.followUpDate && <span className={`rounded px-1.5 py-0.5 ${card.overdue ? 'bg-danger-100 text-danger-700' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'}`}>Follow up {date(card.followUpDate)}</span>}
+                    {card.testAt && card.stage === 'TEST' && <span className="rounded bg-warning-100 px-1.5 py-0.5 text-warning-800">{card.testResult || dateTime(card.testAt)}</span>}
+                    {card.counsellor && <span className="rounded bg-brand-50 px-1.5 py-0.5 text-brand-700 dark:bg-brand-950/40 dark:text-brand-300">{card.counsellor}</span>}
                     {card.daysInStage >= 7 && !['ADMITTED', 'LOST'].includes(card.stage) && <span className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-500 dark:bg-slate-800">{card.daysInStage}d here</span>}
                   </div>
                 </div>
@@ -254,8 +254,8 @@ const FollowUps = ({ refreshKey, onOpen, counsellors }) => {
   const [data, setData] = useState(null);
   useEffect(() => { apiCall(`/admissions/follow-ups${counsellorId ? `?counsellorId=${counsellorId}` : ''}`).then((r) => setData(r.data)).catch(() => setData({ rows: [] })); }, [counsellorId, refreshKey]);
   const cols = [
-    { header: 'When', key: 'followUpDate', render: (v, r) => <span className={r.due === 'OVERDUE' ? 'font-bold text-rose-600' : 'font-semibold text-amber-700'}>{r.due === 'OVERDUE' ? `${r.daysOverdue}d overdue` : 'Today'}</span>, exportValue: (r) => (r.due === 'OVERDUE' ? `${r.daysOverdue} days overdue` : 'Today') },
-    { header: 'Family', key: 'name', render: (v, r) => <button type="button" onClick={() => onOpen(r)} className="font-semibold text-indigo-600">{v}</button>, exportValue: (r) => r.name },
+    { header: 'When', key: 'followUpDate', render: (v, r) => <span className={r.due === 'OVERDUE' ? 'font-bold text-danger-600' : 'font-semibold text-warning-700'}>{r.due === 'OVERDUE' ? `${r.daysOverdue}d overdue` : 'Today'}</span>, exportValue: (r) => (r.due === 'OVERDUE' ? `${r.daysOverdue} days overdue` : 'Today') },
+    { header: 'Family', key: 'name', render: (v, r) => <button type="button" onClick={() => onOpen(r)} className="font-semibold text-brand-600">{v}</button>, exportValue: (r) => r.name },
     { header: 'Class', key: 'className' },
     { header: 'Phone', key: 'phone' },
     { header: 'Stage', key: 'stage' },
@@ -265,9 +265,9 @@ const FollowUps = ({ refreshKey, onOpen, counsellors }) => {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         <select value={counsellorId} onChange={(e) => setCounsellorId(e.target.value)} className={field}><option value="">Everyone</option>{counsellors.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-        {data && <span className="text-slate-500"><b className="text-rose-600">{data.overdue}</b> overdue · <b className="text-amber-700">{data.today}</b> due today</span>}
+        {data && <span className="text-slate-500"><b className="text-danger-600">{data.overdue}</b> overdue · <b className="text-warning-700">{data.today}</b> due today</span>}
       </div>
-      {!data ? <Loader2 className="h-5 w-5 animate-spin" /> : data.rows.length === 0 ? <p className="rounded-xl border border-dashed border-emerald-200 bg-emerald-50/50 p-4 text-xs text-emerald-700">No follow-ups due. Set a follow-up date on a family to see it here.</p> : <DataTable columns={cols} data={data.rows} keyField="id" exportName="Admission Follow-ups" pageSize={25} />}
+      {!data ? <Loader2 className="h-5 w-5 animate-spin" /> : data.rows.length === 0 ? <p className="rounded-xl border border-dashed border-success-200 bg-success-50/50 p-4 text-xs text-success-700">No follow-ups due. Set a follow-up date on a family to see it here.</p> : <DataTable columns={cols} data={data.rows} keyField="id" exportName="Admission Follow-ups" pageSize={25} />}
     </div>
   );
 };
@@ -297,7 +297,7 @@ const Reports = ({ filters }) => {
         {r.funnel.map((f) => (
           <div key={f.stage} className="flex items-center gap-3">
             <span className="w-36 shrink-0 text-slate-600 dark:text-slate-300">{f.label}</span>
-            <div className="h-6 flex-1 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800"><div className="flex h-full items-center bg-indigo-500 px-2 font-bold text-white" style={{ width: `${Math.max(3, (f.count / max) * 100)}%` }}>{f.count}</div></div>
+            <div className="h-6 flex-1 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800"><div className="flex h-full items-center bg-brand-500 px-2 font-bold text-white" style={{ width: `${Math.max(3, (f.count / max) * 100)}%` }}>{f.count}</div></div>
             <span className="w-14 text-right font-semibold tabular-nums">{f.percent}%</span>
           </div>
         ))}
@@ -337,13 +337,13 @@ const Seats = ({ onSaved }) => {
               <td className="pr-2"><input value={r.academicYear || ''} disabled={Boolean(r.id)} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, academicYear: e.target.value } : x)))} placeholder="any" className={`${field} w-28`} /></td>
               <td className="pr-2"><input type="number" min="0" value={r.seats} onChange={(e) => setRows(rows.map((x, j) => (j === i ? { ...x, seats: e.target.value } : x)))} className={`${field} w-20`} /></td>
               <td className="pr-2 tabular-nums">{r.filled ?? '—'}</td>
-              <td><button type="button" onClick={() => setRows(rows.map((x, j) => (j === i ? { ...x, remove: true } : x)))} className="text-rose-600">Remove</button></td>
+              <td><button type="button" onClick={() => setRows(rows.map((x, j) => (j === i ? { ...x, remove: true } : x)))} className="text-danger-600">Remove</button></td>
             </tr>
           )))}</tbody></table>
       )}
       <div className="flex gap-2">
         <button type="button" onClick={() => setRows([...rows, { className: '', academicYear: '', seats: 40 }])} className="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold dark:border-slate-700">+ Add class</button>
-        <button type="button" onClick={save} disabled={busy} className="rounded-lg bg-indigo-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save seats'}</button>
+        <button type="button" onClick={save} disabled={busy} className="rounded-lg bg-brand-600 px-3 py-1.5 font-bold text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save seats'}</button>
       </div>
     </div>
   );
@@ -384,7 +384,7 @@ export const AdmissionPipelinePage = () => {
       </div>
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2 dark:border-slate-800">
         {TABS.map(([k, l, Icon]) => (
-          <button key={k} type="button" onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === k ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Icon className="h-3.5 w-3.5" />{l}</button>
+          <button key={k} type="button" onClick={() => setTab(k)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${tab === k ? 'bg-brand-600 text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'}`}><Icon className="h-3.5 w-3.5" />{l}</button>
         ))}
         {tab === 'board' && (
           <div className="ml-auto flex flex-wrap items-center gap-2 text-xs">

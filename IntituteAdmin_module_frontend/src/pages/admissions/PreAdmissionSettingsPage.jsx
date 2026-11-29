@@ -383,7 +383,7 @@ export const PreAdmissionSettingsPage = () => {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs p-5">
         <div className="flex items-center gap-2 mb-3">
-          <KeyRound className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+          <KeyRound className="w-4 h-4 text-brand-600 dark:text-brand-400" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">API Key</h2>
         </div>
 
@@ -395,7 +395,7 @@ export const PreAdmissionSettingsPage = () => {
               {apiKey}
             </code>
             <button onClick={() => copy(apiKey, 'key')} className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Copy">
-              {copied === 'key' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+              {copied === 'key' ? <Check className="w-4 h-4 text-success-500" /> : <Copy className="w-4 h-4" />}
             </button>
           </div>
         ) : (
@@ -405,10 +405,10 @@ export const PreAdmissionSettingsPage = () => {
         <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           {confirming ? (
             <div className="flex items-center gap-3 flex-wrap">
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-danger-600 dark:text-danger-400">
                 <ShieldAlert className="w-4 h-4" /> The current key will stop working immediately. Continue?
               </p>
-              <button onClick={handleRegenerate} disabled={regenerating} className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+              <button onClick={handleRegenerate} disabled={regenerating} className="px-3 py-1.5 bg-danger-600 hover:bg-danger-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
                 {regenerating ? 'Generating...' : 'Yes, regenerate'}
               </button>
               <button onClick={() => setConfirming(false)} className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-lg font-semibold text-xs">Cancel</button>
@@ -416,7 +416,7 @@ export const PreAdmissionSettingsPage = () => {
           ) : (
             <button
               onClick={() => setConfirming(true)}
-              className="flex items-center gap-1.5 px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-semibold text-xs shadow-sm"
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold text-xs shadow-sm"
             >
               <RefreshCw className="w-4 h-4" />
               {apiKey ? 'Regenerate Key' : 'Generate API Key'}
@@ -427,7 +427,7 @@ export const PreAdmissionSettingsPage = () => {
 
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs p-5">
         <div className="flex items-center gap-2 mb-1">
-          <Wallet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+          <Wallet className="w-4 h-4 text-success-600 dark:text-success-400" />
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Application Fee</h2>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
@@ -444,7 +444,7 @@ export const PreAdmissionSettingsPage = () => {
               className="w-full pl-7 pr-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-medium text-slate-900 dark:text-white"
             />
           </div>
-          <button onClick={handleSaveFee} disabled={savingFee} className="flex items-center gap-1.5 px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
+          <button onClick={handleSaveFee} disabled={savingFee} className="flex items-center gap-1.5 px-3.5 py-2.5 bg-success-600 hover:bg-success-700 text-white rounded-lg font-semibold text-xs disabled:opacity-50">
             <Save className="w-4 h-4" /> {savingFee ? 'Saving...' : 'Save'}
           </button>
         </div>
@@ -454,7 +454,7 @@ export const PreAdmissionSettingsPage = () => {
         <>
           <div className={card}>
             <div className="flex items-center gap-2 mb-1">
-              <Plug className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <Plug className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Your Website API</h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
@@ -465,7 +465,7 @@ export const PreAdmissionSettingsPage = () => {
                 {ENDPOINT}
               </code>
               <button onClick={() => copy(ENDPOINT, 'endpoint')} className="p-2.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Copy">
-                {copied === 'endpoint' ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                {copied === 'endpoint' ? <Check className="w-4 h-4 text-success-500" /> : <Copy className="w-4 h-4" />}
               </button>
             </div>
             <div className="overflow-x-auto border border-slate-100 dark:border-slate-800 rounded-lg">
@@ -488,7 +488,7 @@ export const PreAdmissionSettingsPage = () => {
 
           <div className={card}>
             <div className="flex items-center gap-2 mb-1">
-              <ListChecks className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+              <ListChecks className="w-4 h-4 text-brand-600 dark:text-brand-400" />
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">Form Fields</h2>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
@@ -536,10 +536,10 @@ export const PreAdmissionSettingsPage = () => {
           <div className={card}>
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <Code2 className="w-4 h-4 text-brand-600 dark:text-brand-400" />
                 <h2 className="text-sm font-bold text-slate-900 dark:text-white">Ready-to-Paste Code</h2>
               </div>
-              <button onClick={() => copy(activeSnippet, 'snippet')} className="flex items-center gap-1 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <button onClick={() => copy(activeSnippet, 'snippet')} className="flex items-center gap-1 text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">
                 {copied === 'snippet' ? <><Check className="w-3.5 h-3.5" /> Copied</> : <><Copy className="w-3.5 h-3.5" /> Copy</>}
               </button>
             </div>
@@ -548,7 +548,7 @@ export const PreAdmissionSettingsPage = () => {
                 <button
                   key={t.key}
                   onClick={() => setTab(t.key)}
-                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${tab === t.key ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold ${tab === t.key ? 'bg-brand-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}`}
                 >
                   {t.label}
                 </button>

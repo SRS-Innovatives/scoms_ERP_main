@@ -46,11 +46,11 @@ export const AbsentStudentsPage = () => {
   };
 
   const columns = [
-    { header: 'Roll No', key: 'rollNumber', render: (val) => <span className="font-mono font-bold text-rose-600">{val}</span> },
+    { header: 'Roll No', key: 'rollNumber', render: (val) => <span className="font-mono font-bold text-danger-600">{val}</span> },
     { header: 'Student Name', key: 'name', render: (val) => <span className="font-bold text-slate-900 dark:text-white">{val}</span> },
     { header: academic.label('section'), key: 'section' },
     { header: 'Subject', key: 'subject' },
-    { header: 'Parent Phone (SMS Target)', key: 'parentPhone', render: (val) => <span className="font-mono font-bold text-indigo-600">{val || 'No contact on file'}</span> },
+    { header: 'Parent Phone (SMS Target)', key: 'parentPhone', render: (val) => <span className="font-mono font-bold text-brand-600">{val || 'No contact on file'}</span> },
     { header: 'Status', key: 'studentId', sortable: false, render: () => <StatusBadge status="Absent" /> },
   ];
 
@@ -67,7 +67,7 @@ export const AbsentStudentsPage = () => {
           <button
             onClick={handleSendSms}
             disabled={sending || absentees.length === 0}
-            className="flex items-center gap-2 px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50"
+            className="flex items-center gap-2 px-5 py-2.5 bg-danger-600 hover:bg-danger-700 text-white rounded-xl font-bold text-xs shadow-lg transition-all active:scale-95 disabled:opacity-50"
           >
             <MessageSquare className="w-4 h-4" />
             <span>{sending ? 'Sending...' : `Resend SMS (${absentees.length})`}</span>
@@ -76,7 +76,7 @@ export const AbsentStudentsPage = () => {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>
       ) : absentees.length === 0 ? (
         <EmptyState title="No Absentees" message={`No students were marked absent on ${date}.`} />
       ) : (

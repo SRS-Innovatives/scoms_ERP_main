@@ -104,7 +104,7 @@ export const NotificationBell = () => {
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-0.5 flex items-center justify-center bg-rose-500 rounded-full ring-2 ring-white dark:ring-slate-900 text-[9px] font-bold text-white">
+          <span className="absolute top-1 right-1 min-w-[15px] h-[15px] px-0.5 flex items-center justify-center bg-danger-500 rounded-full ring-2 ring-white dark:ring-slate-900 text-[9px] font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -115,11 +115,11 @@ export const NotificationBell = () => {
           <div className="flex items-center justify-between mb-3 border-b border-slate-200 dark:border-slate-800 pb-2">
             <h4 className="text-xs font-bold text-slate-900 dark:text-slate-100">Platform Notifications</h4>
             {unreadCount > 0 ? (
-              <button onClick={handleMarkAllRead} className="flex items-center gap-1 text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">
+              <button onClick={handleMarkAllRead} className="flex items-center gap-1 text-[10px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">
                 <CheckCheck className="w-3 h-3" /> Mark all read
               </button>
             ) : (
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-success-100 dark:bg-success-950 text-success-700 dark:text-success-400">
                 All caught up
               </span>
             )}
@@ -137,10 +137,10 @@ export const NotificationBell = () => {
                     className={`flex gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${
                       n.isRead
                         ? 'border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'
-                        : 'border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/30 hover:bg-indigo-50 dark:hover:bg-indigo-950/50'
+                        : 'border-brand-200 dark:border-brand-900 bg-brand-50/60 dark:bg-brand-950/30 hover:bg-brand-50 dark:hover:bg-brand-950/50'
                     }`}
                   >
-                    <Icon className="w-4 h-4 text-indigo-500 shrink-0 mt-0.5" />
+                    <Icon className="w-4 h-4 text-brand-500 shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
                       <div className="flex justify-between items-start gap-2">
                         <h5 className="font-semibold text-slate-800 dark:text-slate-200 truncate">{n.title}</h5>
@@ -148,7 +148,7 @@ export const NotificationBell = () => {
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-2">{n.message}</p>
                     </div>
-                    {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0 mt-1.5" />}
+                    {!n.isRead && <span className="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0 mt-1.5" />}
                   </div>
                 );
               })

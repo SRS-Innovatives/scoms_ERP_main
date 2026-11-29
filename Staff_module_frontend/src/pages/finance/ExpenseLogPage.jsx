@@ -10,10 +10,10 @@ const CATEGORIES = ['UTILITIES', 'MAINTENANCE', 'SUPPLIES', 'TRANSPORT', 'EVENTS
 const emptyForm = { category: 'OTHER', title: '', description: '', amount: '', expenseDate: '' };
 
 const STATUS_STYLES = {
-  PENDING: 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400',
-  APPROVED: 'bg-sky-100 text-sky-800 dark:bg-sky-950/40 dark:text-sky-400',
-  PAID: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400',
-  REJECTED: 'bg-rose-100 text-rose-800 dark:bg-rose-950/40 dark:text-rose-400',
+  PENDING: 'bg-warning-100 text-warning-800 dark:bg-warning-950/40 dark:text-warning-400',
+  APPROVED: 'bg-brand-100 text-brand-800 dark:bg-brand-950/40 dark:text-brand-400',
+  PAID: 'bg-success-100 text-success-800 dark:bg-success-950/40 dark:text-success-400',
+  REJECTED: 'bg-danger-100 text-danger-800 dark:bg-danger-950/40 dark:text-danger-400',
 };
 
 export const ExpenseLogPage = () => {
@@ -64,7 +64,7 @@ export const ExpenseLogPage = () => {
     }
   };
 
-  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+  if (loading) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) return <ErrorState onRetry={fetchAll} />;
 
   return (
@@ -74,7 +74,7 @@ export const ExpenseLogPage = () => {
           <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Expense Log</h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">Log institution operating expenses for Institute Admin approval</p>
         </div>
-        <button onClick={() => { setForm(emptyForm); setFormOpen(true); }} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md">
+        <button onClick={() => { setForm(emptyForm); setFormOpen(true); }} className="flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md">
           <Plus className="w-4 h-4" /> Log Expense
         </button>
       </div>
@@ -94,7 +94,7 @@ export const ExpenseLogPage = () => {
       {formOpen && (
         <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800">
           <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><Receipt className="w-4 h-4 text-sky-500" /> New Expense</h3>
+            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2"><Receipt className="w-4 h-4 text-brand-500" /> New Expense</h3>
             <button onClick={() => setFormOpen(false)} className="text-slate-400 hover:text-slate-600"><X className="w-4 h-4" /></button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
@@ -128,7 +128,7 @@ export const ExpenseLogPage = () => {
                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-800 dark:text-slate-200" />
             </div>
             <div className="flex justify-end">
-              <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-md disabled:opacity-50">
+              <button type="submit" disabled={submitting} className="flex items-center gap-1.5 px-6 py-2.5 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl shadow-md disabled:opacity-50">
                 <Save className="w-4 h-4" /> {submitting ? 'Saving...' : 'Log Expense'}
               </button>
             </div>
@@ -162,7 +162,7 @@ export const ExpenseLogPage = () => {
                     <td className="p-3"><span className={`px-2 py-0.5 rounded text-[9px] font-bold ${STATUS_STYLES[e.status]}`}>{e.status}</span></td>
                     <td className="p-3">
                       {e.status === 'PENDING' && (
-                        <button onClick={() => setConfirming(e)} className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <button onClick={() => setConfirming(e)} className="p-1.5 text-slate-400 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950"><Trash2 className="w-3.5 h-3.5" /></button>
                       )}
                     </td>
                   </tr>

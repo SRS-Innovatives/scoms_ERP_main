@@ -24,6 +24,15 @@ const RULES: [RegExp, ModuleKey][] = [
   [/^\/staff\/materials/, 'materials'],
   [/^\/staff\/library/, 'library'],
   [/^\/staff\/hostel/, 'hostel'],
+  [/^\/staff\/(events|clubs)/, 'events_clubs'],
+  [/^\/staff\/research/, 'research'],
+  [/^\/staff\/appointments/, 'appointments'],
+  [/^\/staff\/achievements/, 'achievements'],
+  [/^\/staff\/scholarship/, 'scholarship_approvals'],
+  [/^\/staff\/gallery/, 'gallery'],
+  [/^\/staff\/lab/, 'lab'],
+  [/^\/staff\/expenses/, 'expenses'],
+  [/^\/staff\/(questions|question-bank)/, 'question_bank'],
 ];
 
 export const moduleForLink = (link?: string | null): ModuleKey | null => {

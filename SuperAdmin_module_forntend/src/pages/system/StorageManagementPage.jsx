@@ -26,13 +26,13 @@ export const StorageManagementPage = () => {
   }, []);
   useEffect(() => { load(); }, [load]);
 
-  if (loading && !data) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+  if (loading && !data) return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   if (error) {
     return (
-      <div className="glass-card p-10 rounded-2xl border border-rose-200 dark:border-rose-900 text-center space-y-3 text-xs">
-        <ShieldAlert className="w-10 h-10 text-rose-400 mx-auto" />
+      <div className="glass-card p-10 rounded-2xl border border-danger-200 dark:border-danger-900 text-center space-y-3 text-xs">
+        <ShieldAlert className="w-10 h-10 text-danger-400 mx-auto" />
         <p className="text-slate-700 dark:text-slate-300">{error}</p>
-        <button onClick={() => load(true)} className="px-3.5 py-2 font-semibold text-white bg-indigo-600 rounded-xl">Try again</button>
+        <button onClick={() => load(true)} className="px-3.5 py-2 font-semibold text-white bg-brand-600 rounded-xl">Try again</button>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export const StorageManagementPage = () => {
                 <td className="py-1.5 pr-3 text-right">{fmt(k.linked)}</td>
                 <td className="py-1.5">
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-1.5 rounded-full bg-indigo-500" style={{ width: `${k.bytes ? Math.max(2, (k.bytes / maxBytes) * 100) : 0}%` }} /></div>
+                    <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-1.5 rounded-full bg-brand-500" style={{ width: `${k.bytes ? Math.max(2, (k.bytes / maxBytes) * 100) : 0}%` }} /></div>
                     <span className="w-16 text-right">{formatBytes(k.bytes)}</span>
                   </div>
                 </td>

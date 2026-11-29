@@ -81,7 +81,7 @@ export const PaymentRulesModal = ({ structure, onClose, onSaved, onError }) => {
           <button type="button" disabled={busy} onClick={() => save(true)} className="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Reset to policy</button>
           <div className="flex gap-2">
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl">Cancel</button>
-            <button type="button" disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => save(false)} className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl disabled:opacity-60">
               {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save
             </button>
           </div>

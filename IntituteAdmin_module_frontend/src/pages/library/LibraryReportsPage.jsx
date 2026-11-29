@@ -31,7 +31,7 @@ export const LibraryReportsPage = () => {
   ];
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -46,21 +46,21 @@ export const LibraryReportsPage = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-        <div className="p-4 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 rounded-xl">
+        <div className="p-4 bg-brand-50 dark:bg-brand-950/60 border border-brand-100 rounded-xl">
           <p className="text-slate-500">Total Titles</p>
-          <p className="text-2xl font-black text-indigo-900 dark:text-indigo-200">{report?.totalTitles ?? 0}</p>
+          <p className="text-2xl font-black text-brand-900 dark:text-brand-200">{report?.totalTitles ?? 0}</p>
         </div>
         <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl">
           <p className="text-slate-500">Total Copies</p>
           <p className="text-2xl font-black text-slate-900 dark:text-white">{report?.totalCopies ?? 0}</p>
         </div>
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 rounded-xl">
+        <div className="p-4 bg-success-50 dark:bg-success-950/60 border border-success-100 rounded-xl">
           <p className="text-slate-500">Currently Issued</p>
-          <p className="text-2xl font-black text-emerald-700">{report?.activeIssues ?? 0}</p>
+          <p className="text-2xl font-black text-success-700">{report?.activeIssues ?? 0}</p>
         </div>
-        <div className="p-4 bg-rose-50 dark:bg-rose-950/60 border border-rose-100 rounded-xl">
+        <div className="p-4 bg-danger-50 dark:bg-danger-950/60 border border-danger-100 rounded-xl">
           <p className="text-slate-500">Overdue Books</p>
-          <p className="text-2xl font-black text-rose-700">{report?.overdueCount ?? 0}</p>
+          <p className="text-2xl font-black text-danger-700">{report?.overdueCount ?? 0}</p>
         </div>
       </div>
 

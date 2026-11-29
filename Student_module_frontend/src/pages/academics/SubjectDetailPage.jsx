@@ -49,7 +49,7 @@ export const SubjectDetailPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -77,7 +77,7 @@ export const SubjectDetailPage = () => {
 
       <div className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <span className="font-mono text-xs font-bold text-indigo-600 px-2.5 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950">
+          <span className="font-mono text-xs font-bold text-brand-600 px-2.5 py-1 rounded-xl bg-brand-50 dark:bg-brand-950">
             {subject.code}
           </span>
           <h2 className="text-xl font-black text-slate-900 dark:text-slate-100 mt-2">{subject.name}</h2>
@@ -96,7 +96,7 @@ export const SubjectDetailPage = () => {
             key={t}
             onClick={() => setActiveTab(t)}
             className={`px-4 py-2 text-xs font-bold rounded-t-xl transition-all whitespace-nowrap ${
-              activeTab === t ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+              activeTab === t ? 'bg-brand-600 text-white' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             {t}
@@ -113,13 +113,13 @@ export const SubjectDetailPage = () => {
             </div>
             <div className="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
               <p className="text-[10px] text-slate-400 uppercase">Attendance</p>
-              <p className={`text-lg font-black ${subject.attendance === null ? 'text-slate-400' : subject.attendance < 75 ? 'text-rose-600' : 'text-emerald-600'}`}>
+              <p className={`text-lg font-black ${subject.attendance === null ? 'text-slate-400' : subject.attendance < 75 ? 'text-danger-600' : 'text-success-600'}`}>
                 {subject.attendance === null ? '—' : `${subject.attendance}%`}
               </p>
             </div>
             <div className="text-center p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
               <p className="text-[10px] text-slate-400 uppercase">Marks</p>
-              <p className="text-lg font-black text-indigo-600">{subject.marks ? `${subject.marks.obtained} / ${subject.marks.max}` : '—'}</p>
+              <p className="text-lg font-black text-brand-600">{subject.marks ? `${subject.marks.obtained} / ${subject.marks.max}` : '—'}</p>
             </div>
           </div>
         )}
@@ -132,10 +132,10 @@ export const SubjectDetailPage = () => {
               materials.map((m) => (
                 <div key={m.id} className="p-3 bg-slate-50 dark:bg-slate-800 rounded-xl flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-indigo-500" />
+                    <FileText className="w-4 h-4 text-brand-500" />
                     <span className="font-bold">{m.title}</span>
                   </div>
-                  <a href={m.fileUrl} target="_blank" rel="noreferrer" onClick={() => materialService.markOpened(m.id)} className="px-3 py-1 font-bold text-white bg-indigo-600 rounded-lg flex items-center gap-1">
+                  <a href={m.fileUrl} target="_blank" rel="noreferrer" onClick={() => materialService.markOpened(m.id)} className="px-3 py-1 font-bold text-white bg-brand-600 rounded-lg flex items-center gap-1">
                     <Download className="w-3.5 h-3.5" /> Download
                   </a>
                 </div>
@@ -173,7 +173,7 @@ export const SubjectDetailPage = () => {
                     <h4 className="font-bold text-slate-800 dark:text-slate-200">{e.exam?.name}</h4>
                     <p className="text-[11px] text-slate-500">{new Date(e.examDate).toLocaleDateString()} • {e.startTime}-{e.endTime}</p>
                   </div>
-                  <span className="font-bold text-indigo-600">{e.maxMarks} Marks</span>
+                  <span className="font-bold text-brand-600">{e.maxMarks} Marks</span>
                 </div>
               ))
             )}

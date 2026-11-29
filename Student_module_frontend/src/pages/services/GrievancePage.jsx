@@ -71,13 +71,13 @@ export const GrievancePage = () => {
           placeholder="Describe issue confidentially..."
           className="w-full p-3 bg-slate-50 dark:bg-slate-800 border rounded-xl"
         ></textarea>
-        <button type="submit" disabled={submitting} className="px-5 py-2 font-bold text-white bg-indigo-600 rounded-xl disabled:opacity-50">
+        <button type="submit" disabled={submitting} className="px-5 py-2 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50">
           {submitting ? 'Submitting...' : 'Submit Ticket'}
         </button>
       </form>
 
       {loading ? (
-        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-indigo-600" /></div>
+        <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-brand-600" /></div>
       ) : error ? (
         <ErrorState onRetry={load} />
       ) : grievances.length === 0 ? (

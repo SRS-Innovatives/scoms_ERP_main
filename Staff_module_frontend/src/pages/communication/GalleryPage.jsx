@@ -66,7 +66,7 @@ export const GalleryPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -85,14 +85,14 @@ export const GalleryPage = () => {
             <h1 className="text-xl font-bold text-slate-900 dark:text-white">{openAlbum.album.title}</h1>
             <p className="text-xs text-slate-500 dark:text-slate-400">{openAlbum.album.description}</p>
           </div>
-          <label className="flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold cursor-pointer">
+          <label className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs font-bold cursor-pointer">
             <Upload className="w-4 h-4" /> {uploading ? 'Uploading...' : 'Add Photos'}
             <input type="file" accept="image/*" multiple hidden disabled={uploading} onChange={(e) => handleUploadPhotos(e.target.files)} />
           </label>
         </div>
 
         {loadingPhotos ? (
-          <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-indigo-600" /></div>
+          <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>
         ) : photosError ? (
           <ErrorState onRetry={() => openAlbumView(openAlbum.album)} />
         ) : openAlbum.photos.length === 0 ? (

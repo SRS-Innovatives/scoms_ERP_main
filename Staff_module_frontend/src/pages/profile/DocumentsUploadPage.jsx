@@ -32,7 +32,7 @@ const readAsDataUrl = (file) => new Promise((resolve, reject) => {
   reader.readAsDataURL(file);
 });
 
-const inputCls = 'w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-sky-500';
+const inputCls = 'w-full px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
 export const DocumentsUploadPage = () => {
   const { success, error: showError } = useNotification();
@@ -111,7 +111,7 @@ export const DocumentsUploadPage = () => {
     <div className="space-y-5 max-w-4xl mx-auto">
       <div>
         <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-          <FileText className="w-5 h-5 text-sky-500" /> My Documents
+          <FileText className="w-5 h-5 text-brand-500" /> My Documents
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">Keep your ID proof, certificates and letters here. Only you can see and manage this list.</p>
       </div>
@@ -132,10 +132,10 @@ export const DocumentsUploadPage = () => {
         </div>
         <label className="space-y-1 block">
           <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">File (PDF, image or Word — up to 5 MB)</span>
-          <input ref={fileInput} type="file" accept={ACCEPT} onChange={pickFile} className={`${inputCls} file:mr-3 file:px-3 file:py-1 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white file:text-xs file:font-semibold`} />
+          <input ref={fileInput} type="file" accept={ACCEPT} onChange={pickFile} className={`${inputCls} file:mr-3 file:px-3 file:py-1 file:rounded-lg file:border-0 file:bg-brand-600 file:text-white file:text-xs file:font-semibold`} />
         </label>
         <div className="flex justify-end">
-          <button type="submit" disabled={uploading || !file} className="flex items-center gap-1.5 px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-xl font-semibold text-xs disabled:opacity-50">
+          <button type="submit" disabled={uploading || !file} className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl font-semibold text-xs disabled:opacity-50">
             {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             {uploading ? 'Uploading...' : 'Upload'}
           </button>
@@ -156,7 +156,7 @@ export const DocumentsUploadPage = () => {
               const Icon = d.mimeType?.startsWith('image/') ? FileImage : d.mimeType === 'application/pdf' ? FileText : FileIcon;
               return (
                 <li key={d.id} className="py-3 flex items-center gap-3 flex-wrap sm:flex-nowrap">
-                  <Icon className="w-8 h-8 text-sky-500 shrink-0" />
+                  <Icon className="w-8 h-8 text-brand-500 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 truncate">{d.title}</p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
@@ -174,13 +174,13 @@ export const DocumentsUploadPage = () => {
                     )}
                     {confirmId === d.id ? (
                       <>
-                        <button onClick={() => remove(d.id)} disabled={deletingId === d.id} className="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold disabled:opacity-50">
+                        <button onClick={() => remove(d.id)} disabled={deletingId === d.id} className="px-2.5 py-1.5 rounded-lg bg-danger-600 hover:bg-danger-700 text-white text-[11px] font-semibold disabled:opacity-50">
                           {deletingId === d.id ? 'Deleting...' : 'Delete'}
                         </button>
                         <button onClick={() => setConfirmId(null)} className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-semibold">Cancel</button>
                       </>
                     ) : (
-                      <button onClick={() => setConfirmId(d.id)} title="Delete" className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">
+                      <button onClick={() => setConfirmId(d.id)} title="Delete" className="p-1.5 rounded-lg text-slate-400 hover:text-danger-600 hover:bg-danger-50 dark:hover:bg-danger-950/40">
                         <Trash2 className="w-4 h-4" />
                       </button>
                     )}

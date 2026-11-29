@@ -10,11 +10,11 @@ import academicCalendarService from '../../services/academicCalendarService';
 import ErrorState from '../../components/common/ErrorState';
 
 const KIND_META = {
-  event: { icon: PartyPopper, color: 'text-indigo-500' },
-  exam: { icon: FileSpreadsheet, color: 'text-rose-500' },
-  fee: { icon: Wallet, color: 'text-amber-500' },
-  holiday: { icon: Palmtree, color: 'text-emerald-500' },
-  deadline: { icon: AlarmClock, color: 'text-violet-500' },
+  event: { icon: PartyPopper, color: 'text-brand-500' },
+  exam: { icon: FileSpreadsheet, color: 'text-danger-500' },
+  fee: { icon: Wallet, color: 'text-warning-500' },
+  holiday: { icon: Palmtree, color: 'text-success-500' },
+  deadline: { icon: AlarmClock, color: 'text-brand-500' },
 };
 
 export const AcademicCalendarPage = () => {
@@ -74,7 +74,7 @@ export const AcademicCalendarPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {

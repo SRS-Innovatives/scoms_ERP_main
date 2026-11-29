@@ -56,7 +56,7 @@ export const CertificatesPage = () => {
   };
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-brand-600" /></div>;
   }
 
   if (error) {
@@ -96,7 +96,7 @@ export const CertificatesPage = () => {
           placeholder="Reason / purpose (optional)"
           className="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
         ></textarea>
-        <button type="submit" disabled={submitting} className="px-6 py-2.5 font-bold text-white bg-indigo-600 rounded-xl disabled:opacity-50">
+        <button type="submit" disabled={submitting} className="px-6 py-2.5 font-bold text-white bg-brand-600 rounded-xl disabled:opacity-50">
           {submitting ? 'Submitting...' : 'Submit Request'}
         </button>
       </form>
@@ -130,14 +130,14 @@ export const CertificatesPage = () => {
           certificates.map((cert) => (
             <div key={cert.id} className="glass-card p-6 rounded-3xl border border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
               <div className="flex items-center gap-3">
-                <Award className="w-6 h-6 text-indigo-600" />
+                <Award className="w-6 h-6 text-brand-600" />
                 <div>
                   <h3 className="font-bold text-slate-900 dark:text-slate-100">{cert.title}</h3>
                   <p className="text-[11px] text-slate-500">Cert. No. {cert.certificateNo} • Issued {new Date(cert.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
               {cert.pdfUrl ? (
-                <a href={cert.pdfUrl} target="_blank" rel="noreferrer" className="px-4 py-2 font-bold text-white bg-indigo-600 rounded-xl flex items-center gap-1">
+                <a href={cert.pdfUrl} target="_blank" rel="noreferrer" className="px-4 py-2 font-bold text-white bg-brand-600 rounded-xl flex items-center gap-1">
                   <ExternalLink className="w-3.5 h-3.5" /> Open
                 </a>
               ) : (

@@ -83,10 +83,10 @@ export const AssetMaintenancePage = () => {
       render: (id, row) => (
         <div className="flex items-center gap-1.5">
           {row.status === 'SCHEDULED' && (
-            <button onClick={() => handleStatusChange(id, 'IN_PROGRESS')} className="p-1.5 bg-amber-50 dark:bg-amber-950/40 rounded-lg text-amber-600" title="Start"><PlayCircle className="w-3.5 h-3.5" /></button>
+            <button onClick={() => handleStatusChange(id, 'IN_PROGRESS')} className="p-1.5 bg-warning-50 dark:bg-warning-950/40 rounded-lg text-warning-600" title="Start"><PlayCircle className="w-3.5 h-3.5" /></button>
           )}
           {row.status === 'IN_PROGRESS' && (
-            <button onClick={() => handleStatusChange(id, 'COMPLETED')} className="p-1.5 bg-emerald-50 dark:bg-emerald-950/40 rounded-lg text-emerald-600" title="Complete"><CheckCircle2 className="w-3.5 h-3.5" /></button>
+            <button onClick={() => handleStatusChange(id, 'COMPLETED')} className="p-1.5 bg-success-50 dark:bg-success-950/40 rounded-lg text-success-600" title="Complete"><CheckCircle2 className="w-3.5 h-3.5" /></button>
           )}
         </div>
       ),
