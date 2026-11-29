@@ -34,10 +34,22 @@ export interface AuthUser {
   avatar: string | null;
   role: string;
   status: string;
+  /** signed in with a temporary password: the app asks for a new one before anything else */
+  mustChangePassword?: boolean;
   institutionId: string | null;
   institutionName?: string | null;
   institution?: Institution;
   staff?: StaffSummary | null;
+}
+
+/** Login codes are on for this portal: no session yet — the 6-digit code was sent (SMS, or email). */
+export interface LoginChallenge {
+  otpRequired: true;
+  challengeId: string;
+  channel: 'SMS' | 'EMAIL';
+  sentTo: string;
+  expiresInSeconds: number;
+  resendAfterSeconds: number;
 }
 
 export interface LoginResponse {

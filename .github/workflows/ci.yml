@@ -1,0 +1,114 @@
+# Runs on every push / pull request. A red cross here means "don't deploy this yet".
+#
+#   backend  — builds an EMPTY Postgres database from prisma/migrations (so a forgotten or broken
+#              migration is caught), checks the migrations produce exactly prisma/schema.prisma,
+#              loads the demo seed data, then runs `npm test`.
+#   portals  — for each of the four web portals: no undefined names (the kind of mistake that
+#              builds fine and then crashes in the browser), then a production build.
+#
+# Nothing here touches production, and it needs no secrets: the database is a throw-away
+# container and the JWT secrets below are dummy values used only by the tests.
+
+name: CI
+
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend — migrations, schema check, tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: scoms
+          POSTGRES_PASSWORD: scoms
+          POSTGRES_DB: scoms_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U scoms -d scoms_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgresql://scoms:scoms@localhost:5432/scoms_ci
+      DIRECT_URL: postgresql://scoms:scoms@localhost:5432/scoms_ci
+      NODE_ENV: test
+      JWT_ACCESS_SECRET: ci-only-access-secret
+      JWT_REFRESH_SECRET: ci-only-refresh-secret
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate the Prisma schema
+        run: npx prisma validate
+
+      - name: Generate the Prisma client
+        run: npx prisma generate
+
+      - name: Apply every migration to an empty database
+        run: npx prisma migrate deploy
+
+      - name: Migrations must produce exactly schema.prisma
+        # exit code 2 = a change was made in schema.prisma without a migration (or the reverse)
+        run: npx prisma migrate diff --from-schema-datasource prisma/schema.prisma --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Load the demo seed data
+        run: npm run prisma:seed
+
+      - name: Tests
+        run: npm test
+
+  portals:
+    name: Portal — ${{ matrix.portal }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        portal:
+          - SuperAdmin_module_forntend
+          - IntituteAdmin_module_frontend
+          - Staff_module_frontend
+          - Student_module_frontend
+    defaults:
+      run:
+        working-directory: ${{ matrix.portal }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.portal }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: No undefined names
+        run: npm run lint:undef
+
+      - name: Production build
+        run: npm run build

@@ -7,7 +7,6 @@ import ConfirmDialog from '../../components/common/ConfirmDialog';
 import StatusBadge from '../../components/common/StatusBadge';
 import { useNotification } from '../../context/NotificationContext';
 import degreeService from '../../services/degreeService';
-import studentService from '../../services/studentService';
 import { Award, CheckCircle, Ban, Trash2 } from 'lucide-react';
 
 const emptyForm = { studentId: '', degreeName: '', convocationDate: '' };
@@ -16,7 +15,6 @@ const emptyIssueForm = { degreeNumber: '', issuedDate: new Date().toISOString().
 export const DegreeIssuancePage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [degrees, setDegrees] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
 
@@ -34,9 +32,8 @@ export const DegreeIssuancePage = () => {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [degreeRes, studentRes] = await Promise.all([degreeService.getAll(), studentService.getAll({ limit: 500 })]);
+      const [degreeRes] = await Promise.all([degreeService.getAll()]);
       setDegrees(degreeRes.data || []);
-      setStudents(studentRes.data || []);
     } catch (error) {
       notifyError(`Failed to load degree records: ${error.message}`);
     } finally {
@@ -189,7 +186,7 @@ export const DegreeIssuancePage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName} (${s.admissionNumber})` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'degreeName', label: 'Degree Name (e.g. Bachelor of Technology in CSE)', required: true, span: 'full' },
           { name: 'convocationDate', label: 'Convocation Date', type: 'date' },
         ]}

@@ -7,7 +7,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const apiRoutes = require('./routes/apiRoutes');
 const publicRoutes = require('./routes/publicRoutes');
-const { errorHandler, getHealthPayload } = require('../../shared');
+const { errorHandler, sendHealth, installProcessAlerts } = require('../../shared');
 
 const app = express();
 app.set('trust proxy', 1); // real client IP behind Render's proxy — otherwise all users share one rate-limit bucket
@@ -21,8 +21,10 @@ app.use('/api/v1/public', cors());
 app.use(cors({ origin: corsOrigins }));
 app.use(express.json({ limit: '8mb' })); // raised from the 100kb default — the institution logo is sent as a base64 data URI
 
+// crash + server-error alerts (see shared/monitoring/alerts.js); /health?strict=1 answers 503 when the database is down
+installProcessAlerts('SCOMS Institute Admin Backend');
 app.get('/health', async (req, res) => {
-  res.json(await getHealthPayload('SCOMS Institute Admin Backend'));
+  await sendHealth(req, res, 'SCOMS Institute Admin Backend');
 });
 
 // Platform Maintenance Mode (Super Admin → System) — 503 for these portals while it is on

@@ -15,6 +15,7 @@ const {
   attendanceRules,
   teachingScope,
 } = require('../../../shared');
+const { isFeatureEnabled } = require('../../../shared/features/resolveFeatures');
 const { electiveStudentFilterForSection } = require('../../../shared/academic/electives');
 
 const { isAttended, assertDateEditable } = attendanceRules;
@@ -219,24 +220,70 @@ const getSession = async (req, res, next) => {
   }
 };
 
+/** The India calendar day of a moment (YYYY-MM-DD). */
+const indiaDay = (d) => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+
+/**
+ * Staff app offline attendance (body.clientRef + body.takenAt): the phone saved the attendance with
+ * its own id while there was no network and sends it later.
+ *   - the same clientRef twice → the first one is returned (200, duplicate: true), never a second session;
+ *   - a student who left the class meanwhile is left out (response.skipped) instead of failing the rest;
+ *   - offlineTakenAt keeps when it was really taken (shown as "taken offline at …, received at …");
+ *   - absence alerts go only if it arrives the same day it was taken (a "your child was absent" message
+ *     a day late confuses parents) — response.absenceAlerts = SENT | SKIPPED_LATE.
+ */
 const markAttendance = async (req, res, next) => {
   try {
-    const { sectionId, subjectId, date, periodNumber = 1, records } = req.body;
+    const { sectionId, subjectId, date, periodNumber = 1 } = req.body;
+    let { records } = req.body;
     if (!sectionId || !date) throw new ValidationError('sectionId and date are required');
     if (!Array.isArray(records)) throw new ValidationError('records must be a list of { studentId, status }');
     const sessionDate = new Date(date);
     if (Number.isNaN(sessionDate.getTime())) throw new ValidationError('date is not a valid date');
+
+    const clientRef = req.body.clientRef == null ? null : String(req.body.clientRef);
+    if (clientRef && !/^[A-Za-z0-9_-]{8,64}$/.test(clientRef)) throw new ValidationError('clientRef is not valid');
+    let offlineTakenAt = null;
+    if (clientRef) {
+      const already = await prisma.attendanceSession.findFirst({ where: { clientRef, institutionId: req.institutionId }, include: { records: true } });
+      if (already) {
+        if (already.takenById !== req.user.staffId) throw new ConflictError('This attendance was sent from another account');
+        return sendSuccess(res, { ...already, duplicate: true, skipped: [] }, 'Already received', 200);
+      }
+      const takenAt = req.body.takenAt ? new Date(req.body.takenAt) : null;
+      if (takenAt && !Number.isNaN(takenAt.getTime())) {
+        if (takenAt.getTime() > Date.now() + 5 * 60 * 1000) throw new ValidationError('The phone\'s clock is ahead — please check the date and time on the phone');
+        if (Date.now() - takenAt.getTime() > 2 * 60 * 1000) offlineTakenAt = takenAt;
+      }
+    }
+
     // Subject attendance -> that subject's teacher in this class (or today's approved
     // substitute); daily attendance (no subject) -> the class teacher. Every student must
     // belong to this class.
     await teachingScope.assertCanRecordAttendance(req.user, req.institutionId, { sectionId, subjectId: subjectId || null, date: sessionDate });
-    await teachingScope.assertStudentsInSection(records.map((r) => r.studentId), sectionId);
-    // an elective's attendance may only include the students who chose it
     const elective = await electiveStudentFilterForSection(prisma, subjectId, sectionId);
-    if (elective.electives) {
+    let skipped = [];
+    if (clientRef) {
+      // taken offline: the class may have changed since — keep the students still in it (and, for an
+      // elective, still taking it), report the others
       const ids = [...new Set(records.map((r) => r.studentId))];
-      const takers = await prisma.student.count({ where: { id: { in: ids }, sectionId, ...elective } });
-      if (takers !== ids.length) throw new ValidationError(`${ids.length - takers} of these students have not chosen this elective`);
+      const inClass = await prisma.student.findMany({ where: { id: { in: ids }, sectionId, deletedAt: null, ...(elective.electives ? elective : {}) }, select: { id: true } });
+      const keep = new Set(inClass.map((s) => s.id));
+      const gone = ids.filter((id) => !keep.has(id));
+      if (gone.length) {
+        const names = await prisma.student.findMany({ where: { id: { in: gone }, institutionId: req.institutionId }, select: { id: true, firstName: true, lastName: true } });
+        skipped = gone.map((id) => { const s = names.find((n) => n.id === id); return { studentId: id, name: s ? `${s.firstName} ${s.lastName}`.trim() : 'Unknown student' }; });
+        records = records.filter((r) => keep.has(r.studentId));
+      }
+      if (!records.length) throw new ValidationError('None of these students are in this class any more');
+    } else {
+      await teachingScope.assertStudentsInSection(records.map((r) => r.studentId), sectionId);
+      // an elective's attendance may only include the students who chose it
+      if (elective.electives) {
+        const ids = [...new Set(records.map((r) => r.studentId))];
+        const takers = await prisma.student.count({ where: { id: { in: ids }, sectionId, ...elective } });
+        if (takers !== ids.length) throw new ValidationError(`${ids.length - takers} of these students have not chosen this elective`);
+      }
     }
     await assertDateEditable(sessionDate, req.institutionId);
 
@@ -248,10 +295,17 @@ const markAttendance = async (req, res, next) => {
         date: sessionDate,
         periodNumber: Number(periodNumber),
       },
+      include: { takenBy: { select: { firstName: true, lastName: true } } },
     });
 
+    // the same offline submission arriving twice at the same moment: the other copy already saved it
+    if (existingSession && clientRef && existingSession.clientRef === clientRef && existingSession.takenById === req.user.staffId) {
+      const same = await prisma.attendanceSession.findUnique({ where: { id: existingSession.id }, include: { records: true } });
+      return sendSuccess(res, { ...same, duplicate: true, skipped: [] }, 'Already received', 200);
+    }
     if (existingSession) {
-      throw new ConflictError('Attendance has already been recorded for this section, date, and period. Use edit instead.');
+      const by = existingSession.takenBy ? ` by ${`${existingSession.takenBy.firstName} ${existingSession.takenBy.lastName}`.trim()}` : '';
+      throw new ConflictError(`Attendance has already been recorded for this section, date, and period${by}. Use edit instead.`);
     }
 
     const session = await prisma.attendanceSession.create({
@@ -262,6 +316,8 @@ const markAttendance = async (req, res, next) => {
         takenById: req.user.staffId,
         date: sessionDate,
         periodNumber: Number(periodNumber),
+        clientRef,
+        offlineTakenAt,
         records: {
           create: records.map((rec) => ({
             studentId: rec.studentId,
@@ -275,10 +331,16 @@ const markAttendance = async (req, res, next) => {
       },
     });
 
-    notifyAbsentParents(records, req.institutionId, req.user.staffId);
+    const lateForAlerts = offlineTakenAt && indiaDay(offlineTakenAt) !== indiaDay(new Date());
+    if (!lateForAlerts) notifyAbsentParents(records, req.institutionId, req.user.staffId);
 
-    return sendSuccess(res, session, 'Attendance session recorded successfully', 201);
+    return sendSuccess(res, { ...session, skipped, absenceAlerts: lateForAlerts ? 'SKIPPED_LATE' : 'SENT' }, 'Attendance session recorded successfully', 201);
   } catch (err) {
+    // two copies of the same offline submission arriving together: the second one finds the first
+    if (err?.code === 'P2002' && req.body?.clientRef) {
+      const first = await prisma.attendanceSession.findFirst({ where: { clientRef: String(req.body.clientRef), institutionId: req.institutionId }, include: { records: true } }).catch(() => null);
+      if (first && first.takenById === req.user.staffId) return sendSuccess(res, { ...first, duplicate: true, skipped: [] }, 'Already received', 200);
+    }
     next(err);
   }
 };
@@ -322,6 +384,10 @@ const updateAttendance = async (req, res, next) => {
 const getHistory = async (req, res, next) => {
   try {
     const { sectionId } = req.query;
+    // Default: the last 30 sessions (dashboard, "sessions with absences"). Screens that total
+    // up attendance per class/subject pass a larger ?limit= — 30 sessions is only about a week
+    // for a teacher with several periods a day, so their totals were silently wrong.
+    const limit = Math.min(2000, Math.max(1, parseInt(req.query.limit, 10) || 30));
     const sessions = await prisma.attendanceSession.findMany({
       where: {
         institutionId: req.institutionId,
@@ -334,13 +400,14 @@ const getHistory = async (req, res, next) => {
         records: { select: { status: true } },
       },
       orderBy: { date: 'desc' },
-      take: 30,
+      take: limit,
     });
 
     const summarized = sessions.map((s) => ({
       id: s.id,
       date: s.date,
       periodNumber: s.periodNumber,
+      sectionId: s.sectionId,
       section: s.section?.name,
       subject: s.subject?.name,
       totalStudents: s.records.length,
@@ -412,6 +479,7 @@ const notifyAbsentParents = async (records, institutionId, staffId) => {
     const students = await prisma.student.findMany({
       where: { id: { in: absentIds } },
       select: {
+        id: true,
         userId: true,
         firstName: true,
         lastName: true,
@@ -430,6 +498,13 @@ const notifyAbsentParents = async (records, institutionId, staffId) => {
       link: '/student/attendance',
     }).catch(() => {});
 
+    // Super Admin switched "Absentee SMS to parents" off → no parent SMS (the student's own
+    // in-app notification above still goes)
+    if (!(await isFeatureEnabled(institutionId, 'attendance.absentee_sms'))) {
+      logger.info(`📱 [SMS SKIPPED] Absentee SMS sub-module is off for institution ${institutionId}`);
+      return;
+    }
+
     // The Institute Admin decides whether staff can trigger this SMS at all (Settings →
     // SMS Gateway) — off by default is never assumed, so a missing settings row still sends.
     const settings = await prisma.institutionSettings.findUnique({
@@ -441,12 +516,15 @@ const notifyAbsentParents = async (records, institutionId, staffId) => {
       return;
     }
 
+    // each family's SMS language (English / Tamil / Hindi) — shared/sms/smsLanguage.js
+    const { languagesForStudents, smsText } = require('../../../shared/sms/smsLanguage');
+    const langs = await languagesForStudents(prisma, institutionId, students.map((s) => s.id));
     for (const student of students) {
       const phone = student.parents[0]?.parent?.fatherPhone || student.parents[0]?.parent?.motherPhone || student.parents[0]?.parent?.guardianPhone;
       if (!phone) continue;
       sendSMSNotification({
         to: phone,
-        message: `Dear Parent, your ward ${student.firstName} ${student.lastName} was marked ABSENT today. Please contact the school if this is unexpected. - SCOMS`,
+        message: smsText('ABSENT', langs.get(student.id), { name: `${student.firstName} ${student.lastName}`.trim() }),
         institutionId,
         purpose: 'ATTENDANCE_ALERT',
         sentByStaffId: staffId,

@@ -6,7 +6,6 @@ import ErrorState from '../../components/common/ErrorState';
 import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { LogOut, X, CheckCircle2, XCircle, ArrowRightCircle } from 'lucide-react';
-import studentService from '../../services/studentService';
 import studentExitService from '../../services/studentExitService';
 import feePolicyService from '../../services/feePolicyService';
 
@@ -205,7 +204,6 @@ const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
 export const StudentExitPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [records, setRecords] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -224,7 +222,6 @@ export const StudentExitPage = () => {
 
   useEffect(() => {
     fetchAll();
-    studentService.getAll({ limit: 200 }).then((res) => setStudents(res.data || [])).catch(() => {});
   }, [fetchAll]);
 
   const handleSubmit = async (e) => {
@@ -287,7 +284,7 @@ export const StudentExitPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName} (${s.admissionNumber})` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'exitType', label: 'Type', type: 'select', required: true, options: EXIT_TYPES },
           ...(form.exitType === 'TRANSFER' ? [{ name: 'transferToInstitution', label: 'Transferring To' }] : []),
           { name: 'reason', label: 'Reason', type: 'textarea', required: true, span: 'full' },

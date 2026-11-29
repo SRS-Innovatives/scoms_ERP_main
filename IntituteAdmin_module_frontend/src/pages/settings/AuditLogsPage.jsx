@@ -11,15 +11,19 @@ export const AuditLogsPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  // Paged from the server — the trail used to stop at the newest 100 entries
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(50);
+  const [total, setTotal] = useState(0);
 
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    settingsService.getAuditLogs()
-      .then((res) => setLogs(res.data || []))
+    settingsService.getAuditLogs({ page, limit: pageSize })
+      .then((res) => { setLogs(res.data || []); setTotal(res.meta?.total ?? (res.data || []).length); })
       .catch((err) => { notifyError(`Failed to load audit logs: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
-  }, [notifyError]);
+  }, [notifyError, page, pageSize]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -50,7 +54,17 @@ export const AuditLogsPage = () => {
       {logs.length === 0 ? (
         <EmptyState title="No Audit Events Yet" description="Actions across the system will appear here as they happen." icon={ShieldCheck} />
       ) : (
-        <DataTable columns={columns} data={logs} />
+        <DataTable
+          columns={columns}
+          data={logs}
+          serverPagination={{
+            page,
+            pageSize,
+            total,
+            onPageChange: setPage,
+            onPageSizeChange: (size) => { setPageSize(size); setPage(1); },
+          }}
+        />
       )}
     </div>
   );

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
-import { Save, Loader2, Lock, Unlock, Upload, X, AlertTriangle } from 'lucide-react';
+import { Save, Loader2, Lock, Unlock, Upload, X, AlertTriangle, Download } from 'lucide-react';
 import examService from '../../services/examService';
 import { useAcademic } from '../../context/InstitutionContext';
 
@@ -50,6 +50,11 @@ export const MarksEntryPage = () => {
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [importErrors, setImportErrors] = useState([]);
+  const [remarksMap, setRemarksMap] = useState({});
+  const [imported, setImported] = useState({}); // studentId → filled from the uploaded file (not saved yet)
+  const [importSummary, setImportSummary] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const fileInputRef = useRef(null);
 
   const fetchExams = useCallback(() => {
@@ -82,10 +87,13 @@ export const MarksEntryPage = () => {
       const res = await examService.getMarksRoster(scheduleId);
       setSchedule(res.data.schedule);
       setRoster(res.data.roster);
-      const m = {}; const a = {};
-      res.data.roster.forEach((s) => { m[s.id] = s.mark?.isAbsent ? '' : (s.mark?.marksObtained ?? ''); a[s.id] = !!s.mark?.isAbsent; });
+      const m = {}; const a = {}; const r = {};
+      res.data.roster.forEach((s) => { m[s.id] = s.mark?.isAbsent ? '' : (s.mark?.marksObtained ?? ''); a[s.id] = !!s.mark?.isAbsent; r[s.id] = s.mark?.remarks || ''; });
       setMarksMap(m);
       setAbsentMap(a);
+      setRemarksMap(r);
+      setImported({});
+      setImportSummary(null);
     } catch (error) {
       notifyError(`Failed to load roster: ${error.message}`);
     } finally {
@@ -102,7 +110,8 @@ export const MarksEntryPage = () => {
   const handleSave = async () => {
     setSaving(true);
     try {
-      const marks = roster.map((s) => ({ studentId: s.id, marksObtained: marksMap[s.id], isAbsent: !!absentMap[s.id] }));
+      // remarks are sent back too — saving without them used to wipe every saved remark
+      const marks = roster.map((s) => ({ studentId: s.id, marksObtained: marksMap[s.id], isAbsent: !!absentMap[s.id], remarks: (remarksMap[s.id] || '').trim() || null }));
       await examService.saveMarks(scheduleId, marks);
       notifySuccess('Marks saved successfully!');
       loadRoster();
@@ -131,9 +140,10 @@ export const MarksEntryPage = () => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    setImporting(true);
     try {
       const res = await examService.importMarksCsv(scheduleId, file);
-      const { matched, errors } = res.data;
+      const { matched, errors, skipped = 0 } = res.data;
       setMarksMap((prev) => {
         const next = { ...prev };
         matched.forEach((r) => { next[r.studentId] = r.isAbsent ? '' : r.marksObtained; });
@@ -144,12 +154,42 @@ export const MarksEntryPage = () => {
         matched.forEach((r) => { next[r.studentId] = r.isAbsent; });
         return next;
       });
+      setRemarksMap((prev) => {
+        const next = { ...prev };
+        matched.forEach((r) => { if (r.remarks !== undefined) next[r.studentId] = r.remarks; });
+        return next;
+      });
+      setImported(Object.fromEntries(matched.map((r) => [r.studentId, true])));
       setImportErrors(errors);
-      notifySuccess(`${matched.length} row(s) loaded into the grid below — review, then click Save Marks. ${errors.length ? `${errors.length} row(s) could not be matched.` : ''}`);
+      setImportSummary({ file: file.name, read: matched.length, absent: matched.filter((r) => r.isAbsent).length, skipped, errors: errors.length });
+      notifySuccess(`${matched.length} student(s) filled from ${file.name} — check the highlighted rows, then click Save Marks.${errors.length ? ` ${errors.length} row(s) need fixing.` : ''}`);
     } catch (error) {
-      notifyError(`Import failed: ${error.message}`);
+      notifyError(`Upload failed: ${error.message}`);
+    } finally {
+      setImporting(false);
     }
   };
+
+  const handleTemplate = async () => {
+    setDownloading(true);
+    try {
+      const res = await examService.downloadMarksTemplate(scheduleId);
+      const url = URL.createObjectURL(res.blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Marks_${schedule?.subject?.name || 'subject'}.xlsx`.replace(/[^\w.-]+/g, '_');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      notifyError(`Template download failed: ${error.message}`);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const pendingImport = Object.keys(imported).length;
 
   return (
     <div className="space-y-6">
@@ -192,15 +232,23 @@ export const MarksEntryPage = () => {
               <h3 className="font-bold text-sm text-slate-900 dark:text-white">{schedule?.subject?.name}</h3>
               <p className="text-xs text-slate-500">Max Marks: {schedule?.maxMarks} • Pass Marks: {schedule?.passMarks}</p>
             </div>
-            <div className="flex items-center gap-2">
-              <input ref={fileInputRef} type="file" accept=".csv,.xlsx,.xls" onChange={handleImportFile} className="hidden" />
+            <div className="flex items-center gap-2 flex-wrap">
+              <input ref={fileInputRef} type="file" accept=".xlsx,.csv" onChange={handleImportFile} className="hidden" />
+              <button
+                onClick={handleTemplate}
+                disabled={downloading || roster.length === 0}
+                className="flex items-center gap-1.5 px-4 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold disabled:opacity-40"
+                title="Excel sheet with this class's students already listed — fill the Marks column and upload it back"
+              >
+                <Download className="w-4 h-4" /> {downloading ? 'Preparing…' : 'Download Excel template'}
+              </button>
               <button
                 onClick={() => fileInputRef.current?.click()}
-                disabled={isLocked}
-                className="flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold disabled:opacity-40"
-                title="Import Roll Number / Marks Obtained / Absent columns from a .csv or .xlsx file"
+                disabled={isLocked || importing}
+                className="flex items-center gap-1.5 px-4 py-2.5 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 rounded-xl text-xs font-bold disabled:opacity-40"
+                title="Upload the filled Excel (.xlsx) or CSV — the marks fill the grid below for you to check, nothing is saved until you click Save Marks"
               >
-                <Upload className="w-4 h-4" /> Import CSV
+                <Upload className="w-4 h-4" /> {importing ? 'Reading…' : 'Upload Excel'}
               </button>
               <button onClick={handleSave} disabled={saving || isLocked} className="flex items-center gap-1.5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-md disabled:opacity-50">
                 <Save className="w-4 h-4" /> {saving ? 'Saving...' : 'Save Marks'}
@@ -208,11 +256,22 @@ export const MarksEntryPage = () => {
             </div>
           </div>
 
+          {importSummary && pendingImport > 0 && (
+            <div className="px-4 py-3 bg-indigo-50 dark:bg-indigo-950/30 border-b border-indigo-200 dark:border-indigo-900/50 text-xs text-indigo-800 dark:text-indigo-300 flex items-center justify-between gap-3 flex-wrap">
+              <span>
+                <b>{importSummary.file}</b>: {importSummary.read} student(s) filled{importSummary.absent ? ` (${importSummary.absent} absent)` : ''}
+                {importSummary.skipped ? `, ${importSummary.skipped} left blank` : ''}{importSummary.errors ? `, ${importSummary.errors} need fixing (below)` : ''}.
+                {' '}<b>Not saved yet</b> — check the highlighted rows, then click Save Marks.
+              </span>
+              <button onClick={loadRoster} className="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 font-semibold">Discard upload</button>
+            </div>
+          )}
+
           {importErrors.length > 0 && (
             <div className="px-4 py-3 bg-rose-50 dark:bg-rose-950/20 border-b border-rose-200 dark:border-rose-900/40 text-xs text-rose-700 dark:text-rose-400">
-              <p className="font-bold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-3.5 h-3.5" /> {importErrors.length} row(s) from the import couldn't be matched:</p>
-              <ul className="list-disc list-inside space-y-0.5">
-                {importErrors.map((e, i) => <li key={i}>Row {e.rowNumber} (roll {e.roll}): {e.reason}</li>)}
+              <p className="font-bold flex items-center gap-1.5 mb-1"><AlertTriangle className="w-3.5 h-3.5" /> {importErrors.length} row(s) in the file need fixing — correct them in Excel and upload again, or type them in below:</p>
+              <ul className="list-disc list-inside space-y-0.5 max-h-40 overflow-y-auto">
+                {importErrors.map((e, i) => <li key={i}>Row {e.rowNumber} ({e.roll}): {e.reason}</li>)}
               </ul>
             </div>
           )}
@@ -226,11 +285,12 @@ export const MarksEntryPage = () => {
                 <th className="p-3">Marks Obtained</th>
                 <th className="p-3">Absent</th>
                 <th className="p-3">Grade</th>
+                <th className="p-3">Remarks</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {roster.map((s) => (
-                <tr key={s.id}>
+                <tr key={s.id} className={imported[s.id] ? 'bg-indigo-50/70 dark:bg-indigo-950/30' : ''}>
                   <td className="p-3 font-mono font-bold text-indigo-600">{s.rollNumber}</td>
                   <td className="p-3 font-semibold text-slate-900 dark:text-white">{s.firstName} {s.lastName}</td>
                   <td className="p-3 text-slate-500">{s.section?.name}</td>
@@ -259,6 +319,15 @@ export const MarksEntryPage = () => {
                     />
                   </td>
                   <td className="p-3 font-bold text-slate-600 dark:text-slate-300">{absentMap[s.id] ? 'AB' : (s.mark?.grade || '—')}</td>
+                  <td className="p-3">
+                    <input
+                      disabled={isLocked}
+                      maxLength={500}
+                      value={remarksMap[s.id] ?? ''}
+                      onChange={(e) => setRemarksMap((prev) => ({ ...prev, [s.id]: e.target.value }))}
+                      className="w-40 p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg disabled:opacity-50"
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

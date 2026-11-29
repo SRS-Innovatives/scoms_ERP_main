@@ -19,7 +19,7 @@ export const AdmissionReportPage = () => {
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    studentService.getAll({ limit: 1000 })
+    studentService.getEverything()
       .then((res) => setStudents(res.data || []))
       .catch((err) => { notifyError(`Failed to load admission report: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));

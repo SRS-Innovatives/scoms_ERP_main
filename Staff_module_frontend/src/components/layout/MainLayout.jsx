@@ -3,10 +3,12 @@ import Navbar from './Navbar';
 import Sidebar from './Sidebar';
 import Breadcrumbs from './Breadcrumbs';
 import Footer from './Footer';
+import FeatureGate from '../common/FeatureGate';
 import ComposeMessageModal from '../modals/ComposeMessageModal';
 
 export const MainLayout = ({ children }) => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // open on desktop, closed on a phone (there it is an overlay that would cover the page on load)
+  const [sidebarOpen, setSidebarOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth >= 1024));
   const [isComposeOpen, setIsComposeOpen] = useState(false);
 
   return (
@@ -26,7 +28,8 @@ export const MainLayout = ({ children }) => {
         {/* Page Body */}
         <main className="flex-1 p-4 lg:p-6 max-w-7xl w-full mx-auto">
           <Breadcrumbs />
-          {children}
+          {/* a page of a module / sub-module Super Admin switched off shows a notice instead */}
+          <FeatureGate>{children}</FeatureGate>
         </main>
 
         {/* Footer */}

@@ -6,6 +6,7 @@ import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { useInstitution } from '../../context/InstitutionContext';
 import studentService from '../../services/studentService';
+import StudentPicker from '../../components/common/StudentPicker';
 import settingsService from '../../services/settingsService';
 
 const DIMENSIONS = {
@@ -34,7 +35,8 @@ export const IDCardPreviewPage = () => {
   const [searchParams] = useSearchParams();
   const presetId = searchParams.get('id');
 
-  const [students, setStudents] = useState([]);
+  const [student, setStudent] = useState(null);
+  const [noStudents, setNoStudents] = useState(false);
   const [studentId, setStudentId] = useState(presetId || '');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -45,11 +47,12 @@ export const IDCardPreviewPage = () => {
   const loadData = useCallback(() => {
     setLoading(true);
     setError(false);
-    Promise.all([studentService.getAll({ limit: 500 }), settingsService.getSettings()])
+    // the ?id= student from the profile page (looked up by id — may be far past page 1),
+    // otherwise the newest student; any other student is chosen with the picker
+    Promise.all([presetId ? studentService.getById(presetId) : studentService.getAll({ page: 1, limit: 1 }), settingsService.getSettings()])
       .then(([studentsRes, settingsRes]) => {
-        const list = studentsRes.data || [];
-        setStudents(list);
-        if (!presetId && list.length > 0) setStudentId(list[0].id);
+        const first = Array.isArray(studentsRes.data) ? studentsRes.data[0] : studentsRes.data;
+        if (first) { setStudentId(first.id); setStudent(first); } else setNoStudents(true);
         setOrientation(settingsRes.data?.idCardOrientation || 'VERTICAL');
         setTemplate(settingsRes.data?.idCardTemplate || 'CLASSIC');
       })
@@ -60,7 +63,6 @@ export const IDCardPreviewPage = () => {
 
   useEffect(() => { loadData(); }, [loadData]);
 
-  const student = students.find((s) => s.id === studentId);
 
   const handleSaveTemplate = async () => {
     setSaving(true);
@@ -148,10 +150,12 @@ export const IDCardPreviewPage = () => {
       {/* Student picker + preview */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
         <h3 className="text-sm font-bold text-slate-900 dark:text-white">Preview & Print</h3>
-        {students.length > 0 && (
-          <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className="p-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
-            {students.map((s) => <option key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.admissionNumber})</option>)}
-          </select>
+        {!noStudents && (
+          <StudentPicker
+            className="w-full sm:w-80"
+            value={studentId}
+            onChange={(id, row) => { setStudentId(id); setStudent(row || null); }}
+          />
         )}
       </div>
 

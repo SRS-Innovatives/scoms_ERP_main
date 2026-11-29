@@ -6,13 +6,14 @@ import { useAuth } from '../../context/AuthContext';
 import { can } from '../../utils/permissions';
 import supportService from '../../services/supportService';
 
-const LIVE_BADGE_REFRESH_MS = 2 * 60 * 1000;
+// Sidebar live badges refresh every 15 minutes
+const LIVE_BADGE_REFRESH_MS = 15 * 60 * 1000;
 
 export const Sidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
   const { user } = useAuth();
 
-  // Live menu badges (navigationConfig `liveBadge`) — real counts, refreshed every 2 minutes,
+  // Live menu badges (navigationConfig `liveBadge`) — real counts, refreshed every 15 minutes,
   // hidden when zero or not loaded. Today: open support tickets.
   const [liveCounts, setLiveCounts] = useState({});
   useEffect(() => {

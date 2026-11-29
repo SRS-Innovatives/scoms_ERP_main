@@ -6,7 +6,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const apiRoutes = require('./routes/apiRoutes');
-const { errorHandler, getHealthPayload } = require('../../shared');
+const { errorHandler, sendHealth, installProcessAlerts } = require('../../shared');
 
 const app = express();
 app.set('trust proxy', 1); // real client IP behind Render's proxy — otherwise all users share one rate-limit bucket
@@ -18,8 +18,10 @@ app.use(helmet());
 app.use(cors({ origin: corsOrigins }));
 app.use(express.json({ limit: '8mb' })); // raised from the 100kb default — profile photos are sent as base64 data URIs
 
+// crash + server-error alerts (see shared/monitoring/alerts.js); /health?strict=1 answers 503 when the database is down
+installProcessAlerts('SCOMS Staff Backend');
 app.get('/health', async (req, res) => {
-  res.json(await getHealthPayload('SCOMS Staff Backend'));
+  await sendHealth(req, res, 'SCOMS Staff Backend');
 });
 
 // Platform Maintenance Mode (Super Admin → System) — 503 for these portals while it is on

@@ -73,3 +73,7 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# release signing (Play Store) — passwords live only on this machine
+keystore.properties
+*.jks

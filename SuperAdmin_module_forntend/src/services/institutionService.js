@@ -31,8 +31,14 @@ export const institutionService = {
     return apiCall('/api/v1/super-admin/institutions/academic-structure-catalog');
   },
 
-  updateInstitutionModules: async (id, modules) => {
-    return apiCall(`/api/v1/super-admin/institutions/${id}/modules`, { method: 'PATCH', body: { modules } });
+  // Sub-modules per module: { [moduleKey]: { core, features: [{ key, label, description }] } }
+  getFeatureCatalog: async () => {
+    return apiCall('/api/v1/super-admin/institutions/feature-catalog');
+  },
+
+  // disabledFeatures (optional): sub-module keys switched OFF — left out = unchanged
+  updateInstitutionModules: async (id, modules, disabledFeatures) => {
+    return apiCall(`/api/v1/super-admin/institutions/${id}/modules`, { method: 'PATCH', body: { modules, ...(disabledFeatures && { disabledFeatures }) } });
   },
 
   // App Module Access — per-role module visibility in the mobile apps (shared/appModules)

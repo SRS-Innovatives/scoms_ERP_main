@@ -6,10 +6,15 @@
 const prisma = require('../database/client');
 const { generateAccessToken } = require('./jwt');
 const { createSession } = require('./sessions');
-const { comparePassword } = require('./password');
+const { comparePassword, hashPassword, needsRehash } = require('./password');
+const accountLock = require('./accountLock');
+
+// One message for an unknown login ID and a wrong password: different messages told an attacker which IDs exist.
+const BAD_LOGIN = 'Invalid login ID or password.';
 const { sendSuccess } = require('../utils/responseFormatter');
 const { AuthenticationError } = require('../errors/customErrors');
 const { ROLES } = require('../constants/roles');
+const loginOtp = require('./loginOtp');
 
 /**
  * Logs every login attempt (success and failure) to the platform-wide AuditLog so the
@@ -36,6 +41,57 @@ const logLoginAttempt = async ({ req, success, identifier, userId, institutionId
   }
 };
 
+const LOGIN_INCLUDE = {
+  institution: {
+    select: {
+      id: true,
+      name: true,
+      code: true,
+      type: true,
+      // (logo deliberately not loaded: the login response never returns it, and
+      // reading the base64 image on every login was pure waste)
+    },
+  },
+  student: {
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      admissionNumber: true,
+      rollNumber: true,
+      course: { select: { name: true } },
+      section: { select: { name: true } },
+    },
+  },
+  staff: {
+    select: {
+      id: true,
+      employeeCode: true,
+      designation: true,
+      department: { select: { name: true } },
+    },
+  },
+  parent: {
+    select: {
+      id: true,
+      fatherName: true,
+      motherName: true,
+      guardianName: true,
+      students: {
+        select: {
+          relation: true,
+          student: {
+            select: {
+              id: true, firstName: true, lastName: true, admissionNumber: true, rollNumber: true,
+              course: { select: { name: true } }, section: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+
 const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
   try {
     const { identifier, email, admissionNumber, employeeCode, password } = req.body;
@@ -55,69 +111,32 @@ const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
           { employeeCode: searchInput },
         ],
       },
-      include: {
-        institution: {
-          select: {
-            id: true,
-            name: true,
-            code: true,
-            type: true,
-            // (logo deliberately not loaded: the login response never returns it, and
-            // reading the base64 image on every login was pure waste)
-          },
-        },
-        student: {
-          select: {
-            id: true,
-            firstName: true,
-            lastName: true,
-            admissionNumber: true,
-            rollNumber: true,
-            course: { select: { name: true } },
-            section: { select: { name: true } },
-          },
-        },
-        staff: {
-          select: {
-            id: true,
-            employeeCode: true,
-            designation: true,
-            department: { select: { name: true } },
-          },
-        },
-        parent: {
-          select: {
-            id: true,
-            fatherName: true,
-            motherName: true,
-            guardianName: true,
-            students: {
-              select: {
-                relation: true,
-                student: {
-                  select: {
-                    id: true, firstName: true, lastName: true, admissionNumber: true, rollNumber: true,
-                    course: { select: { name: true } }, section: { select: { name: true } },
-                  },
-                },
-              },
-            },
-          },
-        },
-      },
+      include: LOGIN_INCLUDE,
     });
 
     if (!user) {
       await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'ACCOUNT_NOT_FOUND' });
-      throw new AuthenticationError('Invalid credentials. Account not found.');
+      throw new AuthenticationError(BAD_LOGIN);
+    }
+
+    // Locked after repeated wrong passwords (shared/auth/accountLock.js) — even the right password waits
+    const lockedFor = accountLock.lockedMinutes(user);
+    if (lockedFor) {
+      await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'ACCOUNT_LOCKED' });
+      throw new AuthenticationError(`Too many wrong passwords — this account is locked for ${lockedFor} more minute${lockedFor === 1 ? '' : 's'}. Try again later or use "Forgot password".`);
     }
 
     // Verify password hash
     const isMatch = await comparePassword(password, user.password);
     if (!isMatch) {
       await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'WRONG_PASSWORD' });
-      throw new AuthenticationError('Invalid credentials. Password incorrect.');
+      const r = await accountLock.recordFailure(prisma, user, req);
+      if (r.locked) throw new AuthenticationError(`Too many wrong passwords — this account is locked for ${accountLock.LOCK_MINUTES} minutes. Try again later or use "Forgot password".`);
+      throw new AuthenticationError(r.left <= 3 ? `${BAD_LOGIN} ${r.left} more wrong attempt${r.left === 1 ? '' : 's'} will lock the account for ${accountLock.LOCK_MINUTES} minutes.` : BAD_LOGIN);
     }
+    await accountLock.recordSuccess(prisma, user);
+    // an older, weaker hash is upgraded now that we have the right password (never blocks the login)
+    if (needsRehash(user.password)) hashPassword(password).then((h) => prisma.user.update({ where: { id: user.id }, data: { password: h } })).catch(() => {});
 
     // Validate role restriction if provided
     if (allowedRoles && !allowedRoles.includes(user.role)) {
@@ -125,6 +144,24 @@ const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
       throw new AuthenticationError('Access denied. Insufficient permissions for this portal.');
     }
 
+    // Two-step login (Super Admin → Security → Login OTP): the session waits for the SMS / email code
+    if (await loginOtp.required(prisma, user, req)) {
+      const challenge = await loginOtp.startChallenge(prisma, { user, req });
+      if (challenge) {
+        await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'OTP_SENT' });
+        return sendSuccess(res, { otpRequired: true, ...challenge }, challenge.channel === 'SMS' ? `Enter the 6-digit code sent to ${challenge.sentTo}` : `Enter the 6-digit code emailed to ${challenge.sentTo}`);
+      }
+      await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'OTP_NO_MOBILE_OR_EMAIL' });
+    }
+
+    return completeLogin(req, res, user, searchInput);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** Creates the session and answers like a login always has (tokens, user, where to go). */
+const completeLogin = async (req, res, user, searchInput) => {
     // Map role to standard module redirect URL
     let defaultRedirect = '/student/dashboard';
     if ([ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN].includes(user.role)) {
@@ -174,6 +211,7 @@ const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
           employeeCode: user.employeeCode,
           role: user.role,
           status: user.status,
+          mustChangePassword: user.mustChangePassword === true,
           institutionId: user.institutionId,
           institutionName: user.institution ? user.institution.name : null,
           student: user.student || null,
@@ -188,6 +226,33 @@ const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
       },
       `${user.role} login successful`
     );
+};
+
+/** POST /auth/login/verify-otp { challengeId, otp } — the second step; answers exactly like a login. */
+const handleVerifyLoginOtp = async (req, res, next, allowedRoles = null) => {
+  try {
+    const portal = allowedRoles ? loginOtp.portalOf(allowedRoles[0]) : undefined;
+    let userId;
+    try {
+      userId = await loginOtp.verifyChallenge(prisma, { challengeId: req.body?.challengeId, otp: req.body?.otp, portal });
+    } catch (err) {
+      await logLoginAttempt({ req, success: false, identifier: 'otp', reason: 'OTP_WRONG' });
+      throw err;
+    }
+    const user = await prisma.user.findUnique({ where: { id: userId }, include: LOGIN_INCLUDE });
+    if (!user || (allowedRoles && !allowedRoles.includes(user.role))) throw new AuthenticationError('Access denied. Insufficient permissions for this portal.');
+    return completeLogin(req, res, user, user.email || user.mobile || user.id);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** POST /auth/login/resend-otp { challengeId } — a new code (after 30 s, up to 3 times). */
+const handleResendLoginOtp = async (req, res, next, allowedRoles = null) => {
+  try {
+    const portal = allowedRoles ? loginOtp.portalOf(allowedRoles[0]) : undefined;
+    const r = await loginOtp.resendChallenge(prisma, { challengeId: req.body?.challengeId, portal });
+    return sendSuccess(res, { otpRequired: true, ...r }, `A new code was sent to ${r.sentTo}`);
   } catch (err) {
     next(err);
   }
@@ -195,4 +260,6 @@ const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
 
 module.exports = {
   handleUnifiedLogin,
+  handleVerifyLoginOtp,
+  handleResendLoginOtp,
 };

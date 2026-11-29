@@ -35,7 +35,8 @@ const { handleForgotPassword, handleVerifyOtp, handleResetPassword } = require('
 const { sendEmailNotification, sendSMSNotification, sendWhatsAppNotification } = require('./utils/notifications');
 const paymentGateway = require('./utils/paymentGateway');
 const { formatClassLabel } = require('./utils/classLabel');
-const { getHealthPayload } = require('./utils/health');
+const { getHealthPayload, sendHealth } = require('./utils/health');
+const { reportServerError, installProcessAlerts } = require('./monitoring/alerts');
 const { findList, findConversation } = require('./utils/findList');
 const reportEngine = require('./reportEngine');
 const moduleRegistry = require('./moduleRegistry');
@@ -89,6 +90,9 @@ module.exports = {
   paymentGateway,
   formatClassLabel,
   getHealthPayload,
+  sendHealth,
+  reportServerError,
+  installProcessAlerts,
   findList,
   findConversation,
   reportEngine,

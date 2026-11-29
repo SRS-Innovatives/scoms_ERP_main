@@ -4,12 +4,11 @@ import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { BookOpen, CheckCircle, Loader2 } from 'lucide-react';
 import libraryService from '../../services/libraryService';
-import studentService from '../../services/studentService';
+import StudentPicker from '../../components/common/StudentPicker';
 
 export const IssueBookPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [books, setBooks] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -19,10 +18,9 @@ export const IssueBookPage = () => {
   const fetchAll = useCallback(() => {
     setLoading(true);
     setError(false);
-    Promise.all([libraryService.getBooks(), studentService.getAll()])
-      .then(([bookRes, studentRes]) => {
+    Promise.all([libraryService.getBooks()])
+      .then(([bookRes]) => {
         setBooks((bookRes.data || []).filter((b) => b.availableCopies > 0));
-        setStudents(studentRes.data || []);
       })
       .catch((err) => { notifyError(`Failed to load setup data: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
@@ -67,10 +65,7 @@ export const IssueBookPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div>
               <label className="block font-semibold mb-1">Student *</label>
-              <select required value={studentId} onChange={(e) => setStudentId(e.target.value)} className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium">
-                <option value="">Select student...</option>
-                {students.map((s) => <option key={s.id} value={s.id}>{s.rollNumber} — {s.firstName} {s.lastName}</option>)}
-              </select>
+              <StudentPicker required value={studentId} onChange={(id) => setStudentId(id)} />
             </div>
             <div>
               <label className="block font-semibold mb-1">Book *</label>

@@ -17,6 +17,7 @@ import {
   initiateOnlinePayment,
   verifyOnlinePayment,
 } from '../services/feesService';
+import { useSecureWhileFocused } from '../../../hooks/useSecureScreen';
 
 /**
  * "Pay Now" never marks a fee paid itself — /fees/pay/verify on the backend, which
@@ -29,6 +30,7 @@ import {
  * Student_module_frontend/src/pages/fees/PayFeesPage.jsx for the same logic on web.
  */
 export function FeesScreen() {
+  useSecureWhileFocused(); // no screenshots on this screen (Android)
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const { data, isLoading, isError, refetch } = useQuery({

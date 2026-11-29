@@ -4,7 +4,7 @@ import FormSection from '../../components/common/FormSection';
 import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
-import { ArrowUpRight, Users, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Users, Loader2, AlertTriangle, X } from 'lucide-react';
 import studentService from '../../services/studentService';
 import sectionService from '../../services/sectionService';
 import { useAcademic } from '../../context/InstitutionContext';
@@ -22,6 +22,9 @@ export const PromoteStudentsPage = () => {
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [studentsError, setStudentsError] = useState(false);
   const [promoting, setPromoting] = useState(false);
+  // Fee Policy "promotion with unpaid fees": the server answers 409 PROMOTION_DUES with who owes what
+  const [dues, setDues] = useState(null); // { rule, message, total, students }
+  const [reason, setReason] = useState('');
 
   const loadSections = useCallback(() => {
     setLoading(true);
@@ -42,7 +45,7 @@ export const PromoteStudentsPage = () => {
     if (!fromSectionId) { setStudents([]); return; }
     setLoadingStudents(true);
     setStudentsError(false);
-    studentService.getAll({ sectionId: fromSectionId, limit: 200 })
+    studentService.getEverything({ sectionId: fromSectionId })
       .then((res) => {
         const list = res.data || [];
         setStudents(list);
@@ -72,13 +75,25 @@ export const PromoteStudentsPage = () => {
       notifyError('No students selected. Check at least one student to promote.');
       return;
     }
+    await runPromote({});
+  };
+
+  const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
+  const runPromote = async (extra) => {
     setPromoting(true);
     try {
-      const res = await studentService.promote(selectedIds, toSectionId);
-      notifySuccess(`${res.data.promotedCount} student(s) promoted successfully!`, 'Promotion Complete');
+      const res = await studentService.promote(selectedIds, toSectionId, extra);
+      const held = res.data.heldBack?.length || 0;
+      notifySuccess(`${res.data.promotedCount} student(s) promoted${held ? ` — ${held} held back for unpaid fees` : ''}.`, 'Promotion Complete');
+      setDues(null);
+      setReason('');
       loadStudents();
     } catch (err) {
-      notifyError(`Failed to promote students: ${err.message}`);
+      if (err.code === 'PROMOTION_DUES') {
+        setDues({ message: err.message, ...(err.errors || {}) });
+      } else {
+        notifyError(`Failed to promote students: ${err.message}`);
+      }
     } finally {
       setPromoting(false);
     }
@@ -167,6 +182,47 @@ export const PromoteStudentsPage = () => {
             </>
           )}
         </>
+      )}
+
+      {dues && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 no-print" onClick={() => !promoting && setDues(null)}>
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Students with unpaid fees">
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl bg-amber-50 p-2.5 text-amber-600 dark:bg-amber-950/50"><AlertTriangle className="h-5 w-5" /></div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Students with unpaid fees</h3>
+              </div>
+              <button type="button" onClick={() => setDues(null)} disabled={promoting} className="text-slate-400 hover:text-slate-600"><X className="h-5 w-5" /></button>
+            </div>
+            <p className="mb-3 text-xs text-slate-600 dark:text-slate-300">{dues.message}</p>
+            <ul className="mb-4 max-h-48 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200 text-xs dark:divide-slate-800 dark:border-slate-800">
+              {(dues.students || []).map((s) => (
+                <li key={s.studentId} className="flex items-center justify-between px-3 py-2">
+                  <span><b>{s.name}</b> <span className="font-mono text-[10px] text-slate-400">{s.admissionNumber}</span></span>
+                  <span className="font-bold text-rose-600">{inr(s.due)}</span>
+                </li>
+              ))}
+            </ul>
+            {dues.rule === 'BLOCK' && (
+              <label className="mb-4 block text-xs font-semibold text-slate-700 dark:text-slate-300">Reason to promote them anyway (recorded in the audit log)
+                <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Principal approved, fees to be paid by 15 June" className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-normal dark:border-slate-700 dark:bg-slate-800" />
+              </label>
+            )}
+            <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+              <button type="button" onClick={() => setDues(null)} disabled={promoting} className="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">Cancel</button>
+              {selectedIds.length > (dues.students || []).length && (
+                <button type="button" onClick={() => runPromote({ duesAction: 'SKIP' })} disabled={promoting} className="rounded-lg border border-emerald-300 px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 disabled:opacity-50 dark:border-emerald-800 dark:text-emerald-300">
+                  Promote only the other {selectedIds.length - (dues.students || []).length}
+                </button>
+              )}
+              {dues.rule === 'BLOCK' ? (
+                <button type="button" onClick={() => runPromote({ duesAction: 'OVERRIDE', overrideReason: reason })} disabled={promoting || reason.trim().length < 5} className="rounded-lg bg-rose-600 px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-50">Override and promote all</button>
+              ) : (
+                <button type="button" onClick={() => runPromote({ duesAction: 'CONFIRM' })} disabled={promoting} className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50">Promote everyone</button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

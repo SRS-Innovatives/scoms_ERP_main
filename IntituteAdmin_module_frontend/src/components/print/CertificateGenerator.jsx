@@ -3,7 +3,7 @@ import CertificateTemplate from './CertificateTemplate';
 import { useNotification } from '../../context/NotificationContext';
 import { FileCheck, Loader2 } from 'lucide-react';
 import certificateService from '../../services/certificateService';
-import studentService from '../../services/studentService';
+import StudentPicker from '../../components/common/StudentPicker';
 
 /**
  * Shared generator flow for the 5 student certificate types (Bonafide, TC, Conduct,
@@ -13,19 +13,11 @@ import studentService from '../../services/studentService';
  */
 export const CertificateGenerator = ({ type, title, subtitle, extraFields = [] }) => {
   const { notifySuccess, notifyError } = useNotification();
-  const [students, setStudents] = useState([]);
   const [studentId, setStudentId] = useState('');
   const [details, setDetails] = useState({});
-  const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [certData, setCertData] = useState(null);
 
-  useEffect(() => {
-    studentService.getAll()
-      .then((res) => setStudents(res.data || []))
-      .catch((err) => notifyError(`Failed to load students: ${err.message}`))
-      .finally(() => setLoading(false));
-  }, [notifyError]);
 
   const handleGenerate = async () => {
     if (!studentId) return;
@@ -41,9 +33,6 @@ export const CertificateGenerator = ({ type, title, subtitle, extraFields = [] }
     }
   };
 
-  if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-indigo-600" /></div>;
-  }
 
   return (
     <div className="space-y-6">
@@ -55,10 +44,7 @@ export const CertificateGenerator = ({ type, title, subtitle, extraFields = [] }
       <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl grid grid-cols-1 md:grid-cols-3 gap-3 text-xs no-print">
         <div className="md:col-span-2">
           <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Select Student</label>
-          <select value={studentId} onChange={(e) => setStudentId(e.target.value)} className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg font-medium">
-            <option value="">Select student...</option>
-            {students.map((s) => <option key={s.id} value={s.id}>{s.rollNumber || s.admissionNumber} — {s.firstName} {s.lastName}</option>)}
-          </select>
+          <StudentPicker value={studentId} onChange={(id) => setStudentId(id)} />
         </div>
         {extraFields.map((f) => (
           <div key={f.name}>

@@ -42,4 +42,9 @@ jest.mock('@react-native-firebase/messaging', () => ({
 
 jest.mock('react-native-vector-icons/MaterialIcons', () => 'Icon');
 
+jest.mock('@react-native-community/netinfo', () => ({
+  __esModule: true,
+  default: { addEventListener: jest.fn(() => () => {}), fetch: jest.fn(() => Promise.resolve({ isConnected: true, isInternetReachable: true })) },
+}));
+
 jest.mock('react-native-razorpay', () => ({ open: jest.fn() }), { virtual: true });

@@ -5,6 +5,7 @@ import { Bus, Loader2 } from 'lucide-react';
 import { useNotification } from '../../context/NotificationContext';
 import campusService from '../../services/campusService';
 import ErrorState from '../../components/common/ErrorState';
+import LiveBusCard from './LiveBusCard';
 
 export const TransportPage = () => {
   const { error: showError } = useNotification();
@@ -71,6 +72,8 @@ export const TransportPage = () => {
           </div>
         </div>
       )}
+
+      {mapping && <LiveBusCard />}
     </div>
   );
 };

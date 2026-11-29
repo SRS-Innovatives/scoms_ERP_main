@@ -2,6 +2,18 @@
 import apiCall from './api';
 
 const getExams = () => apiCall('/exams');
+
+// Class Marks Upload — one sheet with every subject of an exam for a class
+const getClassMarksOptions = (examId) => apiCall(`/exams/${examId}/class-marks/options`);
+const downloadClassMarksTemplate = (examId, courseId, sectionId) => apiCall(`/exams/${examId}/class-marks/template?${new URLSearchParams({ courseId, ...(sectionId && { sectionId }) })}`, { responseType: 'blob' });
+const previewClassMarks = (examId, file, courseId, sectionId) => {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('courseId', courseId);
+  if (sectionId) formData.append('sectionId', sectionId);
+  return apiCall(`/exams/${examId}/class-marks/preview`, { method: 'POST', body: formData });
+};
+const saveClassMarks = (examId, payload) => apiCall(`/exams/${examId}/class-marks`, { method: 'POST', body: payload });
 const createExam = (payload) => apiCall('/exams', { method: 'POST', body: payload });
 const updateExamStatus = (id, status) => apiCall(`/exams/${id}/status`, { method: 'PATCH', body: { status } });
 const setHallTicketRelease = (id, released) => apiCall(`/exams/${id}/hall-tickets`, { method: 'PATCH', body: { released } });
@@ -21,6 +33,9 @@ const getMarksRoster = (scheduleId) => apiCall(`/exam-schedules/${scheduleId}/ma
 const saveMarks = (scheduleId, marks) => apiCall(`/exam-schedules/${scheduleId}/marks`, { method: 'POST', body: { marks } });
 const publishResults = (scheduleId) => apiCall(`/exam-schedules/${scheduleId}/publish`, { method: 'POST' });
 const unlockSchedule = (scheduleId, reason) => apiCall(`/exam-schedules/${scheduleId}/unlock`, { method: 'POST', body: { reason } });
+// Excel sheet of this subject's students (+ marks already saved) to fill in and upload back
+const downloadMarksTemplate = (scheduleId) => apiCall(`/exam-schedules/${scheduleId}/marks-template`, { responseType: 'blob' });
+
 const importMarksCsv = (scheduleId, file) => {
   const formData = new FormData();
   formData.append('file', file);
@@ -44,10 +59,10 @@ const reviewCorrectionRequest = (id, decision, remarks) =>
   apiCall(`/exam-corrections/${id}/review`, { method: 'POST', body: { decision, remarks } });
 
 export const examService = {
-  getExams, createExam, updateExamStatus, setHallTicketRelease, setExamAssessment, getRankList, getConsolidatedReport,
+  getExams, getClassMarksOptions, downloadClassMarksTemplate, previewClassMarks, saveClassMarks, createExam, updateExamStatus, setHallTicketRelease, setExamAssessment, getRankList, getConsolidatedReport,
   getSchedules, createSchedule, deleteSchedule, getMarksRoster, saveMarks, publishResults,
   getSubjectAnalysis, getHallTickets, getProgressReport,
-  unlockSchedule, importMarksCsv,
+  unlockSchedule, importMarksCsv, downloadMarksTemplate,
   submitMarks, verifyMarks, approveMarks, returnMarks, getReviewQueue,
   createCorrectionRequest, getCorrectionRequests, reviewCorrectionRequest,
   getExamDuties, assignDuty, removeDuty,

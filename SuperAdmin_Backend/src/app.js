@@ -6,7 +6,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const apiRoutes = require('./routes/apiRoutes');
-const { errorHandler, getHealthPayload } = require('../../shared');
+const { errorHandler, sendHealth, installProcessAlerts } = require('../../shared');
 
 const app = express();
 app.set('trust proxy', 1); // real client IP behind Render's proxy — otherwise all users share one rate-limit bucket
@@ -19,8 +19,10 @@ app.use(cors({ origin: corsOrigins }));
 app.use(express.json({ limit: '8mb' })); // raised from the 100kb default — institution logos are sent as base64 data URIs
 
 // Base Route
+// crash + server-error alerts (see shared/monitoring/alerts.js); /health?strict=1 answers 503 when the database is down
+installProcessAlerts('SCOMS Super Admin Backend');
 app.get('/health', async (req, res) => {
-  res.json(await getHealthPayload('SCOMS Super Admin Backend'));
+  await sendHealth(req, res, 'SCOMS Super Admin Backend');
 });
 
 // API Routes Mounted at Versioned Endpoint

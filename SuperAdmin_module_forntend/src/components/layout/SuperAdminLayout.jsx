@@ -5,6 +5,7 @@ import Breadcrumb from './Breadcrumb';
 import Footer from './Footer';
 import { useAuth } from '../../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import IdleSignOut from '../../../../shared/components/IdleSignOut';
 
 export const SuperAdminLayout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -23,6 +24,8 @@ export const SuperAdminLayout = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      {/* signed out after 30 minutes without activity (also ended on the server) */}
+      <IdleSignOut minutes={30} baseUrl={import.meta.env.VITE_API_URL || 'http://localhost:5001'} prefix="/api/v1/super-admin" tokenKeys={['scoms_superadmin_token', 'scoms_superadmin_user']} onSignedOut={() => { window.location.href = '/super-admin/login'; }} />
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
       <div className={`flex-1 flex flex-col transition-all duration-300 ${sidebarOpen ? 'lg:ml-72' : 'lg:ml-20'}`}>

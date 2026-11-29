@@ -3,10 +3,16 @@
  */
 
 const { rewriteAvatars } = require('../media/mediaUrl');
+const { maskResponse } = require('../security/sensitiveFields');
+
+/** Aadhaar / bank / PAN go out masked, religion / caste / income hidden — unless the route deliberately
+ * reveals them (res.locals.revealSensitive, set only by the audited 'Show' endpoints). */
+const protect = (res, data) => (res.locals?.revealSensitive ? data : maskResponse(data));
 
 const sendSuccess = (res, data = null, message = 'Operation successful', statusCode = 200, meta = null) => {
   // Profile photos and institution logos go out as short cacheable URLs, never as inline base64 (media/mediaUrl.js)
   rewriteAvatars(data, res.req);
+  protect(res, data);
   const response = {
     success: true,
     message,
@@ -29,6 +35,7 @@ const sendError = (res, message = 'An error occurred', statusCode = 500, code = 
 
 const sendPaginated = (res, data, page, limit, total, message = 'Data retrieved successfully') => {
   rewriteAvatars(data, res.req);
+  protect(res, data);
   const totalPages = Math.ceil(total / limit) || 1;
   return res.status(200).json({
     success: true,

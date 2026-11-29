@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useInstitution } from '../../context/InstitutionContext';
 import { useNavigate } from 'react-router-dom';
 import DataTable from '../../components/common/DataTable';
 import PageHeader from '../../components/common/PageHeader';
@@ -12,6 +13,7 @@ import { useAcademic } from '../../context/InstitutionContext';
 export const ExamSchedulePage = () => {
   const { error: showError } = useNotification();
   const academic = useAcademic();
+  const { isFeatureEnabled } = useInstitution();
   const navigate = useNavigate();
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -66,7 +68,7 @@ export const ExamSchedulePage = () => {
         </div>
       ) : (
         <>
-          {hallTicketExams.length > 0 && (
+          {isFeatureEnabled('examination.hall_tickets') && hallTicketExams.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {hallTicketExams.map((e) => (
                 <button

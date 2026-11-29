@@ -39,6 +39,8 @@ const BonafideCertificatePage = lazy(() => import('../pages/student/BonafideCert
 const IDCardPreviewPage = lazy(() => import('../pages/student/IDCardPreviewPage'));
 const StudentDocumentsPage = lazy(() => import('../pages/student/StudentDocumentsPage'));
 const StudentExitPage = lazy(() => import('../pages/student/StudentExitPage'));
+const StudentsAtRiskPage = lazy(() => import('../pages/student/StudentsAtRiskPage'));
+const PrivacyRequestsPage = lazy(() => import('../pages/student/PrivacyRequestsPage'));
 const PromoteStudentsPage = lazy(() => import('../pages/student/PromoteStudentsPage'));
 const AlumniManagementPage = lazy(() => import('../pages/student/AlumniManagementPage'));
 const DegreeIssuancePage = lazy(() => import('../pages/student/DegreeIssuancePage'));
@@ -77,6 +79,7 @@ const SubstituteRequestsPage = lazy(() => import('../pages/timetable/SubstituteR
 const ExamSetupPage = lazy(() => import('../pages/examination/ExamSetupPage'));
 const ExamSchedulePage = lazy(() => import('../pages/examination/ExamSchedulePage'));
 const ExamDutiesPage = lazy(() => import('../pages/examination/ExamDutiesPage'));
+const ClassMarksUploadPage = lazy(() => import('../pages/examination/ClassMarksUploadPage'));
 const HallTicketPage = lazy(() => import('../pages/examination/HallTicketPage'));
 const MarksEntryPage = lazy(() => import('../pages/examination/MarksEntryPage'));
 const GradeSetupPage = lazy(() => import('../pages/examination/GradeSetupPage'));
@@ -100,6 +103,10 @@ const InstallmentManagementPage = lazy(() => import('../pages/fee/InstallmentMan
 const ScholarshipManagementPage = lazy(() => import('../pages/fee/ScholarshipManagementPage'));
 const LateFeesPage = lazy(() => import('../pages/fee/LateFeesPage'));
 const FeePolicyPage = lazy(() => import('../pages/fee/FeePolicyPage'));
+const TransportLivePage = lazy(() => import('../pages/transport/TransportLivePage'));
+const AdmissionPipelinePage = lazy(() => import('../pages/admissions/AdmissionPipelinePage'));
+const YourPlanPage = lazy(() => import('../pages/settings/YourPlanPage'));
+const PreviousDuesPage = lazy(() => import('../pages/fee/PreviousDuesPage'));
 const RefundManagementPage = lazy(() => import('../pages/fee/RefundManagementPage'));
 const FeeReportsPage = lazy(() => import('../pages/fee/FeeReportsPage'));
 const CashBookPage = lazy(() => import('../pages/fee/CashBookPage'));
@@ -167,6 +174,7 @@ const PlacementPostingsPage = lazy(() => import('../pages/placement/PlacementPos
 const FeePaidCertificatesPage = lazy(() => import('../pages/certificates/FeePaidCertificatesPage'));
 const ExperienceCertificatesPage = lazy(() => import('../pages/certificates/ExperienceCertificatesPage'));
 // Reports
+const NeedsAttentionPage = lazy(() => import('../pages/reports/NeedsAttentionPage'));
 const AdmissionReportPage = lazy(() => import('../pages/reports/AdmissionReportPage'));
 const ReportCenterPage = lazy(() => import('../pages/reports/ReportCenterPage'));
 const ReportBuilderPage = lazy(() => import('../pages/reports/ReportBuilderPage'));
@@ -215,6 +223,7 @@ export const AppRoutes = () => {
       <Route path="/admin" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Navigate to="/admin/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="plan" element={<YourPlanPage />} />
         <Route path="profile" element={<AdminProfilePage />} />
 
         {/* Homework */}
@@ -243,6 +252,7 @@ export const AppRoutes = () => {
         <Route path="admissions/enquiries" element={<EnquiryManagementPage />} />
 
         {/* Pre-Admission */}
+        <Route path="admissions/pipeline" element={<AdmissionPipelinePage />} />
         <Route path="admissions/pre-admission" element={<PreAdmissionListPage />} />
         <Route path="admissions/pre-admission/settings" element={<PreAdmissionSettingsPage />} />
         <Route path="admissions/form-builder" element={<AdmissionFormBuilderPage />} />
@@ -258,6 +268,8 @@ export const AppRoutes = () => {
         <Route path="student/id-card" element={<IDCardPreviewPage />} />
         <Route path="student/documents" element={<StudentDocumentsPage />} />
         <Route path="student/exit" element={<StudentExitPage />} />
+        <Route path="student/at-risk" element={<StudentsAtRiskPage />} />
+        <Route path="student/privacy-requests" element={<PrivacyRequestsPage />} />
         <Route path="student/promote" element={<PromoteStudentsPage />} />
         <Route path="student/alumni" element={<AlumniManagementPage />} />
         <Route path="student/degrees" element={<DegreeIssuancePage />} />
@@ -302,6 +314,7 @@ export const AppRoutes = () => {
         <Route path="examination/setup" element={<ExamSetupPage />} />
         <Route path="examination/schedule" element={<ExamSchedulePage />} />
         <Route path="examination/duties" element={<ExamDutiesPage />} />
+        <Route path="examination/class-marks-upload" element={<ClassMarksUploadPage />} />
         <Route path="examination/hall-ticket" element={<HallTicketPage />} />
         <Route path="examination/marks-entry" element={<MarksEntryPage />} />
         <Route path="examination/grade-setup" element={<GradeSetupPage />} />
@@ -315,6 +328,7 @@ export const AppRoutes = () => {
         <Route path="fee/heads" element={<FeeHeadsPage />} />
         <Route path="fee/structure-builder" element={<FeeStructureBuilderPage />} />
         <Route path="fee/policy" element={<FeePolicyPage />} />
+        <Route path="fee/previous-dues" element={<PreviousDuesPage />} />
         <Route path="fee/category" element={<FeeCategorySetupPage />} />
         <Route path="fee/structure" element={<FeeStructurePage />} />
         <Route path="fee/assignment" element={<StudentFeeAssignmentPage />} />
@@ -358,6 +372,7 @@ export const AppRoutes = () => {
         <Route path="library/form-builder" element={<LibraryMembershipFieldsPage />} />
 
         {/* Transport */}
+        <Route path="transport/live" element={<TransportLivePage />} />
         <Route path="transport/routes" element={<RouteManagementPage />} />
         <Route path="transport/vehicles" element={<VehicleManagementPage />} />
         <Route path="transport/drivers" element={<DriverManagementPage />} />
@@ -404,6 +419,7 @@ export const AppRoutes = () => {
         <Route path="reports/history" element={<ReportHistoryPage />} />
         <Route path="reports/saved" element={<SavedReportsPage />} />
         <Route path="reports/request" element={<ReportRequestPage />} />
+        <Route path="reports/needs-attention" element={<NeedsAttentionPage />} />
         <Route path="reports/admission" element={<AdmissionReportPage />} />
         <Route path="reports/attendance" element={<AttendanceReportPage />} />
         <Route path="reports/attendance-datewise" element={<DateWiseAttendanceReportPage />} />

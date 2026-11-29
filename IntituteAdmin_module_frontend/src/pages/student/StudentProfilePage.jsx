@@ -1,4 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import SendPasswordButton from '../../components/common/SendPasswordButton';
+import SmsLanguageSelect from '../../components/common/SmsLanguageSelect';
+import ProtectedDetailsCard from '../../components/common/ProtectedDetailsCard';
 import StatusBadge from '../../components/common/StatusBadge';
 import { Phone, Mail, MapPin, Loader2 } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -74,6 +77,7 @@ export const StudentProfilePage = () => {
               <div className="flex items-center justify-center gap-2">
                 <StatusBadge status={student.status} />
                 <StatusBadge status={student.feeStatus} />
+                <SendPasswordButton target={{ studentId: student.id }} name={fullName} />
               </div>
             </div>
 
@@ -85,6 +89,7 @@ export const StudentProfilePage = () => {
               <span className="flex items-center gap-1"><Phone className="w-3.5 h-3.5 text-indigo-500" /> {student.phone || '—'}</span>
               <span className="flex items-center gap-1"><Mail className="w-3.5 h-3.5 text-indigo-500" /> {student.email}</span>
               <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5 text-indigo-500" /> {student.address || 'Not on file'}</span>
+              <SmsLanguageSelect studentId={student.id} value={student.smsLanguage} />
             </div>
           </div>
 
@@ -135,6 +140,8 @@ export const StudentProfilePage = () => {
             </div>
           )}
         </div>
+
+        <ProtectedDetailsCard student={student} />
       </div>
     </div>
   );

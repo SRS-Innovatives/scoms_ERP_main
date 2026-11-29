@@ -44,9 +44,9 @@ const invalidate = (name) => getStore(name).clear();
 
 // Prisma model → cache stores that are derived from it
 const DEPENDENCIES = {
-  Institution: ['institutionModules'],
-  InstitutionModuleAssignment: ['institutionModules'],
-  ModuleDefinition: ['institutionModules'],
+  Institution: ['institutionModules', 'institutionFeatures'],
+  InstitutionModuleAssignment: ['institutionModules', 'institutionFeatures'],
+  ModuleDefinition: ['institutionModules', 'institutionFeatures'],
   InstitutionAppModuleSetting: ['appModuleSettings'],
   ParentStudent: ['parentLinks'],
   SubjectTeacherMapping: ['teacherSections'],

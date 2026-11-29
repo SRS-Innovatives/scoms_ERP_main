@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { CheckCircle2, AlertCircle, Info, X, AlertTriangle } from 'lucide-react';
 
 const NotificationContext = createContext();
@@ -33,23 +33,26 @@ const TOAST_STYLES = {
 export const NotificationProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
 
-  const addToast = (message, type = 'info', title = '') => {
+  const removeToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((toast) => toast.id !== id));
+  }, []);
+
+  const addToast = useCallback((message, type = 'info', title = '') => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev, { id, message, type, title }]);
 
     setTimeout(() => {
       removeToast(id);
     }, 4000);
-  };
+  }, [removeToast]);
 
-  const removeToast = (id) => {
-    setToasts((prev) => prev.filter((toast) => toast.id !== id));
-  };
-
-  const notifySuccess = (msg, title = 'Success') => addToast(msg, 'success', title);
-  const notifyError = (msg, title = 'Error') => addToast(msg, 'error', title);
-  const notifyInfo = (msg, title = 'Information') => addToast(msg, 'info', title);
-  const notifyWarning = (msg, title = 'Warning') => addToast(msg, 'warning', title);
+  // Stable functions: pages list notifyError etc. in useCallback/useEffect dependencies. Re-created on
+  // every toast, they made those pages reload (and lose selections / open dialogs) whenever a toast
+  // appeared or disappeared.
+  const notifySuccess = useCallback((msg, title = 'Success') => addToast(msg, 'success', title), [addToast]);
+  const notifyError = useCallback((msg, title = 'Error') => addToast(msg, 'error', title), [addToast]);
+  const notifyInfo = useCallback((msg, title = 'Information') => addToast(msg, 'info', title), [addToast]);
+  const notifyWarning = useCallback((msg, title = 'Warning') => addToast(msg, 'warning', title), [addToast]);
 
   return (
     <NotificationContext.Provider

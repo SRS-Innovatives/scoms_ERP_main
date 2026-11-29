@@ -300,8 +300,17 @@ const hasPermissionAsync = async (prisma, userRole, requiredPermission) => {
   return Array.isArray(permissions) && permissions.includes(requiredPermission);
 };
 
+/** Every permission a role has (Super Admin's override first) — the portals hide what the person cannot use. */
+const permissionsOfRole = async (prisma, userRole) => {
+  if (userRole === ROLES.SUPER_ADMIN) return ['*'];
+  const override = await prisma.rolePermissionOverride.findUnique({ where: { role: userRole } });
+  const permissions = override ? override.permissions : (ROLE_PERMISSIONS[userRole] || []);
+  return Array.isArray(permissions) ? permissions : [];
+};
+
 module.exports = {
   ROLE_PERMISSIONS,
   hasPermission,
   hasPermissionAsync,
+  permissionsOfRole,
 };

@@ -1,8 +1,12 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import DashboardCard from '../../components/common/DashboardCard';
+import KpiTile from '../../../../shared/components/dashboard/KpiTile';
+import ReportCard, { ReportBody } from '../../../../shared/components/dashboard/ReportCard';
+import AreaLineChart from '../../../../shared/components/dashboard/AreaLineChart';
+import HBarList from '../../../../shared/components/dashboard/HBarList';
+import MiniTable from '../../../../shared/components/dashboard/MiniTable';
+import { PALETTE, toneForPercent } from '../../../../shared/components/dashboard/palette';
 import ErrorState from '../../components/common/ErrorState';
 import QuickActionsPanel from '../../components/layout/QuickActionsPanel';
-import PerformanceChart from '../../components/common/PerformanceChart';
 import ScheduleTimeline from '../../components/common/ScheduleTimeline';
 import AssignmentCard from '../../components/common/AssignmentCard';
 import {
@@ -15,7 +19,7 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../../context/NotificationContext';
-import { useAcademic } from '../../context/InstitutionContext';
+import { useAcademic, useInstitution } from '../../context/InstitutionContext';
 import profileService from '../../services/profileService';
 import attendanceService from '../../services/attendanceService';
 import assignmentService from '../../services/assignmentService';
@@ -40,6 +44,7 @@ export const StaffDashboardPage = () => {
   const navigate = useNavigate();
   const { error: showError } = useNotification();
   const academic = useAcademic();
+  const { isModuleEnabled, isFeatureEnabled } = useInstitution();
   const [profile, setProfile] = useState(null);
   const [myClasses, setMyClasses] = useState([]);
   const [attendanceHistory, setAttendanceHistory] = useState([]);
@@ -50,22 +55,25 @@ export const StaffDashboardPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
+  const optional = (on, fn) => (on ? fn().catch(() => ({ data: null })) : Promise.resolve({ data: null }));
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
     Promise.all([
       profileService.getMyProfile(),
-      attendanceService.getMyClasses(),
-      attendanceService.getHistory(),
-      assignmentService.getAssignments(),
+      optional(isModuleEnabled('attendance'), () => attendanceService.getMyClasses()),
+      optional(isModuleEnabled('attendance'), () => attendanceService.getHistory()),
+      // optional parts: skipped when their module / sub-module is off, and never allowed to
+      // take the whole dashboard down if they fail
+      optional(isModuleEnabled('homework'), () => assignmentService.getAssignments()),
       timetableService.getMyTimetable(),
-      profileService.getMyLeaves(),
-      studentLeaveService.getStudentLeaves(),
+      optional(isFeatureEnabled('staff.leave'), () => profileService.getMyLeaves()),
+      optional(isFeatureEnabled('student.leave'), () => studentLeaveService.getStudentLeaves()),
     ])
       .then(([profileRes, classesRes, historyRes, assignmentsRes, timetableRes, leavesRes, studentLeavesRes]) => {
         setProfile(profileRes.data);
         setMyClasses(classesRes.data || []);
-        setAttendanceHistory(historyRes.data || []);
+        setAttendanceHistory(Array.isArray(historyRes.data) ? historyRes.data : []);
         setAssignments(assignmentsRes.data || []);
         setTimetable(timetableRes.data || []);
         setLeaves(leavesRes.data?.leaves || []);
@@ -78,7 +86,7 @@ export const StaffDashboardPage = () => {
   useEffect(() => { load(); }, [load]);
 
   if (loading) {
-    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-sky-600" /></div>;
+    return <div className="flex justify-center py-20"><Loader2 className="w-8 h-8 animate-spin text-[#6b5bd2]" /></div>;
   }
 
   if (error) {
@@ -111,20 +119,75 @@ export const StaffDashboardPage = () => {
   const pendingLeaveCount = leaves.filter((l) => l.status === 'PENDING').length;
   const approvedLeaveCount = leaves.filter((l) => l.status === 'APPROVED').length;
 
-  const weeklyAttendanceData = (() => {
-    const byDay = {};
-    attendanceHistory.slice(0, 30).forEach((h) => {
-      const day = new Date(h.date).toLocaleDateString(undefined, { weekday: 'short' });
-      if (!byDay[day]) byDay[day] = { total: 0, present: 0 };
-      byDay[day].total += h.totalStudents || 0;
-      byDay[day].present += h.presentCount || 0;
+  // ---- report card: the teacher's own attendance sessions (the last 30), shown as real numbers
+  const dayKey = (d) => new Date(d).toLocaleDateString('en-CA');
+  const pct1 = (present, total) => (total > 0 ? Math.round((present / total) * 1000) / 10 : 0);
+
+  const attendanceTrend = (() => {
+    const byDay = new Map();
+    attendanceHistory.forEach((h) => {
+      const k = dayKey(h.date);
+      const d = byDay.get(k) || { date: new Date(h.date), present: 0, total: 0, sessions: 0 };
+      d.present += h.presentCount || 0;
+      d.total += h.totalStudents || 0;
+      d.sessions += 1;
+      byDay.set(k, d);
     });
-    return Object.entries(byDay).map(([label, v]) => ({ label, value: v.total > 0 ? Math.round((v.present / v.total) * 100) : 0, target: 100 }));
+    return [...byDay.values()]
+      .filter((d) => d.total > 0)
+      .sort((a, b) => a.date - b.date)
+      .slice(-8)
+      .map((d) => ({
+        label: d.date.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
+        value: pct1(d.present, d.total),
+        hint: `${d.present} of ${d.total} present · ${d.sessions} session${d.sessions === 1 ? '' : 's'}`,
+      }));
   })();
+
+  const attendanceByClass = (() => {
+    const byClass = new Map();
+    attendanceHistory.forEach((h) => {
+      const k = h.sectionId || h.section || '—';
+      const c = byClass.get(k) || { label: h.section || '—', present: 0, total: 0 };
+      c.present += h.presentCount || 0;
+      c.total += h.totalStudents || 0;
+      byClass.set(k, c);
+    });
+    return [...byClass.values()]
+      .filter((c) => c.total > 0)
+      .map((c) => ({ label: c.label, value: pct1(c.present, c.total) }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5)
+      .map((c) => ({ ...c, display: `${c.value}%`, color: toneForPercent(c.value) }));
+  })();
+
+  const recentSessions = attendanceHistory.slice(0, 4).map((h) => ({
+    id: h.id,
+    class: h.section || '—',
+    date: new Date(h.date).toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
+    present: `${h.presentCount}/${h.totalStudents}`,
+  }));
+
+  const averageAttendance = (() => {
+    const present = attendanceHistory.reduce((t, h) => t + (h.presentCount || 0), 0);
+    const total = attendanceHistory.reduce((t, h) => t + (h.totalStudents || 0), 0);
+    return total > 0 ? pct1(present, total) : null;
+  })();
+
+  // sessions taken per day over the last 7 days (the small trend in the "today" tile)
+  const sessionsLast7Days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date();
+    d.setDate(d.getDate() - (6 - i));
+    const k = dayKey(d);
+    return attendanceHistory.filter((h) => dayKey(h.date) === k).length;
+  });
+  const completedToday = todaySchedule.filter((x) => x.status === 'Completed').length;
 
   return (
     <div className="space-y-6">
-      <div className="p-6 rounded-3xl bg-gradient-to-r from-sky-600 via-indigo-600 to-sky-700 text-white relative overflow-hidden shadow-xl border-none">
+      <div className="p-6 rounded-3xl bg-linear-to-br from-[#4a3bb0] via-[#6b5bd2] to-[#239e8e] text-white relative overflow-hidden shadow-xl shadow-[#6b5bd2]/25 border-none">
+        <span className="pointer-events-none absolute -right-10 -top-16 h-56 w-56 rounded-full bg-white/10" />
+        <span className="pointer-events-none absolute -bottom-20 right-24 h-48 w-48 rounded-full bg-white/10" />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/40 shadow-md flex items-center justify-center text-xl font-bold">
@@ -137,7 +200,7 @@ export const StaffDashboardPage = () => {
                   {profile?.department?.name || `No ${academic.label('department')}`}
                 </span>
               </div>
-              <p className="text-xs text-sky-100 mt-1">
+              <p className="text-xs text-white/80 mt-1">
                 {profile?.designation} • Employee ID: <span className="font-mono">{profile?.employeeCode}</span>
               </p>
             </div>
@@ -146,9 +209,9 @@ export const StaffDashboardPage = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => navigate('/staff/attendance/take')}
-              className="px-4 py-2 text-xs font-bold text-sky-900 bg-white hover:bg-sky-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
+              className="px-4 py-2 text-xs font-bold text-[#4a3bb0] bg-white hover:bg-violet-50 rounded-xl shadow-md transition-all flex items-center gap-1.5"
             >
-              <CheckCircle className="w-4 h-4 text-emerald-600" />
+              <CheckCircle className="w-4 h-4 text-[#239e8e]" />
               <span>Take Class Attendance</span>
             </button>
           </div>
@@ -158,39 +221,77 @@ export const StaffDashboardPage = () => {
       <QuickActionsPanel onOpenCompose={() => {}} />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <DashboardCard
+        <KpiTile
           title="Today's Classes"
           value={todaysEntries.length}
-          subtitle={`${todaySchedule.filter((s) => s.status === 'Completed').length} Completed • ${todaySchedule.filter((s) => s.status !== 'Completed').length} Remaining`}
-          icon={CalendarCheck}
-          color="sky"
+          subtitle={`${completedToday} Completed • ${todaySchedule.length - completedToday} Remaining`}
+          tone="purple"
+          ring={todaysEntries.length > 0 ? (completedToday / todaysEntries.length) * 100 : 0}
+          ringLabel={`${completedToday}/${todaysEntries.length}`}
           onClick={() => navigate('/staff/timetable/daily')}
         />
-        <DashboardCard
+        <KpiTile
           title="Attendance Sessions Today"
           value={todayHistory.length}
           subtitle={`Across ${new Set(todayHistory.map((h) => h.section)).size} section(s)`}
           icon={CheckCircle}
-          color="emerald"
+          tone="teal"
+          spark={sessionsLast7Days}
           onClick={() => navigate('/staff/attendance/take')}
         />
-        <DashboardCard
+        {isFeatureEnabled('homework.submissions') && isModuleEnabled('homework') && (
+        <KpiTile
           title="Submissions to Review"
           value={submissionsToReview}
           subtitle={`Across ${assignments.length} assignment(s)`}
           icon={FileCheck}
-          color="amber"
+          tone="amber"
           onClick={() => navigate('/staff/assignments/list')}
         />
-        <DashboardCard
+        )}
+        {isFeatureEnabled('staff.leave') && (
+        <KpiTile
           title="My Leave Requests"
           value={pendingLeaveCount}
           subtitle={`Pending • ${approvedLeaveCount} Approved`}
           icon={Clock}
-          color="purple"
+          tone="sky"
           onClick={() => navigate('/staff/leave/history')}
         />
+        )}
       </div>
+
+      {/* Report card — attendance of the sessions this teacher took */}
+      {isModuleEnabled('attendance') && (
+      <ReportCard
+        label="Attendance Overview"
+        meta={attendanceTrend.length > 0 ? `Your sessions • last ${attendanceTrend.length} day${attendanceTrend.length === 1 ? '' : 's'} taken` : 'Your sessions'}
+      >
+        <ReportBody
+          main={(
+            <AreaLineChart
+              title="Class attendance"
+              subtitle={averageAttendance != null ? `Present % by day • average ${averageAttendance}%` : 'Present % by day'}
+              data={attendanceTrend}
+              max={100}
+              color={PALETTE.purple}
+              format={(v) => `${Math.round(v)}%`}
+              emptyText="No attendance taken yet — take a class attendance to see the trend."
+            />
+          )}
+          side={(
+            <>
+              <HBarList title="Attendance by class" items={attendanceByClass} max={100} emptyText="No class data yet" />
+              <MiniTable
+                columns={[{ key: 'class', label: 'Class' }, { key: 'date', label: 'Date' }, { key: 'present', label: 'Present', align: 'right' }]}
+                rows={recentSessions}
+                emptyText="No sessions yet"
+              />
+            </>
+          )}
+        />
+      </ReportCard>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
@@ -204,8 +305,6 @@ export const StaffDashboardPage = () => {
         </div>
 
         <div className="space-y-6">
-          <PerformanceChart title="Recent Attendance Taken %" height={180} data={weeklyAttendanceData} />
-
           <div className="glass-card p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">

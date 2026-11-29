@@ -11,6 +11,8 @@ const {
   creditBalance, addCredit, useCredit, siblingIds, round2, inr,
 } = require('../../../shared/fees/feePolicy');
 const { sendManualReminders, runInstitutionReminders, DEFAULT_MESSAGE, DEFAULT_SMS } = require('../../../shared/fees/feeReminders');
+const { planCarryForward, applyCarryForward } = require('../../../shared/fees/carryForward');
+const feeTemplates = require('../../../shared/fees/feeTemplates');
 
 const audit = (req, action, entity, entityId, details) => prisma.auditLog.create({
   data: { institutionId: req.institutionId, userId: req.user.id, action, module: 'FEES', entity, entityId, newValues: JSON.stringify(details) },
@@ -383,7 +385,103 @@ const getReminderLog = async (req, res, next) => {
   }
 };
 
+/**
+ * Fee Policy → "Carry forward now": every student's unpaid fees of years before the chosen year move
+ * into that year's arrears fee. GET previews (changes nothing); POST does it (policy must say MOVE).
+ */
+const carryForwardTarget = async (req) => {
+  const toYearId = req.query.toYearId || req.body?.toYearId;
+  if (toYearId) return toYearId;
+  const current = await prisma.academicYear.findFirst({ where: { institutionId: req.institutionId, isCurrent: true }, select: { id: true } });
+  if (!current) throw new ValidationError('Choose the academic year to carry the fees into');
+  return current.id;
+};
+
+const previewCarryForward = async (req, res, next) => {
+  try {
+    const policy = await getFeePolicy(prisma, req.institutionId);
+    const plan = await planCarryForward(prisma, { institutionId: req.institutionId, toYearId: await carryForwardTarget(req), includeLateFee: policy.carryForwardLateFee !== false });
+    if (!plan.toYear) throw new NotFoundError('Academic year not found');
+    return sendSuccess(res, { ...plan, students: plan.students.slice(0, 500), policy: { carryForward: policy.carryForward, carryForwardLateFee: policy.carryForwardLateFee } }, 'Carry-forward preview');
+  } catch (err) { return next(err); }
+};
+
+/**
+ * GET /fees/previous-dues — Fees → Previous Year Dues: every student who still owes on a fee of a year
+ * before the chosen one (default: the current year), by class, with the years, the balance and the
+ * unpaid late fee. ?courseId= &sectionId= narrow it; ?minDue= hides small amounts.
+ */
+const getPreviousDues = async (req, res, next) => {
+  try {
+    const policy = await getFeePolicy(prisma, req.institutionId);
+    const studentWhere = {};
+    if (req.query.courseId) studentWhere.courseId = String(req.query.courseId);
+    if (req.query.sectionId) studentWhere.sectionId = String(req.query.sectionId);
+    const plan = await planCarryForward(prisma, { institutionId: req.institutionId, toYearId: await carryForwardTarget(req), includeLateFee: true, studentWhere });
+    if (!plan.toYear) throw new NotFoundError('Academic year not found');
+    const minDue = Math.max(0, Number(req.query.minDue) || 0);
+    const rows = plan.students
+      .map((st) => ({
+        ...st,
+        years: [...new Set(st.fees.map((f) => f.yearName))],
+        balance: st.fees.reduce((t, f) => t + f.balance, 0),
+        lateFee: st.fees.reduce((t, f) => t + f.lateFee, 0),
+        assignmentIds: st.fees.map((f) => f.assignmentId),
+      }))
+      .filter((r) => r.total >= minDue);
+    const total = Math.round(rows.reduce((t, r) => t + r.total, 0) * 100) / 100;
+    return sendSuccess(res, {
+      toYear: plan.toYear, rows, count: rows.length, total,
+      policy: { carryForward: policy.carryForward, carryForwardLateFee: policy.carryForwardLateFee, previousYearDues: policy.previousYearDues },
+    }, 'Previous year dues');
+  } catch (err) { return next(err); }
+};
+
+const runCarryForward = async (req, res, next) => {
+  try {
+    const policy = await getFeePolicy(prisma, req.institutionId);
+    if (policy.carryForward !== 'MOVE') throw new BusinessRuleError('Fee Policy keeps old fees open ("Keep") — switch "Unpaid fees at year end" to "Move to the new year" first');
+    const toYearId = await carryForwardTarget(req);
+    const studentIds = Array.isArray(req.body?.studentIds) && req.body.studentIds.length ? [...new Set(req.body.studentIds.map(String))].slice(0, 5000) : null;
+    const result = await applyCarryForward(prisma, { institutionId: req.institutionId, toYearId, studentIds, includeLateFee: policy.carryForwardLateFee !== false, userId: req.user.id, source: 'MANUAL' });
+    if (!result.toYear) throw new NotFoundError('Academic year not found');
+    const msg = result.count
+      ? `Unpaid fees of ${result.count} student(s) (₹${result.total.toLocaleString('en-IN')}) moved to ${result.toYear.yearName} arrears${result.skipped.length ? ` — ${result.skipped.length} could not be moved` : ''}`
+      : 'Nothing to carry forward — no earlier-year fee has a balance';
+    return sendSuccess(res, result, msg);
+  } catch (err) { return next(err); }
+};
+
+/**
+ * GET /fees/templates?type= — the ready-made set-ups, and a preview for one type (default: this
+ * institution's own type): which categories / heads / schemes would be added and which policy
+ * settings would change. Changes nothing.
+ */
+const getFeeTemplates = async (req, res, next) => {
+  try {
+    const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { type: true } });
+    const type = String(req.query.type || inst?.type || 'SCHOOL');
+    const preview = await feeTemplates.planTemplate(prisma, req.institutionId, type);
+    return sendSuccess(res, { templates: feeTemplates.listTemplates(), institutionType: inst?.type, preview }, 'Fee templates');
+  } catch (err) { return next(err); }
+};
+
+/** POST /fees/templates/apply { type, includePolicy } — adds what is missing; never edits or removes. */
+const applyFeeTemplate = async (req, res, next) => {
+  try {
+    const type = String(req.body?.type || '');
+    const r = await feeTemplates.applyTemplate(prisma, req.institutionId, type, { includePolicy: req.body?.includePolicy === true, userId: req.user.id });
+    const added = [r.created.categories && `${r.created.categories} categor${r.created.categories === 1 ? 'y' : 'ies'}`, r.created.heads && `${r.created.heads} fee head(s)`, r.created.schemes && `${r.created.schemes} concession scheme(s)`].filter(Boolean);
+    const msg = added.length || r.policyChanged.length
+      ? `${r.label} template applied: ${[...added, r.policyChanged.length ? `${r.policyChanged.length} policy setting(s)` : null].filter(Boolean).join(', ')}`
+      : 'Nothing to add — everything in this template is already set up';
+    return sendSuccess(res, r, msg);
+  } catch (err) { return next(err); }
+};
+
 module.exports = {
+  getFeeTemplates, applyFeeTemplate,
+  previewCarryForward, runCarryForward, getPreviousDues,
   getPolicy, updatePolicy, setStructurePolicy, getStudentPolicyStatus,
   getHolds, getExemptions, createExemption, revokeExemption,
   getCredits, useStudentCredit, refundStudentCredit, transferStudentCredit,

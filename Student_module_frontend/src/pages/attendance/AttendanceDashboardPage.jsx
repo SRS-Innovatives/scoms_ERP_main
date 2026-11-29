@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useInstitution } from '../../context/InstitutionContext';
 import StatCard from '../../components/common/StatCard';
 import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
@@ -70,12 +71,15 @@ export const AttendanceDashboardPage = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { isFeatureEnabled } = useInstitution();
+  const correctionsOn = isFeatureEnabled('attendance.corrections'); // Super Admin sub-module
   const [corrections, setCorrections] = useState([]);
   const [asking, setAsking] = useState(null);
 
   const loadCorrections = useCallback(() => {
+    if (!correctionsOn) return;
     attendanceService.getMyCorrections().then((res) => setCorrections(res.data || [])).catch(() => {});
-  }, []);
+  }, [correctionsOn]);
   useEffect(() => {
     attendanceService.getAttendance()
       .then((res) => setData(res.data))
@@ -150,6 +154,7 @@ export const AttendanceDashboardPage = () => {
         )}
       </div>
 
+      {correctionsOn && (
       <div className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
         <div>
           <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 flex items-center gap-2"><MessageSquareWarning className="w-4 h-4 text-indigo-500" /> Marked wrongly?</h3>
@@ -193,6 +198,7 @@ export const AttendanceDashboardPage = () => {
           </div>
         )}
       </div>
+      )}
 
       {asking && (
         <CorrectionDialog

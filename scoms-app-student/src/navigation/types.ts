@@ -3,6 +3,7 @@ import { NavigatorScreenParams } from '@react-navigation/native';
 export type AuthStackParamList = {
   Login: undefined;
   ForgotPassword: undefined;
+  LoginCode: { challenge: import('../types/auth').LoginChallenge };
 };
 
 /** Screens that belong to an app module — mounted only when that module is visible

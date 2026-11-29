@@ -56,6 +56,7 @@ export const navigationConfig = [
       { key: 'student-list', title: 'Student Directory', path: '/staff/classes/students' },
       { key: 'subject-mapping', title: 'Subject Mapping', path: '/staff/classes/mapping' },
       { key: 'class-strength', title: 'Class Strength Summary', path: '/staff/classes/strength' },
+      { key: 'students-at-risk', title: 'Students at Risk', path: '/staff/students/at-risk' },
       // class teacher decides students' scholarship / concession applications
       { key: 'scholarship-approvals', title: 'Scholarship Approvals', path: '/staff/scholarship-approvals', module: 'fee' }
     ]
@@ -141,7 +142,7 @@ export const navigationConfig = [
       { key: 'weekly-timetable', title: 'Weekly Schedule Grid', path: '/staff/timetable/weekly' },
       { key: 'substitute-classes', title: 'Substitute Classes', path: '/staff/timetable/substitute' },
       { key: 'free-periods', title: 'Free Periods', path: '/staff/timetable/free' },
-      { key: 'academic-calendar', title: 'Academic Calendar', path: '/staff/academic-calendar' }
+      { key: 'academic-calendar', title: 'Academic Calendar', path: '/staff/academic-calendar', module: 'academic_calendar' }
     ]
   },
   {

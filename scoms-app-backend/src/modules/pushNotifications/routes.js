@@ -11,5 +11,7 @@ const controller = require('./controller');
 
 router.post('/notifications/device-token', controller.register);
 router.delete('/notifications/device-token', controller.unregister);
+// 'Send me a test notification' (app settings): an in-app notification + a push to this account's phones
+router.post('/notifications/test-push', controller.testPush);
 
 module.exports = router;

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PageHeader from '../../components/common/PageHeader';
+import LoginOtpCard from '../../components/security/LoginOtpCard';
+import RetentionCard from '../../components/security/RetentionCard';
 import StatCard from '../../components/common/StatCard';
 import DataTable from '../../components/common/DataTable';
 import { ShieldCheck, ShieldAlert, LogIn, Percent, Loader2 } from 'lucide-react';
@@ -35,6 +37,8 @@ export const SecurityCenterPage = () => {
   return (
     <div className="space-y-6 text-xs font-semibold">
       <PageHeader title="Security Center — Login Activity" subtitle="Real login attempts across every portal, logged the moment they happen." />
+      <LoginOtpCard />
+      <RetentionCard />
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-slate-900">
         <StatCard title="Login Attempts Today" value={overview?.totalAttemptsToday ?? 0} subtitle="Across all 4 portals" icon={LogIn} color="indigo" />

@@ -9,7 +9,7 @@ import { Award } from 'lucide-react';
 import examService from '../../services/examService';
 import academicYearService from '../../services/academicYearService';
 import customListService from '../../services/customListService';
-import { useAcademic } from '../../context/InstitutionContext';
+import { useAcademic, useInstitution } from '../../context/InstitutionContext';
 
 const emptyForm = { name: '', examType: '', academicYearId: '', startDate: '', endDate: '', assessmentType: 'GENERAL' };
 
@@ -75,6 +75,8 @@ const AssessmentModal = ({ exam, exams, regulations, onClose, onSave, saving }) 
 
 export const ExamSetupPage = () => {
   const academic = useAcademic();
+  const { isFeatureEnabled } = useInstitution();
+  const hallTicketsOn = isFeatureEnabled('examination.hall_tickets'); // Super Admin sub-module
   const { notifySuccess, notifyError } = useNotification();
   const [search, setSearch] = useState('');
   const [exams, setExams] = useState([]);
@@ -187,6 +189,7 @@ export const ExamSetupPage = () => {
             <option value="ONGOING">Ongoing</option>
             <option value="COMPLETED">Completed</option>
           </select>
+          {hallTicketsOn && (
           <button
             onClick={() => handleHallTickets(row)}
             title={row.hallTicketsReleased ? 'Students can download hall tickets — click to withdraw' : 'Students cannot download hall tickets yet — click to release'}
@@ -194,6 +197,7 @@ export const ExamSetupPage = () => {
           >
             {row.hallTicketsReleased ? 'Hall tickets released ✓' : 'Release hall tickets'}
           </button>
+          )}
         </div>
       ),
     },

@@ -10,7 +10,7 @@ const MODE_STYLE = {
   SIMULATED: 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300',
   OFF: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300',
 };
-const INTEGRATION_LABEL = { email: 'Email (SMTP)', sms: 'SMS gateway', whatsapp: 'WhatsApp', payments: 'Online payments (Razorpay)', ai: 'AI tutor (OpenAI)', pushNotifications: 'Phone push notifications' };
+const INTEGRATION_LABEL = { email: 'Email (SMTP)', sms: 'SMS gateway', whatsapp: 'WhatsApp', payments: 'Online payments (Razorpay)', ai: 'AI tutor (OpenAI)', pushNotifications: 'Phone push notifications', dataEncryption: 'Data encryption (Aadhaar, bank, health)' };
 const uptime = (s) => {
   const d = Math.floor(s / 86400); const h = Math.floor((s % 86400) / 3600); const m = Math.floor((s % 3600) / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;

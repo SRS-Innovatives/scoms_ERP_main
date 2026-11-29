@@ -15,9 +15,9 @@
     "express-rate-limit": "^8.7.0",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
-    "nodemailer": "^9.0.5",
+    "nodemailer": "^10.6.1",
     "pdfkit": "^0.15.0",
     "winston": "^3.11.0",
-    "zod": "^3.22.4"
+    "zod": "^4.6.7"
   }
 }

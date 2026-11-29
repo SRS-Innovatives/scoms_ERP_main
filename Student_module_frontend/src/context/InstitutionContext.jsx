@@ -1,6 +1,8 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import authService from '../services/authService';
 import { createAcademicHelpers } from '../../../shared/components/academicStructure';
+import { createFeatureAccess } from '../../../shared/components/featureAccess';
+import { navigationConfig } from '../routes/navigationConfig';
 
 const InstitutionContext = createContext();
 
@@ -31,8 +33,21 @@ export const InstitutionProvider = ({ children }) => {
   // Institution type -> levels/labels/regulations, resolved server-side (see /auth/me)
   const academic = useMemo(() => createAcademicHelpers(institution?.academicStructure), [institution]);
 
+  // Sub-modules (Super Admin → Module Access): isFeatureEnabled('fee.online_payment'), and
+  // isPathAllowed('/student/fees/pay') for menus and the page guard (module OR sub-module off).
+  // Menu entries carry their module in `module` (groups here are not modules).
+  const access = useMemo(() => createFeatureAccess({
+    institution,
+    navigation: navigationConfig,
+    isModuleEnabled,
+    portalRoot: '/student',
+    moduleOf: (item, child) => child?.module || item.module || null,
+  }),
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  [institution, enabledModules]);
+
   return (
-    <InstitutionContext.Provider value={{ institution, enabledModules, isModuleEnabled, academic }}>
+    <InstitutionContext.Provider value={{ institution, enabledModules, isModuleEnabled, academic, isFeatureEnabled: access.isFeatureEnabled, isPathAllowed: access.isPathAllowed, blockedReason: access.blockedReason }}>
       {children}
     </InstitutionContext.Provider>
   );

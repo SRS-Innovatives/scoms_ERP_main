@@ -1,12 +1,23 @@
 import { apiClient } from '../../../services/api/client';
 import { ApiEnvelope } from '../../../types/api';
-import { AuthUser, LoginResponse } from '../../../types/auth';
+import { AuthUser, LoginChallenge, LoginResponse } from '../../../types/auth';
 
-export async function login(identifier: string, password: string): Promise<LoginResponse> {
-  const { data } = await apiClient.post<ApiEnvelope<LoginResponse>>('/auth/login', {
+/** Either a session, or — when login codes are on — a challenge to answer with verifyLoginCode. */
+export async function login(identifier: string, password: string): Promise<LoginResponse | LoginChallenge> {
+  const { data } = await apiClient.post<ApiEnvelope<LoginResponse | LoginChallenge>>('/auth/login', {
     identifier,
     password,
   });
+  return data.data;
+}
+
+export async function verifyLoginCode(challengeId: string, otp: string): Promise<LoginResponse> {
+  const { data } = await apiClient.post<ApiEnvelope<LoginResponse>>('/auth/login/verify-otp', { challengeId, otp });
+  return data.data;
+}
+
+export async function resendLoginCode(challengeId: string): Promise<LoginChallenge> {
+  const { data } = await apiClient.post<ApiEnvelope<LoginChallenge>>('/auth/login/resend-otp', { challengeId });
   return data.data;
 }
 

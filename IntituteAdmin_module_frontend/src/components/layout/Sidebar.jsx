@@ -1,29 +1,43 @@
 import React, { useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronRight, X, Building2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, X, Building2, Lock } from 'lucide-react';
+import usePlanStatus from '../plan/usePlanStatus';
 import { navigationConfig } from '../../routes/navigationConfig';
 import { useInstitution } from '../../context/InstitutionContext';
 
 export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
   const location = useLocation();
-  const { institution, isModuleEnabled, academic } = useInstitution();
+  const { institution, isModuleEnabled, isPathAllowed, academic } = useInstitution();
   // Hide setup items for academic levels / institution types that don't apply, and use the
   // institution's own terms for level-bound titles (e.g. "Standard Setup" for a school).
+  // Items of a sub-module Super Admin switched off are hidden too (isPathAllowed); a group
+  // whose items are all hidden disappears.
   const visibleNavigation = navigationConfig
     .filter((item) => isModuleEnabled(item.key))
+    .filter((item) => item.children || !item.path || isPathAllowed(item.path))
     .map((item) => (item.children
       ? {
           ...item,
           children: item.children
             .filter((child) => (!child.level || academic.isLevelEnabled(child.level))
-              && (!child.types || !academic.type || child.types.includes(academic.type)))
+              && (!child.types || !academic.type || child.types.includes(academic.type))
+              && isPathAllowed(child.path))
             .map((child) => {
               const titleKey = child.labelKey || child.level;
               if (child.titleTemplate) return { ...child, title: child.titleTemplate(academic) };
               return titleKey && academic.structure ? { ...child, title: `${academic.label(titleKey)} Setup` } : child;
             }),
         }
-      : item));
+      : item))
+    .filter((item) => !item.children || item.children.length > 0);
+  // Modules outside the institution's plan, shown greyed out when the plan allows ("Available in Standard")
+  const planStatus = usePlanStatus();
+  const lockedNavigation = planStatus?.onPlan && planStatus.upsell?.length
+    ? navigationConfig
+      .filter((item) => !isModuleEnabled(item.key))
+      .map((item) => ({ item, offer: planStatus.upsell.find((u) => u.key === item.key) }))
+      .filter((x) => x.offer)
+    : [];
   const [openMenus, setOpenMenus] = useState({
     setup: location.pathname.includes('/admin/setup'),
     student: location.pathname.includes('/admin/student'),
@@ -167,6 +181,24 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
               </div>
             );
           })}
+
+          {lockedNavigation.length > 0 && !isCollapsed && (
+            <div className="pt-4">
+              <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wide text-slate-400">More with an upgrade</p>
+              {lockedNavigation.map(({ item, offer }) => (
+                <NavLink
+                  key={`locked-${item.key}`}
+                  to="/admin/plan"
+                  onClick={onCloseMobile}
+                  title={`Available ${offer.plan ? `in the ${offer.plan} plan` : `with the ${offer.addOn} add-on`}`}
+                  className="flex items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-slate-400 opacity-70 hover:bg-slate-50 hover:opacity-100 dark:text-slate-500 dark:hover:bg-slate-800/60"
+                >
+                  <span className="flex items-center gap-3 truncate"><item.icon className="h-4 w-4 shrink-0" /><span className="truncate">{item.title}</span></span>
+                  <span className="flex shrink-0 items-center gap-1 text-[10px]"><Lock className="h-3 w-3" />{offer.plan || offer.addOn}</span>
+                </NavLink>
+              ))}
+            </div>
+          )}
         </div>
       </aside>
     </>

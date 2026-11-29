@@ -129,7 +129,17 @@ const runDueNotifications = async (take = 50) => {
     orderBy: { scheduledFor: 'asc' },
     take,
   });
+  const { isFeatureEnabled } = require('../../../shared/features/resolveFeatures');
   for (const scheduled of due) {
+    // Super Admin switched "Scheduled notifications" (or Communication) off → never send it,
+    // and close it so it neither piles up nor goes out late if the switch is turned back on
+    if (!(await isFeatureEnabled(scheduled.institutionId, 'communication.scheduled'))) {
+      await prisma.scheduledNotification.update({
+        where: { id: scheduled.id },
+        data: { status: 'CANCELLED', errorMessage: 'Not sent: Scheduled notifications is switched off for this institution' },
+      });
+      continue;
+    }
     await dispatchOne(scheduled);
   }
   return due.length;

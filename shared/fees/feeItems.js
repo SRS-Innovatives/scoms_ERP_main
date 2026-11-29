@@ -92,7 +92,7 @@ const itemsInHeadOrder = async (db, assignmentId, feeStructureId) => {
 const recomputeItems = async (tx, assignmentId, { allocateMissing = false } = {}) => {
   const assignment = await tx.studentFeeAssignment.findUnique({
     where: { id: assignmentId },
-    select: { id: true, feeStructureId: true, discountAmount: true, dueAmount: true },
+    select: { id: true, feeStructureId: true, discountAmount: true, carriedForwardAmount: true, dueAmount: true },
   });
   if (!assignment) return null;
   const items = await itemsInHeadOrder(tx, assignmentId, assignment.feeStructureId);
@@ -115,6 +115,15 @@ const recomputeItems = async (tx, assignmentId, { allocateMissing = false } = {}
     discountLeft = round2(discountLeft - give);
   }
 
+  // 1b. carried forward to a later year (Fee Policy MOVE) — kept apart from the discount
+  let carriedLeft = round2(assignment.carriedForwardAmount || 0);
+  const carried = new Map();
+  for (const i of items) {
+    const give = round2(Math.max(0, Math.min(carriedLeft, i.amount - discount.get(i.id) - paid.get(i.id))));
+    carried.set(i.id, give);
+    carriedLeft = round2(carriedLeft - give);
+  }
+
   // 2. (backfill only) allocate payments that were never split per head
   let allocated = 0;
   if (allocateMissing) {
@@ -129,7 +138,7 @@ const recomputeItems = async (tx, assignmentId, { allocateMissing = false } = {}
       let left = round2(p.amountPaid - (p.creditAmount || 0) - p.allocations.reduce((s, a) => s + a.amount, 0));
       for (const i of items) {
         if (left <= 0) break;
-        const room = round2(i.amount - discount.get(i.id) - paid.get(i.id));
+        const room = round2(i.amount - discount.get(i.id) - carried.get(i.id) - paid.get(i.id));
         const share = round2(Math.min(left, room));
         if (share <= 0) continue;
         rows.push({ feePaymentId: p.id, studentFeeItemId: i.id, amount: share });
@@ -146,11 +155,12 @@ const recomputeItems = async (tx, assignmentId, { allocateMissing = false } = {}
   for (const i of items) {
     const p = paid.get(i.id);
     const d = discount.get(i.id);
-    const due = round2(Math.max(0, i.amount - d - p));
+    const c = carried.get(i.id);
+    const due = round2(Math.max(0, i.amount - d - c - p));
     itemDue = round2(itemDue + due);
-    const status = due <= 0 ? 'PAID' : p > 0 ? 'PARTIAL' : 'PENDING';
-    if (i.paidAmount !== p || i.discountAmount !== d || i.dueAmount !== due || i.status !== status) {
-      await tx.studentFeeItem.update({ where: { id: i.id }, data: { paidAmount: p, discountAmount: d, dueAmount: due, status } });
+    const status = due <= 0 ? (c > 0 ? 'CARRIED_FORWARD' : 'PAID') : p > 0 ? 'PARTIAL' : 'PENDING';
+    if (i.paidAmount !== p || i.discountAmount !== d || i.carriedForwardAmount !== c || i.dueAmount !== due || i.status !== status) {
+      await tx.studentFeeItem.update({ where: { id: i.id }, data: { paidAmount: p, discountAmount: d, carriedForwardAmount: c, dueAmount: due, status } });
     }
   }
   // instalments follow the discount and payments too

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { useInstitution } from '../../context/InstitutionContext';
 import PageHeader from '../../components/common/PageHeader';
 import { Calendar as CalendarIcon, PartyPopper, FileSpreadsheet, Wallet, Loader2, Palmtree, AlarmClock } from 'lucide-react';
 import { useNotification } from '../../context/NotificationContext';
@@ -18,6 +19,7 @@ const KIND_META = {
 
 export const AcademicCalendarPage = () => {
   const { error: showError } = useNotification();
+  const { isFeatureEnabled } = useInstitution();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -28,7 +30,8 @@ export const AcademicCalendarPage = () => {
     setLoading(true);
     setError(false);
     Promise.all([
-      eventService.getEvents(),
+      // campus events are optional here: off (module / sub-module) or failing must not break the calendar
+      (isFeatureEnabled('events_clubs.events') ? eventService.getEvents() : Promise.resolve({ data: [] })).catch(() => ({ data: [] })),
       examService.getExamSchedule(),
       feeService.getFees(),
       academicCalendarService.getEvents().catch(() => ({ data: [] })), // module may not be enabled for every institution

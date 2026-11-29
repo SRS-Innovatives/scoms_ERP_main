@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useInstitution } from '../../context/InstitutionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useStudentAuth } from '../../context/StudentAuthContext';
 import { useNotification } from '../../context/NotificationContext';
@@ -23,6 +24,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
   const { isDark, toggleTheme } = useTheme();
   const { student, logout, isParent, parentChildren, activeChildId, switchChild } = useStudentAuth();
   const { info } = useNotification();
+  const { isPathAllowed } = useInstitution();
   const navigate = useNavigate();
 
   const [showNotifications, setShowNotifications] = useState(false);
@@ -113,6 +115,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
         {/* Right Side Actions */}
         <div className="flex items-center gap-2 shrink-0">
           {/* Digital QR ID Card Quick Link */}
+          {isPathAllowed('/student/id-card') && (
           <button
             onClick={() => navigate('/student/id-card')}
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 rounded-xl hover:bg-indigo-100 transition-all"
@@ -120,6 +123,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
             <QrCode className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             <span>Digital ID Card</span>
           </button>
+          )}
 
           {/* Dark / Light Toggle */}
           <button

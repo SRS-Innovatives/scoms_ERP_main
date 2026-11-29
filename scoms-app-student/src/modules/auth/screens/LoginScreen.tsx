@@ -27,7 +27,8 @@ export function LoginScreen({ navigation }: Props) {
     setError(null);
     setLoading(true);
     try {
-      await login(identifier.trim(), password);
+      const challenge = await login(identifier.trim(), password);
+      if (challenge) navigation.navigate('LoginCode', { challenge }); // login codes are on: the code screen finishes it
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {

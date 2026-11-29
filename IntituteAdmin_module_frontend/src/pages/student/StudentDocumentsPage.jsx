@@ -6,7 +6,7 @@ import EmptyState from '../../components/common/EmptyState';
 import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { FileText, Trash2, ShieldCheck, Eye, EyeOff, Loader2 } from 'lucide-react';
-import studentService from '../../services/studentService';
+import StudentPicker from '../../components/common/StudentPicker';
 import studentDocumentService from '../../services/studentDocumentService';
 
 const DOCUMENT_TYPES = [
@@ -28,7 +28,6 @@ const fileToDataUri = (file) => new Promise((resolve, reject) => {
 
 export const StudentDocumentsPage = () => {
   const { notifySuccess, notifyError } = useNotification();
-  const [students, setStudents] = useState([]);
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -40,11 +39,6 @@ export const StudentDocumentsPage = () => {
   const [visibleToStudent, setVisibleToStudent] = useState(true);
   const [togglingId, setTogglingId] = useState(null);
 
-  useEffect(() => {
-    studentService.getAll({ limit: 200 })
-      .then((res) => setStudents(res.data?.data || res.data || []))
-      .catch((err) => notifyError(`Failed to load students: ${err.message}`));
-  }, [notifyError]);
 
   const fetchDocuments = useCallback(() => {
     if (!selectedStudentId) { setDocuments([]); return; }
@@ -142,16 +136,7 @@ export const StudentDocumentsPage = () => {
       </div>
 
       <FormSection title="Select Student" subtitle="Choose a student to view or add documents to their record">
-        <select
-          value={selectedStudentId}
-          onChange={(e) => setSelectedStudentId(e.target.value)}
-          className="w-full max-w-md p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white font-medium"
-        >
-          <option value="">Select a student...</option>
-          {students.map((s) => (
-            <option key={s.id} value={s.id}>{s.firstName} {s.lastName} ({s.admissionNumber})</option>
-          ))}
-        </select>
+        <StudentPicker className="max-w-md" value={selectedStudentId} onChange={(id) => setSelectedStudentId(id)} />
       </FormSection>
 
       {selectedStudentId && (

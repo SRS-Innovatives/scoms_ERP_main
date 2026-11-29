@@ -17,20 +17,24 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import NotificationBell from './NotificationBell';
+import { useInstitution } from '../../context/InstitutionContext';
 
 export const Navbar = ({ sidebarOpen, setSidebarOpen, onOpenCompose }) => {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const { info } = useNotification();
   const { profile, logout } = useAuth();
+  const { isFeatureEnabled } = useInstitution();
+  const studentLeaveOn = isFeatureEnabled('student.leave');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [pendingLeaves, setPendingLeaves] = useState([]);
 
   useEffect(() => {
+    if (!studentLeaveOn) { setPendingLeaves([]); return; } // sub-module off
     studentLeaveService.getStudentLeaves()
       .then((res) => setPendingLeaves((res.data || []).filter((l) => l.status === 'PENDING')))
       .catch(() => setPendingLeaves([]));
-  }, []);
+  }, [studentLeaveOn]);
 
   const initials = profile ? `${profile.firstName?.[0] || ''}${profile.lastName?.[0] || ''}` : '..';
 

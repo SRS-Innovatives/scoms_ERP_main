@@ -11,6 +11,7 @@
 const {
   prisma,
   sendSuccess,
+  sendPaginated,
   ROLES,
   ROLE_PERMISSIONS,
   ValidationError,
@@ -21,13 +22,22 @@ const {
 // ============================================================
 const getAuditLogs = async (req, res, next) => {
   try {
-    const { module, limit = 100 } = req.query;
-    const logs = await prisma.auditLog.findMany({
-      where: { institutionId: req.institutionId, ...(module && { module }) },
-      include: { user: { select: { email: true, role: true } } },
-      orderBy: { createdAt: 'desc' },
-      take: Number(limit),
-    });
+    const { module } = req.query;
+    const where = { institutionId: req.institutionId, ...(module && { module }) };
+    const args = { where, include: { user: { select: { email: true, role: true } } }, orderBy: { createdAt: 'desc' } };
+    const page = parseInt(req.query.page, 10);
+    if (page > 0) {
+      // Paged: the whole trail is reachable (it used to stop at the newest 100 entries)
+      const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 50));
+      const [logs, total] = await Promise.all([
+        prisma.auditLog.findMany({ ...args, skip: (page - 1) * limit, take: limit }),
+        prisma.auditLog.count({ where }),
+      ]);
+      return sendPaginated(res, logs, page, limit, total, 'Audit logs retrieved successfully');
+    }
+    // No ?page — the newest entries as before (default 100, at most 500)
+    const limit = Math.min(500, Math.max(1, parseInt(req.query.limit, 10) || 100));
+    const logs = await prisma.auditLog.findMany({ ...args, take: limit });
     return sendSuccess(res, logs, 'Audit logs retrieved successfully');
   } catch (err) {
     next(err);

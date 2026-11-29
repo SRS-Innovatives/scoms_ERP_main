@@ -18,6 +18,7 @@ const {
   sendSMSNotification,
   generateEmployeeCode,
 } = require('../../../shared');
+const { generateTempPassword, sendLoginDetails } = require('../../../shared/auth/tempPassword');
 const { hasValue } = require('../../../shared/media/mediaUrl');
 
 const computeGross = (salary) => {
@@ -102,6 +103,7 @@ const updateStaff = async (req, res, next) => {
 
 const createStaff = async (req, res, next) => {
   try {
+    let staffPlainPassword = null;
     const {
       firstName,
       lastName,
@@ -143,8 +145,9 @@ const createStaff = async (req, res, next) => {
       }
 
       // 4. Create user
-      const defaultPassword = 'Password@123';
-      const hashedPassword = await hashPassword(defaultPassword);
+      // a random temporary password (never a shared default), sent by SMS / email and changed at first login
+      staffPlainPassword = generateTempPassword();
+      const hashedPassword = await hashPassword(staffPlainPassword);
 
       const user = await tx.user.create({
         data: {
@@ -155,6 +158,7 @@ const createStaff = async (req, res, next) => {
           userCode: employeeCode, // the staff member's professional platform ID is their employee code — never two IDs for one person
           password: hashedPassword,
           role: role || 'TEACHER',
+          mustChangePassword: true,
         }
       });
 
@@ -203,27 +207,13 @@ const createStaff = async (req, res, next) => {
       return { ...staff, user: { email: user.email, role: user.role } };
     });
 
-    // Send email & SMS notifications to staff with credentials
-    const staffPlainPassword = 'Password@123';
-    const staffRole = role || 'TEACHER';
-    if (email) {
-      sendEmailNotification({
-        to: email,
-        subject: 'Welcome to SCOMS - Your Staff Account Credentials',
-        text: `Dear ${firstName} ${lastName},\n\nWelcome to SCOMS! Your staff account has been successfully created. Here are your login credentials:\n\nLogin URL: http://localhost:5175/login\nEmployee Code: ${result.employeeCode}\nEmail: ${email}\nTemporary Password: ${staffPlainPassword}\nRole: ${staffRole}\n\nPlease change your password after logging in.\n\nBest Regards,\nInstitution Administration`,
-        html: `<p>Dear ${firstName} ${lastName},</p><p>Welcome to SCOMS! Your staff account has been successfully created. Here are your login credentials:</p><ul><li><b>Login URL:</b> <a href="http://localhost:5175/login">http://localhost:5175/login</a></li><li><b>Employee Code:</b> ${result.employeeCode}</li><li><b>Email:</b> ${email}</li><li><b>Temporary Password:</b> ${staffPlainPassword}</li><li><b>Role:</b> ${staffRole}</li></ul><p>Please change your password after logging in.</p><p>Best Regards,<br>Institution Administration</p>`,
-        institutionId: req.institutionId,
-        purpose: 'WELCOME_CREDENTIALS'
-      }).catch(err => console.error('Error sending staff welcome email:', err));
-    }
-    if (phone) {
-      sendSMSNotification({
-        to: phone,
-        message: `Welcome to SCOMS! Your staff account is active. Login at http://localhost:5175/login. User: ${result.employeeCode || email}, Temp Pass: ${staffPlainPassword}`,
-        institutionId: req.institutionId,
-        purpose: 'WELCOME_CREDENTIALS'
-      }).catch(err => console.error('Error sending staff welcome SMS:', err));
-    }
+    // their login by SMS / email (the password masked in the SMS log); shown to the admin only if it couldn't be sent
+    const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } }).catch(() => null);
+    const delivered = await sendLoginDetails({
+      phone, email, institutionId: req.institutionId, institutionName: inst?.name, name: `${firstName} ${lastName}`.trim(),
+      loginId: result.employeeCode || email, password: staffPlainPassword, role: role || 'TEACHER',
+    });
+    result.login = { loginId: result.employeeCode || email, sentTo: delivered.sentTo, ...(delivered.sms || delivered.email ? {} : { temporaryPassword: staffPlainPassword }) };
 
     return sendSuccess(res, result, 'Staff registered successfully', 201);
   } catch (err) {

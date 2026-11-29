@@ -5,7 +5,7 @@ import { useNotification } from '../../context/NotificationContext';
 import {
   Building2, Search, Check, Loader2, Save, Undo, Info,
   GraduationCap, Users, CheckSquare, Calendar, Award, CreditCard,
-  MessageSquare, BookOpen, Bus, Home, Package, FileCheck, BarChart3
+  MessageSquare, BookOpen, Bus, Home, Package, FileCheck, BarChart3, ChevronDown, ChevronUp
 } from 'lucide-react';
 import institutionService from '../../services/institutionService';
 
@@ -36,6 +36,11 @@ export const InstitutionModuleAccessPage = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  // Sub-modules: catalog per module, and the keys switched OFF for the selected institution
+  const [featureCatalog, setFeatureCatalog] = useState({});
+  const [disabledFeatures, setDisabledFeatures] = useState([]);
+  const [initialDisabled, setInitialDisabled] = useState([]);
+  const [expanded, setExpanded] = useState({});
 
   useEffect(() => {
     fetchAll();
@@ -44,12 +49,14 @@ export const InstitutionModuleAccessPage = () => {
   const fetchAll = async () => {
     try {
       setLoading(true);
-      const [instRes, catalogRes] = await Promise.all([
+      const [instRes, catalogRes, featureRes] = await Promise.all([
         institutionService.getInstitutions({ limit: 100 }),
         institutionService.getModuleCatalog(),
+        institutionService.getFeatureCatalog(),
       ]);
       const catalogList = catalogRes.data || [];
       setCatalog(catalogList);
+      setFeatureCatalog(featureRes.data || {});
       if (instRes?.data) {
         setInstitutions(instRes.data);
         if (instRes.data.length > 0) {
@@ -79,19 +86,78 @@ export const InstitutionModuleAccessPage = () => {
     const resolved = resolveEnabled(inst, catalogList);
     setSelectedModules(resolved);
     setInitialModules(resolved);
+    const off = Array.isArray(inst.disabledFeatures) ? inst.disabledFeatures : [];
+    setDisabledFeatures(off);
+    setInitialDisabled(off);
+    setExpanded({});
+  };
+
+  const toggleFeature = (key) => {
+    setDisabledFeatures((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  };
+  const setAllFeatures = (moduleKey, on) => {
+    const keys = (featureCatalog[moduleKey]?.features || []).map((f) => f.key);
+    setDisabledFeatures((prev) => (on ? prev.filter((k) => !keys.includes(k)) : [...new Set([...prev, ...keys])]));
+  };
+  const toggleExpanded = (moduleKey) => setExpanded((prev) => ({ ...prev, [moduleKey]: !prev[moduleKey] }));
+
+  /** Sub-module checkboxes of one module (moduleOn = the module itself is enabled). */
+  const FeatureList = ({ moduleKey, moduleOn }) => {
+    const group = featureCatalog[moduleKey];
+    if (!group?.features?.length) return null;
+    const onCount = group.features.filter((f) => !disabledFeatures.includes(f.key)).length;
+    return (
+      <div className="mt-3 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2" onClick={(e) => e.stopPropagation()}>
+        <p className="text-[10px] text-slate-500"><span className="font-bold">Always included:</span> {group.core}</p>
+        {!moduleOn && <p className="text-[10px] font-semibold text-amber-600">The module is off, so all of these are off too. Switch the module on to choose sub-modules.</p>}
+        <div className="flex items-center justify-between">
+          <span className="text-[10px] font-bold text-slate-600 dark:text-slate-400">{onCount} of {group.features.length} sub-modules on</span>
+          <span className="flex gap-2 text-[10px] font-semibold">
+            <button type="button" disabled={!moduleOn} onClick={() => setAllFeatures(moduleKey, true)} className="text-indigo-600 disabled:opacity-40">All on</button>
+            <button type="button" disabled={!moduleOn} onClick={() => setAllFeatures(moduleKey, false)} className="text-slate-500 disabled:opacity-40">All off</button>
+          </span>
+        </div>
+        <div className="space-y-1.5">
+          {group.features.map((f) => {
+            const on = moduleOn && !disabledFeatures.includes(f.key);
+            return (
+              <label key={f.key} className={`flex items-start gap-2 p-1.5 rounded-lg ${moduleOn ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60' : 'opacity-50 cursor-not-allowed'}`}>
+                <input type="checkbox" className="mt-0.5 w-3.5 h-3.5 rounded text-emerald-600" disabled={!moduleOn} checked={on} onChange={() => toggleFeature(f.key)} />
+                <span>
+                  <span className="block text-[11px] font-bold text-slate-800 dark:text-slate-200">{f.label}</span>
+                  <span className="block text-[10px] text-slate-500">{f.description}</span>
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
+  const featureCountLabel = (moduleKey, moduleOn) => {
+    const fs = featureCatalog[moduleKey]?.features || [];
+    if (!fs.length) return null;
+    const on = moduleOn ? fs.filter((f) => !disabledFeatures.includes(f.key)).length : 0;
+    return `${on}/${fs.length} sub-modules`;
   };
 
   const handleToggleModule = (moduleKey) => {
+    const turningOn = !selectedModules.includes(moduleKey);
     setSelectedModules(prev =>
       prev.includes(moduleKey)
         ? prev.filter(m => m !== moduleKey)
         : [...prev, moduleKey]
     );
+    // Switching a module ON ticks all of its sub-modules — earlier individual "off" choices
+    // for that module are cleared (untick single ones again afterwards if needed)
+    if (turningOn) setAllFeatures(moduleKey, true);
   };
 
   const handleReset = () => {
     if (selectedInst) {
       setSelectedModules(initialModules);
+      setDisabledFeatures(initialDisabled);
       warning("Module mapping reset to original configuration.", "Reset Done");
     }
   };
@@ -100,14 +166,17 @@ export const InstitutionModuleAccessPage = () => {
     if (!selectedInst) return;
     try {
       setSaving(true);
-      const res = await institutionService.updateInstitutionModules(selectedInst.id, selectedModules);
+      const res = await institutionService.updateInstitutionModules(selectedInst.id, selectedModules, disabledFeatures);
 
-      success(`Module access updated for ${selectedInst.name}. Their Institute Admin sidebar reflects this immediately on next login/refresh.`, "Modules Saved");
+      success(`Module access updated for ${selectedInst.name}. Their portals reflect this on the next login/refresh.`, "Modules Saved");
+      const savedOff = Array.isArray(res.data.disabledFeatures) ? res.data.disabledFeatures : [];
       setInstitutions(prev =>
-        prev.map(i => i.id === selectedInst.id ? { ...i, modules: res.data.modules } : i)
+        prev.map(i => i.id === selectedInst.id ? { ...i, modules: res.data.modules, disabledFeatures: savedOff } : i)
       );
-      setSelectedInst(prev => ({ ...prev, modules: res.data.modules }));
+      setSelectedInst(prev => ({ ...prev, modules: res.data.modules, disabledFeatures: savedOff }));
       setInitialModules(selectedModules);
+      setDisabledFeatures(savedOff);
+      setInitialDisabled(savedOff);
     } catch (err) {
       console.error("Failed to save modules mapping", err);
       showError(err.message || "Could not save modules configuration.", "Update Failed");
@@ -123,7 +192,8 @@ export const InstitutionModuleAccessPage = () => {
   );
 
   const hasChanges = selectedInst &&
-    (JSON.stringify([...initialModules].sort()) !== JSON.stringify([...selectedModules].sort()));
+    (JSON.stringify([...initialModules].sort()) !== JSON.stringify([...selectedModules].sort())
+      || JSON.stringify([...initialDisabled].sort()) !== JSON.stringify([...disabledFeatures].sort()));
 
   return (
     <div className="space-y-6">
@@ -240,12 +310,24 @@ export const InstitutionModuleAccessPage = () => {
                       </div>
                     ))}
                   </div>
+                  {featureCatalog.setup?.features?.length > 0 && (
+                    <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+                      <button type="button" onClick={() => toggleExpanded('setup')} className="w-full flex items-center justify-between text-left">
+                        <span className="text-xs font-bold text-slate-800 dark:text-slate-200">Institution Setup — sub-modules</span>
+                        <span className="flex items-center gap-1 text-[10px] font-bold text-indigo-600">
+                          {featureCountLabel('setup', true)} {expanded.setup ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                        </span>
+                      </button>
+                      {expanded.setup && <FeatureList moduleKey="setup" moduleOn />}
+                    </div>
+                  )}
                 </div>
 
                 {/* Section 2: Optional Modules (real, persisted, drives Institute Admin sidebar) */}
                 <div className="space-y-3">
                   <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider">Optional Modules</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* items-start: an expanded card (sub-module list) doesn't stretch the card beside it */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                     {catalog.map(mod => {
                       const IconComp = MODULE_ICONS[mod.key] || Package;
                       const isEnabled = selectedModules.includes(mod.key);
@@ -279,6 +361,17 @@ export const InstitutionModuleAccessPage = () => {
                               </div>
                             </div>
                             <p className="text-[10px] text-slate-500 leading-normal">{mod.description}</p>
+                            {featureCatalog[mod.key]?.features?.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); toggleExpanded(mod.key); }}
+                                className="flex items-center gap-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 pt-1"
+                              >
+                                {featureCountLabel(mod.key, isEnabled)}
+                                {expanded[mod.key] ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                              </button>
+                            )}
+                            {expanded[mod.key] && <FeatureList moduleKey={mod.key} moduleOn={isEnabled} />}
                           </div>
                         </div>
                       );

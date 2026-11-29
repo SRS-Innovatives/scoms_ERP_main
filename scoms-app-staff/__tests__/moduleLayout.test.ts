@@ -24,6 +24,9 @@ jest.mock('../src/modules/ptm/screens/PtmNotesScreen', () => ({ PtmNotesScreen: 
 jest.mock('../src/modules/materials/screens/MaterialsScreen', () => ({ MaterialsScreen: () => null }));
 jest.mock('../src/modules/examDuties/screens/ExamDutiesScreen', () => ({ ExamDutiesScreen: () => null }));
 jest.mock('../src/modules/messages/screens/MessagesScreen', () => ({ MessagesScreen: () => null }));
+jest.mock('../src/modules/driver/screens/DriverScreen', () => ({ DriverScreen: () => null }));
+jest.mock('../src/modules/driver/useIsDriver', () => ({ useIsDriver: () => false }));
+jest.mock('../src/modules/atRisk/screens/AtRiskScreen', () => ({ AtRiskScreen: () => null }));
 
 import { buildModuleLayout, MAX_MODULE_TABS, MODULE_REGISTRY } from '../src/navigation/moduleRegistry';
 import { LEGACY_REQUIRES, MODULE_KEYS } from '../src/navigation/moduleKeys';
@@ -45,20 +48,20 @@ test('general Staff: Timetable tab; study materials and messages in More', () =>
 test('Teacher: Attendance · Homework · Exams tabs; approvals, timetable, notices in More', () => {
   const { tabs, more } = buildModuleLayout('TEACHER', all);
   expect(screens(tabs)).toEqual(['Attendance', 'Homework', 'Examination']);
-  expect(screens(more)).toEqual(['StudentLeave', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
+  expect(screens(more)).toEqual(['StudentLeave', 'AtRisk', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
   expect(tabs.length).toBeLessThanOrEqual(MAX_MODULE_TABS);
 });
 
 test('HOD also reviews attendance corrections (in More)', () => {
   const { tabs, more } = buildModuleLayout('HOD', all);
   expect(screens(tabs)).toEqual(['Attendance', 'Homework', 'Examination']);
-  expect(screens(more)).toEqual(['StudentLeave', 'AttendanceCorrections', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
+  expect(screens(more)).toEqual(['StudentLeave', 'AttendanceCorrections', 'AtRisk', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
 });
 
-test('Principal / VP: Leave Approvals and Corrections are their tabs; no teacher screens or own timetable', () => {
+test('Principal / VP: Leave Approvals, Corrections and Students at Risk are their tabs; no teacher screens or own timetable', () => {
   for (const role of ['PRINCIPAL', 'VICE_PRINCIPAL']) {
     const { tabs, more } = buildModuleLayout(role, all);
-    expect(screens(tabs)).toEqual(['StudentLeave', 'AttendanceCorrections']);
+    expect(screens(tabs)).toEqual(['StudentLeave', 'AttendanceCorrections', 'AtRisk']);
     expect(screens(more)).toEqual([...COMMON_MORE, 'PtmNotes', 'Messages']);
   }
 });
@@ -76,11 +79,20 @@ test('desk roles get their desk and Timetable as tabs; Notices and Calendar for 
 test('a hidden module disappears and the next tab-eligible one takes its slot', () => {
   const t = buildModuleLayout('TEACHER', without('attendance'));
   expect(screens(t.tabs)).toEqual(['Homework', 'Examination', 'StudentLeave']);
-  expect(screens(t.more)).toEqual(['Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
+  expect(screens(t.more)).toEqual(['AtRisk', 'Materials', 'Timetable', ...COMMON_MORE, 'PtmNotes', 'Messages']);
   // hiding `attendance` also removes the corrections screen it backs
-  expect(screens(buildModuleLayout('PRINCIPAL', without('attendance')).tabs)).toEqual(['StudentLeave']);
+  expect(screens(buildModuleLayout('PRINCIPAL', without('attendance')).tabs)).toEqual(['StudentLeave', 'AtRisk']);
   expect(screens(buildModuleLayout('LIBRARIAN', without('timetable', 'announcements')).tabs)).toEqual(['Library']);
   expect(screens(buildModuleLayout('LIBRARIAN', without('timetable', 'announcements')).more)).toEqual(['Leave', 'ExamDuties', 'AcademicCalendar']);
+});
+
+test('Bus Driver: only for staff linked to a bus, and then the first tab', () => {
+  // not a driver → menus unchanged (the other tests)
+  expect(screens(buildModuleLayout('STAFF', all, true).tabs)).toEqual(['Driver', 'Timetable']);
+  expect(screens(buildModuleLayout('TEACHER', all, true).tabs)).toEqual(['Driver', 'Attendance', 'Homework']);
+  expect(screens(buildModuleLayout('TEACHER', all, true).more)).toContain('Examination');
+  // Super Admin hid it / no transport module → gone even for a driver
+  expect(screens(buildModuleLayout('STAFF', without('driver'), true).tabs)).toEqual(['Timetable']);
 });
 
 test('nothing visible / no role → no module tabs or More entries', () => {

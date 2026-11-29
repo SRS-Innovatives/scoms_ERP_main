@@ -149,7 +149,7 @@ const collectOfflineFee = async (req, res, next) => {
       });
 
       const newPaidAmount = assignment.paidAmount + Number(amountPaid);
-      const newDueAmount = Math.max(0, assignment.totalAmount - assignment.discountAmount - newPaidAmount);
+      const newDueAmount = Math.max(0, assignment.totalAmount - assignment.discountAmount - (assignment.carriedForwardAmount || 0) - newPaidAmount);
       const newStatus = newDueAmount <= 0 ? 'PAID' : 'PARTIAL';
 
       await tx.studentFeeAssignment.update({

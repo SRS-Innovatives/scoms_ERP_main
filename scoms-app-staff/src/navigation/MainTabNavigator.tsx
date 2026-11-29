@@ -8,6 +8,7 @@ import { MoreNavigator } from './MoreNavigator';
 import { useModuleLayout } from './moduleRegistry';
 import { headerOptions } from './headerOptions';
 import { useRefreshAppModulesOnForeground } from '../services/api/appModules';
+import { useOfflineAttendanceSync } from '../modules/attendance/offline/useOfflineAttendance';
 import { colors, radius, shadow } from '../constants/theme';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -28,6 +29,7 @@ const tabIcon = (name: string) =>
  * follows Super Admin's App Module Access (Staff App) and the signed-in role. */
 export function MainTabNavigator() {
   useRefreshAppModulesOnForeground();
+  useOfflineAttendanceSync(); // attendance saved with no network goes as soon as the internet is back
   const { tabs } = useModuleLayout();
 
   return (

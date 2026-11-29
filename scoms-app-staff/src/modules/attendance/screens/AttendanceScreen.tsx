@@ -9,7 +9,11 @@ import { EmptyView } from '../../../components/EmptyView';
 import { Avatar } from '../../../components/Avatar';
 import { Button } from '../../../components/Button';
 import { queryKeys } from '../../../services/api/queryKeys';
-import { ClassAssignment, RosterStudent, fetchMyClasses, fetchRoster, markAttendance } from '../services/attendanceService';
+import { ClassAssignment, RosterStudent, fetchMyClasses, fetchRoster } from '../services/attendanceService';
+import { useAuth } from '../../../store/AuthContext';
+import { enqueue, flush, isRetryable, loadQueue, newClientRef, removeItem, saveClasses, saveRoster, savedClasses, savedRoster } from '../offline/offlineAttendance';
+import { sendToServer } from '../offline/useOfflineAttendance';
+import { OfflineQueuePanel } from '../offline/OfflineQueuePanel';
 
 type Mark = 'PRESENT' | 'ABSENT' | 'ON_DUTY';
 
@@ -41,16 +45,50 @@ const localToday = () => {
 };
 
 const classTitle = (c: ClassAssignment) => `${c.section.semester.course.name} · ${c.section.name}`;
+const savedTime = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
+// keep every class's student list on the phone (for marking with no network) — at most every 30 minutes
+let lastPrefetch = 0;
+async function prefetchRosters(userId: string, classes: ClassAssignment[]) {
+  if (Date.now() - lastPrefetch < 30 * 60 * 1000) return;
+  lastPrefetch = Date.now();
+  for (const c of classes) {
+    try {
+       
+      await saveRoster(userId, c.sectionId, c.subjectId, await fetchRoster(c.sectionId, c.subjectId));
+    } catch {
+      return; // network gone — try again next time
+    }
+  }
+}
 
 export function AttendanceScreen() {
   const queryClient = useQueryClient();
+  const { user } = useAuth();
+  const userId = user?.id ?? '';
   const [selectedClass, setSelectedClass] = useState<ClassAssignment | null>(null);
+  const [rosterSavedAt, setRosterSavedAt] = useState<string | null>(null);
   const [roster, setRoster] = useState<RosterDraftItem[]>([]);
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [search, setSearch] = useState('');
 
-  const classesQuery = useQuery({ queryKey: ['attendance', 'myClasses'], queryFn: fetchMyClasses });
+  // online: the live list (and it is saved on the phone); no network: the saved one
+  const classesQuery = useQuery({
+    queryKey: ['attendance', 'myClasses', userId],
+    queryFn: async (): Promise<{ list: ClassAssignment[]; savedAt: string | null }> => {
+      try {
+        const list = await fetchMyClasses();
+        if (userId) { await saveClasses(userId, list); prefetchRosters(userId, list).catch(() => {}); }
+        return { list, savedAt: null };
+      } catch (err: any) {
+        const saved = userId && isRetryable(err) && !err?.response ? await savedClasses(userId) : null;
+        if (saved) return { list: saved.list, savedAt: saved.at };
+        throw err;
+      }
+    },
+    retry: 1,
+  });
 
   const closeClass = () => {
     setSelectedClass(null);
@@ -81,12 +119,23 @@ export function AttendanceScreen() {
   const openClass = async (item: ClassAssignment) => {
     setSelectedClass(item);
     setLoadingRoster(true);
+    setRosterSavedAt(null);
     try {
       const students = await fetchRoster(item.sectionId, item.subjectId);
+      if (userId) saveRoster(userId, item.sectionId, item.subjectId, students).catch(() => {});
       setRoster(students.map((s) => ({ ...s, attendanceStatus: 'PRESENT' })));
-    } catch {
-      Alert.alert('Error', 'Could not load the class roster.');
-      setSelectedClass(null);
+    } catch (err: any) {
+      const saved = userId && !err?.response ? await savedRoster(userId, item.sectionId, item.subjectId) : null;
+      if (saved) {
+        setRosterSavedAt(saved.at);
+        setRoster(saved.students.map((s) => ({ ...s, attendanceStatus: 'PRESENT' })));
+      } else {
+        Alert.alert(
+          err?.response ? 'Error' : 'No internet',
+          err?.response ? 'Could not load the class roster.' : "This class's student list is not saved on the phone yet. Open it once with internet and it will work offline after that.",
+        );
+        setSelectedClass(null);
+      }
     } finally {
       setLoadingRoster(false);
     }
@@ -110,21 +159,44 @@ export function AttendanceScreen() {
     return roster.filter((s) => `${s.firstName} ${s.lastName} ${s.rollNumber} ${s.admissionNumber}`.toLowerCase().includes(q));
   }, [roster, search]);
 
+  // Every submission is saved on the phone first, then sent: with no network it simply waits and goes
+  // automatically when the internet is back (useOfflineAttendanceSync).
   const doSubmit = async () => {
-    if (!selectedClass) return;
+    if (!selectedClass || !userId) return;
     setSubmitting(true);
+    const clientRef = newClientRef();
+    const summary = `${counts.PRESENT} present, ${counts.ABSENT} absent${counts.ON_DUTY ? `, ${counts.ON_DUTY} on duty` : ''}`;
     try {
-      await markAttendance({
-        sectionId: selectedClass.sectionId,
-        subjectId: selectedClass.subjectId,
-        date: localToday(),
-        records: roster.map((s) => ({ studentId: s.id, status: s.attendanceStatus })),
+      await enqueue(userId, {
+        clientRef,
+        payload: {
+          sectionId: selectedClass.sectionId,
+          subjectId: selectedClass.subjectId,
+          date: localToday(),
+          records: roster.map((s) => ({ studentId: s.id, status: s.attendanceStatus })),
+        },
+        classTitle: classTitle(selectedClass),
+        subjectName: selectedClass.subject.name,
+        takenAt: new Date().toISOString(),
+        counts: { present: counts.PRESENT, absent: counts.ABSENT, onDuty: counts.ON_DUTY },
       });
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboardAll });
-      Alert.alert('Attendance saved', `${classTitle(selectedClass)} — ${counts.PRESENT} present, ${counts.ABSENT} absent${counts.ON_DUTY ? `, ${counts.ON_DUTY} on duty` : ''}.`);
-      closeClass();
-    } catch (err: any) {
-      Alert.alert('Not saved', err?.response?.data?.message || 'The server rejected this submission. Please try again.');
+      const after = await flush(userId, sendToServer);
+      const mine = after.find((q) => q.clientRef === clientRef) ?? (await loadQueue(userId)).find((q) => q.clientRef === clientRef);
+      if (!mine || mine.state === 'SENT') {
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboardAll });
+        const skipped = mine?.skipped?.length ? `\n\nLeft out (no longer in this class): ${mine.skipped.join(', ')}` : '';
+        Alert.alert('Attendance saved', `${classTitle(selectedClass)} — ${summary}.${skipped}`);
+        closeClass();
+      } else if (mine.state === 'WAITING') {
+        Alert.alert('Saved on phone', `No internet right now. ${classTitle(selectedClass)} (${summary}) will be sent automatically when the internet is back.`);
+        closeClass();
+      } else {
+        // the server answered "no" straight away (already taken, locked date …): same as before — not kept
+        await removeItem(userId, clientRef);
+        Alert.alert('Not saved', mine.message || 'The server rejected this submission.');
+      }
+    } catch {
+      Alert.alert('Not saved', 'Could not save on the phone. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -150,6 +222,9 @@ export function AttendanceScreen() {
             <Text style={styles.markMeta} numberOfLines={1}>{selectedClass.subject.name} · {dateLabel}</Text>
           </View>
         </View>
+        {rosterSavedAt ? (
+          <Text style={[styles.offlineNote, styles.offlineNoteBar]}>Offline — using the student list saved on {savedTime(rosterSavedAt)}. It will be sent when the internet is back.</Text>
+        ) : null}
 
         {loadingRoster ? (
           <LoadingView />
@@ -246,7 +321,9 @@ export function AttendanceScreen() {
   // ---------------------------------------------------------------- class list
   if (classesQuery.isLoading) return <LoadingView />;
   if (classesQuery.isError) return <ErrorView onRetry={classesQuery.refetch} />;
-  if (!classesQuery.data?.length) {
+  const classes = classesQuery.data?.list ?? [];
+  const savedAt = classesQuery.data?.savedAt ?? null;
+  if (!classes.length) {
     return <EmptyView icon="how-to-reg" title="No classes assigned to you" message="Classes you teach appear here once the timetable office maps them to you." />;
   }
 
@@ -255,9 +332,15 @@ export function AttendanceScreen() {
     <FlatList
       style={styles.container}
       contentContainerStyle={styles.list}
-      data={classesQuery.data}
+      data={classes}
       keyExtractor={(item) => item.id}
-      ListHeaderComponent={<Text style={styles.listHint}>Pick a class to mark today's attendance</Text>}
+      ListHeaderComponent={
+        <View>
+          <OfflineQueuePanel />
+          {savedAt ? <Text style={styles.offlineNote}>Offline — showing your classes saved on {savedTime(savedAt)}. You can still mark attendance.</Text> : null}
+          <Text style={styles.listHint}>Pick a class to mark today's attendance</Text>
+        </View>
+      }
       renderItem={({ item }) => (
         <TouchableOpacity onPress={() => openClass(item)} style={styles.classCard} accessibilityRole="button" activeOpacity={0.85}>
           <View style={[styles.classIcon, { backgroundColor: accent.soft }]}>
@@ -283,6 +366,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   list: { padding: spacing.md, paddingBottom: spacing.xl },
   listHint: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
+  offlineNote: { ...typography.caption, color: '#B45309', backgroundColor: colors.warningLight, padding: spacing.sm, borderRadius: radius.md, marginBottom: spacing.sm },
+  offlineNoteBar: { borderRadius: 0, marginBottom: 0, paddingHorizontal: spacing.md },
   classCard: {
     flexDirection: 'row',
     alignItems: 'center',

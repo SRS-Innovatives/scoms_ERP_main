@@ -5,7 +5,6 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { MapPin } from 'lucide-react';
 import transportService from '../../services/transportService';
-import studentService from '../../services/studentService';
 import ErrorState from '../../components/common/ErrorState';
 import { useAcademic } from '../../context/InstitutionContext';
 
@@ -16,7 +15,6 @@ export const StudentRouteMappingPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [mappings, setMappings] = useState([]);
   const [routes, setRoutes] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -26,11 +24,10 @@ export const StudentRouteMappingPage = () => {
   const fetchAll = useCallback(() => {
     setLoading(true);
     setError(false);
-    Promise.all([transportService.getMappings(), transportService.getRoutes(), studentService.getAll()])
-      .then(([mapRes, routeRes, studentRes]) => {
+    Promise.all([transportService.getMappings(), transportService.getRoutes()])
+      .then(([mapRes, routeRes]) => {
         setMappings(mapRes.data || []);
         setRoutes(routeRes.data || []);
-        setStudents(studentRes.data || []);
       })
       .catch((err) => { notifyError(`Failed to load route mappings: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
@@ -94,7 +91,7 @@ export const StudentRouteMappingPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.rollNumber} — ${s.firstName} ${s.lastName}` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'routeId', label: 'Bus Route', type: 'select', required: true, span: 'full', options: routes.map((r) => ({ value: r.id, label: `${r.routeName} (₹${r.monthlyFare.toLocaleString()}/mo)` })) },
           { name: 'pickupPoint', label: 'Pickup Stop Point', required: true, span: 'full' },
         ]}

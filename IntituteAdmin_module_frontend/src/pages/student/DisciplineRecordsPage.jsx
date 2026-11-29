@@ -5,7 +5,6 @@ import EmptyState from '../../components/common/EmptyState';
 import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import disciplineService from '../../services/disciplineService';
-import studentService from '../../services/studentService';
 import customListService from '../../services/customListService';
 import { ShieldAlert } from 'lucide-react';
 
@@ -25,7 +24,6 @@ const DEFAULT_CATEGORY_STYLE = 'bg-slate-100 text-slate-700 dark:bg-slate-500/15
 export const DisciplineRecordsPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [records, setRecords] = useState([]);
-  const [students, setStudents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -36,9 +34,8 @@ export const DisciplineRecordsPage = () => {
   const fetchAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [recordsRes, studentsRes, categoryRes] = await Promise.all([disciplineService.getAll(), studentService.getAll(), customListService.getActive('DISCIPLINE_CATEGORY')]);
+      const [recordsRes, categoryRes] = await Promise.all([disciplineService.getAll(), customListService.getActive('DISCIPLINE_CATEGORY')]);
       setRecords(recordsRes.data || []);
-      setStudents(studentsRes.data || []);
       setCategories(categoryRes.data || []);
       if ((categoryRes.data || []).length > 0) setForm((prev) => (prev.category ? prev : { ...prev, category: categoryRes.data[0].code }));
     } catch (error) {
@@ -142,7 +139,7 @@ export const DisciplineRecordsPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.firstName} ${s.lastName} (${s.admissionNumber})` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'incidentDate', label: 'Incident Date', type: 'date', required: true },
           { name: 'category', label: 'Category', type: 'select', options: categories.map((c) => ({ value: c.code, label: c.label })) },
           { name: 'description', label: 'Description', type: 'textarea', required: true, span: 'full' },

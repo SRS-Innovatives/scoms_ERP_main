@@ -15,7 +15,8 @@ const { findMatchingStructures } = require('../../../shared/fees/feeSync');
 const { createApplicationWithNumber } = require('../services/preAdmissionCore');
 const { checkStandardFields, checkCustomFields, throwIfErrors, CUSTOM_FIELD_SELECT } = require('../services/preAdmissionValidation');
 
-const VALID_STATUSES = ['NEW', 'UNDER_REVIEW', 'SHORTLISTED', 'DOCUMENTS_VERIFIED', 'ENROLLED', 'REJECTED', 'CONVERTED'];
+// TEST_SCHEDULED / OFFERED / WITHDRAWN: admission pipeline stages (services/admissionPipeline.js)
+const VALID_STATUSES = ['NEW', 'UNDER_REVIEW', 'SHORTLISTED', 'DOCUMENTS_VERIFIED', 'TEST_SCHEDULED', 'OFFERED', 'ENROLLED', 'REJECTED', 'WITHDRAWN', 'CONVERTED'];
 
 /** Next free numeric roll number in a section (non-numeric roll numbers are ignored). */
 const nextRollNumber = async (tx, sectionId) => {
@@ -244,19 +245,27 @@ const admitApplication = async (req, res, next) => {
       return { ...admission, application: updated, provisioning: { rollNumber: admission.student.rollNumber, feesAssigned } };
     }, { timeout: 20000 });
 
-    const credentialsSent = sendCredentials === true;
-    if (credentialsSent) {
-      sendStudentCredentials({
+    let delivered = {};
+    if (sendCredentials === true) {
+      delivered = await sendStudentCredentials({
         institutionId: req.institutionId,
         firstName: result.student.firstName,
         lastName: result.student.lastName,
         email,
         phone: result.student.phone,
-        password: rest.password,
-        admissionNumber: result.student.admissionNumber,
-      });
+        credentials: result.credentials,
+      }).catch(() => ({}));
     }
-    result.provisioning.credentialsSent = credentialsSent;
+    const reached = (d) => Boolean(d && (d.sms || d.email));
+    result.provisioning.credentialsSent = reached(delivered.student);
+    // the plain temporary passwords never go back to the browser — except when they could not be sent
+    // (or the admin chose not to send them), so the admin can hand them over; changed at first login
+    const { credentials } = result;
+    delete result.credentials;
+    result.login = {
+      student: { loginId: credentials.student.loginId, sentTo: delivered.student?.sentTo || [], ...(reached(delivered.student) ? {} : { temporaryPassword: credentials.student.password }) },
+      ...(credentials.parent ? { parent: { loginId: credentials.parent.loginId, sentTo: delivered.parent?.sentTo || [], ...(reached(delivered.parent) ? {} : { temporaryPassword: credentials.parent.password }) } } : {}),
+    };
     if (result.user) delete result.user.password;
 
     return sendSuccess(res, result, `${application.studentFirstName} admitted successfully as ${result.student.admissionNumber}`, 201);

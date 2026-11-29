@@ -13,7 +13,7 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const { errorHandler, getHealthPayload } = require('../../shared');
+const { errorHandler, sendHealth, installProcessAlerts } = require('../../shared');
 
 const { combinedMobileRouter } = require('./mobileRoutes');
 
@@ -23,8 +23,10 @@ app.use(helmet());
 app.use(cors());
 app.use(express.json({ limit: '8mb' })); // raised from the 100kb default — profile photos are sent as base64 data URIs
 
+// crash + server-error alerts (see shared/monitoring/alerts.js); /health?strict=1 answers 503 when the database is down
+installProcessAlerts('SCOMS Mobile Backend');
 app.get('/health', async (req, res) => {
-  res.json(await getHealthPayload('SCOMS Mobile Backend'));
+  await sendHealth(req, res, 'SCOMS Mobile Backend');
 });
 
 // Signed file links (uploaded study materials, gallery photos, documents, avatars). The

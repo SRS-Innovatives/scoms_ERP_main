@@ -19,11 +19,15 @@ export function setModuleHiddenHandler(handler: ModuleHiddenHandler | null): voi
 
 // Separate instance with no interceptors — used only for the refresh call itself,
 // so a 401 there never re-triggers the response interceptor below.
-const rawClient = axios.create({ baseURL: API_BASE_URL, timeout: 15000 });
+/** What this app version can do — the server asks for a login code only from an app that has the code screen. */
+export const APP_FEATURES = 'login-otp, push-open';
+
+const rawClient = axios.create({ baseURL: API_BASE_URL, timeout: 15000, headers: { 'X-SCOMS-App-Features': APP_FEATURES } });
 
 export const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   timeout: 15000,
+  headers: { 'X-SCOMS-App-Features': APP_FEATURES },
 });
 
 /** Parent mode: which linked child every request is about. The backend's

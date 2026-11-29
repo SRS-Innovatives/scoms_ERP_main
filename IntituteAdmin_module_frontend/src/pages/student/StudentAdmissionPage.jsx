@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { StudentLimitBanner } from '../../components/plan/PlanWidgets';
 import StepperForm from '../../components/common/StepperForm';
 import FormSection from '../../components/common/FormSection';
 import { useNotification } from '../../context/NotificationContext';
@@ -22,6 +23,7 @@ const emptyForm = {
   fatherName: '', fatherOccupation: '', fatherEmail: '',
   motherName: '', motherOccupation: '', motherEmail: '',
   guardianName: '', guardianRelation: '', parentPhone: '', parentEmail: '', annualIncome: '',
+  parentConsent: false, // DPDP: the parent signed the school's data consent form
   // 3. Contact & Address
   address: '', city: '', state: '', pincode: '', district: '', permanentAddress: '', landmark: '',
   // 4. Academic Admission
@@ -164,8 +166,16 @@ export const StudentAdmissionPage = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiCall('/students/admission', { method: 'POST', body: formData });
-      notifySuccess(`Admission created successfully for ${formData.firstName} ${formData.lastName}!`, 'Admission Created');
+      const res = await apiCall('/students/admission', { method: 'POST', body: formData });
+      const login = res.data?.login;
+      const handOver = [login?.student, login?.parent].filter((l) => l && l.temporaryPassword);
+      if (handOver.length) {
+        window.alert(`No mobile or email for some logins — give these to the family yourself (each must be changed at the first login):
+
+${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPassword}`).join(String.fromCharCode(10))}`);
+      }
+      const told = (l, who) => (l ? (l.temporaryPassword ? `${who}: no mobile / email — temporary password ${l.temporaryPassword} (ID ${l.loginId})` : `${who} login sent to ${l.sentTo.join(' and ')}`) : null);
+      notifySuccess([`Admission created for ${formData.firstName} ${formData.lastName}.`, told(login?.student, 'Student'), told(login?.parent, 'Parent')].filter(Boolean).join(' '), 'Admission Created');
       navigate('/admin/student/list');
     } catch (error) {
       notifyError(`Failed to create admission: ${error.message}`);
@@ -181,6 +191,7 @@ export const StudentAdmissionPage = () => {
         <p className="text-xs text-slate-500 dark:text-slate-400">Complete 7-step student registration capturing every detail the institution needs on record</p>
       </div>
 
+      <StudentLimitBanner />
       <StepperForm steps={steps} currentStep={currentStep} />
 
       <form onSubmit={handleSubmit}>
@@ -222,6 +233,10 @@ export const StudentAdmissionPage = () => {
               <Field label="Parent Contact Number (for SMS)" required value={formData.parentPhone} onChange={set('parentPhone')} placeholder="+91 94440 00000" />
               <Field label="Annual Family Income (INR)" value={formData.annualIncome} onChange={set('annualIncome')} placeholder="e.g. 2,50,000" />
             </div>
+            <label className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-200">
+              <input type="checkbox" checked={formData.parentConsent} onChange={setBool('parentConsent')} className="mt-0.5 w-3.5 h-3.5 rounded accent-emerald-600" />
+              <span><b>The parent / guardian signed the data consent form</b> (Digital Personal Data Protection Act). Recorded with your name. If not ticked, the parent is asked to accept the privacy notice at their first login.</span>
+            </label>
           </FormSection>
         )}
 
@@ -368,7 +383,7 @@ export const StudentAdmissionPage = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <Field label="Student Portal Password" type="password" value={formData.password} onChange={set('password')} placeholder="Leave blank to use the default: Student@123" />
+              <Field label="Student Portal Password" type="password" value={formData.password} onChange={set('password')} placeholder="Leave blank — a temporary password is created and sent by SMS" />
             </div>
           </FormSection>
         )}

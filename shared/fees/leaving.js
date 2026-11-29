@@ -60,7 +60,7 @@ const applyLeavingSettlement = async (db, { institutionId, studentId, mode, reas
       const a = await tx.studentFeeAssignment.findUnique({ where: { id: r.assignmentId } });
       if (r.waive > 0) {
         const discount = round2(a.discountAmount + r.waive);
-        const due = round2(Math.max(0, a.totalAmount - discount - a.paidAmount));
+        const due = round2(Math.max(0, a.totalAmount - discount - (a.carriedForwardAmount || 0) - a.paidAmount));
         await tx.studentFeeAssignment.update({ where: { id: a.id }, data: { discountAmount: discount, dueAmount: due, status: due <= 0 ? 'PAID' : a.paidAmount > 0 ? 'PARTIAL' : 'PENDING' } });
         await recomputeItems(tx, a.id);
       }

@@ -70,13 +70,14 @@ const createInstallmentsFromSchedule = async (tx, assignment, schedule) => {
 const recomputeInstallments = async (tx, assignmentId) => {
   const a = await tx.studentFeeAssignment.findUnique({
     where: { id: assignmentId },
-    select: { id: true, feeStructureId: true, totalAmount: true, discountAmount: true, paidAmount: true, installmentPlan: true, installmentBase: true },
+    select: { id: true, feeStructureId: true, totalAmount: true, discountAmount: true, carriedForwardAmount: true, paidAmount: true, installmentPlan: true, installmentBase: true },
   });
   if (!a) return null;
   const rows = await tx.feeInstallment.findMany({ where: { studentFeeAssignmentId: assignmentId }, orderBy: { installmentNumber: 'asc' } });
   if (rows.length === 0) return [];
 
-  const net = Math.max(0, round2(a.totalAmount - (a.discountAmount || 0)));
+  // a balance carried forward to a later year leaves this year's instalments too
+  const net = Math.max(0, round2(a.totalAmount - (a.discountAmount || 0) - (a.carriedForwardAmount || 0)));
   let amounts = rows.map((r) => r.amount);
   let plan = a.installmentPlan === 'SCHEDULE' ? 'SCHEDULE' : 'CUSTOM';
   if (plan === 'SCHEDULE') {

@@ -6,6 +6,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { Check, ChevronRight, ChevronLeft, Building2, CheckCircle2, ShieldCheck, Loader2, X, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import institutionService from '../../services/institutionService';
+import subscriptionService from '../../services/subscriptionService';
 import AcademicStructureEditor, { INSTITUTION_TYPE_OPTIONS as TYPE_OPTIONS, previewAcademicStructure, validateAcademicConfig } from '../../components/institutions/AcademicStructureEditor';
 
 export const OnboardingWizardPage = () => {
@@ -17,6 +18,9 @@ export const OnboardingWizardPage = () => {
   const [modulesTouched, setModulesTouched] = useState(false); // once the admin manually edits the checklist, stop auto-recommending on type change
   const [universities, setUniversities] = useState([]);
   const [structureCatalog, setStructureCatalog] = useState(null);
+  // Plans & packages: main plans + group custom plans, and add-ons
+  const [plans, setPlans] = useState([]);
+  const [addOns, setAddOns] = useState([]);
 
   useEffect(() => {
     institutionService.getModuleCatalog()
@@ -27,10 +31,34 @@ export const OnboardingWizardPage = () => {
       .catch((err) => console.error('Failed to load academic structure catalog', err));
     // Real universities already onboarded in SCOMS — offered as an affiliation target for
     // a College/Autonomous College, so the relationship is a real link, not a text label.
+    subscriptionService.getPlans()
+      .then((res) => setPlans((res.data || []).filter((p) => p.isActive && Array.isArray(p.modules) && p.modules.length && !p.forInstitutionId)))
+      .catch(() => {});
+    subscriptionService.getAddOns()
+      .then((res) => setAddOns((res.data || []).filter((a) => a.isActive)))
+      .catch(() => {});
     institutionService.getInstitutions({ type: 'UNIVERSITY', limit: 200 })
       .then((res) => setUniversities(res.data || []))
       .catch((err) => console.error('Failed to load universities', err));
   }, []);
+
+  // a plan (and its add-ons) pre-ticks the modules of the next step
+  const planModules = (planId, addOnCodes) => {
+    const p = plans.find((x) => x.id === planId);
+    if (!p) return null;
+    const extra = addOns.filter((a) => addOnCodes.includes(a.code)).flatMap((a) => a.modules || []);
+    return [...new Set([...(p.modules || []), ...extra])];
+  };
+  const choosePlan = (planId) => {
+    const mods = planModules(planId, formData.planAddOns);
+    if (mods) setModulesTouched(true); // the plan decides — stop re-recommending by type
+    setFormData((f) => ({ ...f, planId, plan: plans.find((x) => x.id === planId)?.name || '', planAddOns: planId ? f.planAddOns : [], ...(mods ? { modules: mods } : {}) }));
+  };
+  const toggleAddOn = (code) => {
+    const next = formData.planAddOns.includes(code) ? formData.planAddOns.filter((c) => c !== code) : [...formData.planAddOns, code];
+    const mods = planModules(formData.planId, next);
+    setFormData((f) => ({ ...f, planAddOns: next, ...(mods ? { modules: mods } : {}) }));
+  };
 
   const steps = [
     "Basic Info",
@@ -64,6 +92,10 @@ export const OnboardingWizardPage = () => {
     accreditation: '',
     modules: [],
     logo: '',
+    // ready-made fee categories, heads, concession schemes and Fee Policy for the chosen type
+    applyFeeTemplate: true,
+    planId: '',
+    planAddOns: [],
     // Overrides of the selected type's academic defaults. Kept as-is when the type is
     // switched (labels/levels still apply); the backend drops regulation overrides for
     // types whose regulations aren't configurable.
@@ -283,15 +315,52 @@ export const OnboardingWizardPage = () => {
               <FormInput label="Admin Official Email" required value={formData.adminEmail} onChange={(v) => setFormData({ ...formData, adminEmail: v })} placeholder="Enter admin official email" />
               <FormInput label="Temporary Password" type="password" required value={formData.adminPassword} onChange={(v) => setFormData({ ...formData, adminPassword: v })} placeholder="Enter temporary password" />
             </div>
+            <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 dark:border-slate-700 p-3 text-xs cursor-pointer">
+              <input type="checkbox" checked={formData.applyFeeTemplate} onChange={(e) => setFormData({ ...formData, applyFeeTemplate: e.target.checked })} className="mt-0.5 w-4 h-4 rounded text-indigo-600" />
+              <span>
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Set up fees from the {(TYPE_OPTIONS.find((o) => o.value === formData.type)?.label || 'institution type').toLowerCase()} template</span>
+                <span className="block text-[11px] text-slate-500">Adds the usual fee categories, fee heads, concession schemes (sibling, merit, government scholarships …) and Fee Policy settings for this type. The institute admin can change anything; amounts per class are still set in the Fee Structure Builder.</span>
+              </span>
+            </label>
           </div>
         )}
 
         {currentStep === 5 && (
           <div className="space-y-4">
             <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Step 5: Subscription Plan</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <Select label="Select Plan" value={formData.plan} onChange={(v) => setFormData({ ...formData, plan: v })} options={[{ value: 'Free', label: 'Free Tier' }, { value: 'Basic', label: 'Basic Plan' }, { value: 'Pro', label: 'Pro Plan' }, { value: 'Enterprise', label: 'Enterprise Plan' }]} />
-            </div>
+            {plans.length === 0 ? (
+              <p className="text-xs text-slate-500">No plans are set up yet — create them under Plans &amp; Packages, or choose the modules by hand in the next step.</p>
+            ) : (
+              <div className="space-y-3 text-xs">
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                  {[{ id: '', name: 'No plan', description: 'Choose the modules by hand in the next step' }, ...plans].map((p) => {
+                    const price = p.id ? (p.priceByType?.[formData.type] || { perStudent: p.pricePerStudent, minAnnual: p.minAnnualAmount }) : null;
+                    const on = formData.planId === p.id;
+                    return (
+                      <button type="button" key={p.id || 'none'} onClick={() => choosePlan(p.id)} className={`rounded-xl border p-3 text-left ${on ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/40' : 'border-slate-200 dark:border-slate-700'}`}>
+                        <p className="font-bold text-slate-900 dark:text-slate-100">{p.name}{p.kind === 'CUSTOM' ? ' (custom)' : ''}</p>
+                        {price && <p className="text-slate-600 dark:text-slate-300">₹{Number(price.perStudent).toLocaleString('en-IN')} / student / year · min ₹{Number(price.minAnnual).toLocaleString('en-IN')}</p>}
+                        <p className="text-[11px] text-slate-500">{p.description || (p.modules ? `${p.modules.length} modules` : '')}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+                {formData.planId && addOns.length > 0 && (
+                  <div>
+                    <p className="mb-1 font-semibold text-slate-700 dark:text-slate-200">Add-ons</p>
+                    <div className="flex flex-wrap gap-2">
+                      {addOns.map((a) => (
+                        <label key={a.code} className="flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1 dark:border-slate-700">
+                          <input type="checkbox" checked={formData.planAddOns.includes(a.code)} onChange={() => toggleAddOn(a.code)} />
+                          {a.name} <span className="text-slate-500">{a.pricePerStudent ? `+₹${a.pricePerStudent}/student` : `₹${Number(a.flatPrice).toLocaleString('en-IN')}/year`}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {formData.planId && <p className="text-slate-500">The plan sets the modules in the next step. You can still tick more — the institution is then marked "customised" on its plan.</p>}
+              </div>
+            )}
           </div>
         )}
 
@@ -368,7 +437,7 @@ export const OnboardingWizardPage = () => {
                 </p>
               )}
               <p><span className="font-bold">Admin Email:</span> {formData.adminEmail}</p>
-              <p><span className="font-bold">Subscription Plan:</span> {formData.plan}</p>
+              <p><span className="font-bold">Subscription Plan:</span> {formData.planId ? `${plans.find((p) => p.id === formData.planId)?.name || ''}${formData.planAddOns.length ? ` + ${formData.planAddOns.join(', ')}` : ''}` : formData.plan || 'No plan'}</p>
             </div>
           </div>
         )}

@@ -1,8 +1,11 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useInstitution } from '../../context/InstitutionContext';
 import { CheckSquare, PlusCircle, BookOpen, Clock, FilePlus, Send } from 'lucide-react';
 
 export const QuickActionsPanel = ({ onOpenCompose }) => {
+  // shortcuts to a module / sub-module Super Admin switched off are left out
+  const { isPathAllowed } = useInstitution();
   const actions = [
     { label: 'Take Attendance', icon: CheckSquare, path: '/staff/attendance/take', color: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-400 dark:border-emerald-800' },
     { label: 'Create Assignment', icon: PlusCircle, path: '/staff/assignments/create', color: 'bg-sky-50 text-sky-600 border-sky-200 dark:bg-sky-950/60 dark:text-sky-400 dark:border-sky-800' },
@@ -17,7 +20,7 @@ export const QuickActionsPanel = ({ onOpenCompose }) => {
         Quick Staff Operations
       </h4>
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {actions.map((act, idx) => {
+        {actions.filter((act) => isPathAllowed(act.path)).map((act, idx) => {
           const Icon = act.icon;
           return (
             <Link

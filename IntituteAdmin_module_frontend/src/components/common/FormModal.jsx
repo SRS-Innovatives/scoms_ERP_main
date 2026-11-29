@@ -1,10 +1,14 @@
 import React from 'react';
 import { X } from 'lucide-react';
+import StudentPicker from './StudentPicker';
+import StudentFeePicker from './StudentFeePicker';
 
 /**
  * Generic Add/Edit form modal driven by a `fields` config.
- * field: { name, label, type: 'text'|'number'|'date'|'select'|'checkbox'|'textarea'|'file', required, options: [{value,label}], span: 'full' }
+ * field: { name, label, type: 'text'|'number'|'date'|'select'|'checkbox'|'textarea'|'file'|'student', required, options: [{value,label}], span: 'full' }
  * A 'file' field hands onChange the File object (accept / hint are optional).
+ * A 'student' field is a type-to-search picker over ALL students (optional `params` filter);
+ * use it instead of a 'select' filled from studentService.getAll(), which only gets one page.
  */
 export const FormModal = ({
   isOpen,
@@ -52,7 +56,24 @@ export const FormModal = ({
                   </label>
                 )}
 
-                {f.type === 'select' ? (
+                {f.type === 'studentFee' ? (
+                  // one student's fee: find the student, then choose the fee (f.onPick gets the whole row)
+                  <StudentFeePicker
+                    disabled={f.disabled}
+                    filter={f.filter}
+                    emptyText={f.emptyText}
+                    value={values[f.name] ?? ''}
+                    onChange={(a) => { onChange(f.name, a?.id || ''); if (f.onPick) f.onPick(a); }}
+                  />
+                ) : f.type === 'student' ? (
+                  <StudentPicker
+                    required={f.required}
+                    disabled={f.disabled}
+                    params={f.params}
+                    value={values[f.name] ?? ''}
+                    onChange={(id) => onChange(f.name, id)}
+                  />
+                ) : f.type === 'select' ? (
                   <select
                     required={f.required}
                     disabled={f.disabled}

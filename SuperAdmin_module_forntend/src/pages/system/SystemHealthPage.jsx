@@ -4,7 +4,7 @@ import PageHeader from '../../components/common/PageHeader';
 import { Activity, Server, Database, ShieldCheck, ShieldAlert, Loader2, RefreshCw } from 'lucide-react';
 import systemService from '../../services/systemService';
 
-const INTEGRATION_LABELS = { email: 'Email (SMTP)', sms: 'SMS Gateway', whatsapp: 'WhatsApp Gateway', payments: 'Razorpay Payments' };
+const INTEGRATION_LABELS = { email: 'Email (SMTP)', sms: 'SMS Gateway', whatsapp: 'WhatsApp Gateway', payments: 'Razorpay Payments', dataEncryption: 'Data encryption (Aadhaar, bank, health)' };
 
 const formatUptime = (seconds) => {
   if (seconds === undefined) return '—';
@@ -83,7 +83,7 @@ export const SystemHealthPage = () => {
             <div key={key} className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
               <p className="font-bold text-slate-700 dark:text-slate-300">{INTEGRATION_LABELS[key] || key}</p>
               <span className={`inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold ${mode === 'LIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
-                {mode === 'LIVE' ? 'Live' : 'Simulated'}
+                {mode === 'LIVE' ? 'Live' : mode === 'OFF' ? 'Off' : 'Simulated'}
               </span>
             </div>
           ))}

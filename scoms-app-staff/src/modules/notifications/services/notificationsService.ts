@@ -31,6 +31,12 @@ export async function markAllNotificationsRead() {
   await apiClient.patch('/notifications/read-all');
 }
 
+/** "Send me a test notification": in the list + a push to this account's phones. */
+export async function sendTestPush(): Promise<{ pushConfigured: boolean; devices: number; message: string }> {
+  const { data } = await apiClient.post<ApiEnvelope<{ pushConfigured: boolean; devices: number }>>('/notifications/test-push');
+  return { ...data.data, message: (data as { message?: string }).message || '' };
+}
+
 export type DevicePlatform = 'ANDROID' | 'IOS';
 
 export async function registerDeviceToken(token: string, platform: DevicePlatform) {

@@ -49,15 +49,16 @@ const notifyLowCreditBalance = async (institutionId, channelLabel, balance) => {
 };
 
 /** Decrements an institution's wallet balance by 1, if a wallet exists for it. */
-const consumeInstitutionCredit = async (walletModel, institutionId, channelLabel) => {
+const consumeInstitutionCredit = async (walletModel, institutionId, channelLabel, amount = 1) => {
   if (!institutionId) return { allowed: true };
 
   const wallet = await walletModel.findUnique({ where: { institutionId } });
   if (!wallet) return { allowed: true }; // no wallet provisioned — unrestricted
 
+  const n = Math.max(1, Math.round(amount));
   const result = await walletModel.updateMany({
-    where: { institutionId, balance: { gt: 0 } },
-    data: { balance: { decrement: 1 }, totalUsed: { increment: 1 } },
+    where: { institutionId, balance: { gte: n } },
+    data: { balance: { decrement: n }, totalUsed: { increment: n } },
   });
 
   if (result.count === 0) {
@@ -193,23 +194,40 @@ const logSms = async ({ to, message, provider, status, institutionId, purpose, s
  * `sentByStaffId` (optional) attributes a staff-initiated broadcast so that staff member
  * can see it in their own Message History.
  */
-const sendSMSNotification = async ({ to, message, institutionId, purpose, sentByStaffId }) => {
+/**
+ * Tamil / Hindi (any non-Latin script) go as Unicode SMS: 70 characters in one part, 67 per part when
+ * longer. English SMS (Latin letters, ₹ and Indian punctuation) keep counting as 1 credit, as before.
+ */
+const isUnicodeSms = (text) => /[^ -ÿ₹–—‘’“”…]/.test(String(text || ''));
+const smsParts = (text) => {
+  if (!isUnicodeSms(text)) return 1;
+  const len = [...String(text || '')].length;
+  return len <= 70 ? 1 : Math.ceil(len / 67);
+};
+
+const sendSMSNotification = async ({ to, message, institutionId, purpose, sentByStaffId, logText, critical = false }) => {
+  // logText: what the SMS log (visible to admins) and server logs keep instead of the message — a login
+  // code or temporary password is never stored readable. critical: a login code / temporary password —
+  // sent even when the institution's SMS credits are used up, so nobody is locked out of their account.
+  const logged = logText || message;
+  const printable = process.env.NODE_ENV === 'production' ? logged : message;
   // Feature Flag "SMS sending" (Super Admin) — switched off: skip (no credit used), keep a record
   if (!(await isFeatureOn('sms'))) {
-    await logSms({ to, message, provider: 'Disabled by platform', status: 'DISABLED', institutionId, purpose, sentByStaffId });
+    await logSms({ to, message: logged, provider: 'Disabled by platform', status: 'DISABLED', institutionId, purpose, sentByStaffId });
     return false;
   }
   // the student / parent switched this kind of SMS off (Student portal → Settings) — no credit used
   if (await isOptedOut({ institutionId, to, channel: 'sms', purpose })) {
-    await logSms({ to, message, provider: 'Recipient preference', status: 'OPTED_OUT', institutionId, purpose, sentByStaffId });
+    await logSms({ to, message: logged, provider: 'Recipient preference', status: 'OPTED_OUT', institutionId, purpose, sentByStaffId });
     return false;
   }
   const apiKey = process.env.SMS_API_KEY;
 
-  const credit = await consumeInstitutionCredit(prisma.institutionSmsWallet, institutionId, 'SMS');
+  const unicode = isUnicodeSms(message);
+  const credit = critical ? { allowed: true } : await consumeInstitutionCredit(prisma.institutionSmsWallet, institutionId, 'SMS', smsParts(message));
   if (!credit.allowed) {
     logger.info(`📱 [SMS BLOCKED — ${credit.reason}] To: ${to}`);
-    await logSms({ to, message, provider: 'Simulated Gateway', status: 'FAILED', institutionId, purpose, sentByStaffId });
+    await logSms({ to, message: logged, provider: 'Simulated Gateway', status: 'FAILED', institutionId, purpose, sentByStaffId });
     return false;
   }
 
@@ -218,15 +236,15 @@ const sendSMSNotification = async ({ to, message, institutionId, purpose, sentBy
   if (isMockMode) {
     logger.info(`📱 [SIMULATED SMS SENT]
     To:      ${to}
-    Message: ${message}
+    Message: ${printable}
     ---------------------------------------------`);
-    await logSms({ to, message, provider: 'Simulated Gateway', status: 'SIMULATED', institutionId, purpose, sentByStaffId });
+    await logSms({ to, message: logged, provider: 'Simulated Gateway', status: 'SIMULATED', institutionId, purpose, sentByStaffId });
     return true;
   }
 
   try {
     // Attempting sending SMS via a generic provider (e.g. Fast2SMS API example)
-    const response = await fetch(`https://www.fast2sms.com/dev/bulkV2?authorization=${apiKey}&route=q&message=${encodeURIComponent(message)}&flash=0&numbers=${to}`, {
+    const response = await fetch(`https://www.fast2sms.com/dev/bulkV2?authorization=${apiKey}&route=q&message=${encodeURIComponent(message)}${unicode ? '&language=unicode' : ''}&flash=0&numbers=${to}`, {
       method: 'GET',
       headers: {
         'cache-control': 'no-cache'
@@ -236,7 +254,7 @@ const sendSMSNotification = async ({ to, message, institutionId, purpose, sentBy
     const result = await response.json();
     if (response.ok && result.return === true) {
       logger.info(`📱 SMS successfully sent to ${to}`);
-      await logSms({ to, message, provider: 'Fast2SMS', status: 'SENT', institutionId, purpose, sentByStaffId });
+      await logSms({ to, message: logged, provider: 'Fast2SMS', status: 'SENT', institutionId, purpose, sentByStaffId });
       return true;
     } else {
       throw new Error(result.message || 'SMS Gateway returned failure');
@@ -246,9 +264,9 @@ const sendSMSNotification = async ({ to, message, institutionId, purpose, sentBy
     // Graceful fallback to console output
     logger.info(`📱 [FALLBACK SIMULATED SMS]
     To:      ${to}
-    Message: ${message}
+    Message: ${printable}
     ---------------------------------------------`);
-    await logSms({ to, message, provider: 'Fast2SMS', status: 'FAILED', institutionId, purpose, sentByStaffId });
+    await logSms({ to, message: logged, provider: 'Fast2SMS', status: 'FAILED', institutionId, purpose, sentByStaffId });
     return false;
   }
 };
@@ -347,6 +365,8 @@ const sendWhatsAppNotification = async ({ to, message, institutionId, purpose })
 };
 
 module.exports = {
+  isUnicodeSms,
+  smsParts,
   sendEmailNotification,
   sendSMSNotification,
   sendWhatsAppNotification,

@@ -8,6 +8,7 @@ import { ErrorView } from '../../../components/ErrorView';
 import { useParent } from '../../../store/ParentContext';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { MyTransport, fetchMyTransport } from '../services/transportService';
+import { LiveBusCard } from '../components/LiveBusCard';
 
 const tint = moduleColors.transport;
 const VEHICLE: Record<string, string> = { BUS: 'Bus', VAN: 'Van', MINI_BUS: 'Mini bus' };
@@ -37,6 +38,8 @@ function Assigned({ t }: { t: MyTransport }) {
   };
   return (
     <>
+      {/* live map + arrival estimate (hidden when tracking is not available) */}
+      <LiveBusCard />
       {/* Route */}
       <View style={[styles.hero, { backgroundColor: tint.solid }]}>
         <Text style={styles.heroLabel}>MY ROUTE</Text>

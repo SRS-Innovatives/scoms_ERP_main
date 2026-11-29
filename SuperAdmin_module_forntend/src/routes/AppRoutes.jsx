@@ -110,6 +110,7 @@ export const AppRoutes = () => {
               {/* Subscriptions */}
               <Route path="plans" element={<PlansListPage />} />
               <Route path="plans/new" element={<CreatePlanPage />} />
+              <Route path="plans/:id/edit" element={<CreatePlanPage />} />
               <Route path="subscriptions" element={<ActiveSubscriptionsPage />} />
               <Route path="subscriptions/trials" element={<ActiveSubscriptionsPage />} />
               <Route path="subscriptions/renewals" element={<RenewalManagementPage />} />

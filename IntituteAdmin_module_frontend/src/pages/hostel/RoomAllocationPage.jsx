@@ -7,7 +7,6 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { BedDouble, Plus, LogOut } from 'lucide-react';
 import hostelService from '../../services/hostelService';
-import studentService from '../../services/studentService';
 import { roomService, roomLabel } from '../../services/infrastructureService';
 
 const emptyBedForm = { hostelId: '', roomNumber: '', bedNumber: '', monthlyFee: '5000', roomId: '' };
@@ -17,7 +16,6 @@ export const RoomAllocationPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [beds, setBeds] = useState([]);
   const [hostels, setHostels] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [bedModalOpen, setBedModalOpen] = useState(false);
@@ -35,11 +33,10 @@ export const RoomAllocationPage = () => {
   const fetchAll = useCallback(() => {
     setLoading(true);
     setError(false);
-    Promise.all([hostelService.getBeds(), hostelService.getHostels(), studentService.getAll()])
-      .then(([bedRes, hostelRes, studentRes]) => {
+    Promise.all([hostelService.getBeds(), hostelService.getHostels()])
+      .then(([bedRes, hostelRes]) => {
         setBeds(bedRes.data || []);
         setHostels(hostelRes.data || []);
-        setStudents(studentRes.data || []);
       })
       .catch((err) => { notifyError(`Failed to load hostel beds: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
@@ -169,7 +166,7 @@ export const RoomAllocationPage = () => {
         values={allocForm}
         onChange={(name, value) => setAllocForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.rollNumber} — ${s.firstName} ${s.lastName}` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'bedId', label: 'Vacant Bed', type: 'select', required: true, span: 'full', options: vacantBeds.map((b) => ({ value: b.id, label: `${b.hostel?.name} — Room ${b.roomNumber} / Bed ${b.bedNumber}` })) },
         ]}
       />

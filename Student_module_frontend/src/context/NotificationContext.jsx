@@ -45,10 +45,13 @@ export const NotificationProvider = ({ children }) => {
     }, 4000);
   }, [removeToast]);
 
-  const success = (msg, title = 'Success') => addToast(msg, 'success', title);
-  const error = (msg, title = 'Error') => addToast(msg, 'error', title);
-  const info = (msg, title = 'Information') => addToast(msg, 'info', title);
-  const warning = (msg, title = 'Warning') => addToast(msg, 'warning', title);
+  // Stable functions: pages list these in useCallback/useEffect dependencies. Re-created on every render
+  // (as before), a page whose load failed showed an error toast → re-rendered → got a 'new' error function →
+  // loaded again → failed again … an endless loop of requests to the server.
+  const success = useCallback((msg, title = 'Success') => addToast(msg, 'success', title), [addToast]);
+  const error = useCallback((msg, title = 'Error') => addToast(msg, 'error', title), [addToast]);
+  const info = useCallback((msg, title = 'Information') => addToast(msg, 'info', title), [addToast]);
+  const warning = useCallback((msg, title = 'Warning') => addToast(msg, 'warning', title), [addToast]);
 
   return (
     <NotificationContext.Provider value={{ toasts, addToast, removeToast, success, error, info, warning }}>

@@ -4,6 +4,7 @@
 
 const logger = require('../utils/logger');
 const { sendError } = require('../utils/responseFormatter');
+const { reportServerError } = require('../monitoring/alerts');
 
 const errorHandler = (err, req, res, next) => {
   logger.error(err.message, {
@@ -15,6 +16,7 @@ const errorHandler = (err, req, res, next) => {
   });
 
   if (err.isOperational) {
+    if (err.statusCode >= 500) reportServerError(err, req, { status: err.statusCode }); // alert: a server-side failure, not bad input
     return sendError(res, err.message, err.statusCode, err.code, err.errors);
   }
 
@@ -72,10 +74,12 @@ const errorHandler = (err, req, res, next) => {
   // Database unreachable (server down, paused/deleted project, wrong DATABASE_URL) — an
   // infrastructure outage, not a bug in the request, so say so instead of a generic 500
   if (err.name === 'PrismaClientInitializationError' || ['P1001', 'P1002', 'P1017'].includes(err.code || err.errorCode)) {
+    reportServerError(err, req, { status: 503, code: 'DATABASE_UNAVAILABLE' }); // alert: the database cannot be reached
     return sendError(res, 'Service temporarily unavailable: cannot connect to the database. Please try again shortly.', 503, 'DATABASE_UNAVAILABLE');
   }
 
-  // Unhandled standard operational/server error
+  // Unhandled standard operational/server error — a real bug or failure: alert
+  reportServerError(err, req, { status: 500 });
   return sendError(
     res,
     process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message,

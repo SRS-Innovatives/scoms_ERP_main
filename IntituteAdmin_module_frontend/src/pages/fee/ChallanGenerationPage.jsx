@@ -6,14 +6,12 @@ import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { FileText, Plus } from 'lucide-react';
 import feeService from '../../services/feeService';
-import studentService from '../../services/studentService';
 
 const emptyForm = { studentId: '', amount: '', dueDate: '', bankName: 'State Bank of India' };
 
 export const ChallanGenerationPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [challans, setChallans] = useState([]);
-  const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -24,10 +22,9 @@ export const ChallanGenerationPage = () => {
   const fetchAll = () => {
     setLoading(true);
     setError(false);
-    Promise.all([feeService.getChallans(), studentService.getAll()])
-      .then(([challanRes, studentRes]) => {
+    Promise.all([feeService.getChallans()])
+      .then(([challanRes]) => {
         setChallans(challanRes.data || []);
-        setStudents(studentRes.data || []);
       })
       .catch((err) => { notifyError(`Failed to load challans: ${err.message}`); setError(true); })
       .finally(() => setLoading(false));
@@ -112,7 +109,7 @@ export const ChallanGenerationPage = () => {
         values={form}
         onChange={(name, value) => setForm((prev) => ({ ...prev, [name]: value }))}
         fields={[
-          { name: 'studentId', label: 'Student', type: 'select', required: true, span: 'full', options: students.map((s) => ({ value: s.id, label: `${s.rollNumber} — ${s.firstName} ${s.lastName}` })) },
+          { name: 'studentId', label: 'Student', type: 'student', required: true, span: 'full' },
           { name: 'amount', label: 'Amount (₹)', type: 'number', required: true },
           { name: 'dueDate', label: 'Due Date', type: 'date', required: true },
           { name: 'bankName', label: 'Bank Name' },

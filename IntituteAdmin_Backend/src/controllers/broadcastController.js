@@ -6,7 +6,7 @@
  * — this controller's only job is resolving a recipient group into real contacts and
  * looping the real send, then returning genuine sent/failed/skipped counts.
  */
-const { prisma, sendSuccess, ValidationError, sendSMSNotification, sendEmailNotification, sendWhatsAppNotification } = require('../../../shared');
+const { prisma, sendSuccess, sendPaginated, ValidationError, sendSMSNotification, sendEmailNotification, sendWhatsAppNotification } = require('../../../shared');
 
 const RECIPIENT_GROUPS = ['absentees', 'pending_fees', 'course', 'all_students', 'staff', 'pre_admission'];
 
@@ -142,32 +142,44 @@ const broadcastWhatsapp = async (req, res, next) => {
   }
 };
 
-const getWhatsappLogs = async (req, res, next) => {
+/**
+ * Message logs. Without ?page the latest 100 come back as before (older callers); with
+ * ?page=&limit= (≤ 200) the whole history is paged, newest first, and can be narrowed by
+ * status (SENT / FAILED / …), purpose, q (recipient or text contains) and from / to dates.
+ */
+const listLogs = (model, textFields, label) => async (req, res, next) => {
   try {
-    const logs = await prisma.whatsappLog.findMany({ where: { institutionId: req.institutionId }, orderBy: { createdAt: 'desc' }, take: 100 });
-    return sendSuccess(res, logs, 'WhatsApp logs retrieved successfully');
+    const where = { institutionId: req.institutionId };
+    if (req.query.page === undefined) {
+      const logs = await prisma[model].findMany({ where, orderBy: { createdAt: 'desc' }, take: 100 });
+      return sendSuccess(res, logs, `${label} logs retrieved successfully`);
+    }
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 25));
+    if (req.query.status) where.status = String(req.query.status);
+    if (req.query.purpose) where.purpose = String(req.query.purpose);
+    const q = String(req.query.q || '').trim();
+    if (q) where.OR = textFields.map((field) => ({ [field]: { contains: q, mode: 'insensitive' } }));
+    const from = req.query.from ? new Date(req.query.from) : null;
+    const to = req.query.to ? new Date(req.query.to) : null;
+    if ((from && !Number.isNaN(from.getTime())) || (to && !Number.isNaN(to.getTime()))) {
+      where.createdAt = {};
+      if (from && !Number.isNaN(from.getTime())) where.createdAt.gte = from;
+      if (to && !Number.isNaN(to.getTime())) { to.setHours(23, 59, 59, 999); where.createdAt.lte = to; }
+    }
+    const [logs, total] = await Promise.all([
+      prisma[model].findMany({ where, orderBy: { createdAt: 'desc' }, skip: (page - 1) * limit, take: limit }),
+      prisma[model].count({ where }),
+    ]);
+    return sendPaginated(res, logs, page, limit, total, `${label} logs retrieved successfully`);
   } catch (err) {
     next(err);
   }
 };
 
-const getSmsLogs = async (req, res, next) => {
-  try {
-    const logs = await prisma.smsLog.findMany({ where: { institutionId: req.institutionId }, orderBy: { createdAt: 'desc' }, take: 100 });
-    return sendSuccess(res, logs, 'SMS logs retrieved successfully');
-  } catch (err) {
-    next(err);
-  }
-};
-
-const getEmailLogs = async (req, res, next) => {
-  try {
-    const logs = await prisma.emailLog.findMany({ where: { institutionId: req.institutionId }, orderBy: { createdAt: 'desc' }, take: 100 });
-    return sendSuccess(res, logs, 'Email logs retrieved successfully');
-  } catch (err) {
-    next(err);
-  }
-};
+const getWhatsappLogs = listLogs('whatsappLog', ['recipientPhone', 'message'], 'WhatsApp');
+const getSmsLogs = listLogs('smsLog', ['recipientPhone', 'message'], 'SMS');
+const getEmailLogs = listLogs('emailLog', ['recipientEmail', 'subject'], 'Email');
 
 module.exports = {
   broadcastSms,
