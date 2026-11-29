@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Loader2, Archive, ArchiveRestore, Copy, Link as LinkIcon, FileBarChart } from 'lucide-react';
+import { Loader2, Archive, ArchiveRestore, Copy, Link as LinkIcon, FileBarChart, DatabaseZap } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import reportManagementService from '../../services/reportManagementService';
 import { useNotification } from '../../context/NotificationContext';
@@ -14,6 +14,7 @@ export const ReportManagementPage = () => {
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [seeding, setSeeding] = useState(false);
 
   const load = () => {
     setLoading(true);
@@ -38,6 +39,19 @@ export const ReportManagementPage = () => {
       load();
     } catch (err) {
       showError(`Failed: ${err.message}`);
+    }
+  };
+
+  const handleLoadBuiltIn = async () => {
+    setSeeding(true);
+    try {
+      const res = await reportManagementService.seedDefaultReports();
+      success(res.message || 'Built-in reports loaded.');
+      load();
+    } catch (err) {
+      showError(`Could not load the built-in reports: ${err.message}`);
+    } finally {
+      setSeeding(false);
     }
   };
 
@@ -75,6 +89,26 @@ export const ReportManagementPage = () => {
         </Link>
       </div>
 
+      {reports.length === 0 ? (
+        <div className="flex flex-col items-center text-center gap-3 py-14 px-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <div className="w-12 h-12 rounded-2xl bg-warning-50 dark:bg-warning-950 flex items-center justify-center">
+            <FileBarChart className="w-6 h-6 text-warning-600" />
+          </div>
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">The report catalog is empty</h2>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md">
+            The built-in reports (student list, attendance, fees, exam results and more) have not been loaded into this database yet.
+          </p>
+          <button
+            onClick={handleLoadBuiltIn}
+            disabled={seeding}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-white bg-warning-600 hover:bg-warning-700 disabled:opacity-60 rounded-xl"
+          >
+            {seeding ? <Loader2 className="w-4 h-4 animate-spin" /> : <DatabaseZap className="w-4 h-4" />}
+            {seeding ? 'Loading…' : 'Load the built-in reports'}
+          </button>
+          <p className="text-[11px] text-slate-400">Safe to repeat: reports that already exist are never changed.</p>
+        </div>
+      ) : (
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-50 dark:bg-slate-800 uppercase text-[10px] font-semibold text-slate-500">
@@ -122,6 +156,7 @@ export const ReportManagementPage = () => {
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 };

@@ -10,6 +10,7 @@ const { startNotificationSchedulerJob } = require('../IntituteAdmin_Backend/src/
 const { startFeeReminderJob } = require('../IntituteAdmin_Backend/src/jobs/feeReminderJob');
 const { startWeeklyDigestJob } = require('../IntituteAdmin_Backend/src/jobs/weeklyDigestJob');
 const { startPlanChangeJob } = require('../shared/plans/planJob');
+const { ensureDefaultReports } = require('../shared/reportEngine/seedDefaultReports');
 const { startBusTrackingJob } = require('../shared/transport/trackingJob');
 const { startEarlyWarningJob } = require('../shared/students/earlyWarningJob');
 const { startRetentionJob } = require('../shared/privacy/retentionJob');
@@ -27,6 +28,10 @@ const server = app.listen(PORT, () => {
   startEarlyWarningJob();
   startRetentionJob();
   startAdmissionFollowUpJob();
+  // an unseeded database has an empty report catalog — add the built-in reports that are missing (never overwrites)
+  ensureDefaultReports()
+    .then((r) => r && logger.info(`📊 Added ${r.missing.length} missing built-in report(s) to the catalog: ${r.missing.join(', ')}`))
+    .catch((err) => logger.warn(`Could not check the built-in reports: ${err.message}`));
 });
 
 // Render sends SIGTERM on every deploy/restart: finish in-flight requests and release the

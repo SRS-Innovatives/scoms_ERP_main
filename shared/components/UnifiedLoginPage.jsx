@@ -1,22 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ToastContainer, toast } from 'react-toastify';
 import {
   ShieldCheck,
   Building2,
   UserCheck,
   GraduationCap,
-  Mail,
+  User,
   Lock,
   Eye,
   EyeOff,
   ArrowRight,
-  CheckCircle2,
+  ArrowLeft,
   AlertCircle,
   Sparkles,
   KeyRound,
   Smartphone,
+  Loader2,
 } from 'lucide-react';
 import { ScomsMark } from './ScomsLogo';
+import { AUTH_KEYS, applySessionChoice, getRememberedId } from './rememberSession.mjs';
 
 export const MODULE_ROLES = [
   {
@@ -113,26 +116,14 @@ export const MODULE_ROLES = [
   },
 ];
 
-// Two deployment shapes:
-// - Single site (VITE_SINGLE_SITE=true, built by scripts/build-web.mjs): all 4 portals
-//   share one origin under /super-admin, /admin, /staff, /student — so they share
-//   localStorage and any tile can log in, using VITE_<ROLE>_API_URL for its backend.
-// - Separate sites: a portal only logs users into itself via its VITE_API_URL; other
-//   tiles link to their own websites via VITE_<ROLE>_APP_URL (hidden when unset).
-// Nothing set = local dev ports.
+// Each portal's login page signs in to THAT portal (its own `defaultRole`) — there is no portal picker.
+// The backend of a portal comes from VITE_API_URL (or the per-portal VITE_<ROLE>_API_URL); nothing set = local dev ports.
 const env = import.meta.env || {};
-const isSingleSite = env.VITE_SINGLE_SITE === 'true';
 const API_URL_OVERRIDES = {
   SUPER_ADMIN: env.VITE_SUPER_ADMIN_API_URL,
   INSTITUTE_ADMIN: env.VITE_INSTITUTE_ADMIN_API_URL,
   STAFF: env.VITE_STAFF_API_URL,
   STUDENT: env.VITE_STUDENT_API_URL,
-};
-const APP_URL_OVERRIDES = {
-  SUPER_ADMIN: env.VITE_SUPER_ADMIN_APP_URL,
-  INSTITUTE_ADMIN: env.VITE_INSTITUTE_ADMIN_APP_URL,
-  STAFF: env.VITE_STAFF_APP_URL,
-  STUDENT: env.VITE_STUDENT_APP_URL,
 };
 
 /** Backend origin for a portal, e.g. https://scoms-erp-main-1.onrender.com */
@@ -147,20 +138,44 @@ export const getModuleApiUrl = (moduleItem, portalRole) =>
 // so this needs no separate config flag to stay off in production.
 const isDevEnvironment = Boolean(import.meta.env?.DEV);
 
+/**
+ * Every alert on the login page goes through react-toastify: one at a time (a new one replaces the last, so a
+ * second wrong password never stacks), with an id so React's double render in development cannot show it twice.
+ */
+const notify = {
+  error: (message) => { toast.dismiss(); toast.error(message, { toastId: `error:${message}`, autoClose: 6000 }); },
+  success: (message) => { toast.dismiss(); toast.success(message, { toastId: `success:${message}`, autoClose: 2500 }); },
+  info: (message) => { toast.info(message, { toastId: `info:${message}`, autoClose: 7000 }); },
+};
+
+const inputClass = (hasError) =>
+  `block w-full h-11 rounded-xl border bg-white text-sm text-slate-900 placeholder:text-slate-400 transition-shadow focus:outline-none focus:ring-2 ${
+    hasError ? 'border-danger-400 focus:ring-danger-200' : 'border-slate-300 hover:border-slate-400 focus:border-brand-500 focus:ring-brand-200'
+  }`;
+const primaryButton =
+  'flex w-full h-11 items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+
+const FieldError = ({ id, children }) =>
+  children ? (
+    <p id={id} className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger-600">
+      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {children}
+    </p>
+  ) : null;
+
 export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLoginSuccess }) => {
   const navigate = useNavigate();
-  const [activeModule, setActiveModule] = useState(
-    MODULE_ROLES.find((m) => m.id === defaultRole) || MODULE_ROLES[1]
-  );
-  const [identifier, setIdentifier] = useState(isDevEnvironment ? activeModule.demoUser.identifier : '');
+  const activeModule = useMemo(() => MODULE_ROLES.find((m) => m.id === defaultRole) || MODULE_ROLES[1], [defaultRole]);
+  const PortalIcon = activeModule.icon;
+
+  // "Remember me": ticked by default only if an ID was remembered on this device before (the person chose it then)
+  const remembered = useMemo(() => getRememberedId(activeModule.id), [activeModule.id]);
+  const [identifier, setIdentifier] = useState(() => remembered || (isDevEnvironment ? activeModule.demoUser.identifier : ''));
   const [password, setPassword] = useState(isDevEnvironment ? activeModule.demoUser.password : '');
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
+  const [rememberMe, setRememberMe] = useState(Boolean(remembered));
+  const [capsLock, setCapsLock] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  // why the person was signed out (IdleSignOut) — shown once
-  const [signedOutReason] = useState(() => { try { const r = sessionStorage.getItem('scoms_signed_out_reason'); sessionStorage.removeItem('scoms_signed_out_reason'); return r || ''; } catch { return ''; } });
-  const [successMessage, setSuccessMessage] = useState('');
   // two-step login (SMS OTP) and "set your own password" after a temporary one
   const [otp, setOtp] = useState(null); // { challengeId, channel, sentTo, resendAt }
   const [code, setCode] = useState('');
@@ -168,30 +183,25 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
   const [pending, setPending] = useState(null); // { data } — logged in, but must choose a new password first
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const identifierRef = useRef(null);
+  const passwordRef = useRef(null);
+
   useEffect(() => {
     if (!otp) return undefined;
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, [otp]);
 
-  // Separate-site production: only this portal's tile plus portals whose website URL is known
-  const visibleModules = isDevEnvironment || isSingleSite
-    ? MODULE_ROLES
-    : MODULE_ROLES.filter((m) => m.id === defaultRole || APP_URL_OVERRIDES[m.id]);
-
-  const handleModuleSelect = (moduleItem) => {
-    const otherPortalAppUrl =
-      !isDevEnvironment && !isSingleSite && moduleItem.id !== defaultRole && APP_URL_OVERRIDES[moduleItem.id];
-    if (otherPortalAppUrl) {
-      window.location.href = `${otherPortalAppUrl}/login`;
-      return;
-    }
-    setActiveModule(moduleItem);
-    setIdentifier(isDevEnvironment ? moduleItem.demoUser.identifier : '');
-    setPassword(isDevEnvironment ? moduleItem.demoUser.password : '');
-    setErrorMessage('');
-    setSuccessMessage('');
-  };
+  // why the person was signed out (idle timeout, browser closed) — shown once, as a toast
+  useEffect(() => {
+    let reason = '';
+    try { reason = sessionStorage.getItem('scoms_signed_out_reason') || ''; sessionStorage.removeItem('scoms_signed_out_reason'); } catch { /* storage blocked */ }
+    if (reason) notify.info(reason);
+    // start in the right box: the password when the ID is already filled in
+    const field = identifier ? passwordRef.current : identifierRef.current;
+    if (field && !isDevEnvironment) field.focus();
+    return () => toast.dismiss();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const apiBase = `${getModuleApiUrl(activeModule, defaultRole)}${activeModule.apiPrefix}`;
   const post = async (path, body, token) => {
@@ -200,121 +210,135 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
     if (!response.ok || !result.success) throw new Error(result.message || 'Something went wrong — please try again.');
     return result;
   };
+  /** A failed fetch (no internet, server asleep) is a TypeError — say that, not "Failed to fetch". */
+  const explain = (err) =>
+    err instanceof TypeError
+      ? 'Can’t reach the server. Check your internet connection and try again.'
+      : err.message || 'Something went wrong — please try again.';
 
   /** Logged in: store the session and go — unless the account is on a temporary password. */
   const handleLoggedIn = (data) => {
     if (data?.user?.mustChangePassword && !pending) {
       setOtp(null);
       setPending({ data });
-      setSuccessMessage('');
       return;
     }
     storeAndGo(data);
   };
 
   const storeAndGo = (data) => {
-      const { user, accessToken, refreshToken, redirectUrl } = data;
+    const { user, accessToken, refreshToken, redirectUrl } = data;
 
-      // A success response with no real token is a backend bug, not something to
-      // paper over with a fake token string — that would silently send the user
-      // into the app carrying credentials that will fail on the very first
-      // authenticated request, with no indication why.
-      if (!accessToken || !refreshToken) {
-        throw new Error('Login succeeded but the server did not return a session token. Please try again or contact support.');
-      }
+    // A success response with no real token is a backend bug, not something to
+    // paper over with a fake token string — that would silently send the user
+    // into the app carrying credentials that will fail on the very first
+    // authenticated request, with no indication why.
+    if (!accessToken || !refreshToken) {
+      throw new Error('Login succeeded but the server did not return a session token. Please try again or contact support.');
+    }
 
-      setSuccessMessage('Authentication successful. Redirecting...');
+    localStorage.setItem('scoms_access_token', accessToken);
+    localStorage.setItem('scoms_refresh_token', refreshToken);
+    localStorage.setItem('scoms_user', JSON.stringify(user));
+    localStorage.setItem('scoms_current_role', user.role || activeModule.id);
 
-      localStorage.setItem('scoms_access_token', accessToken);
-      localStorage.setItem('scoms_refresh_token', refreshToken);
-      localStorage.setItem('scoms_user', JSON.stringify(user));
-      localStorage.setItem('scoms_current_role', user.role || activeModule.id);
+    // Set role/module-specific tokens and user details
+    if (user.role === 'SUPER_ADMIN' || user.role === 'PLATFORM_ADMIN') {
+      localStorage.setItem('scoms_superadmin_token', accessToken);
+      localStorage.setItem('scoms_superadmin_user', JSON.stringify(user));
+    } else if (user.role === 'INSTITUTE_ADMIN') {
+      localStorage.setItem('scoms_admin_token', accessToken);
+      localStorage.setItem('scoms_admin_user', JSON.stringify(user));
+    } else if ([
+      'PRINCIPAL', 'VICE_PRINCIPAL', 'HOD', 'TEACHER', 'STAFF',
+      'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_MANAGER', 'HOSTEL_WARDEN',
+      'EXAM_ADMIN', 'PLACEMENT_OFFICER'
+    ].includes(user.role)) {
+      localStorage.setItem('scoms_staff_token', accessToken);
+      localStorage.setItem('scoms_staff_user', JSON.stringify(user));
+    } else if (user.role === 'STUDENT' || user.role === 'PARENT') {
+      localStorage.setItem('scoms_student_token', accessToken);
+      localStorage.setItem('scoms_student_user', JSON.stringify(user));
+    }
 
-      // Set role/module-specific tokens and user details
-      if (user.role === 'SUPER_ADMIN' || user.role === 'PLATFORM_ADMIN') {
-        localStorage.setItem('scoms_superadmin_token', accessToken);
-        localStorage.setItem('scoms_superadmin_user', JSON.stringify(user));
-      } else if (user.role === 'INSTITUTE_ADMIN') {
-        localStorage.setItem('scoms_admin_token', accessToken);
-        localStorage.setItem('scoms_admin_user', JSON.stringify(user));
-      } else if ([
-        'PRINCIPAL', 'VICE_PRINCIPAL', 'HOD', 'TEACHER', 'STAFF',
-        'ACCOUNTANT', 'LIBRARIAN', 'TRANSPORT_MANAGER', 'HOSTEL_WARDEN',
-        'EXAM_ADMIN', 'PLACEMENT_OFFICER'
-      ].includes(user.role)) {
-        localStorage.setItem('scoms_staff_token', accessToken);
-        localStorage.setItem('scoms_staff_user', JSON.stringify(user));
-      } else if (user.role === 'STUDENT' || user.role === 'PARENT') {
-        localStorage.setItem('scoms_student_token', accessToken);
-        localStorage.setItem('scoms_student_user', JSON.stringify(user));
-      }
-
-      if (onCustomLoginSuccess) {
+    // The portal can refuse the account (e.g. a student signing in on the Super Admin site). Then nothing of the
+    // sign-in may stay behind, and no success message is shown.
+    if (onCustomLoginSuccess) {
+      try {
         onCustomLoginSuccess(user, accessToken, activeModule.id);
+      } catch (err) {
+        AUTH_KEYS.forEach((k) => localStorage.removeItem(k));
+        throw err;
       }
+    }
 
-      setTimeout(() => {
-        const targetFrontendPort = activeModule.frontendPort;
-        const finalUrl = redirectUrl || activeModule.redirectUrl;
-        if (isSingleSite && activeModule.id !== defaultRole) {
-          // Another portal's app on this same site — full page load to hand over to it
-          window.location.href = finalUrl;
-        } else if (window.location.port && window.location.port !== String(targetFrontendPort)) {
-          window.location.href = `http://localhost:${targetFrontendPort}${finalUrl}`;
-        } else {
-          navigate(finalUrl);
-        }
-      }, 800);
+    // "Remember me": ticked → stay signed in on this device and remember the ID; unticked → the sign-in ends
+    // when the browser is closed and no ID is kept
+    applySessionChoice(activeModule.id, { remember: rememberMe, identifier: identifier.trim() });
+    notify.success('Signed in. Taking you to your dashboard…');
 
+    setTimeout(() => {
+      const targetFrontendPort = activeModule.frontendPort;
+      const finalUrl = redirectUrl || activeModule.redirectUrl;
+      if (window.location.port && window.location.port !== String(targetFrontendPort)) {
+        window.location.href = `http://localhost:${targetFrontendPort}${finalUrl}`;
+      } else {
+        navigate(finalUrl);
+      }
+    }, 900);
   };
 
   const verifyCode = async (e) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(code.trim())) { setErrorMessage('Enter the 6-digit code.'); return; }
-    setLoading(true); setErrorMessage('');
+    if (!/^\d{6}$/.test(code.trim())) { notify.error('Enter the 6-digit code.'); return; }
+    setLoading(true);
     try {
       const result = await post('/auth/login/verify-otp', { challengeId: otp.challengeId, otp: code.trim() });
       handleLoggedIn(result.data);
     } catch (err) {
-      setErrorMessage(err.message);
+      notify.error(explain(err));
       if (/sign in again/.test(err.message)) { setOtp(null); setCode(''); }
     } finally { setLoading(false); }
   };
 
   const resendCode = async () => {
-    setLoading(true); setErrorMessage('');
+    setLoading(true);
     try {
       const result = await post('/auth/login/resend-otp', { challengeId: otp.challengeId });
       setOtp({ ...otp, ...result.data, resendAt: Date.now() + (result.data.resendAfterSeconds || 30) * 1000 });
-      setSuccessMessage(result.message); setCode('');
-    } catch (err) { setErrorMessage(err.message); } finally { setLoading(false); }
+      notify.info(result.message || 'A new code has been sent.');
+      setCode('');
+    } catch (err) { notify.error(explain(err)); } finally { setLoading(false); }
   };
 
   const setOwnPassword = async (e) => {
     e.preventDefault();
-    if (newPassword.length < 8) { setErrorMessage('Use at least 8 characters.'); return; }
-    if (newPassword !== confirmPassword) { setErrorMessage('The two passwords do not match.'); return; }
-    if (newPassword === password) { setErrorMessage('Choose a password different from the temporary one.'); return; }
-    setLoading(true); setErrorMessage('');
+    if (newPassword.length < 8) { notify.error('Use at least 8 characters.'); return; }
+    if (newPassword !== confirmPassword) { notify.error('The two passwords do not match.'); return; }
+    if (newPassword === password) { notify.error('Choose a password different from the temporary one.'); return; }
+    setLoading(true);
     try {
       await post('/auth/change-password', { oldPassword: password, newPassword }, pending.data.accessToken);
       const data = { ...pending.data, user: { ...pending.data.user, mustChangePassword: false } };
       setPassword(newPassword);
       storeAndGo(data);
-    } catch (err) { setErrorMessage(err.message); } finally { setLoading(false); }
+    } catch (err) { notify.error(explain(err)); } finally { setLoading(false); }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!identifier || !password) {
-      setErrorMessage('Please provide both your identifier and password.');
+    const errors = {};
+    if (!identifier.trim()) errors.identifier = `Enter your ${activeModule.inputLabel.toLowerCase()}.`;
+    if (!password) errors.password = 'Enter your password.';
+    setFieldErrors(errors);
+    if (errors.identifier || errors.password) {
+      (errors.identifier ? identifierRef : passwordRef).current?.focus();
       return;
     }
 
     setLoading(true);
-    setErrorMessage('');
-    setSuccessMessage('');
-
+    toast.dismiss();
+    const id = identifier.trim();
     const backendUrl = `${getModuleApiUrl(activeModule, defaultRole)}${activeModule.apiPrefix}/auth/login`;
 
     try {
@@ -322,31 +346,31 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          identifier,
-          email: identifier,
-          admissionNumber: identifier,
-          employeeCode: identifier,
+          identifier: id,
+          email: id,
+          admissionNumber: id,
+          employeeCode: id,
           password,
           targetRole: activeModule.id,
         }),
       });
 
-      const result = await response.json();
+      const result = await response.json().catch(() => ({}));
 
       if (response.ok && result.success) {
         if (result.data.otpRequired) {
           setOtp({ ...result.data, resendAt: Date.now() + (result.data.resendAfterSeconds || 30) * 1000 });
           setCode('');
-          setSuccessMessage(''); // the code box itself says where the code went
-          return;
+          return; // the code box itself says where the code went
         }
         handleLoggedIn(result.data);
       } else {
-        throw new Error(result.message || 'Invalid credentials provided.');
+        throw new Error(result.message || 'Invalid credentials. Please check your details and try again.');
       }
     } catch (err) {
       console.error('[SCOMS Unified Auth] Backend call failed:', err.message);
-      setErrorMessage(err.message || 'Failed to connect to the authentication server.');
+      notify.error(explain(err));
+      if (!(err instanceof TypeError)) { passwordRef.current?.focus(); passwordRef.current?.select(); } // a wrong password: retype it
     } finally {
       setLoading(false);
     }
@@ -354,7 +378,8 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
 
   return (
     <div className="flex min-h-screen bg-white font-sans text-slate-900 selection:bg-brand-100 selection:text-brand-900">
-      
+      <ToastContainer position="top-right" autoClose={5000} limit={2} newestOnTop closeOnClick pauseOnHover pauseOnFocusLoss={false} theme="light" />
+
       {/* Left Pane - Branding & Graphic (Hidden on mobile) */}
       <div className="hidden lg:flex lg:w-5/12 xl:w-1/2 relative bg-[#0B0F19] overflow-hidden flex-col justify-between p-12">
         {/* Abstract Background Elements */}
@@ -398,219 +423,192 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
         </div>
       </div>
 
-      {/* Right Pane - Login Form */}
-      <div className="w-full lg:w-7/12 xl:w-1/2 flex items-center justify-center p-6 sm:p-12 lg:p-16 xl:p-24 relative bg-slate-50/50">
-        <div className="w-full max-w-[480px]">
-          
+      {/* Right Pane - Sign-in */}
+      <div className="w-full lg:w-7/12 xl:w-1/2 flex items-center justify-center p-6 sm:p-10 relative bg-slate-50">
+        <div className="w-full max-w-[440px]">
+
           {/* Mobile Header (Visible only on small screens) */}
-          <div className="flex lg:hidden items-center gap-3 mb-10">
+          <div className="flex lg:hidden items-center gap-3 mb-8">
             <ScomsMark className="w-10 h-10" />
             <h1 className="text-xl font-bold tracking-tight text-slate-900">
               SCOMS <span className="text-brand-600">ERP</span>
             </h1>
           </div>
 
-          <div className="mb-10">
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight">Welcome back</h2>
-            <p className="text-slate-500 mt-2 text-sm">Select your portal and enter your credentials to continue.</p>
-          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+            {/* Which portal this is — fixed by the site you are on, not a choice */}
+            <div className="mb-6">
+              <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-100">
+                <PortalIcon className="h-3.5 w-3.5" aria-hidden="true" /> {activeModule.name} · {activeModule.subtitle}
+              </span>
+              <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
+              <p className="mt-1.5 text-sm text-slate-500">Sign in with your credentials to continue to your dashboard.</p>
+            </div>
 
-          {/* Role Selector Grid */}
-          <div className={`grid gap-3 mb-8 ${visibleModules.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            {visibleModules.map((m) => {
-              const Icon = m.icon;
-              const isSelected = activeModule.id === m.id;
+            {otp && !pending && (
+              <form onSubmit={verifyCode} className="space-y-5" noValidate>
+                <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
+                  <Smartphone className="h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
+                  <p className="text-sm text-brand-900">We sent a 6-digit code {otp.channel === 'EMAIL' ? 'by email to' : 'by SMS to'} <b>{otp.sentTo}</b>. It expires in 5 minutes.</p>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="login-otp">Login code</label>
+                  <input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" className={`${inputClass(false)} h-14 text-center text-2xl font-semibold tracking-[0.5em]`} />
+                </div>
+                <button type="submit" disabled={loading || code.length !== 6} className={primaryButton} aria-busy={loading}>
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <>Verify and sign in <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
+                </button>
+                <div className="flex items-center justify-between text-sm">
+                  <button type="button" onClick={() => { setOtp(null); setCode(''); toast.dismiss(); }} className="inline-flex items-center gap-1 font-medium text-slate-500 hover:text-slate-800">
+                    <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
+                  </button>
+                  {otp.resendAt > now
+                    ? <span className="text-slate-400">Resend code in {Math.ceil((otp.resendAt - now) / 1000)}s</span>
+                    : <button type="button" onClick={resendCode} disabled={loading} className="font-medium text-brand-600 hover:text-brand-700">Resend code</button>}
+                </div>
+              </form>
+            )}
 
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => handleModuleSelect(m)}
-                  className={`relative text-left p-4 rounded-2xl border transition-all duration-200 group ${
-                    isSelected 
-                      ? `bg-white ${m.activeRing} shadow-sm ring-1` 
-                      : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50'
-                  }`}
-                >
-                  <div className="flex justify-between items-start mb-3">
-                    <div className={`p-2 rounded-lg ${isSelected ? m.bgColor : 'bg-slate-100 group-hover:bg-slate-200 transition-colors'}`}>
-                      <Icon className={`w-5 h-5 ${isSelected ? m.color : 'text-slate-500'}`} />
+            {pending && (
+              <form onSubmit={setOwnPassword} className="space-y-5" noValidate>
+                <div className="flex items-start gap-3 rounded-xl border border-warning-100 bg-warning-50 p-4">
+                  <KeyRound className="h-5 w-5 shrink-0 text-warning-600" aria-hidden="true" />
+                  <p className="text-sm text-warning-900">You signed in with a <b>temporary password</b>. Choose your own password to continue.</p>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="new-password">New password</label>
+                  <input id="new-password" type="password" autoComplete="new-password" autoFocus value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" className={`${inputClass(false)} px-4`} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="confirm-password">Type it again</label>
+                  <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={`${inputClass(false)} px-4`} />
+                </div>
+                <button type="submit" disabled={loading} className={primaryButton} aria-busy={loading}>
+                  {loading ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <>Save password and continue <ArrowRight className="h-4 w-4" aria-hidden="true" /></>}
+                </button>
+              </form>
+            )}
+
+            {/* Form */}
+            {!otp && !pending && (
+              <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                <div>
+                  <label htmlFor="login-identifier" className="mb-1.5 block text-sm font-medium text-slate-700">
+                    {activeModule.inputLabel}
+                  </label>
+                  <div className="relative">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+                      <User className="h-4.5 w-4.5 text-slate-400" aria-hidden="true" />
                     </div>
-                    {isSelected && (
-                      <div className={`w-2 h-2 rounded-full ${m.bgColor.replace('bg-', 'bg-').replace('50', '500')}`} />
-                    )}
+                    <input
+                      id="login-identifier"
+                      ref={identifierRef}
+                      type="text"
+                      inputMode="email"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      value={identifier}
+                      onChange={(e) => { setIdentifier(e.target.value); if (fieldErrors.identifier) setFieldErrors((f) => ({ ...f, identifier: undefined })); }}
+                      placeholder={activeModule.inputPlaceholder}
+                      aria-invalid={Boolean(fieldErrors.identifier)}
+                      aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : undefined}
+                      className={`${inputClass(fieldErrors.identifier)} pl-11 pr-4`}
+                    />
                   </div>
-                  <h3 className={`font-semibold text-sm ${isSelected ? 'text-slate-900' : 'text-slate-700'}`}>
-                    {m.name}
-                  </h3>
-                  <p className="text-xs text-slate-500 mt-0.5 line-clamp-1">{m.subtitle}</p>
+                  <FieldError id="login-identifier-error">{fieldErrors.identifier}</FieldError>
+                </div>
+
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <label htmlFor="login-password" className="block text-sm font-medium text-slate-700">Password</label>
+                    <button
+                      type="button"
+                      onClick={() => navigate(activeModule.forgotPasswordUrl)}
+                      className="text-sm font-medium text-brand-600 transition-colors hover:text-brand-700"
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+                      <Lock className="h-4.5 w-4.5 text-slate-400" aria-hidden="true" />
+                    </div>
+                    <input
+                      id="login-password"
+                      ref={passwordRef}
+                      type={showPassword ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      value={password}
+                      onChange={(e) => { setPassword(e.target.value); if (fieldErrors.password) setFieldErrors((f) => ({ ...f, password: undefined })); }}
+                      onKeyUp={(e) => setCapsLock(e.getModifierState ? e.getModifierState('CapsLock') : false)}
+                      onBlur={() => setCapsLock(false)}
+                      placeholder="Enter your password"
+                      aria-invalid={Boolean(fieldErrors.password)}
+                      aria-describedby={fieldErrors.password ? 'login-password-error' : capsLock ? 'login-caps' : undefined}
+                      className={`${inputClass(fieldErrors.password)} pl-11 pr-11`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      aria-pressed={showPassword}
+                      className="absolute inset-y-0 right-0 flex items-center rounded-r-xl pr-3.5 text-slate-400 transition-colors hover:text-slate-600 focus:outline-none focus-visible:text-brand-600"
+                    >
+                      {showPassword ? <EyeOff className="h-5 w-5" aria-hidden="true" /> : <Eye className="h-5 w-5" aria-hidden="true" />}
+                    </button>
+                  </div>
+                  <FieldError id="login-password-error">{fieldErrors.password}</FieldError>
+                  {capsLock && !fieldErrors.password ? (
+                    <p id="login-caps" className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-warning-700">
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Caps Lock is on
+                    </p>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label className="flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+                    />
+                    <span className="text-sm font-medium text-slate-700">Remember me</span>
+                  </label>
+                  <p className="mt-1 pl-[26px] text-xs text-slate-500">
+                    Stay signed in on this device and remember your ID. Leave it unticked on a shared computer — you will be signed out when the browser closes.
+                  </p>
+                </div>
+
+                <button type="submit" disabled={loading} className={primaryButton} aria-busy={loading}>
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> Signing in…
+                    </>
+                  ) : (
+                    <>
+                      Sign in
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </>
+                  )}
                 </button>
-              );
-            })}
+              </form>
+            )}
           </div>
 
-          {/* Alerts */}
-          {signedOutReason && !errorMessage && !successMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-warning-50 border border-warning-100 flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-warning-600 shrink-0" />
-              <p className="text-sm font-medium text-warning-800">{signedOutReason}</p>
-            </div>
-          )}
-
-          {errorMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-danger-50 border border-danger-100 flex items-start gap-3 animate-shake">
-              <AlertCircle className="w-5 h-5 text-danger-600 shrink-0" />
-              <p className="text-sm font-medium text-danger-800">{errorMessage}</p>
-            </div>
-          )}
-
-          {successMessage && (
-            <div className="mb-6 p-4 rounded-xl bg-success-50 border border-success-100 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-success-600 shrink-0" />
-              <p className="text-sm font-medium text-success-800">{successMessage}</p>
-            </div>
-          )}
-
-          {otp && !pending && (
-            <form onSubmit={verifyCode} className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-brand-100 bg-brand-50 p-4">
-                <Smartphone className="h-5 w-5 shrink-0 text-brand-600" />
-                <p className="text-sm text-brand-900">We sent a 6-digit code {otp.channel === 'EMAIL' ? 'by email to' : 'by SMS to'} <b>{otp.sentTo}</b>. It expires in 5 minutes.</p>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="login-otp">Login code</label>
-                <input id="login-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} placeholder="••••••" className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-2xl font-semibold tracking-[0.5em] text-slate-900 focus:outline-none focus:ring-2" />
-              </div>
-              <button type="submit" disabled={loading || code.length !== 6} className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm ${activeModule.buttonColor} disabled:cursor-not-allowed disabled:opacity-60`}>
-                {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <>Verify and sign in <ArrowRight className="ml-1 h-4 w-4" /></>}
-              </button>
-              <div className="flex items-center justify-between text-sm">
-                <button type="button" onClick={() => { setOtp(null); setCode(''); setSuccessMessage(''); setErrorMessage(''); }} className="font-medium text-slate-500 hover:text-slate-700">← Back</button>
-                {otp.resendAt > now
-                  ? <span className="text-slate-400">Resend code in {Math.ceil((otp.resendAt - now) / 1000)}s</span>
-                  : <button type="button" onClick={resendCode} disabled={loading} className="font-medium text-brand-600 hover:text-brand-700">Resend code</button>}
-              </div>
-            </form>
-          )}
-
-          {pending && (
-            <form onSubmit={setOwnPassword} className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border border-warning-100 bg-warning-50 p-4">
-                <KeyRound className="h-5 w-5 shrink-0 text-warning-600" />
-                <p className="text-sm text-warning-900">You signed in with a <b>temporary password</b>. Choose your own password to continue.</p>
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="new-password">New password</label>
-                <input id="new-password" type="password" autoComplete="new-password" autoFocus value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="At least 8 characters" className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
-              </div>
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-slate-700" htmlFor="confirm-password">Type it again</label>
-                <input id="confirm-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2" />
-              </div>
-              <button type="submit" disabled={loading} className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-sm ${activeModule.buttonColor} disabled:opacity-60`}>
-                {loading ? <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" /> : <>Save password and continue <ArrowRight className="ml-1 h-4 w-4" /></>}
-              </button>
-            </form>
-          )}
-
-          {/* Form */}
-          {!otp && !pending && (
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                {activeModule.inputLabel}
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <Mail className="h-5 w-5 text-slate-400" />
-                </div>
-                <input
-                  type="text"
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder={activeModule.inputPlaceholder}
-                  required
-                  className="block w-full pl-11 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-offset-0 focus:outline-none transition-shadow"
-                  style={{
-                    '--tw-ring-color': `var(--tw-colors-${activeModule.color.split('-')[1]}-500)`
-                  }}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-sm font-medium text-slate-700">Password</label>
-                <button
-                  type="button"
-                  onClick={() => navigate(activeModule.forgotPasswordUrl)}
-                  className="text-sm font-medium text-brand-600 hover:text-brand-700 transition-colors"
-                >
-                  Forgot password?
-                </button>
-              </div>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-slate-400" />
-                </div>
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  required
-                  className="block w-full pl-11 pr-11 py-3 bg-white border border-slate-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-offset-0 focus:outline-none transition-shadow"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between pt-2">
-              <label className="flex items-center gap-2.5 cursor-pointer group">
-                <div className="relative flex items-center justify-center">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="peer sr-only"
-                  />
-                  <div className={`w-5 h-5 rounded border border-slate-300 bg-white peer-checked:${activeModule.buttonColor.split(' ')[0]} peer-checked:border-transparent transition-all`}></div>
-                  <CheckCircle2 className="absolute w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" />
-                </div>
-                <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">Remember for 30 days</span>
-              </label>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className={`w-full flex justify-center items-center gap-2 py-3.5 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white ${activeModule.buttonColor} focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed transition-all`}
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  Sign In to {activeModule.name}
-                  <ArrowRight className="w-4 h-4 ml-1" />
-                </>
-              )}
-            </button>
-          </form>
-          )}
+          <p className="mt-6 text-center text-xs text-slate-500">
+            Trouble signing in? Contact your institution administrator.
+          </p>
 
           {/* Quick Demo Pre-fill helper banner — dev builds only, see isDevEnvironment above */}
           {isDevEnvironment && (
-            <div className="mt-10 p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <div className="mt-6 p-4 rounded-xl bg-white border border-slate-200">
               <p className="text-xs text-slate-500 text-center flex flex-wrap items-center justify-center gap-2">
                 <span>Demo credentials pre-filled.</span>
                 <span className="flex items-center gap-1.5">
-                  Test Password: <code className="text-xs font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">Password@123</code>
+                  Test Password: <code className="text-xs font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">Password@123</code>
                 </span>
               </p>
             </div>

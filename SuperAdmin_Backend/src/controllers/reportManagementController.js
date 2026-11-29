@@ -6,6 +6,7 @@
  * is what actually runs them on the institute-admin side.
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, ConflictError, findList } = require('../../../shared');
+const { ensureDefaultReports } = require('../../../shared/reportEngine/seedDefaultReports');
 
 // ---- Report Catalog CRUD ----
 
@@ -237,6 +238,22 @@ const cloneReport = async (req, res, next) => {
   }
 };
 
+/** POST /reports/seed-defaults — adds the built-in reports that are missing from the catalog (never overwrites). */
+const seedMissingDefaults = async (req, res, next) => {
+  try {
+    const result = await ensureDefaultReports();
+    const total = await prisma.report.count({ where: { status: { not: 'ARCHIVED' } } });
+    return sendSuccess(
+      res,
+      { added: result ? result.missing : [], total },
+      result ? `Added ${result.missing.length} built-in report(s) to the catalog` : 'All built-in reports are already in the catalog',
+      result ? 201 : 200,
+    );
+  } catch (err) {
+    next(err);
+  }
+};
+
 // ---- Institution Report Assignment ----
 
 /** Every catalog report, merged with this institution's current configuration (or the
@@ -374,6 +391,7 @@ module.exports = {
   updateReport,
   archiveReport,
   cloneReport,
+  seedMissingDefaults,
   getInstitutionReports,
   assignReportsToInstitution,
   updateInstitutionReport,

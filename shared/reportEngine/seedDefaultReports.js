@@ -279,10 +279,17 @@ const DEFAULT_REPORTS = [
   },
 ];
 
-const seedDefaultReports = async () => {
+/**
+ * Seeds (or fully resets) the default reports. WARNING: for each report it seeds, this OVERWRITES the name,
+ * description, category and status (an archived default becomes active again) and recreates its filters and
+ * columns. Pass `only` (a list of codes) to seed just those — ensureDefaultReports() does, so it never
+ * touches a report a Super Admin renamed or archived.
+ */
+const seedDefaultReports = async ({ only } = {}) => {
   const reportIds = [];
+  const defs = only ? DEFAULT_REPORTS.filter((d) => only.includes(d.code)) : DEFAULT_REPORTS;
 
-  for (const def of DEFAULT_REPORTS) {
+  for (const def of defs) {
     const report = await prisma.report.upsert({
       where: { code: def.code },
       update: {
@@ -365,7 +372,22 @@ const seedDefaultReports = async () => {
   return { reportsSeeded: reportIds.length, institutionsConfigured: institutions.length };
 };
 
-module.exports = { seedDefaultReports, DEFAULT_REPORTS };
+/**
+ * Adds the built-in reports that are MISSING from the catalog — and only those. A database whose seed was
+ * never run has an empty catalog, so the Super Admin's Report Catalog and Institution Assignment pages show
+ * nothing at all. Existing reports are left exactly as they are (renames, archiving, custom edits).
+ * Returns null when nothing was missing, else { reportsSeeded, institutionsConfigured, missing }.
+ */
+const ensureDefaultReports = async ({ seed = seedDefaultReports } = {}) => {
+  const present = await prisma.report.findMany({ where: { code: { in: DEFAULT_REPORTS.map((d) => d.code) } }, select: { code: true } });
+  const have = new Set(present.map((r) => r.code));
+  const missing = DEFAULT_REPORTS.map((d) => d.code).filter((code) => !have.has(code));
+  if (missing.length === 0) return null;
+  const result = await seed({ only: missing });
+  return { ...result, missing };
+};
+
+module.exports = { seedDefaultReports, ensureDefaultReports, DEFAULT_REPORTS };
 
 if (require.main === module) {
   seedDefaultReports()
