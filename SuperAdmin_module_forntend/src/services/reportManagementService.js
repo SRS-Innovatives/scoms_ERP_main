@@ -12,6 +12,8 @@ export const reportManagementService = {
   updateReport: (id, payload) => apiCall(`${BASE}/reports/${id}`, { method: 'PATCH', body: payload }),
   archiveReport: (id) => apiCall(`${BASE}/reports/${id}`, { method: 'DELETE' }),
   cloneReport: (id, payload) => apiCall(`${BASE}/reports/${id}/clone`, { method: 'POST', body: payload }),
+  /** Adds the built-in reports that are missing from the catalog (never overwrites an existing one). */
+  seedDefaultReports: () => apiCall(`${BASE}/reports/seed-defaults`, { method: 'POST' }),
 
   getInstitutionReports: (institutionId) => apiCall(`${BASE}/institutions/${institutionId}/reports`),
   assignReportsToInstitution: (institutionId, assignments) =>

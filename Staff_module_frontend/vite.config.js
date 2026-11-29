@@ -20,6 +20,7 @@ export default defineConfig({
       'react-dom': resolveLocal('./node_modules/react-dom'),
       'react-router-dom': resolveLocal('./node_modules/react-router-dom'),
       'lucide-react': resolveLocal('./node_modules/lucide-react'),
+      'react-toastify': resolveLocal('./node_modules/react-toastify'),
     },
   },
   server: {

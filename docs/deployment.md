@@ -106,3 +106,11 @@ automatically. iOS needs the `.ttf` manually added to Xcode's Copy Bundle Resour
 | Staff Backend (web) | 5003 |
 | Student Backend (web) | 5004 |
 | **Mobile Gateway** | **5005** |
+
+## Report catalog
+
+The 12 built-in reports (student list, attendance, fees, exam results, rank list, marksheets, admissions…) live in the database (`Report` rows), not in code. A database whose seed was never run has an **empty catalog**, and the Super Admin's *Report Catalog* and *Institution Assignment* pages then show nothing.
+
+- **Automatic:** when the Super Admin service starts (`SuperAdmin_Backend/src/server.js`, or the combined `server/server.js`) it adds any built-in report that is **missing**. It never touches one that exists, so a renamed or archived report stays as the Super Admin left it. The Institute Admin service only reads the catalog and does not seed (two services must not seed at once).
+- **Button:** both pages show "The report catalog is empty — Load the built-in reports" (`POST /api/v1/super-admin/reports/seed-defaults`, needs `reports.manage`), the same safe add-what's-missing action.
+- **Manual full reset (rare):** `node shared/reportEngine/seedDefaultReports.js` re-seeds **all 12** and **overwrites** their names, descriptions and status (archived ones become active) — only use it to restore the defaults.

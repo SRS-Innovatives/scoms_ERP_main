@@ -63,6 +63,7 @@ router.patch('/notifications/read-all', handleMarkAllNotificationsRead);
 
 // Dynamic Report Engine — Catalog Management
 router.get('/reports', reportManagementController.getReports);
+router.post('/reports/seed-defaults', shadowPermission(PERMISSIONS.REPORTS_MANAGE), reportManagementController.seedMissingDefaults); // adds the built-in reports that are missing
 router.post('/reports', shadowPermission(PERMISSIONS.REPORTS_MANAGE), reportManagementController.createReport);
 router.get('/reports/:id', reportManagementController.getReportById);
 router.patch('/reports/:id', shadowPermission(PERMISSIONS.REPORTS_MANAGE), reportManagementController.updateReport);
