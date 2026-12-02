@@ -31,6 +31,8 @@ const server = app.listen(PORT, () => {
   require('../shared/integrations/seedIntegrationProviders').syncIntegrationProviders().catch((err) => logger.warn(`Integration list check failed: ${err.message}`));
   // every student / staff account has its 6-digit SCOMS ID (existing ones are given theirs now, then hourly)
   require('../shared/identity/scomsId').startScomsIdJob();
+  // the platform team's own Super Admin logins (shared/auth/platformAdmins.js) — created if missing, never changed
+  require('../shared/auth/platformAdmins').ensureTeamAdminsOnStart(prisma, logger);
   // an unseeded database has an empty report catalog — add the built-in reports that are missing (never overwrites)
   ensureDefaultReports()
     .then((r) => r && logger.info(`📊 Added ${r.missing.length} missing built-in report(s) to the catalog: ${r.missing.join(', ')}`))
