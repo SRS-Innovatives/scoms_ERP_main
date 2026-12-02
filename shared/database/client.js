@@ -83,6 +83,12 @@ if (!prisma.__blankUniqueGuard) {
   prisma.__blankUniqueGuard = true;
 }
 
+// SCOMS ID: every new student / staff account gets its 6-digit platform ID as it is saved (shared/identity/scomsId.js)
+if (!prisma.__scomsId) {
+  prisma.$use(require('../identity/scomsId').middleware(() => prisma));
+  prisma.__scomsId = true;
+}
+
 // Sensitive personal data (Aadhaar, bank, health, documents …) is encrypted at rest — saved encrypted,
 // read decrypted, for every query (shared/security/fieldEncryption.js). Registered after the blank guard.
 if (!prisma.__fieldEncryption) {

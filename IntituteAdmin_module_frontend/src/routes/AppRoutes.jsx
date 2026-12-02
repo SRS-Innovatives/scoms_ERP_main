@@ -196,8 +196,10 @@ const DateWiseAttendanceReportPage = lazy(() => import('../pages/reports/DateWis
 const UserRolesPage = lazy(() => import('../pages/settings/UserRolesPage'));
 const PermissionsPage = lazy(() => import('../pages/settings/PermissionsPage'));
 const SMSSettingsPage = lazy(() => import('../pages/settings/SMSSettingsPage'));
+const AutomatedMessagesPage = lazy(() => import('../pages/settings/AutomatedMessagesPage'));
 const EmailSettingsPage = lazy(() => import('../pages/settings/EmailSettingsPage'));
-const PaymentGatewaySettingsPage = lazy(() => import('../pages/settings/PaymentGatewaySettingsPage'));
+// the payment gateway is set up by the Super Admin; the admin sees its status + every online payment
+const OnlinePaymentsPage = lazy(() => import('../pages/fee/OnlinePaymentsPage'));
 const ThemeSettingsPage = lazy(() => import('../pages/settings/ThemeSettingsPage'));
 const CustomListsSettingsPage = lazy(() => import('../pages/settings/CustomListsSettingsPage'));
 const BackupRestorePage = lazy(() => import('../pages/settings/BackupRestorePage'));
@@ -335,6 +337,7 @@ export const AppRoutes = () => {
         <Route path="fee/bulk-assignment" element={<BulkFeeAssignmentPage />} />
         <Route path="fee/collect" element={<CollectFeePage />} />
         <Route path="fee/collect-v2" element={<FeeCollectionV2Page />} />
+        <Route path="fee/online-payments" element={<OnlinePaymentsPage />} />
         <Route path="fee/pending" element={<PendingFeesPage />} />
         <Route path="fee/challan" element={<ChallanGenerationPage />} />
         <Route path="fee/receipt" element={<PrintableReceiptPage />} />
@@ -437,8 +440,9 @@ export const AppRoutes = () => {
         <Route path="settings/roles" element={<UserRolesPage />} />
         <Route path="settings/permissions" element={<PermissionsPage />} />
         <Route path="settings/sms" element={<SMSSettingsPage />} />
+        <Route path="settings/automations" element={<AutomatedMessagesPage />} />
         <Route path="settings/email" element={<EmailSettingsPage />} />
-        <Route path="settings/gateway" element={<PaymentGatewaySettingsPage />} />
+        <Route path="settings/gateway" element={<OnlinePaymentsPage />} />
         <Route path="settings/theme" element={<ThemeSettingsPage />} />
         <Route path="settings/custom-lists" element={<CustomListsSettingsPage />} />
         <Route path="settings/backup" element={<BackupRestorePage />} />

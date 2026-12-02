@@ -11,6 +11,7 @@ import { Button } from '../../../components/Button';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { ClassAssignment, RosterStudent, fetchMyClasses, fetchRoster } from '../services/attendanceService';
 import { useAuth } from '../../../store/AuthContext';
+import { absenceAlertNote } from '../offline/absenceAlertNote';
 import { enqueue, flush, isRetryable, loadQueue, newClientRef, removeItem, saveClasses, saveRoster, savedClasses, savedRoster } from '../offline/offlineAttendance';
 import { sendToServer } from '../offline/useOfflineAttendance';
 import { OfflineQueuePanel } from '../offline/OfflineQueuePanel';
@@ -185,7 +186,10 @@ export function AttendanceScreen() {
       if (!mine || mine.state === 'SENT') {
         queryClient.invalidateQueries({ queryKey: queryKeys.dashboardAll });
         const skipped = mine?.skipped?.length ? `\n\nLeft out (no longer in this class): ${mine.skipped.join(', ')}` : '';
-        Alert.alert('Attendance saved', `${classTitle(selectedClass)} — ${summary}.${skipped}`);
+        const note = absenceAlertNote(counts.ABSENT, mine?.absenceAlerts, mine?.absenceAlertsAt);
+        Alert.alert('Attendance saved', `${classTitle(selectedClass)} — ${summary}.${note ? `
+
+${note}` : ''}${skipped}`);
         closeClass();
       } else if (mine.state === 'WAITING') {
         Alert.alert('Saved on phone', `No internet right now. ${classTitle(selectedClass)} (${summary}) will be sent automatically when the internet is back.`);

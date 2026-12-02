@@ -7,27 +7,30 @@ require('dotenv').config();
 const app = require('./app');
 const { logger, prisma } = require('../shared');
 const { startNotificationSchedulerJob } = require('../IntituteAdmin_Backend/src/jobs/notificationSchedulerJob');
-const { startFeeReminderJob } = require('../IntituteAdmin_Backend/src/jobs/feeReminderJob');
-const { startWeeklyDigestJob } = require('../IntituteAdmin_Backend/src/jobs/weeklyDigestJob');
+const { startAutomationScheduler } = require('../shared/automation/scheduler');
 const { startPlanChangeJob } = require('../shared/plans/planJob');
 const { ensureDefaultReports } = require('../shared/reportEngine/seedDefaultReports');
 const { startBusTrackingJob } = require('../shared/transport/trackingJob');
 const { startEarlyWarningJob } = require('../shared/students/earlyWarningJob');
 const { startRetentionJob } = require('../shared/privacy/retentionJob');
-const { startAdmissionFollowUpJob } = require('../IntituteAdmin_Backend/src/jobs/admissionFollowUpJob');
 
 const PORT = process.env.PORT || process.env.COMBINED_PORT || 5000;
 
 const server = app.listen(PORT, () => {
   logger.info(`🚀 SCOMS Combined API (super-admin, admin, public, staff, student) running on port ${PORT}`);
   startNotificationSchedulerJob();
-  startFeeReminderJob();
-  startWeeklyDigestJob();
+  // fee reminders, weekly digest, admission follow-ups and scheduled absence SMS — each school's own times
+  startAutomationScheduler();
   startPlanChangeJob();
   startBusTrackingJob();
   startEarlyWarningJob();
   startRetentionJob();
-  startAdmissionFollowUpJob();
+  // online payments still waiting for the gateway's confirmation (shared/payments/reconcileJob.js)
+  require('../shared/payments/reconcileJob').startPaymentReconcileJob();
+  // the Super Admin's Integrations list: missing rows added, statuses worked out from the real keys
+  require('../shared/integrations/seedIntegrationProviders').syncIntegrationProviders().catch((err) => logger.warn(`Integration list check failed: ${err.message}`));
+  // every student / staff account has its 6-digit SCOMS ID (existing ones are given theirs now, then hourly)
+  require('../shared/identity/scomsId').startScomsIdJob();
   // an unseeded database has an empty report catalog — add the built-in reports that are missing (never overwrites)
   ensureDefaultReports()
     .then((r) => r && logger.info(`📊 Added ${r.missing.length} missing built-in report(s) to the catalog: ${r.missing.join(', ')}`))

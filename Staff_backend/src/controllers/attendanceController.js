@@ -7,7 +7,6 @@ const {
   sendSuccess,
   ConflictError,
   NotFoundError,
-  sendSMSNotification,
   pushNotificationToMany,
   logger,
   BusinessRuleError,
@@ -15,7 +14,8 @@ const {
   attendanceRules,
   teachingScope,
 } = require('../../../shared');
-const { isFeatureEnabled } = require('../../../shared/features/resolveFeatures');
+const { absenceAlertPlan, sendAbsenceAlerts, sessionDayKey } = require('../../../shared/attendance/absenceAlerts');
+const { localDayKey } = require('../../../shared/automation/cron');
 const { electiveStudentFilterForSection } = require('../../../shared/academic/electives');
 
 const { isAttended, assertDateEditable } = attendanceRules;
@@ -332,9 +332,12 @@ const markAttendance = async (req, res, next) => {
     });
 
     const lateForAlerts = offlineTakenAt && indiaDay(offlineTakenAt) !== indiaDay(new Date());
-    if (!lateForAlerts) notifyAbsentParents(records, req.institutionId, req.user.staffId);
+    // the school decides when parents hear (Settings → Automated messages): now, at a set time, or not at all
+    const plan = await absenceAlertPlan(req.institutionId).catch(() => ({ mode: 'IMMEDIATE', at: null }));
+    if (!lateForAlerts) notifyAbsentParents(records, req.institutionId, req.user.staffId, { sessionDate, plan });
 
-    return sendSuccess(res, { ...session, skipped, absenceAlerts: lateForAlerts ? 'SKIPPED_LATE' : 'SENT' }, 'Attendance session recorded successfully', 201);
+    const absenceAlerts = lateForAlerts ? 'SKIPPED_LATE' : plan.mode === 'IMMEDIATE' ? 'SENT' : plan.mode;
+    return sendSuccess(res, { ...session, skipped, absenceAlerts, absenceAlertsAt: absenceAlerts === 'SCHEDULED' ? plan.at : null }, 'Attendance session recorded successfully', 201);
   } catch (err) {
     // two copies of the same offline submission arriving together: the second one finds the first
     if (err?.code === 'P2002' && req.body?.clientRef) {
@@ -371,7 +374,7 @@ const updateAttendance = async (req, res, next) => {
       )
     );
 
-    notifyAbsentParents(records, req.institutionId);
+    notifyAbsentParents(records, req.institutionId, req.user.staffId, { sessionDate: session.date });
 
     const updated = await prisma.attendanceSession.findUnique({ where: { id: sessionId }, include: { records: true } });
     return sendSuccess(res, updated, 'Attendance updated successfully');
@@ -467,28 +470,22 @@ const getMonthlyGrid = async (req, res, next) => {
 };
 
 /**
- * Fires a real SMS to each absent student's parent — reuses the SMS credit wallet built
- * earlier (blocked automatically if the institution's balance is exhausted). Runs in the
- * background so a slow/blocked SMS never delays the attendance-save response.
+ * Absent students: the student's own in-app notice goes now; the parent SMS follows the school's choice
+ * (shared/attendance/absenceAlerts.js) — straight away in IMMEDIATE mode, otherwise at the school's set time —
+ * and at most ONE SMS per child per day, however many periods are marked. Only for today's attendance: correcting
+ * an old day never texts a parent "absent today". Runs in the background so the save is never slowed down.
  */
-const notifyAbsentParents = async (records, institutionId, staffId) => {
+const notifyAbsentParents = async (records, institutionId, staffId, { sessionDate = new Date(), plan = null } = {}) => {
   const absentIds = records.filter((r) => r.status === 'ABSENT').map((r) => r.studentId);
   if (absentIds.length === 0) return;
 
   try {
     const students = await prisma.student.findMany({
-      where: { id: { in: absentIds } },
-      select: {
-        id: true,
-        userId: true,
-        firstName: true,
-        lastName: true,
-        parents: { include: { parent: { select: { fatherPhone: true, motherPhone: true, guardianPhone: true } } } },
-      },
+      where: { id: { in: absentIds }, institutionId },
+      select: { id: true, userId: true },
     });
 
-    // The student's own in-app notification is independent of the parent-SMS toggle below —
-    // it's the student's own account, not the SMS feature the Institute Admin is gating.
+    // The student's own in-app notification is independent of the parent SMS below
     pushNotificationToMany({
       userIds: students.map((s) => s.userId),
       institutionId,
@@ -498,38 +495,13 @@ const notifyAbsentParents = async (records, institutionId, staffId) => {
       link: '/student/attendance',
     }).catch(() => {});
 
-    // Super Admin switched "Absentee SMS to parents" off → no parent SMS (the student's own
-    // in-app notification above still goes)
-    if (!(await isFeatureEnabled(institutionId, 'attendance.absentee_sms'))) {
-      logger.info(`📱 [SMS SKIPPED] Absentee SMS sub-module is off for institution ${institutionId}`);
-      return;
-    }
+    const when = plan || await absenceAlertPlan(institutionId);
+    if (when.mode !== 'IMMEDIATE') return; // SCHEDULED: the scheduler tells them at the school's time; OFF: never
+    const dayKey = sessionDayKey(sessionDate);
+    if (dayKey !== localDayKey(new Date(), when.timezone)) return; // not today's attendance
 
-    // The Institute Admin decides whether staff can trigger this SMS at all (Settings →
-    // SMS Gateway) — off by default is never assumed, so a missing settings row still sends.
-    const settings = await prisma.institutionSettings.findUnique({
-      where: { institutionId },
-      select: { staffAttendanceSmsEnabled: true },
-    });
-    if (settings && settings.staffAttendanceSmsEnabled === false) {
-      logger.info(`📱 [SMS SKIPPED] Staff attendance SMS is disabled by the Institute Admin for institution ${institutionId}`);
-      return;
-    }
-
-    // each family's SMS language (English / Tamil / Hindi) — shared/sms/smsLanguage.js
-    const { languagesForStudents, smsText } = require('../../../shared/sms/smsLanguage');
-    const langs = await languagesForStudents(prisma, institutionId, students.map((s) => s.id));
-    for (const student of students) {
-      const phone = student.parents[0]?.parent?.fatherPhone || student.parents[0]?.parent?.motherPhone || student.parents[0]?.parent?.guardianPhone;
-      if (!phone) continue;
-      sendSMSNotification({
-        to: phone,
-        message: smsText('ABSENT', langs.get(student.id), { name: `${student.firstName} ${student.lastName}`.trim() }),
-        institutionId,
-        purpose: 'ATTENDANCE_ALERT',
-        sentByStaffId: staffId,
-      }).catch((err) => logger.error('Failed to send absence SMS:', err));
-    }
+    const r = await sendAbsenceAlerts({ institutionId, studentIds: students.map((s) => s.id), dayKey, trigger: 'IMMEDIATE', staffId });
+    if (r.blocked) logger.info(`📱 [SMS SKIPPED] ${r.blocked} (institution ${institutionId})`);
   } catch (err) {
     logger.error('Failed to notify absent parents:', err);
   }

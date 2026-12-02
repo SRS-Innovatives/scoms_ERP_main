@@ -57,7 +57,7 @@ export function LoginScreen({ navigation }: Props) {
           <Text style={styles.subtitle}>Sign in with your staff account</Text>
 
           <TextField
-            label="Employee code, email or mobile"
+            label="SCOMS ID, email or mobile"
             icon="badge"
             value={identifier}
             onChangeText={setIdentifier}

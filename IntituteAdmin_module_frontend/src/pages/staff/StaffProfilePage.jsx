@@ -108,7 +108,7 @@ export const StaffProfilePage = () => {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
               <div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{staff.firstName} {staff.lastName}</h1>
-                <p className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 mt-0.5">Emp ID: {staff.employeeCode}</p>
+                <p className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 mt-0.5">{staff.user?.scomsId ? <>SCOMS ID: {staff.user.scomsId} | </> : null}Emp ID: {staff.employeeCode}</p>
               </div>
               <div className="flex items-center justify-center gap-2">
                 <StatusBadge status={staff.status} />

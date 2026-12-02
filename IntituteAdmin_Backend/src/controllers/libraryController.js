@@ -202,14 +202,13 @@ const getLibraryReports = async (req, res, next) => {
 // never checks for a membership record, so an institution that skips this keeps
 // working exactly as it always has)
 // ============================================================
+// The membership number is the student's admission number — see shared/library/membership.js
+const membership = require('../../../shared/library/membership');
+
 const getMembers = async (req, res, next) => {
   try {
-    const members = await prisma.libraryMember.findMany({
-      where: { institutionId: req.institutionId },
-      include: { student: { select: { firstName: true, lastName: true, rollNumber: true } } },
-      orderBy: { joinedAt: 'desc' },
-    });
-    return sendSuccess(res, members, 'Library members retrieved successfully');
+    const { sectionId, status, search } = req.query;
+    return sendSuccess(res, await membership.listMembers(prisma, req.institutionId, { sectionId, status, search }), 'Library members');
   } catch (err) {
     next(err);
   }
@@ -217,31 +216,22 @@ const getMembers = async (req, res, next) => {
 
 const registerMember = async (req, res, next) => {
   try {
-    // Institution-specific extra registration fields (SuperAdmin-approved only — see
-    // AdmissionCustomField, entityType LIBRARY_MEMBERSHIP).
-    const { studentId, membershipNumber, customFields } = req.body;
-    if (!studentId || !membershipNumber) throw new ValidationError('studentId and membershipNumber are required');
+    // extra answers from Library Form Builder (only SuperAdmin-approved fields are shown by the form)
+    const { studentId, customFields } = req.body || {};
+    const member = await membership.registerOne(prisma, req.institutionId, { studentId, customFields });
+    return sendSuccess(res, member, `${member.name} is now a library member (${member.membershipNumber})`, 201);
+  } catch (err) {
+    next(err);
+  }
+};
 
-    const student = await prisma.student.findFirst({ where: { id: studentId, institutionId: req.institutionId } });
-    if (!student) throw new NotFoundError('Student not found or access denied');
-
-    const existingForStudent = await prisma.libraryMember.findUnique({ where: { studentId } });
-    if (existingForStudent) throw new BusinessRuleError('This student is already a registered library member');
-
-    const existingNumber = await prisma.libraryMember.findUnique({
-      where: { institutionId_membershipNumber: { institutionId: req.institutionId, membershipNumber } },
-    });
-    if (existingNumber) throw new ValidationError('This membership number is already in use');
-
-    const member = await prisma.libraryMember.create({
-      data: {
-        institutionId: req.institutionId,
-        studentId,
-        membershipNumber,
-        customFields: customFields && Object.keys(customFields).length > 0 ? customFields : undefined,
-      },
-    });
-    return sendSuccess(res, member, 'Library membership registered successfully', 201);
+/** Every active student of a class who is not a member yet. */
+const registerClassMembers = async (req, res, next) => {
+  try {
+    const r = await membership.registerClass(prisma, req.institutionId, { sectionId: req.body?.sectionId });
+    const msg = r.added ? `${r.added} student${r.added === 1 ? '' : 's'} added to the library${r.alreadyMembers ? ` (${r.alreadyMembers} already members)` : ''}`
+      : r.students ? 'Every student in this class is already a member' : 'This class has no active students';
+    return sendSuccess(res, r, msg, r.added ? 201 : 200);
   } catch (err) {
     next(err);
   }
@@ -249,21 +239,38 @@ const registerMember = async (req, res, next) => {
 
 const updateMemberStatus = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { status } = req.body;
-    if (!['ACTIVE', 'SUSPENDED', 'EXPIRED'].includes(status)) throw new ValidationError('status must be ACTIVE, SUSPENDED, or EXPIRED');
+    const updated = await membership.setStatus(prisma, req.institutionId, req.params.id, req.body?.status);
+    return sendSuccess(res, updated, `Membership status updated to ${updated.status}`);
+  } catch (err) {
+    next(err);
+  }
+};
 
-    const existing = await prisma.libraryMember.findFirst({ where: { id, institutionId: req.institutionId } });
-    if (!existing) throw new NotFoundError('Library member not found');
+/** Printed library cards: active members of a class (or one student). */
+const getCards = async (req, res, next) => {
+  try {
+    const { sectionId, studentId } = req.query;
+    return sendSuccess(res, await membership.cardData(prisma, req.institutionId, { sectionId, studentId }), 'Library cards');
+  } catch (err) {
+    next(err);
+  }
+};
 
-    const updated = await prisma.libraryMember.update({ where: { id }, data: { status } });
-    return sendSuccess(res, updated, `Membership status updated to ${status}`);
+/** Issue Book: the number typed or scanned from a library card → the student. */
+const lookupCard = async (req, res, next) => {
+  try {
+    const found = await membership.lookup(prisma, req.institutionId, req.query.code);
+    if (!found) throw new NotFoundError('No student has that number');
+    return sendSuccess(res, found, 'Student found');
   } catch (err) {
     next(err);
   }
 };
 
 module.exports = {
+  registerClassMembers,
+  getCards,
+  lookupCard,
   getBooks,
   createBook,
   issueBook,

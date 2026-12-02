@@ -55,9 +55,9 @@ services:
       # --- optional integrations: without a value each one runs in safe simulated mode ---
       - key: FIREBASE_SERVICE_ACCOUNT_JSON # push notifications to the mobile apps (Firebase service-account JSON, one line)
         sync: false
-      - key: RAZORPAY_KEY_ID # online fee payment (without keys production refuses online payment)
-        sync: false
-      - key: RAZORPAY_KEY_SECRET
+      # online fee payment: no server keys — each institution's own Razorpay / PhonePe / Paytm account is
+      # entered by the Super Admin and stored encrypted (FIELD_ENCRYPTION_KEY). See docs/payments.md.
+      - key: FIELD_ENCRYPTION_KEY # npm run security:new-key — keep two offline copies
         sync: false
       - key: SMTP_HOST # email
         sync: false
@@ -67,6 +67,12 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+      - key: SMTP_FROM # e.g. SCOMS <noreply@your-domain.com> — required with Resend (SMTP_USER is "resend")
+        sync: false
+      - key: WEB_APP_URL # the web portals' address, for the "Sign in" button in the account email
+        sync: false
+      - key: AUTOMATION_TICK_SECRET # wake-up URL secret for an outside pinger (docs/automated-messages.md)
+        generateValue: true
       - key: SMS_API_KEY
         sync: false
       - key: STAFF_SMS_DAILY_LIMIT # most SMS one teacher / HOD may send a day from the staff app (default 300)

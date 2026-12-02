@@ -11,4 +11,6 @@ const PORT = process.env.PORT || process.env.STUDENT_PORT || 5004;
 
 app.listen(PORT, () => {
   logger.info(`🚀 SCOMS Student Backend running on port ${PORT}`);
+  // online payments still waiting for the gateway's confirmation (shared/payments/reconcileJob.js)
+  require('../../shared/payments/reconcileJob').startPaymentReconcileJob();
 });

@@ -101,18 +101,15 @@ const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
       throw new AuthenticationError('Please provide a valid login identifier and password');
     }
 
-    // Build query to match email, mobile, admissionNumber or employeeCode
-    const user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { email: searchInput },
-          { mobile: searchInput },
-          { admissionNumber: searchInput },
-          { employeeCode: searchInput },
-        ],
-      },
-      include: LOGIN_INCLUDE,
-    });
+    // SCOMS ID (6 digits, unique everywhere), email, mobile — or the school's own admission number / employee
+    // code when only one account in all schools has it (shared/auth/findLoginUser.js)
+    const { findLoginUser, AMBIGUOUS_MESSAGE } = require('./findLoginUser');
+    const found = await findLoginUser(prisma, searchInput, { include: LOGIN_INCLUDE });
+    if (found.ambiguous) {
+      await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'AMBIGUOUS_IDENTIFIER' });
+      throw new AuthenticationError(AMBIGUOUS_MESSAGE);
+    }
+    const { user } = found;
 
     if (!user) {
       await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'ACCOUNT_NOT_FOUND' });

@@ -62,7 +62,7 @@ export function LoginScreen({ navigation }: Props) {
           <Text style={styles.subtitle}>Use the login details shared by your institution.</Text>
 
           <TextField
-            label="Admission No. / Email / Mobile"
+            label="SCOMS ID (student) / Mobile (parent)"
             icon="person-outline"
             value={identifier}
             onChangeText={setIdentifier}

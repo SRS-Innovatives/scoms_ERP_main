@@ -61,6 +61,7 @@ export const StudentListPage = () => {
     id: s.id,
     name: `${s.firstName} ${s.lastName}`,
     photo: s.user?.avatar,
+    scomsId: s.user?.scomsId || '—',
     rollNo: s.rollNumber || '—',
     regNo: s.registerNumber || s.admissionNumber,
     course: `${s.course?.name || '—'} / ${s.department?.name || '—'}`,
@@ -89,6 +90,7 @@ export const StudentListPage = () => {
         </div>
       )
     },
+    { header: 'SCOMS ID', key: 'scomsId', render: (val) => <span className="font-mono font-bold text-slate-700 dark:text-slate-200">{val}</span> },
     { header: 'Roll No', key: 'rollNo', render: (val) => <span className="font-mono font-bold text-brand-600 dark:text-brand-400">{val}</span> },
     { header: `${academic.label('course')} & ${academic.label('department')}`, key: 'course' },
     { header: 'Year / Sem', key: 'yearSem' },
@@ -158,7 +160,7 @@ export const StudentListPage = () => {
       <SearchFilterBar
         searchQuery={search}
         onSearchChange={onSearch}
-        placeholder="Search student by name, roll no, reg no..."
+        placeholder="Search by name, SCOMS ID, roll no, reg no..."
       />
 
       {loading ? (

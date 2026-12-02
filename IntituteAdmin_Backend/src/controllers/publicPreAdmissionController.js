@@ -7,16 +7,15 @@
  * plain HTML <form> POST or a JS fetch() equally easily), never by JWT.
  */
 const net = require('net');
-const { prisma, sendSuccess, ValidationError, AuthenticationError, NotFoundError, PaymentError, paymentGateway, ROLES, logger } = require('../../../shared');
+const { prisma, sendSuccess, ValidationError, AuthenticationError, NotFoundError, PaymentError, ROLES, logger } = require('../../../shared');
+const { startPayment, apiBaseOf, safeReturnUrl } = require('../../../shared/payments/orders');
+const { settle, publicOrder } = require('../../../shared/payments/settle');
 const { pushNotificationToMany } = require('../../../shared/utils/notificationCenter');
 const { isFeatureOn } = require('../../../shared/utils/featureFlags');
 const { isFeatureEnabled } = require('../../../shared/features/resolveFeatures');
 const { AuthorizationError } = require('../../../shared/errors/customErrors');
 const { createApplicationWithNumber } = require('../services/preAdmissionCore');
 const { checkStandardFields, checkCustomFields, throwIfErrors, CUSTOM_FIELD_SELECT } = require('../services/preAdmissionValidation');
-
-// marks payment-order tokens minted for an application fee (shared/utils/paymentGateway.js)
-const PRE_ADMISSION_KIND = 'PRE_ADMISSION';
 
 const APPLICATIONS_LINK = '/admin/admissions/pre-admission';
 
@@ -188,9 +187,11 @@ const submitApplicationCore = async (req) => {
   }
 };
 
-/** The institution's website calls this once the applicant reaches the payment step —
- * creates a real Razorpay order for exactly this application's snapshotted fee amount.
- * Mirrors Student_Backend's own fee payment flow exactly (same shared paymentGateway). */
+/** The institution's website calls this once the applicant reaches the payment step — starts a
+ * payment for exactly this application's snapshotted fee amount through the institution's OWN
+ * gateway (shared/payments). Razorpay: open the pop-up with { key, orderId }. PhonePe / Paytm:
+ * send the applicant to checkout.url; they come back to `returnUrl` (the school's own page) with
+ * ?payment=<id>&status=PAID|PENDING|FAILED, and the page can ask /fee/status to be sure. */
 const initiateApplicationFeePayment = async (req, res, next) => {
   try {
     const institution = await resolveInstitutionByApiKey(req);
@@ -205,81 +206,82 @@ const initiateApplicationFeePayment = async (req, res, next) => {
     if (!application.feeAmount) throw new ValidationError('This application has no fee due');
     if (application.feePaid) throw new ValidationError('This application fee has already been paid');
 
-    const order = await paymentGateway.createOrder(application.feeAmount);
-    // fixes WHICH application and HOW MUCH for this order — verify accepts only this token
-    order.orderToken = paymentGateway.createOrderToken({
-      orderId: order.orderId,
-      studentId: null,
-      assignmentId: application.id,
-      amount: application.feeAmount,
-      kind: PRE_ADMISSION_KIND,
+    const pay = await startPayment(prisma, {
+      institutionId: institution.id,
+      purpose: 'PRE_ADMISSION',
+      amount: application.feeAmount, // snapshotted at submission — never what the website sends
+      applicationId: application.id,
+      client: 'WEBSITE',
+      returnUrl: safeReturnUrl(req.body?.returnUrl, { anyHttp: true }),
+      apiBase: apiBaseOf(req),
     });
-    order.applicationId = application.id;
-    return sendSuccess(res, order, 'Payment order created successfully');
+    const c = pay.checkout;
+    return sendSuccess(res, {
+      ...pay,
+      applicationId: application.id,
+      // the fields a Razorpay pop-up (and websites built for the earlier version) read
+      orderId: c.orderId || null,
+      key: c.key || null,
+      simulated: c.type === 'SIMULATED',
+      paymentId: c.paymentId,
+      signature: c.signature,
+      orderToken: pay.paymentOrderId,
+    }, 'Payment order created successfully');
   } catch (err) {
     next(err);
   }
 };
 
-/** Marks the fee paid only when ALL of these hold:
- *  1. the orderToken from /fee/initiate is genuine, unexpired, and was made for THIS order,
- *     THIS application and THIS application's fee amount (so a ₹1 order, or another
- *     applicant's payment, can't mark it paid);
- *  2. the Razorpay signature proves the payment belongs to that order (same HMAC check as
- *     every other payment in SCOMS);
- *  3. the payment id hasn't already paid for some other application.
- * Confirming the same payment again (a retry) just returns the same answer. */
+/** this application's payment order — by id (paymentOrderId / orderToken) or the Razorpay order id */
+const findApplicationOrder = async (application, { paymentOrderId, gatewayOrderId }) => {
+  if (!paymentOrderId && !gatewayOrderId) throw new ValidationError('paymentOrderId is required');
+  const order = await prisma.paymentOrder.findFirst({
+    where: {
+      preAdmissionApplicationId: application.id,
+      institutionId: application.institutionId,
+      ...(paymentOrderId ? { id: String(paymentOrderId) } : { gatewayOrderId: String(gatewayOrderId) }),
+    },
+  });
+  if (!order) throw new PaymentError('This payment could not be matched to the order started for this application. Please start the payment again.');
+  return order;
+};
+
+const loadApplication = async (req) => {
+  // a payment already made must always be confirmable — even if the website integration was switched off meanwhile
+  const institution = await resolveInstitutionByApiKey(req, { allowSwitchedOff: true });
+  const application = await prisma.preAdmissionApplication.findFirst({ where: { id: req.params.id, institutionId: institution.id } });
+  if (!application) throw new NotFoundError('Application not found');
+  return application;
+};
+
+/** Confirms a Razorpay pop-up (or test) payment. The fee is marked paid only when the gateway's own
+ * status API confirms the full snapshotted amount (shared/payments/settle.js) — the ids the website
+ * sends are only used to find the order. A repeat returns the same answer. */
 const verifyApplicationFeePayment = async (req, res, next) => {
   try {
-    // a payment already made must always be confirmable — even if the website integration was switched off meanwhile
-    const institution = await resolveInstitutionByApiKey(req, { allowSwitchedOff: true });
-    const { id } = req.params;
-    const { razorpayOrderId, razorpayPaymentId, razorpaySignature, orderToken } = req.body;
-
-    const application = await prisma.preAdmissionApplication.findFirst({ where: { id, institutionId: institution.id } });
-    if (!application) throw new NotFoundError('Application not found');
+    const application = await loadApplication(req);
+    const { razorpayOrderId, razorpayPaymentId, razorpaySignature, orderToken, paymentOrderId } = req.body;
     if (!application.feeAmount) throw new ValidationError('This application has no fee due');
-    if (application.feePaid) {
-      if (razorpayPaymentId && application.feePaymentId === razorpayPaymentId) {
-        return sendSuccess(res, { id: application.id, feePaid: true, duplicate: true }, 'This payment was already recorded');
-      }
-      throw new ValidationError('This application fee has already been paid');
+    const order = await findApplicationOrder(application, { paymentOrderId: paymentOrderId || orderToken, gatewayOrderId: razorpayOrderId });
+    const out = await settle(prisma, order.id, { proof: { paymentId: razorpayPaymentId, signature: razorpaySignature } });
+    if (out.status === 'PAID') {
+      return sendSuccess(res, { id: application.id, feePaid: true, amountPaid: order.amount, duplicate: Boolean(out.already || out.result?.duplicate), order: out.order }, 'Application fee payment verified successfully');
     }
+    if (out.status === 'PENDING') return sendSuccess(res, { id: application.id, feePaid: false, pending: true, order: out.order }, out.message, 202);
+    throw new PaymentError(out.message || 'Payment verification failed. This payment was not confirmed by the gateway.');
+  } catch (err) {
+    next(err);
+  }
+};
 
-    const token = paymentGateway.readOrderToken(orderToken);
-    if (!token || token.kind !== PRE_ADMISSION_KIND || token.orderId !== razorpayOrderId
-      || token.assignmentId !== application.id || Number(token.amount) !== Number(application.feeAmount)) {
-      throw new PaymentError('This payment could not be matched to the order started for this application. Please start the payment again.');
-    }
-
-    const validSignature = paymentGateway.verifySignature({
-      orderId: razorpayOrderId,
-      paymentId: razorpayPaymentId,
-      signature: razorpaySignature,
-    });
-    if (!validSignature) {
-      throw new PaymentError('Payment verification failed — signature mismatch. This payment was not confirmed by the gateway.');
-    }
-
-    const usedElsewhere = await prisma.preAdmissionApplication.findFirst({
-      where: { feePaymentId: razorpayPaymentId, NOT: { id: application.id } }, select: { id: true },
-    });
-    if (usedElsewhere) throw new PaymentError('This payment has already been used for another application.');
-
-    // only flips an UNPAID application — two confirms racing can't both "pay" it
-    const { count } = await prisma.preAdmissionApplication.updateMany({
-      where: { id: application.id, feePaid: false },
-      data: { feePaid: true, feePaymentId: razorpayPaymentId, feePaidAt: new Date() },
-    });
-    if (count === 0) {
-      const now = await prisma.preAdmissionApplication.findUnique({ where: { id: application.id }, select: { feePaymentId: true } });
-      if (now?.feePaymentId === razorpayPaymentId) return sendSuccess(res, { id: application.id, feePaid: true, duplicate: true }, 'This payment was already recorded');
-      throw new ValidationError('This application fee has already been paid');
-    }
-
-    notifyAdmins(institution.id, 'Application Fee Received',
-      `₹${application.feeAmount} application fee paid online for ${application.studentFirstName}${application.studentLastName ? ` ${application.studentLastName}` : ''} — ${application.applicationNumber}.`);
-    return sendSuccess(res, { id: application.id, feePaid: true, amountPaid: application.feeAmount }, 'Application fee payment verified successfully');
+/** GET /pre-admission/:id/fee/status?paymentOrderId=… — for the school's page the applicant returns to
+ * after PhonePe / Paytm. Still waiting → asks the gateway again. */
+const getApplicationFeeStatus = async (req, res, next) => {
+  try {
+    const application = await loadApplication(req);
+    const order = await findApplicationOrder(application, { paymentOrderId: req.query.paymentOrderId || req.query.payment });
+    const out = order.status === 'CREATED' ? await settle(prisma, order.id) : { status: order.status, order: publicOrder(order) };
+    return sendSuccess(res, { id: application.id, feePaid: out.status === 'PAID', status: out.status, order: out.order }, out.message || 'Payment status');
   } catch (err) {
     next(err);
   }
@@ -337,4 +339,4 @@ const getApplicationStatus = async (req, res, next) => {
   }
 };
 
-module.exports = { getFormSchema, submitApplication, getApplicationStatus, initiateApplicationFeePayment, verifyApplicationFeePayment };
+module.exports = { getFormSchema, submitApplication, getApplicationStatus, initiateApplicationFeePayment, verifyApplicationFeePayment, getApplicationFeeStatus };

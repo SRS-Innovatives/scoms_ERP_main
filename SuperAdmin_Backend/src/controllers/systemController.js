@@ -44,7 +44,8 @@ const getSystemHealth = async (req, res, next) => {
       email: isConfigured(process.env.SMTP_HOST, process.env.SMTP_USER, process.env.SMTP_PASSWORD) ? 'LIVE' : 'SIMULATED',
       sms: isConfigured(process.env.SMS_API_KEY) ? 'LIVE' : 'SIMULATED',
       whatsapp: isConfigured(process.env.WHATSAPP_ACCESS_TOKEN, process.env.WHATSAPP_PHONE_NUMBER_ID) ? 'LIVE' : 'SIMULATED',
-      payments: isConfigured(process.env.RAZORPAY_KEY_ID, process.env.RAZORPAY_KEY_SECRET) ? 'LIVE' : 'SIMULATED',
+      // each institution's own gateway: LIVE once any institution takes real payments
+      payments: (await prisma.institutionPaymentGateway.count({ where: { isActive: true, environment: 'LIVE' } }).catch(() => 0)) > 0 ? 'LIVE' : 'SIMULATED',
       // Aadhaar / bank / health / documents encrypted at rest (FIELD_ENCRYPTION_KEY) — OFF = stored as plain text
       dataEncryption: require('../../../shared/security/fieldEncryption').isEnabled() ? 'LIVE' : 'OFF',
     };
@@ -60,11 +61,13 @@ const getSystemHealth = async (req, res, next) => {
 // above. Metadata only: registering/updating a row here never changes any actual
 // send/payment code, which stays exactly as it is regardless of what's registered.
 // ============================================================
-const CHANNELS = ['SMS', 'EMAIL', 'WHATSAPP', 'PAYMENT_GATEWAY', 'CLOUD_STORAGE', 'VIDEO_MEETING', 'BIOMETRIC', 'RFID', 'GPS_TRACKING'];
+const CHANNELS = ['SMS', 'EMAIL', 'WHATSAPP', 'PAYMENT_GATEWAY', 'AI_ASSISTANT', 'PUSH_NOTIFICATIONS', 'CLOUD_STORAGE', 'VIDEO_MEETING', 'BIOMETRIC', 'RFID', 'GPS_TRACKING'];
 const STATUSES = ['LIVE', 'SIMULATED', 'NOT_IMPLEMENTED'];
 
 const getIntegrationProviders = async (req, res, next) => {
   try {
+    // keep the rows true first: missing rows added, LIVE / SIMULATED from the real keys (shared/integrations)
+    await require('../../../shared/integrations/seedIntegrationProviders').syncIntegrationProviders(prisma).catch(() => {});
     const providers = await prisma.integrationProvider.findMany({ orderBy: [{ channel: 'asc' }, { isActive: 'desc' }] });
     return sendSuccess(res, providers, 'Integration providers retrieved successfully');
   } catch (err) {
@@ -103,12 +106,21 @@ const updateProvider = async (req, res, next) => {
     if (!existing) throw new NotFoundError('Integration provider not found');
 
     const { status, notes } = req.body;
-    if (status !== undefined && !STATUSES.includes(status)) throw new ValidationError(`status must be one of ${STATUSES.join(', ')}`);
+    // "AUTO" hands the status back to SCOMS (worked out from the real keys); any other status is kept as set by hand
+    if (status !== undefined && status !== 'AUTO' && !STATUSES.includes(status)) throw new ValidationError(`status must be AUTO or one of ${STATUSES.join(', ')}`);
 
-    const provider = await prisma.integrationProvider.update({
+    let provider = await prisma.integrationProvider.update({
       where: { id },
-      data: { ...(status !== undefined && { status }), ...(notes !== undefined && { notes }) },
+      data: {
+        ...(status === 'AUTO' && { statusSetManually: false }),
+        ...(status !== undefined && status !== 'AUTO' && { status, statusSetManually: status !== existing.status || existing.statusSetManually }),
+        ...(notes !== undefined && { notes }),
+      },
     });
+    if (status === 'AUTO') {
+      await require('../../../shared/integrations/seedIntegrationProviders').syncIntegrationProviders(prisma).catch(() => {});
+      provider = await prisma.integrationProvider.findUnique({ where: { id } });
+    }
     return sendSuccess(res, provider, 'Integration provider updated successfully');
   } catch (err) {
     next(err);

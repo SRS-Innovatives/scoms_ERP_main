@@ -1,6 +1,11 @@
 // Transport Service — /api/v1/admin/transport/*
 import apiCall from './api';
 
+/** Reports → Transport Report. from / to = "YYYY-MM-DD" (for trips), routeId optional. */
+const getReport = ({ from, to, routeId } = {}) => {
+  const q = new URLSearchParams(Object.entries({ from, to, routeId }).filter(([, v]) => v)).toString();
+  return apiCall(`/transport/report${q ? `?${q}` : ''}`);
+};
 const getVehicles = () => apiCall('/transport/vehicles');
 const createVehicle = (payload) => apiCall('/transport/vehicles', { method: 'POST', body: payload });
 
@@ -14,6 +19,7 @@ const getTrips = (date) => apiCall(`/transport/trips${date ? `?date=${date}` : '
 const markTripComplete = (payload) => apiCall('/transport/trips/complete', { method: 'POST', body: payload });
 
 export const transportService = {
+  getReport,
   getVehicles, createVehicle,
   getRoutes, createRoute,
   getMappings, assignStudentToRoute,

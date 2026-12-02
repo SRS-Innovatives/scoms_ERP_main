@@ -45,7 +45,7 @@ const STUDENT_APP_MODULES = [
 
   // Fees
   // openRoutes: never blocked even when hidden — a payment already started must still be able to complete
-  { key: 'fees', label: 'Fees & Online Payment', group: 'Fees', requires: 'fee', roles: [S, P], routes: ['/fees'], openRoutes: ['/fees/pay/verify'] },
+  { key: 'fees', label: 'Fees & Online Payment', group: 'Fees', requires: 'fee', roles: [S, P], routes: ['/fees'], openRoutes: ['/fees/pay/verify', '/fees/pay/orders'] },
 
   // Communication
   { key: 'announcements', label: 'Announcements & Circulars', group: 'Communication', requires: 'communication', roles: [S, P], routes: ['/announcements', '/circulars'] },
@@ -186,7 +186,7 @@ const findModuleForPath = (appKey, path) => {
   let best = null;
   let bestLen = -1;
   for (const mod of app.modules) {
-    if ((mod.openRoutes || []).includes(path)) return null;
+    if ((mod.openRoutes || []).some((r) => path === r || path.startsWith(`${r}/`))) return null;
     for (const prefix of mod.routes) {
       const matches = path === prefix || path.startsWith(`${prefix}/`);
       if (matches && prefix.length > bestLen) {

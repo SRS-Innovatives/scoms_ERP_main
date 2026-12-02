@@ -109,9 +109,10 @@ const updateSettings = async (req, res, next) => {
     const {
       smtpHost, smtpPort, smtpFromEmail, smsProvider, smsSenderId, smsDltEntityId,
       staffAttendanceSmsEnabled, idCardOrientation, idCardTemplate,
-      paymentGatewayProvider, paymentKeyId, examApprovalRequired, attendanceLockDays,
+      examApprovalRequired, attendanceLockDays,
       studentMarksheetEnabled,
     } = req.body;
+    // the payment gateway is set up by the Super Admin only (Institution → Payment Gateway, shared/payments)
     const smsToggle = staffAttendanceSmsEnabled === undefined ? undefined : Boolean(staffAttendanceSmsEnabled);
     const examApprovalToggle = examApprovalRequired === undefined ? undefined : examApprovalRequired === true || examApprovalRequired === 'true';
     // Show students the formal mark card (SGPA/CGPA/classification)? Off by default.
@@ -139,7 +140,6 @@ const updateSettings = async (req, res, next) => {
         staffAttendanceSmsEnabled: smsToggle ?? true,
         idCardOrientation: idCardOrientation || 'VERTICAL',
         idCardTemplate: idCardTemplate || 'CLASSIC',
-        paymentGatewayProvider, paymentKeyId,
         examApprovalRequired: examApprovalToggle ?? false,
         studentMarksheetEnabled: marksheetToggle ?? false,
         attendanceLockDays: lockDays ?? null,
@@ -152,7 +152,6 @@ const updateSettings = async (req, res, next) => {
         ...(lockDays !== undefined && { attendanceLockDays: lockDays }),
         ...(idCardOrientation !== undefined && { idCardOrientation }),
         ...(idCardTemplate !== undefined && { idCardTemplate }),
-        paymentGatewayProvider, paymentKeyId,
       },
     });
     return sendSuccess(res, settings, 'Settings saved successfully');

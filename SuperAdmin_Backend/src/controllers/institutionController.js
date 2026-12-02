@@ -211,7 +211,8 @@ const createInstitutionOnboarding = async (req, res, next) => {
 
     if (adminEmail && adminPassword) {
       await require('../../../shared/auth/tempPassword').sendLoginDetails({
-        phone, email: adminEmail, institutionId: result.id, institutionName: result.name, name: adminName, loginId: adminEmail, password: adminPassword, role: ROLES.INSTITUTE_ADMIN,
+        phone, email: adminEmail, institutionId: result.id, institutionName: result.name, name: adminName,
+        loginId: (await prisma.user.findFirst({ where: { institutionId: result.id, email: adminEmail }, select: { scomsId: true } }).catch(() => null))?.scomsId || adminEmail, password: adminPassword, role: ROLES.INSTITUTE_ADMIN,
       }).catch(() => {});
     }
 
@@ -297,7 +298,7 @@ const createInstituteAdmin = async (req, res, next) => {
 
     const inst = await prisma.institution.findUnique({ where: { id: institutionId }, select: { name: true } }).catch(() => null);
     const delivered = await require('../../../shared/auth/tempPassword').sendLoginDetails({
-      phone, email, institutionId, institutionName: inst?.name, name: `${firstName || ''} ${lastName || ''}`.trim(), loginId: email, password, role: ROLES.INSTITUTE_ADMIN,
+      phone, email, institutionId, institutionName: inst?.name, name: `${firstName || ''} ${lastName || ''}`.trim(), loginId: result.scomsId || email, password, role: ROLES.INSTITUTE_ADMIN,
     }).catch(() => ({ sentTo: [] }));
     return sendSuccess(res, { ...result, loginSentTo: delivered.sentTo }, delivered.sentTo.length ? `Institute Admin created — login sent to ${delivered.sentTo.join(' and ')}` : 'Institute Admin created successfully', 201);
   } catch (err) {

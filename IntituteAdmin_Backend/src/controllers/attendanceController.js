@@ -2,7 +2,7 @@
  * Institute Admin Attendance Oversight Controller — read-only visibility across the
  * whole institution (recording itself happens on the Staff side, per subject/section).
  */
-const { prisma, sendSuccess, sendSMSNotification, ValidationError, attendanceRules } = require('../../../shared');
+const { prisma, sendSuccess, ValidationError, attendanceRules } = require('../../../shared');
 
 const { isAttended } = attendanceRules;
 
@@ -75,34 +75,20 @@ const getAbsentees = async (req, res, next) => {
   }
 };
 
-/** Manually re-send the absence SMS to one or more parents (e.g. the automatic one at mark-time failed/bounced). */
+/**
+ * Manually re-send the absence SMS to one or more parents (e.g. the automatic one failed/bounced). Always sends
+ * (the admin asked for it) and records today's alert, so the scheduled run does not text the same parent again.
+ */
 const notifyAbsentees = async (req, res, next) => {
   try {
     const { studentIds } = req.body;
-    const students = await prisma.student.findMany({
-      where: { id: { in: studentIds || [] }, institutionId: req.institutionId },
-      select: {
-        id: true, firstName: true, lastName: true,
-        parents: { include: { parent: { select: { fatherPhone: true, motherPhone: true, guardianPhone: true } } } },
-      },
-    });
-    const { languagesForStudents, smsText } = require('../../../shared/sms/smsLanguage');
-    const langs = await languagesForStudents(prisma, req.institutionId, students.map((s) => s.id));
-
-    let sentCount = 0;
-    for (const student of students) {
-      const phone = student.parents[0]?.parent?.fatherPhone || student.parents[0]?.parent?.motherPhone || student.parents[0]?.parent?.guardianPhone;
-      if (!phone) continue;
-      await sendSMSNotification({
-        to: phone,
-        message: smsText('ABSENT_REMINDER', langs.get(student.id), { name: `${student.firstName} ${student.lastName}`.trim() }),
-        institutionId: req.institutionId,
-        purpose: 'ATTENDANCE_ALERT',
-      });
-      sentCount++;
-    }
-
-    return sendSuccess(res, { sentCount, total: students.length }, `Absence SMS sent to ${sentCount} of ${students.length} parents`);
+    if (!Array.isArray(studentIds) || !studentIds.length) throw new ValidationError('Choose at least one student');
+    const { sendAbsenceAlerts, absenceAlertPlan } = require('../../../shared/attendance/absenceAlerts');
+    const { localDayKey } = require('../../../shared/automation/cron');
+    const { timezone } = await absenceAlertPlan(req.institutionId);
+    const r = await sendAbsenceAlerts({ institutionId: req.institutionId, studentIds, dayKey: localDayKey(new Date(), timezone), trigger: 'MANUAL' });
+    const total = r.sent + r.failed + r.noPhone;
+    return sendSuccess(res, { sentCount: r.sent, total, noPhone: r.noPhone, failed: r.failed }, `Absence SMS sent to ${r.sent} of ${total} parents`);
   } catch (err) {
     next(err);
   }

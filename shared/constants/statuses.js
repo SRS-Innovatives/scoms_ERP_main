@@ -48,6 +48,8 @@ const PAYMENT_MODE = {
   RAZORPAY: 'RAZORPAY',
   ONLINE_CARD: 'ONLINE_CARD',
   OTHER: 'OTHER',
+  PHONEPE: 'PHONEPE', // online, the institution's own PhonePe account (shared/payments)
+  PAYTM: 'PAYTM', // online, the institution's own Paytm account
 };
 
 const PAYMENT_STATUS = {

@@ -104,6 +104,8 @@ model Institution {
   feeStructures                   FeeStructure[]
   feePayments                     FeePayment[]
   feeReceipts                     FeeReceipt[]
+  paymentGateways                 InstitutionPaymentGateway[]
+  paymentOrders                   PaymentOrder[]
   feeChallans                     FeeChallan[]
   feeRefunds                      FeeRefund[]
   books                           Book[]
@@ -189,6 +191,9 @@ model Institution {
   degreesIssuedForOthers  DegreeRecord[]                @relation("DegreeIssuedBy")
   moduleAssignments       InstitutionModuleAssignment[]
   appModuleSettings       InstitutionAppModuleSetting[]
+  automationSchedules     AutomationSchedule[]
+  automationRuns          AutomationRun[]
+  attendanceAlertLogs     AttendanceAlertLog[]
 
   @@index([code])
   @@index([status])
@@ -366,6 +371,10 @@ model User {
   mobile             String?
   admissionNumber    String?
   employeeCode       String?
+  // SCOMS ID: 6 digits, unique across every school, given to students and staff (not parents / platform admins) and
+  // never changed — promotion, a new year or a new class keep it. For SCOMS sign-in and screens only (not printed
+  // ID cards); the school's own admission / register / employee numbers stay as they are. shared/identity/scomsId.js
+  scomsId            String?    @unique @db.VarChar(6)
   userCode           String?    @unique // professional, human-readable identity — e.g. "DPIS-STU-00002"; mirrors admissionNumber/employeeCode for Student/Staff, freshly generated for every other role
   password           String
   role               RoleType   @default(STUDENT)
@@ -408,20 +417,22 @@ model User {
 // One row = one signed-in session (a login on one device). Its id is the `sid` inside every
 // access token, so revoking the row signs that device out (shared/auth/sessions.js).
 model RefreshToken {
-  id         String   @id @default(uuid())
-  userId     String
-  token      String   @unique
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  portal     String? // SUPER_ADMIN | INSTITUTE_ADMIN | STAFF | STUDENT | MOBILE_STAFF | MOBILE_STUDENT
-  ipAddress  String?
-  userAgent  String?
-  lastUsedAt DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from User (database trigger — shared/tenancy/tenantTables.js)
+  userId        String
+  token         String   @unique
+  expiresAt     DateTime
+  createdAt     DateTime @default(now())
+  portal        String? // SUPER_ADMIN | INSTITUTE_ADMIN | STAFF | STUDENT | MOBILE_STAFF | MOBILE_STUDENT
+  ipAddress     String?
+  userAgent     String?
+  lastUsedAt    DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([institutionId])
 }
 
 // One row per (user, device) — a device re-registering the same token just updates
@@ -550,6 +561,7 @@ model WorkflowInstance {
 /// One approver's real decision at one step — the audit trail of the chain.
 model WorkflowStepLog {
   id                 String               @id @default(uuid())
+  institutionId      String? // filled automatically from WorkflowInstance (database trigger — shared/tenancy/tenantTables.js)
   workflowInstanceId String
   stepIndex          Int
   approverRole       String
@@ -561,6 +573,7 @@ model WorkflowStepLog {
   workflowInstance WorkflowInstance @relation(fields: [workflowInstanceId], references: [id], onDelete: Cascade)
 
   @@index([workflowInstanceId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -583,6 +596,8 @@ enum IntegrationChannel {
   BIOMETRIC
   RFID
   GPS_TRACKING
+  AI_ASSISTANT // AI study help (OpenAI) — Super Admin → AI Configuration or OPENAI_API_KEY
+  PUSH_NOTIFICATIONS // phone notifications to the mobile apps (Firebase)
 }
 
 enum IntegrationProviderStatus {
@@ -595,14 +610,16 @@ enum IntegrationProviderStatus {
 /// provider is the one actually wired into the app's code today for that channel; other
 /// rows for the same channel are documented future options, not live alternatives.
 model IntegrationProvider {
-  id           String                    @id @default(uuid())
-  channel      IntegrationChannel
-  providerName String
-  status       IntegrationProviderStatus
-  isActive     Boolean                   @default(false)
-  notes        String?
-  createdAt    DateTime                  @default(now())
-  updatedAt    DateTime                  @updatedAt
+  id                String                    @id @default(uuid())
+  channel           IntegrationChannel
+  providerName      String
+  status            IntegrationProviderStatus
+  isActive          Boolean                   @default(false)
+  notes             String?
+  // a Super Admin changed the status by hand: the automatic refresh (shared/integrations/seedIntegrationProviders.js) keeps it
+  statusSetManually Boolean                   @default(false)
+  createdAt         DateTime                  @default(now())
+  updatedAt         DateTime                  @updatedAt
 
   @@unique([channel, providerName])
   @@index([channel])
@@ -828,17 +845,19 @@ model Building {
 }
 
 model Floor {
-  id          String   @id @default(uuid())
-  buildingId  String
-  floorNumber Int // 0 = ground, negative = basement
-  name        String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Building (database trigger — shared/tenancy/tenantTables.js)
+  buildingId    String
+  floorNumber   Int // 0 = ground, negative = basement
+  name          String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
   rooms    Room[]
 
   @@unique([buildingId, floorNumber])
+  @@index([institutionId])
 }
 
 model Room {
@@ -892,6 +911,7 @@ model Course {
 
 model Semester {
   id             String   @id @default(uuid())
+  institutionId  String? // filled automatically from Course (database trigger — shared/tenancy/tenantTables.js)
   courseId       String
   academicYearId String
   name           String // e.g. "Semester 1" or "Term 1"
@@ -906,10 +926,12 @@ model Semester {
   sections     Section[]
 
   @@unique([courseId, semesterNumber, academicYearId])
+  @@index([institutionId])
 }
 
 model Section {
   id             String   @id @default(uuid())
+  institutionId  String? // filled automatically from Semester (database trigger — shared/tenancy/tenantTables.js)
   semesterId     String
   name           String // e.g. "Section A"
   capacity       Int      @default(60)
@@ -924,6 +946,8 @@ model Section {
   timetables         Timetable[]
   announcements      Announcement[]
   teacherMappings    SubjectTeacherMapping[]
+
+  @@index([institutionId])
 }
 
 model Subject {
@@ -954,25 +978,28 @@ model Subject {
 /// in. A Subject is created once, institution-wide, then mapped here to as many classes
 /// as it's actually taught in — the same "Mathematics" row serves Class 6, 7 and 8 alike.
 model SubjectClassMapping {
-  id         String   @id @default(uuid())
-  subjectId  String
-  courseId   String
-  isElective Boolean  @default(false) // elective in this class: only the students who chose it (StudentElective) take it
-  createdAt  DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Subject (database trigger — shared/tenancy/tenantTables.js)
+  subjectId     String
+  courseId      String
+  isElective    Boolean  @default(false) // elective in this class: only the students who chose it (StudentElective) take it
+  createdAt     DateTime @default(now())
 
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([subjectId, courseId])
   @@index([courseId])
+  @@index([institutionId])
 }
 
 model SubjectTeacherMapping {
-  id        String   @id @default(uuid())
-  subjectId String
-  staffId   String
-  sectionId String?
-  createdAt DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Staff (database trigger — shared/tenancy/tenantTables.js)
+  subjectId     String
+  staffId       String
+  sectionId     String?
+  createdAt     DateTime @default(now())
 
   subject Subject  @relation(fields: [subjectId], references: [id], onDelete: Cascade)
   staff   Staff    @relation(fields: [staffId], references: [id], onDelete: Cascade)
@@ -980,6 +1007,7 @@ model SubjectTeacherMapping {
 
   @@index([staffId])
   @@index([sectionId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -1166,6 +1194,7 @@ model Student {
   riskStatus            StudentRisk?
   smsLanguage           String? // this family's SMS language (EN | TA | HI); null = the school's default
   riskNotes             StudentRiskNote[]
+  attendanceAlertLogs   AttendanceAlertLog[]
 
   @@unique([institutionId, admissionNumber])
   @@unique([sectionId, rollNumber]) // roll numbers are assigned per-class; NULLs (no section/no roll yet) never collide
@@ -1174,6 +1203,7 @@ model Student {
 
 model Parent {
   id               String   @id @default(uuid())
+  institutionId    String? // filled automatically from User (database trigger — shared/tenancy/tenantTables.js)
   userId           String   @unique
   fatherName       String?
   fatherOccupation String?
@@ -1193,19 +1223,23 @@ model Parent {
 
   user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
   students ParentStudent[]
+
+  @@index([institutionId])
 }
 
 model ParentStudent {
-  id        String @id @default(uuid())
-  parentId  String
-  studentId String
-  relation  String @default("FATHER")
+  id            String  @id @default(uuid())
+  institutionId String? // filled automatically from Student (database trigger — shared/tenancy/tenantTables.js)
+  parentId      String
+  studentId     String
+  relation      String  @default("FATHER")
 
   parent  Parent  @relation(fields: [parentId], references: [id], onDelete: Cascade)
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([parentId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -1287,6 +1321,7 @@ model Staff {
 
 model StaffQualification {
   id              String   @id @default(uuid())
+  institutionId   String? // filled automatically from Staff (database trigger — shared/tenancy/tenantTables.js)
   staffId         String
   degree          String
   institutionName String
@@ -1297,25 +1332,29 @@ model StaffQualification {
   staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@index([staffId])
+  @@index([institutionId])
 }
 
 model StaffExperience {
-  id           String    @id @default(uuid())
-  staffId      String
-  organization String
-  roleTitle    String
-  fromDate     DateTime
-  toDate       DateTime? // null = currently there / not applicable (prior employer)
-  description  String?
-  createdAt    DateTime  @default(now())
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Staff (database trigger — shared/tenancy/tenantTables.js)
+  staffId       String
+  organization  String
+  roleTitle     String
+  fromDate      DateTime
+  toDate        DateTime? // null = currently there / not applicable (prior employer)
+  description   String?
+  createdAt     DateTime  @default(now())
 
   staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@index([staffId])
+  @@index([institutionId])
 }
 
 model StaffSalary {
   staffId         String   @id
+  institutionId   String? // filled automatically from Staff (database trigger — shared/tenancy/tenantTables.js)
   basicPay        Float    @default(0)
   hra             Float    @default(0)
   da              Float    @default(0)
@@ -1324,20 +1363,24 @@ model StaffSalary {
   updatedAt       DateTime @updatedAt
 
   staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId])
 }
 
 model StaffAttendance {
-  id           String   @id @default(uuid())
-  staffId      String
-  date         DateTime @db.Date
-  status       String   @default("PRESENT") // PRESENT, ABSENT, LATE, HALF_DAY, LEAVE
-  checkInTime  String?
-  checkOutTime String?
-  createdAt    DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Staff (database trigger — shared/tenancy/tenantTables.js)
+  staffId       String
+  date          DateTime @db.Date
+  status        String   @default("PRESENT") // PRESENT, ABSENT, LATE, HALF_DAY, LEAVE
+  checkInTime   String?
+  checkOutTime  String?
+  createdAt     DateTime @default(now())
 
   staff Staff @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@unique([staffId, date])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -1403,17 +1446,19 @@ model AttendanceSession {
 }
 
 model AttendanceRecord {
-  id        String           @id @default(uuid())
-  sessionId String
-  studentId String
-  status    AttendanceStatus @default(PRESENT)
-  remarks   String?
+  id            String           @id @default(uuid())
+  institutionId String? // filled automatically from AttendanceSession (database trigger — shared/tenancy/tenantTables.js)
+  sessionId     String
+  studentId     String
+  status        AttendanceStatus @default(PRESENT)
+  remarks       String?
 
   session AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   student Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([sessionId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 enum LeaveStatus {
@@ -1467,17 +1512,18 @@ model Timetable {
 }
 
 model TimetableEntry {
-  id          String  @id @default(uuid())
-  timetableId String
-  dayOfWeek   String // MONDAY, TUESDAY...
-  period      Int
-  startTime   String // "09:00"
-  endTime     String // "10:00"
-  subjectId   String?
-  staffId     String?
-  label       String? // used when there's no subject — e.g. "Assembly", "Lunch Break", "Games"
-  roomNumber  String?
-  roomId      String?
+  id            String  @id @default(uuid())
+  institutionId String? // filled automatically from Timetable (database trigger — shared/tenancy/tenantTables.js)
+  timetableId   String
+  dayOfWeek     String // MONDAY, TUESDAY...
+  period        Int
+  startTime     String // "09:00"
+  endTime       String // "10:00"
+  subjectId     String?
+  staffId       String?
+  label         String? // used when there's no subject — e.g. "Assembly", "Lunch Break", "Games"
+  roomNumber    String?
+  roomId        String?
 
   timetable          Timetable           @relation(fields: [timetableId], references: [id], onDelete: Cascade)
   subject            Subject?            @relation(fields: [subjectId], references: [id])
@@ -1487,6 +1533,7 @@ model TimetableEntry {
 
   @@unique([timetableId, dayOfWeek, period])
   @@index([staffId])
+  @@index([institutionId])
 }
 
 enum SubstituteStatus {
@@ -1554,6 +1601,7 @@ model Assignment {
 
 model AssignmentSubmission {
   id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Assignment (database trigger — shared/tenancy/tenantTables.js)
   assignmentId  String
   studentId     String
   submittedAt   DateTime @default(now())
@@ -1568,6 +1616,7 @@ model AssignmentSubmission {
 
   @@unique([assignmentId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 model StudyMaterial {
@@ -1677,19 +1726,20 @@ model Exam {
 }
 
 model ExamSchedule {
-  id          String    @id @default(uuid())
-  examId      String
-  subjectId   String
-  courseId    String // now that a Subject can serve several classes, the exam schedule must say explicitly which one it's for
-  examDate    DateTime
-  startTime   String
-  endTime     String
-  maxMarks    Float     @default(100)
-  passMarks   Float     @default(35)
-  roomNumber  String?
-  roomId      String?
-  isPublished Boolean   @default(false)
-  publishedAt DateTime?
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Exam (database trigger — shared/tenancy/tenantTables.js)
+  examId        String
+  subjectId     String
+  courseId      String // now that a Subject can serve several classes, the exam schedule must say explicitly which one it's for
+  examDate      DateTime
+  startTime     String
+  endTime       String
+  maxMarks      Float     @default(100)
+  passMarks     Float     @default(35)
+  roomNumber    String?
+  roomId        String?
+  isPublished   Boolean   @default(false)
+  publishedAt   DateTime?
 
   // Result lifecycle: DRAFT -> SUBMITTED -> VERIFIED -> APPROVED -> (isPublished).
   // Only enforced for publishing when InstitutionSettings.examApprovalRequired is on;
@@ -1713,6 +1763,7 @@ model ExamSchedule {
 
   @@index([markStatus])
   @@index([examId])
+  @@index([institutionId])
 }
 
 /// Exam duty allotment — a staff member's duty for one exam paper (invigilation, superintendent,
@@ -1780,6 +1831,7 @@ enum CorrectionRequestStatus {
 
 model StudentMark {
   id             String   @id @default(uuid())
+  institutionId  String? // filled automatically from Student (database trigger — shared/tenancy/tenantTables.js)
   examScheduleId String
   studentId      String
   marksObtained  Float
@@ -1794,6 +1846,7 @@ model StudentMark {
 
   @@unique([examScheduleId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -1936,6 +1989,7 @@ model LateFeeEntry {
 /// a slice of the student's fee after discount, taken in head order (shared/fees/installments.js).
 model FeeStructureInstallment {
   id                String   @id @default(uuid())
+  institutionId     String? // filled automatically from FeeStructure (database trigger — shared/tenancy/tenantTables.js)
   feeStructureId    String
   installmentNumber Int
   label             String? // e.g. "Term 1"
@@ -1946,12 +2000,14 @@ model FeeStructureInstallment {
   feeStructure FeeStructure @relation(fields: [feeStructureId], references: [id], onDelete: Cascade)
 
   @@unique([feeStructureId, installmentNumber])
+  @@index([institutionId])
 }
 
 /// One fee-head line item within a structure — e.g. "Tuition Fee: ₹30,000 Annual" — the
 /// piece the old single-totalAmount FeeStructure was missing.
 model FeeStructureItem {
   id             String    @id @default(uuid())
+  institutionId  String? // filled automatically from FeeStructure (database trigger — shared/tenancy/tenantTables.js)
   feeStructureId String
   feeHeadId      String
   amount         Float
@@ -1966,10 +2022,12 @@ model FeeStructureItem {
   feeHead      FeeHead      @relation(fields: [feeHeadId], references: [id])
 
   @@unique([feeStructureId, feeHeadId])
+  @@index([institutionId])
 }
 
 model StudentFeeAssignment {
   id               String   @id @default(uuid())
+  institutionId    String? // filled automatically from FeeStructure (database trigger — shared/tenancy/tenantTables.js)
   feeStructureId   String
   studentId        String
   structureVersion Int      @default(1) // snapshot of FeeStructure.version at assignment time
@@ -2013,6 +2071,7 @@ model StudentFeeAssignment {
 
   @@unique([feeStructureId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 /// Reusable scholarship / concession rule. Approved applications add their amount to
@@ -2073,6 +2132,7 @@ model ConcessionApplication {
 /// or the structure is edited. This is what the Student Fee Page (section 9) renders.
 model StudentFeeItem {
   id                     String   @id @default(uuid())
+  institutionId          String? // filled automatically from StudentFeeAssignment (database trigger — shared/tenancy/tenantTables.js)
   studentFeeAssignmentId String
   feeHeadId              String
   feeHeadName            String // snapshot of FeeHead.name at assignment time
@@ -2093,12 +2153,14 @@ model StudentFeeItem {
   allocations          PaymentAllocation[]
 
   @@index([studentFeeAssignmentId])
+  @@index([institutionId])
 }
 
 /// Splits one FeePayment across the multiple fee-head items it actually paid off — never a
 /// single unstructured payment for a multi-head transaction.
 model PaymentAllocation {
-  id               String @id @default(uuid())
+  id               String  @id @default(uuid())
+  institutionId    String? // filled automatically from FeePayment (database trigger — shared/tenancy/tenantTables.js)
   feePaymentId     String
   studentFeeItemId String
   amount           Float
@@ -2108,10 +2170,12 @@ model PaymentAllocation {
 
   @@index([feePaymentId])
   @@index([studentFeeItemId])
+  @@index([institutionId])
 }
 
 model FeeInstallment {
   id                     String   @id @default(uuid())
+  institutionId          String? // filled automatically from StudentFeeAssignment (database trigger — shared/tenancy/tenantTables.js)
   studentFeeAssignmentId String
   installmentNumber      Int
   amount                 Float
@@ -2124,6 +2188,7 @@ model FeeInstallment {
   payments             FeePayment[]
 
   @@unique([studentFeeAssignmentId, installmentNumber])
+  @@index([institutionId])
 }
 
 enum PaymentMode {
@@ -2136,6 +2201,118 @@ enum PaymentMode {
   ONLINE_CARD
   OTHER
   CREDIT // paid from the student's fee credit — not new money (excluded from collection totals)
+  PHONEPE // online, through the institution's own PhonePe merchant account
+  PAYTM // online, through the institution's own Paytm merchant account
+}
+
+// ------------------------------------------------------
+// ONLINE PAYMENTS — each institution's OWN payment gateway account (shared/payments/).
+// Only the Super Admin enters the merchant id / keys; the Institute Admin sees the status.
+// Money goes straight to that institution's account — never to a shared platform account.
+// ------------------------------------------------------
+
+enum PaymentProvider {
+  RAZORPAY
+  PHONEPE
+  PAYTM
+  SIMULATED // no gateway set up: test payments on a development / demo server only
+}
+
+enum PaymentGatewayEnvironment {
+  TEST // the provider's sandbox: no real money
+  LIVE
+}
+
+/// One row per institution per provider. `isActive` marks the ONE used for new payments; the
+/// others keep their keys so earlier payments can still be checked. Secrets are encrypted at rest
+/// (shared/security/fieldEncryption.js) and never sent back to any screen.
+model InstitutionPaymentGateway {
+  id              String                    @id @default(uuid())
+  institutionId   String
+  provider        PaymentProvider
+  environment     PaymentGatewayEnvironment @default(TEST)
+  isActive        Boolean                   @default(false)
+  // Razorpay: key id · PhonePe: client id (new accounts) or merchant id (older salt-key accounts) · Paytm: MID
+  merchantId      String
+  // Razorpay: key secret · PhonePe: client secret or salt key · Paytm: merchant key — encrypted
+  secret          String
+  // non-secret extras — PhonePe { clientVersion } or { apiVersion: 'v1', saltIndex, merchantId };
+  // Paytm { websiteName, host }
+  config          Json?
+  lastTestAt      DateTime?
+  lastTestOk      Boolean?
+  lastTestMessage String?
+  updatedById     String? // User.id (Super Admin)
+  createdAt       DateTime                  @default(now())
+  updatedAt       DateTime                  @updatedAt
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, provider])
+  @@index([institutionId, isActive])
+}
+
+enum PaymentOrderPurpose {
+  STUDENT_FEE
+  PRE_ADMISSION
+}
+
+enum PaymentOrderStatus {
+  CREATED // started — waiting for the payer / the gateway
+  PAID // confirmed by the gateway's own status check and recorded (receipt made)
+  FAILED // the gateway says the payment failed
+  EXPIRED // never completed
+}
+
+/// Every online payment attempt. Who pays, for what and how much are fixed here when it starts;
+/// it becomes PAID only after the gateway's own status API confirms the money — the return page,
+/// the gateway's webhook and the reconcile job all end in the same check (shared/payments/settle.js).
+model PaymentOrder {
+  id                        String                    @id @default(uuid())
+  institutionId             String
+  provider                  PaymentProvider
+  environment               PaymentGatewayEnvironment @default(TEST)
+  purpose                   PaymentOrderPurpose
+  studentId                 String?
+  studentFeeAssignmentId    String?
+  preAdmissionApplicationId String?
+  amount                    Float // rupees
+  merchantOrderId           String                    @unique // our id sent to the gateway
+  gatewayOrderId            String? // Razorpay order id / PhonePe order id
+  gatewayPaymentId          String? // Razorpay payment id / PhonePe transaction id / Paytm TXNID
+  checkoutData              Json? // what the payment page needs (e.g. Paytm's 15-minute txnToken) — no secrets
+  paymentMethod             String? // UPI, CARD, NETBANKING, …
+  status                    PaymentOrderStatus        @default(CREATED)
+  failureReason             String?
+  client                    String? // WEB, APP, WEBSITE
+  returnUrl                 String? // where the browser goes after a redirect payment
+  createdById               String? // User.id
+  feePaymentId              String? // the FeePayment it produced
+  receiptNumber             String?
+  paidAt                    DateTime?
+  lastCheckedAt             DateTime?
+  checkCount                Int                       @default(0)
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+
+  institution Institution @relation(fields: [institutionId], references: [id])
+
+  @@index([institutionId, createdAt])
+  @@index([institutionId, status])
+  @@index([status, createdAt])
+  @@index([gatewayOrderId])
+  @@index([studentId])
+}
+
+/// Per-institution running numbers (e.g. FEE_RECEIPT) — taken inside the payment's transaction, so
+/// two payments at the same moment can never get the same receipt number.
+model InstitutionCounter {
+  institutionId String
+  name          String
+  value         Int      @default(0)
+  updatedAt     DateTime @updatedAt
+
+  @@id([institutionId, name])
 }
 
 enum PaymentStatus {
@@ -2257,21 +2434,23 @@ model Book {
 }
 
 model BookIssue {
-  id         String    @id @default(uuid())
-  bookId     String
-  studentId  String
-  issuedAt   DateTime  @default(now())
-  dueDate    DateTime
-  returnedAt DateTime?
-  fineAmount Float     @default(0)
-  finePaid   Boolean   @default(false)
-  status     String    @default("ISSUED") // ISSUED, RETURNED
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Book (database trigger — shared/tenancy/tenantTables.js)
+  bookId        String
+  studentId     String
+  issuedAt      DateTime  @default(now())
+  dueDate       DateTime
+  returnedAt    DateTime?
+  fineAmount    Float     @default(0)
+  finePaid      Boolean   @default(false)
+  status        String    @default("ISSUED") // ISSUED, RETURNED
 
   book    Book    @relation(fields: [bookId], references: [id])
   student Student @relation(fields: [studentId], references: [id])
 
   @@index([studentId])
   @@index([status, dueDate]) // active / overdue / due-today lists and the librarian dashboard
+  @@index([institutionId])
 }
 
 /// Optional formal library-card registration for a student — entirely separate from
@@ -2375,18 +2554,20 @@ model BusTrip {
 
 // Positions sent by the driver's phone during a trip (kept 30 days).
 model BusLocation {
-  id         String   @id @default(uuid())
-  tripId     String
-  lat        Float
-  lng        Float
-  speedKmh   Float?
-  heading    Float?
-  accuracyM  Float?
-  recordedAt DateTime
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from BusTrip (database trigger — shared/tenancy/tenantTables.js)
+  tripId        String
+  lat           Float
+  lng           Float
+  speedKmh      Float?
+  heading       Float?
+  accuracyM     Float?
+  recordedAt    DateTime
 
   trip BusTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([tripId, recordedAt])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -2435,17 +2616,19 @@ model StudentRiskNote {
 }
 
 model VehicleTrip {
-  id          String    @id @default(uuid())
-  vehicleId   String
-  tripDate    DateTime  @db.Date
-  session     String // MORNING, EVENING
-  status      String    @default("PENDING") // PENDING, COMPLETED
-  completedAt DateTime?
-  remarks     String?
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Vehicle (database trigger — shared/tenancy/tenantTables.js)
+  vehicleId     String
+  tripDate      DateTime  @db.Date
+  session       String // MORNING, EVENING
+  status        String    @default("PENDING") // PENDING, COMPLETED
+  completedAt   DateTime?
+  remarks       String?
 
   vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
   @@unique([vehicleId, tripDate, session])
+  @@index([institutionId])
 }
 
 model TransportRoute {
@@ -2467,12 +2650,13 @@ model TransportRoute {
 }
 
 model StudentTransportMapping {
-  id          String   @id @default(uuid())
-  studentId   String   @unique
-  routeId     String
-  pickupPoint String
-  stopId      String? // live bus tracking: the stop on the map this student gets on / off at
-  createdAt   DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Student (database trigger — shared/tenancy/tenantTables.js)
+  studentId     String   @unique
+  routeId       String
+  pickupPoint   String
+  stopId        String? // live bus tracking: the stop on the map this student gets on / off at
+  createdAt     DateTime @default(now())
 
   // Institution-specific extra enrollment fields (SuperAdmin-approved only — see
   // AdmissionCustomField, entityType TRANSPORT_ENROLLMENT), e.g. "Emergency Contact".
@@ -2481,6 +2665,8 @@ model StudentTransportMapping {
   student Student        @relation(fields: [studentId], references: [id])
   route   TransportRoute @relation(fields: [routeId], references: [id])
   stop    RouteStop?     @relation(fields: [stopId], references: [id], onDelete: SetNull)
+
+  @@index([institutionId])
 }
 
 model Hostel {
@@ -2501,14 +2687,15 @@ model Hostel {
 }
 
 model HostelBed {
-  id         String  @id @default(uuid())
-  hostelId   String
-  roomNumber String
-  bedNumber  String
-  studentId  String? @unique
-  isOccupied Boolean @default(false)
-  monthlyFee Float   @default(5000)
-  roomId     String?
+  id            String  @id @default(uuid())
+  institutionId String? // filled automatically from Hostel (database trigger — shared/tenancy/tenantTables.js)
+  hostelId      String
+  roomNumber    String
+  bedNumber     String
+  studentId     String? @unique
+  isOccupied    Boolean @default(false)
+  monthlyFee    Float   @default(5000)
+  roomId        String?
 
   // Institution-specific extra allocation fields (SuperAdmin-approved only — see
   // AdmissionCustomField, entityType HOSTEL_ALLOCATION), e.g. "Room Preference".
@@ -2520,35 +2707,40 @@ model HostelBed {
   attendance HostelAttendance[]
 
   @@unique([hostelId, roomNumber, bedNumber])
+  @@index([institutionId])
 }
 
 model HostelAttendance {
-  id          String   @id @default(uuid())
-  hostelBedId String
-  date        DateTime @db.Date
-  status      String   @default("PRESENT") // PRESENT, ABSENT, LEAVE
-  remarks     String?
-  markedAt    DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from HostelBed (database trigger — shared/tenancy/tenantTables.js)
+  hostelBedId   String
+  date          DateTime @db.Date
+  status        String   @default("PRESENT") // PRESENT, ABSENT, LEAVE
+  remarks       String?
+  markedAt      DateTime @default(now())
 
   hostelBed HostelBed @relation(fields: [hostelBedId], references: [id], onDelete: Cascade)
 
   @@unique([hostelBedId, date])
+  @@index([institutionId])
 }
 
 model HostelVisitorLog {
-  id           String    @id @default(uuid())
-  hostelId     String
-  studentId    String
-  visitorName  String
-  relationship String?
-  gatePassNo   String    @unique
-  checkInAt    DateTime  @default(now())
-  checkOutAt   DateTime?
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Hostel (database trigger — shared/tenancy/tenantTables.js)
+  hostelId      String
+  studentId     String
+  visitorName   String
+  relationship  String?
+  gatePassNo    String    @unique
+  checkInAt     DateTime  @default(now())
+  checkOutAt    DateTime?
 
   hostel  Hostel  @relation(fields: [hostelId], references: [id])
   student Student @relation(fields: [studentId], references: [id])
 
   @@index([studentId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -2557,6 +2749,7 @@ model HostelVisitorLog {
 
 model CertificateRequest {
   id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Student (database trigger — shared/tenancy/tenantTables.js)
   studentId     String
   type          String // BONAFIDE, TRANSFER, CONDUCT, COURSE_COMPLETION
   reason        String?
@@ -2568,6 +2761,7 @@ model CertificateRequest {
   student Student @relation(fields: [studentId], references: [id])
 
   @@index([studentId])
+  @@index([institutionId])
 }
 
 model Certificate {
@@ -2648,18 +2842,20 @@ model Event {
 }
 
 model EventRegistration {
-  id           String    @id @default(uuid())
-  eventId      String
-  studentId    String
-  registeredAt DateTime  @default(now())
-  attended     Boolean   @default(false)
-  attendedAt   DateTime?
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Event (database trigger — shared/tenancy/tenantTables.js)
+  eventId       String
+  studentId     String
+  registeredAt  DateTime  @default(now())
+  attended      Boolean   @default(false)
+  attendedAt    DateTime?
 
   event   Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([eventId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 model Club {
@@ -2677,16 +2873,18 @@ model Club {
 }
 
 model ClubMember {
-  id        String   @id @default(uuid())
-  clubId    String
-  studentId String
-  joinedAt  DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Club (database trigger — shared/tenancy/tenantTables.js)
+  clubId        String
+  studentId     String
+  joinedAt      DateTime @default(now())
 
   club    Club    @relation(fields: [clubId], references: [id], onDelete: Cascade)
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([clubId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 model Grievance {
@@ -2708,27 +2906,32 @@ model Grievance {
 }
 
 model Message {
-  id         String   @id @default(uuid())
-  senderId   String
-  receiverId String
-  content    String
-  createdAt  DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from User (database trigger — shared/tenancy/tenantTables.js)
+  senderId      String
+  receiverId    String
+  content       String
+  createdAt     DateTime @default(now())
 
   sender User @relation("SentMessages", fields: [senderId], references: [id])
 
   @@index([senderId, receiverId, createdAt]) // a conversation thread (both directions), newest first
   @@index([receiverId])
+  @@index([institutionId])
 }
 
 model StudentResume {
-  id        String   @id @default(uuid())
-  studentId String   @unique
-  summary   String?
-  skills    Json? // Array of skills
-  projects  Json? // Array of projects
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Student (database trigger — shared/tenancy/tenantTables.js)
+  studentId     String   @unique
+  summary       String?
+  skills        Json? // Array of skills
+  projects      Json? // Array of projects
+  updatedAt     DateTime @updatedAt
 
   student Student @relation(fields: [studentId], references: [id])
+
+  @@index([institutionId])
 }
 
 model StudentAchievement {
@@ -2752,17 +2955,19 @@ model StudentAchievement {
 // to enforce "one submission per student per subject" via the unique constraint below —
 // no controller ever selects or returns it, so staff/admin only ever see aggregates.
 model CourseFeedback {
-  id        String   @id @default(uuid())
-  studentId String
-  subjectId String
-  rating    Int // 1-5
-  comments  String?
-  createdAt DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from Student (database trigger — shared/tenancy/tenantTables.js)
+  studentId     String
+  subjectId     String
+  rating        Int // 1-5
+  comments      String?
+  createdAt     DateTime @default(now())
 
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
   subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, subjectId])
+  @@index([institutionId])
 }
 
 model Appointment {
@@ -2829,17 +3034,19 @@ model JobPosting {
 }
 
 model JobApplication {
-  id           String   @id @default(uuid())
-  jobPostingId String
-  studentId    String
-  status       String   @default("APPLIED") // APPLIED, SHORTLISTED, SELECTED, REJECTED
-  appliedAt    DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from JobPosting (database trigger — shared/tenancy/tenantTables.js)
+  jobPostingId  String
+  studentId     String
+  status        String   @default("APPLIED") // APPLIED, SHORTLISTED, SELECTED, REJECTED
+  appliedAt     DateTime @default(now())
 
   jobPosting JobPosting @relation(fields: [jobPostingId], references: [id], onDelete: Cascade)
   student    Student    @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@unique([jobPostingId, studentId])
   @@index([studentId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -2886,6 +3093,7 @@ model JobOpening {
 
 model CandidateApplication {
   id            String                     @id @default(uuid())
+  institutionId String? // filled automatically from JobOpening (database trigger — shared/tenancy/tenantTables.js)
   jobOpeningId  String
   candidateName String
   email         String
@@ -2899,6 +3107,7 @@ model CandidateApplication {
   jobOpening JobOpening @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
 
   @@index([jobOpeningId, status])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -2993,37 +3202,41 @@ model DegreeRecord {
 // One login waiting for its SMS / email OTP (shared/auth/loginOtp.js). The session is created only when
 // the code is verified. The code is stored hashed; 5 wrong tries or 5 minutes end it.
 model LoginChallenge {
-  id          String    @id @default(uuid())
-  userId      String
-  portal      String // SUPER_ADMIN | INSTITUTE_ADMIN | STAFF | STUDENT
-  codeHash    String
-  channel     String // SMS | EMAIL
-  sentTo      String // masked, e.g. ******4321
-  attempts    Int       @default(0)
-  resendCount Int       @default(0)
-  lastSentAt  DateTime  @default(now())
-  expiresAt   DateTime
-  usedAt      DateTime?
-  ipAddress   String?
-  createdAt   DateTime  @default(now())
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from User (database trigger — shared/tenancy/tenantTables.js)
+  userId        String
+  portal        String // SUPER_ADMIN | INSTITUTE_ADMIN | STAFF | STUDENT
+  codeHash      String
+  channel       String // SMS | EMAIL
+  sentTo        String // masked, e.g. ******4321
+  attempts      Int       @default(0)
+  resendCount   Int       @default(0)
+  lastSentAt    DateTime  @default(now())
+  expiresAt     DateTime
+  usedAt        DateTime?
+  ipAddress     String?
+  createdAt     DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([institutionId])
 }
 
 model PasswordResetOtp {
-  id        String   @id @default(uuid())
-  userId    String
-  otpCode   String // sha-256 of the code (older rows: the code itself)
-  expiresAt DateTime
-  used      Boolean  @default(false)
-  attempts  Int      @default(0) // wrong codes tried — the code dies after 5
-  createdAt DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from User (database trigger — shared/tenancy/tenantTables.js)
+  userId        String
+  otpCode       String // sha-256 of the code (older rows: the code itself)
+  expiresAt     DateTime
+  used          Boolean  @default(false)
+  attempts      Int      @default(0) // wrong codes tried — the code dies after 5
+  createdAt     DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, otpCode])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -3689,6 +3902,7 @@ enum AssetMaintenanceStatus {
 /// (who currently has it checked out); this is "what work was done to keep it working."
 model AssetMaintenanceRecord {
   id            String                 @id @default(uuid())
+  institutionId String? // filled automatically from Asset (database trigger — shared/tenancy/tenantTables.js)
   assetId       String
   description   String
   scheduledDate DateTime               @db.Date
@@ -3704,19 +3918,21 @@ model AssetMaintenanceRecord {
   vendor Vendor? @relation(fields: [vendorId], references: [id])
 
   @@index([assetId, status])
+  @@index([institutionId])
 }
 
 // A single checkout/return record — who currently holds a piece of lab equipment, and when
 // it was returned (null while still checked out).
 model EquipmentIssue {
-  id         String    @id @default(uuid())
-  assetId    String
-  studentId  String
-  staffId    String
-  quantity   Int       @default(1)
-  issuedAt   DateTime  @default(now())
-  returnedAt DateTime?
-  remarks    String?
+  id            String    @id @default(uuid())
+  institutionId String? // filled automatically from Asset (database trigger — shared/tenancy/tenantTables.js)
+  assetId       String
+  studentId     String
+  staffId       String
+  quantity      Int       @default(1)
+  issuedAt      DateTime  @default(now())
+  returnedAt    DateTime?
+  remarks       String?
 
   asset   Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
   student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -3725,6 +3941,7 @@ model EquipmentIssue {
   @@index([assetId])
   @@index([studentId])
   @@index([staffId])
+  @@index([institutionId])
 }
 
 model ComputerLab {
@@ -3760,15 +3977,18 @@ model StockItem {
 }
 
 model StockTransaction {
-  id          String   @id @default(uuid())
-  stockItemId String
-  type        String // IN, OUT
-  quantity    Int
-  reason      String?
-  performedBy String?
-  createdAt   DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from StockItem (database trigger — shared/tenancy/tenantTables.js)
+  stockItemId   String
+  type          String // IN, OUT
+  quantity      Int
+  reason        String?
+  performedBy   String?
+  createdAt     DateTime @default(now())
 
   stockItem StockItem @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId])
 }
 
 model PurchaseOrder {
@@ -4333,17 +4553,19 @@ model StaffDocument {
 }
 
 model GalleryPhoto {
-  id           String   @id @default(uuid())
-  albumId      String
-  imageData    String // base64 data URI — same convention as Institution.logo, no external storage needed
-  caption      String?
-  uploadedById String?
-  createdAt    DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from GalleryAlbum (database trigger — shared/tenancy/tenantTables.js)
+  albumId       String
+  imageData     String // base64 data URI — same convention as Institution.logo, no external storage needed
+  caption       String?
+  uploadedById  String?
+  createdAt     DateTime @default(now())
 
   album      GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
   uploadedBy Staff?       @relation(fields: [uploadedById], references: [id])
 
   @@index([albumId])
+  @@index([institutionId])
 }
 
 // ------------------------------------------------------
@@ -4462,7 +4684,7 @@ model PreAdmissionApplication {
   // feeAmount is snapshotted at submission time so a later fee-amount change never rewrites history.
   feeAmount             Float?
   feePaid               Boolean            @default(false)
-  feePaymentId          String? // the real Razorpay payment id once verified (see shared/utils/paymentGateway)
+  feePaymentId          String? // the gateway's payment id once confirmed (shared/payments/settle.js)
   feePaidAt             DateTime?
   status                PreAdmissionStatus @default(NEW)
   enrolledAt            DateTime? // when the applicant was accepted/enrolled (the "Enroll" action)
@@ -4666,16 +4888,18 @@ model House {
 }
 
 model HousePointEntry {
-  id          String   @id @default(uuid())
-  houseId     String
-  points      Int // may be negative (a deduction)
-  reason      String
-  awardedById String? // User.id
-  createdAt   DateTime @default(now())
+  id            String   @id @default(uuid())
+  institutionId String? // filled automatically from House (database trigger — shared/tenancy/tenantTables.js)
+  houseId       String
+  points        Int // may be negative (a deduction)
+  reason        String
+  awardedById   String? // User.id
+  createdAt     DateTime @default(now())
 
   house House @relation(fields: [houseId], references: [id], onDelete: Cascade)
 
   @@index([houseId, createdAt])
+  @@index([institutionId])
 }
 
 // ============================================================
@@ -4858,4 +5082,70 @@ model DataRequest {
 
   @@index([institutionId, status])
   @@index([userId])
+}
+
+// ------------------------------------------------------
+// Automated messages — when each school's automatic messages go out (shared/automation)
+// ------------------------------------------------------
+
+/// One row per school per automatic job (absence alerts, fee reminders, weekly digest, admission follow-ups).
+/// mode: IMMEDIATE (only absence alerts: right after attendance is saved) | DAILY | WEEKLY | CRON.
+/// times ["11:00","15:30"] + daysOfWeek [1..6] (0 = Sunday) are turned into cron expressions; CRON uses `cron`.
+model AutomationSchedule {
+  id               String    @id @default(uuid())
+  institutionId    String
+  jobKey           String // ABSENCE_ALERT | FEE_REMINDER | WEEKLY_DIGEST | ADMISSION_FOLLOWUP
+  enabled          Boolean   @default(true)
+  mode             String    @default("DAILY")
+  times            Json? // ["11:00", "15:30"] — local time in `timezone`
+  daysOfWeek       Json? // [1,2,3,4,5,6] — 0 = Sunday; null = every day
+  cron             String? // only for mode CRON, e.g. "0 11 * * 1-6"
+  timezone         String    @default("Asia/Kolkata")
+  pausedByPlatform Boolean   @default(false) // Super Admin pause — wins over the school's own setting
+  nextRunAt        DateTime? // null when it is not scheduled (off, paused, IMMEDIATE)
+  lastRunAt        DateTime?
+  lastStatus       String? // SUCCESS | FAILED | SKIPPED
+  updatedById      String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, jobKey])
+  @@index([nextRunAt])
+}
+
+/// What each automatic run did — the history on the Automated messages screen.
+model AutomationRun {
+  id            String    @id @default(uuid())
+  institutionId String
+  jobKey        String
+  trigger       String    @default("SCHEDULE") // SCHEDULE | MANUAL
+  scheduledFor  DateTime?
+  startedAt     DateTime  @default(now())
+  finishedAt    DateTime?
+  status        String    @default("RUNNING") // RUNNING | SUCCESS | FAILED | SKIPPED
+  sentCount     Int       @default(0)
+  message       String?
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@index([institutionId, jobKey, startedAt])
+}
+
+/// A parent was told about this student's absence on this day — so they are told once a day, not once per period.
+model AttendanceAlertLog {
+  id            String   @id @default(uuid())
+  institutionId String
+  studentId     String
+  date          DateTime @db.Date
+  channel       String   @default("SMS")
+  trigger       String   @default("IMMEDIATE") // IMMEDIATE | SCHEDULE | MANUAL
+  sentAt        DateTime @default(now())
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  student     Student     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, date])
+  @@index([institutionId, date])
 }

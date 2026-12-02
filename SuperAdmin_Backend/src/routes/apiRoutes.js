@@ -30,6 +30,7 @@ const platformBroadcastController = require('../controllers/platformBroadcastCon
 const reportManagementController = require('../controllers/reportManagementController');
 const admissionFieldReviewController = require('../controllers/admissionFieldReviewController');
 const moduleRegistryController = require('../controllers/moduleRegistryController');
+const paymentGatewayController = require('../controllers/paymentGatewayController');
 const {
   requireAuth, requireRole, ROLES, PERMISSIONS, handleForgotPassword, handleVerifyOtp, handleResetPassword,
   loginLimiter, otpLimiter,
@@ -60,6 +61,12 @@ router.get('/notifications', handleGetNotifications);
 router.get('/notifications/unread-count', handleGetUnreadCount);
 router.patch('/notifications/:id/read', handleMarkNotificationRead);
 router.patch('/notifications/read-all', handleMarkAllNotificationsRead);
+
+// Automated messages across schools — pause one school's job (wins over the school's own setting)
+const platformAutomations = require('../../../shared/automation/automationController').platform;
+router.get('/automations', platformAutomations.list);
+router.get('/automations/:institutionId/:jobKey/runs', platformAutomations.runs);
+router.patch('/automations/:institutionId/:jobKey', shadowPermission(PERMISSIONS.INSTITUTIONS_UPDATE), platformAutomations.pause);
 
 // Dynamic Report Engine — Catalog Management
 router.get('/reports', reportManagementController.getReports);
@@ -141,6 +148,14 @@ router.post('/plans/:id/propagate', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_M
 router.get('/plan-addons', planController.listAddOns);
 router.post('/plan-addons', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.createAddOn);
 router.patch('/plan-addons/:id', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.updateAddOn);
+// Each institution's own payment gateway (Razorpay / PhonePe / Paytm) — only the Super Admin changes keys
+router.get('/payment-gateways', paymentGatewayController.listAllGateways);
+router.get('/institutions/:id/payment-gateways', paymentGatewayController.getInstitutionGateways);
+router.put('/institutions/:id/payment-gateways/:provider', requireRole(ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN), paymentGatewayController.saveInstitutionGateway);
+router.post('/institutions/:id/payment-gateways/:provider/test', requireRole(ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN), paymentGatewayController.testInstitutionGateway);
+router.post('/institutions/:id/payment-gateways-active', requireRole(ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN), paymentGatewayController.activateInstitutionGateway);
+router.delete('/institutions/:id/payment-gateways/:provider', requireRole(ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN), paymentGatewayController.removeInstitutionGateway);
+
 router.get('/institutions/:id/plan', planController.institutionPlan);
 router.post('/institutions/:id/plan/preview', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.previewInstitutionPlan);
 router.post('/institutions/:id/plan', shadowPermission(PERMISSIONS.SUBSCRIPTIONS_MANAGE), planController.changeInstitutionPlan);

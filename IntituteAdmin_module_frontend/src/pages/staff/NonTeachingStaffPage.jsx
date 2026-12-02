@@ -30,10 +30,11 @@ export const NonTeachingStaffPage = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const filtered = nonTeaching.filter((s) => `${s.firstName} ${s.lastName}`.toLowerCase().includes(search.toLowerCase()) || s.employeeCode.toLowerCase().includes(search.toLowerCase()));
+  const filtered = nonTeaching.filter((s) => `${s.firstName} ${s.lastName}`.toLowerCase().includes(search.toLowerCase()) || s.employeeCode.toLowerCase().includes(search.toLowerCase()) || (s.user?.scomsId || '').includes(search.trim()));
 
   const columns = [
     { header: 'Staff Name', key: 'firstName', sortable: false, render: (_, row) => <span className="font-bold text-slate-900 dark:text-white">{row.firstName} {row.lastName}</span> },
+    { header: 'SCOMS ID', key: 'scomsId', sortable: false, render: (_, row) => <span className="font-mono font-bold">{row.user?.scomsId || '—'}</span>, exportValue: (row) => row.user?.scomsId || '' },
     { header: 'Emp ID', key: 'employeeCode', render: (val) => <span className="font-mono text-brand-600">{val}</span> },
     { header: 'Role / Designation', key: 'designation', render: (val) => <span className="font-bold text-brand-600">{val}</span> },
     { header: academic.label('department'), key: 'department', sortable: false, render: (val) => val?.name || '—' },

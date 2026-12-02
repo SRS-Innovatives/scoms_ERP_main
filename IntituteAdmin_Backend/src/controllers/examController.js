@@ -723,7 +723,19 @@ const getClassMarksheetsPdf = async (req, res, next) => {
   }
 };
 
+/** Reports → Exam Result Report: pass %, class-wise, subject-wise, grade spread and failed students for one exam. */
+const getExamResultReport = async (req, res, next) => {
+  try {
+    const { buildExamResultReport } = require('../../../shared/exams/examResultReport');
+    const report = await buildExamResultReport(prisma, req.institutionId, { examId: req.params.examId, sectionId: req.query.sectionId || undefined });
+    return sendSuccess(res, report, 'Exam result report');
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
+  getExamResultReport,
   getClassMarksheetsPdf,
   getExams,
   createExam,

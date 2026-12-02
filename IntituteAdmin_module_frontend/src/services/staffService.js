@@ -1,6 +1,8 @@
 // Staff Service — /api/v1/admin/staff/*
 import apiCall from './api';
 
+/** Reports → Staff Report for a month ("YYYY-MM"). */
+const getReport = (month) => apiCall(`/staff/report${month ? `?month=${month}` : ''}`);
 const getAll = (staffType) => apiCall(`/staff${staffType ? `?staffType=${staffType}` : ''}`);
 const getById = (id) => apiCall(`/staff/${id}`);
 const create = (payload) => apiCall('/staff', { method: 'POST', body: payload });
@@ -24,7 +26,7 @@ const assignTeacher = (payload) => apiCall('/staff/assignments', { method: 'POST
 const removeTeacherAssignment = (id) => apiCall(`/staff/assignments/${id}`, { method: 'DELETE' });
 
 export const staffService = {
-  getAll, getById, create, update,
+  getReport, getAll, getById, create, update,
   addQualification, addExperience,
   getSalaries, setSalary,
   getAttendance, markAttendance,

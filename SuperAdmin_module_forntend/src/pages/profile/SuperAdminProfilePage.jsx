@@ -80,7 +80,7 @@ export const SuperAdminProfilePage = () => {
       <form onSubmit={handleUpdate} className="glass-card p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-xs">
         <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100 border-b pb-2">Account Profile & Security</h3>
         <FormInput label="Full Name" value={user?.name || ''} />
-        <FormInput label="Official Super Admin Email" value={user?.email || ''} />
+        <FormInput label="Official Email" value={user?.email || ''} />
         <FormInput label="Change Password" type="password" placeholder="Enter new password" />
 
         <div className="flex justify-end pt-2">

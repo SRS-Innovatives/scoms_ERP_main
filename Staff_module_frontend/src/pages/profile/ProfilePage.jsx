@@ -96,7 +96,7 @@ export const ProfilePage = () => {
             <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">{staff.firstName} {staff.lastName}</h2>
             <p className="text-xs font-semibold text-brand-600 dark:text-brand-400 mt-0.5">{staff.designation}</p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              Dept: {staff.department?.name || '—'} • Employee ID: <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{staff.employeeCode}</span>
+              {staff.user?.scomsId ? <>SCOMS ID: <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{staff.user.scomsId}</span> • </> : null}Dept: {staff.department?.name || '—'} • Employee ID: <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{staff.employeeCode}</span>
             </p>
           </div>
         </div>

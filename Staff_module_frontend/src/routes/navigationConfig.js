@@ -86,7 +86,6 @@ export const navigationConfig = [
       { key: 'assignment-list', title: 'Assignment List', path: '/staff/assignments/list' },
       { key: 'assignment-details', title: 'Assignment Details', path: '/staff/assignments/details' },
       { key: 'student-submissions', title: 'Student Submissions', path: '/staff/assignments/submissions' },
-      { key: 'evaluate-assignment', title: 'Evaluate Homework', path: '/staff/assignments/evaluate' },
       { key: 'assignment-analytics', title: 'Assignment Analytics', path: '/staff/assignments/analytics' }
     ]
   },
@@ -97,7 +96,6 @@ export const navigationConfig = [
     children: [
       { key: 'upload-material', title: 'Upload Material', path: '/staff/materials/upload' },
       { key: 'material-library', title: 'Material Library', path: '/staff/materials/library' },
-      { key: 'subject-materials', title: 'Subject Materials', path: '/staff/materials/subject' },
       { key: 'download-history', title: 'Download History', path: '/staff/materials/history' }
     ]
   },
@@ -114,7 +112,6 @@ export const navigationConfig = [
       { key: 'paper-generator', title: 'Question Paper Generator', path: '/staff/exams/generator' },
       { key: 'preview-paper', title: 'Preview Question Paper', path: '/staff/exams/preview' },
       { key: 'marks-entry', title: 'Marks Entry', path: '/staff/exams/marks-entry' },
-      { key: 'internal-assessment', title: 'Internal Assessment', path: '/staff/exams/internal' },
       { key: 'publish-marks', title: 'Publish Marks', path: '/staff/exams/publish' },
       { key: 'result-analysis', title: 'Result Analysis', path: '/staff/exams/analysis' }
     ]
@@ -137,7 +134,6 @@ export const navigationConfig = [
     title: 'My Timetable',
     icon: Calendar,
     children: [
-      { key: 'my-timetable', title: 'My Full Timetable', path: '/staff/timetable/my' },
       { key: 'daily-timetable', title: 'Daily Schedule', path: '/staff/timetable/daily' },
       { key: 'weekly-timetable', title: 'Weekly Schedule Grid', path: '/staff/timetable/weekly' },
       { key: 'substitute-classes', title: 'Substitute Classes', path: '/staff/timetable/substitute' },
@@ -152,11 +148,9 @@ export const navigationConfig = [
     children: [
       { key: 'send-announcement', title: 'Send Announcement', path: '/staff/communication/announcements' },
       { key: 'circulars', title: 'Official Circulars', path: '/staff/communication/circulars' },
-      { key: 'class-notice', title: 'Class Notice Board', path: '/staff/communication/notices' },
       { key: 'parent-message', title: 'Parent Messaging', path: '/staff/communication/parent-messages' },
       { key: 'student-chat', title: 'Student Chat', path: '/staff/communication/student-chat' },
       { key: 'sms-center', title: 'SMS Broadcast Center', path: '/staff/communication/sms' },
-      { key: 'email-center', title: 'Email Broadcast Center', path: '/staff/communication/email' },
       { key: 'message-history', title: 'Message History', path: '/staff/communication/history' }
     ]
   },
@@ -166,9 +160,7 @@ export const navigationConfig = [
     icon: Clock,
     children: [
       { key: 'apply-leave', title: 'Apply Leave', path: '/staff/leave/apply' },
-      { key: 'leave-history', title: 'Leave History', path: '/staff/leave/history' },
       { key: 'leave-balance', title: 'Leave Balance', path: '/staff/leave/balance' },
-      { key: 'leave-status', title: 'Leave Approval Status', path: '/staff/leave/status' },
       { key: 'student-leave-approvals', title: 'Student Leave Approvals', path: '/staff/leave/student-approvals' }
     ]
   },
@@ -179,7 +171,6 @@ export const navigationConfig = [
     children: [
       { key: 'event-duties', title: 'Event Duties', path: '/staff/events/duties' },
       { key: 'club-activities', title: 'Club Activities', path: '/staff/events/clubs' },
-      { key: 'competitions', title: 'Competition Management', path: '/staff/events/competitions' },
       { key: 'event-attd', title: 'Event Attendance', path: '/staff/events/attendance' },
       { key: 'certificates', title: 'Certificate Entry', path: '/staff/events/certificates' }
     ]
@@ -214,9 +205,7 @@ export const navigationConfig = [
     icon: ShieldCheck,
     children: [
       { key: 'my-attendance', title: 'My Attendance Calendar', path: '/staff/self-attendance/my' },
-      { key: 'monthly-self', title: 'Monthly Heatmap', path: '/staff/self-attendance/monthly' },
-      { key: 'late-entry', title: 'Late Entry Logs', path: '/staff/self-attendance/late' },
-      { key: 'self-summary', title: 'Attendance Summary', path: '/staff/self-attendance/summary' }
+      { key: 'late-entry', title: 'Late Entry Logs', path: '/staff/self-attendance/late' }
     ]
   },
   {
@@ -226,8 +215,7 @@ export const navigationConfig = [
     children: [
       { key: 'book-issue', title: 'Book Issue', path: '/staff/library/issue' },
       { key: 'book-return', title: 'Book Return', path: '/staff/library/return' },
-      { key: 'fine-collection', title: 'Fine Collection', path: '/staff/library/fine' },
-      { key: 'student-lib-status', title: 'Student Library Register', path: '/staff/library/status' }
+      { key: 'fine-collection', title: 'Fine Collection', path: '/staff/library/fine' }
     ]
   },
   {
@@ -236,10 +224,7 @@ export const navigationConfig = [
     icon: FlaskConical,
     children: [
       { key: 'lab-inventory', title: 'Lab Inventory', path: '/staff/lab/inventory' },
-      { key: 'equipment-issue', title: 'Equipment Issue', path: '/staff/lab/issue' },
-      { key: 'equipment-return', title: 'Equipment Return', path: '/staff/lab/return' },
-      { key: 'lab-usage', title: 'Lab Usage Register', path: '/staff/lab/usage' },
-      { key: 'lab-maintenance', title: 'Maintenance Register', path: '/staff/lab/maintenance' }
+      { key: 'equipment-issue', title: 'Equipment Issue', path: '/staff/lab/issue' }
     ]
   },
   {
@@ -256,7 +241,6 @@ export const navigationConfig = [
       { key: 'rep-attd', title: 'Attendance Taken Report', path: '/staff/reports/attendance' },
       { key: 'rep-asn', title: 'Assignment Report', path: '/staff/reports/assignments' },
       { key: 'rep-marks', title: 'Marks Entry Report', path: '/staff/reports/marks' },
-      { key: 'rep-perf', title: 'Student Performance Report', path: '/staff/reports/performance' },
       { key: 'rep-workload', title: 'Workload Analysis Report', path: '/staff/reports/workload' },
       { key: 'rep-leave', title: 'Staff Leave Report', path: '/staff/reports/leave' }
     ]

@@ -49,7 +49,7 @@ const MODULE_FEATURES = {
       { key: 'staff.form_builder', label: 'Staff form builder', description: 'Custom fields on the staff registration form', web: { admin: ['staff/form-builder'] } },
       { key: 'staff.qualifications', label: 'Qualifications & experience', description: 'Education and work-history records', web: { admin: ['staff/qualifications', 'staff/experience'], staff: ['profile/qualification', 'profile/experience'] } },
       { key: 'staff.salary', label: 'Salary structure', description: 'Salary components per staff member', web: { admin: ['staff/salary'] } },
-      { key: 'staff.leave', label: 'Staff leave', description: 'Staff apply for leave, balances, approvals', web: { admin: ['staff/leave'], staff: ['leave/apply', 'leave/history', 'leave/balance', 'leave/status'] } },
+      { key: 'staff.leave', label: 'Staff leave', description: 'Staff apply for leave, balances, approvals', web: { admin: ['staff/leave'], staff: ['leave/apply', 'leave/balance'] } },
       { key: 'staff.attendance', label: 'Staff attendance', description: 'Staff check-in register (+ the staff member\'s own attendance pages)', web: { admin: ['staff/attendance'], staff: ['self-attendance'] } },
       { key: 'staff.id_card', label: 'Staff ID cards', description: 'Staff ID card printing', web: { admin: ['staff/id-card'] } },
       { key: 'staff.service_certificate', label: 'Service certificate', description: 'Service / experience letter for staff', web: { admin: ['staff/service-cert'] } },
@@ -81,7 +81,7 @@ const MODULE_FEATURES = {
       { key: 'examination.hall_tickets', label: 'Hall tickets', description: 'Hall ticket generation and release (+ the student\'s hall ticket download)', web: { admin: ['examination/hall-ticket'], student: ['exams/:id/hall-ticket'] } },
       { key: 'examination.class_marks_upload', label: 'Class marks upload (Excel)', description: 'All subjects of a class in one Excel sheet', web: { admin: ['examination/class-marks-upload'] } },
       { key: 'examination.question_bank', label: 'Question bank & paper generator', description: 'Staff question bank, import, question paper generator', web: { staff: ['exams/bank', 'exams/create-q', 'exams/import-q', 'exams/generator', 'exams/preview'] } },
-      { key: 'examination.internal_assessment', label: 'Internal assessment', description: 'Internal / continuous assessment marks', web: { staff: ['exams/internal'] } },
+      { key: 'examination.internal_assessment', label: 'Internal assessment', description: 'Internal / continuous assessment marks', web: {} },
       { key: 'examination.marksheet', label: 'Marksheets & progress reports', description: 'Marksheet template and progress report cards', web: { admin: ['examination/marksheet', 'examination/progress-report'], staff: ['print/progress'] } },
       { key: 'examination.analysis', label: 'Rank list & performance analysis', description: 'Rank list, result analysis, weak / top students, attendance vs marks', web: { admin: ['examination/rank-list'], staff: ['exams/analysis', 'performance/progress', 'performance/subject', 'performance/weak', 'performance/top', 'performance/marks-vs-attendance'] } },
       { key: 'examination.practice_tests', label: 'Student practice tests', description: 'Question bank and practice tests for students', web: { student: ['question-bank', 'practice-tests'] } },
@@ -90,7 +90,7 @@ const MODULE_FEATURES = {
   fee: {
     core: 'Fee heads, fee structures, collecting fees at the counter, receipts, pending fees',
     features: [
-      { key: 'fee.online_payment', label: 'Online payment', description: 'Students / parents pay online (payment gateway)', web: { admin: ['settings/gateway'], student: ['fees/pay'] } },
+      { key: 'fee.online_payment', label: 'Online payment', description: 'Students / parents pay online (payment gateway)', web: { admin: ['settings/gateway', 'fee/online-payments'], student: ['fees/pay'] } },
       { key: 'fee.policy', label: 'Fee policy rules', description: 'Fee holds, oldest-fee-first, previous-year dues, part payments', web: { admin: ['fee/policy', 'fee/previous-dues'] } },
       { key: 'fee.installments', label: 'Installments', description: 'Fees split into installments with their own due dates', web: { admin: ['fee/installments'] } },
       { key: 'fee.scholarship', label: 'Scholarship / concession', description: 'Scholarships and concessions (+ class-teacher approval, student scholarship page)', web: { admin: ['fee/scholarship'], staff: ['scholarship-approvals'], student: ['scholarships'] } },
@@ -108,11 +108,11 @@ const MODULE_FEATURES = {
     features: [
       { key: 'communication.circulars', label: 'Official circulars', description: 'Formal circulars with read tracking', web: { admin: ['communication/circulars'], staff: ['communication/circulars'], student: ['circulars'] } },
       { key: 'communication.sms', label: 'SMS centre', description: 'SMS broadcast (DLT) and SMS settings', web: { admin: ['communication/sms-center', 'settings/sms'], staff: ['communication/sms', 'communication/parent-messages', 'communication/history'] } },
-      { key: 'communication.email', label: 'Email broadcast', description: 'Email broadcast and SMTP settings', web: { admin: ['communication/email-center', 'settings/email'], staff: ['communication/email'] } },
+      { key: 'communication.email', label: 'Email broadcast', description: 'Email broadcast and SMTP settings', web: { admin: ['communication/email-center', 'settings/email'] } },
       { key: 'communication.whatsapp', label: 'WhatsApp broadcast', description: 'WhatsApp broadcast', web: { admin: ['communication/whatsapp'] } },
       { key: 'communication.scheduled', label: 'Scheduled notifications', description: 'Notifications sent at a set time', web: { admin: ['communication/scheduled'] } },
       { key: 'communication.templates', label: 'Message templates', description: 'Reusable message templates', web: { admin: ['communication/templates'] } },
-      { key: 'communication.notice_board', label: 'Class notice board', description: 'Class-wise notices by teachers', web: { staff: ['communication/notices'] } },
+      { key: 'communication.notice_board', label: 'Class notice board', description: 'Class-wise notices by teachers', web: {} },
     ],
   },
   library: {
@@ -147,11 +147,11 @@ const MODULE_FEATURES = {
   inventory: {
     core: 'Asset register',
     features: [
-      { key: 'inventory.lab', label: 'Lab & computer inventory', description: 'Lab equipment, computer lab, lab usage register', web: { admin: ['inventory/lab-equipment', 'inventory/computer-lab'], staff: ['lab/inventory', 'lab/usage'] } },
-      { key: 'inventory.equipment_issue', label: 'Equipment issue / return', description: 'Staff issue and return lab equipment', web: { staff: ['lab/issue', 'lab/return'] } },
+      { key: 'inventory.lab', label: 'Lab & computer inventory', description: 'Lab equipment, computer lab, lab usage register', web: { admin: ['inventory/lab-equipment', 'inventory/computer-lab'], staff: ['lab/inventory'] } },
+      { key: 'inventory.equipment_issue', label: 'Equipment issue / return', description: 'Staff issue and return lab equipment', web: { staff: ['lab/issue'] } },
       { key: 'inventory.purchase', label: 'Purchase orders & vendors', description: 'Purchase orders and vendor directory', web: { admin: ['inventory/purchase', 'inventory/vendors'] } },
       { key: 'inventory.stock', label: 'Stock in / out', description: 'Consumable stock movements', web: { admin: ['inventory/stock'] } },
-      { key: 'inventory.maintenance', label: 'Maintenance', description: 'Asset and lab maintenance register', web: { admin: ['inventory/maintenance'], staff: ['lab/maintenance'] } },
+      { key: 'inventory.maintenance', label: 'Maintenance', description: 'Asset and lab maintenance register', web: { admin: ['inventory/maintenance'] } },
     ],
   },
   certificates: {
@@ -169,7 +169,7 @@ const MODULE_FEATURES = {
     core: 'Creating and listing homework / assignments',
     features: [
       { key: 'homework.submissions', label: 'Online submission', description: 'Students submit homework online', web: { staff: ['assignments/submissions'] } },
-      { key: 'homework.evaluation', label: 'Evaluation & grading', description: 'Teachers evaluate and grade submissions', web: { staff: ['assignments/evaluate', 'print/evaluation'] } },
+      { key: 'homework.evaluation', label: 'Evaluation & grading', description: 'Teachers evaluate and grade submissions', web: { staff: ['print/evaluation'] } },
       { key: 'homework.analytics', label: 'Homework analytics', description: 'Submission and score analytics', web: { staff: ['assignments/analytics'] } },
     ],
   },
@@ -201,7 +201,7 @@ const MODULE_FEATURES = {
     features: [
       { key: 'events_clubs.events', label: 'Events', description: 'Campus events, duties and event attendance', web: { admin: ['communication/events'], staff: ['events/duties', 'events/attendance'], student: ['events'] } },
       { key: 'events_clubs.clubs', label: 'Clubs & societies', description: 'Clubs and memberships', web: { admin: ['communication/clubs'], staff: ['events/clubs'], student: ['clubs'] } },
-      { key: 'events_clubs.competitions', label: 'Competitions', description: 'Competition management', web: { staff: ['events/competitions'] } },
+      { key: 'events_clubs.competitions', label: 'Competitions', description: 'Competition management', web: {} },
       { key: 'events_clubs.certificates', label: 'Event certificates', description: 'Participation / prize certificates', web: { staff: ['events/certificates'] } },
     ],
   },

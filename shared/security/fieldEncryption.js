@@ -36,6 +36,7 @@ const ENCRYPTED_FIELDS = {
   FeeRefund: ['bankAccount'],
   StudentDocument: ['fileData'],
   StaffDocument: ['fileData'],
+  InstitutionPaymentGateway: ['secret'], // each institution's payment gateway key / salt (shared/payments)
 };
 
 // ------------------------------------------------------------------ keys

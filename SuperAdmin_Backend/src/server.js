@@ -14,6 +14,10 @@ const PORT = process.env.PORT || process.env.SUPER_ADMIN_PORT || 5001;
 app.listen(PORT, () => {
   logger.info(`🚀 SCOMS Super Admin Backend running on port ${PORT}`);
   startPlanChangeJob(); // plan changes scheduled for the renewal date
+  // the Super Admin's Integrations list: missing rows added, statuses worked out from the real keys
+  require('../../shared/integrations/seedIntegrationProviders').syncIntegrationProviders().catch((err) => logger.warn(`Integration list check failed: ${err.message}`));
+  // every student / staff account has its 6-digit SCOMS ID (existing ones are given theirs now, then hourly)
+  require('../../shared/identity/scomsId').startScomsIdJob();
   // A database whose report seed was never run has an EMPTY report catalog (the Report Catalog and Institution
   // Assignment pages show nothing). Add the built-in reports that are missing — never overwrites an existing one.
   ensureDefaultReports()

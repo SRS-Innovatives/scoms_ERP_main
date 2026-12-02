@@ -87,8 +87,9 @@ export const SMSSettingsPage = () => {
           <div className="text-xs">
             <p className="font-bold text-slate-800 dark:text-slate-200">Allow staff to auto-send absence SMS</p>
             <p className="text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              When ON, a parent gets an SMS the moment a staff member marks their child absent while taking classroom attendance.
-              Turn this OFF to stop that automatic SMS platform-wide for this institution — attendance itself is still recorded either way.
+              When ON, parents get an absence SMS when their child is marked absent — one per child per day. Choose whether it goes
+              immediately or at a set time (e.g. 11:00) in Settings → Automated Messages. Turn this OFF to stop absence SMS for this
+              institution — attendance itself is still recorded either way.
             </p>
           </div>
           <button

@@ -19,5 +19,10 @@ router.post('/pre-admission/status', publicSubmissionLimiter, publicPreAdmission
 router.get('/pre-admission/status', publicSubmissionLimiter, publicPreAdmissionController.getApplicationStatus);
 router.post('/pre-admission/:id/fee/initiate', publicSubmissionLimiter, publicPreAdmissionController.initiateApplicationFeePayment);
 router.post('/pre-admission/:id/fee/verify', publicSubmissionLimiter, publicPreAdmissionController.verifyApplicationFeePayment);
+router.get('/pre-admission/:id/fee/status', publicSubmissionLimiter, publicPreAdmissionController.getApplicationFeeStatus);
+
+// Wake-up URL for an outside pinger (cron-job.org, UptimeRobot…): runs the schools' automated messages that are due.
+// Authenticated by the X-Automation-Secret header (AUTOMATION_TICK_SECRET); 404 when that is not set.
+router.post('/automation/tick', publicFormSchemaLimiter, (req, res, next) => require('../../../shared/automation/scheduler').tickHandler(req, res).catch(next));
 
 module.exports = router;

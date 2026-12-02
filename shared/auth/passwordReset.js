@@ -17,17 +17,9 @@ const MAX_ATTEMPTS = 5;
 // codes are stored hashed (older rows: the plain code — still accepted until they expire)
 const hashOtp = (userId, code) => createHash('sha256').update(`reset:${userId}:${code}:${process.env.JWT_SECRET || 'scoms'}`).digest('hex');
 
-const findUserByIdentifier = (identifier) =>
-  prisma.user.findFirst({
-    where: {
-      OR: [
-        { email: identifier },
-        { mobile: identifier },
-        { admissionNumber: identifier },
-        { employeeCode: identifier },
-      ],
-    },
-  });
+// SCOMS ID, email, mobile, or a school number only one account has (shared/auth/findLoginUser.js). When a school
+// number is shared by several schools nobody gets a code — the reply stays the same generic message either way.
+const findUserByIdentifier = async (identifier) => (await require('./findLoginUser').findLoginUser(prisma, identifier)).user;
 
 // crypto.randomInt, not Math.random — Math.random is not cryptographically secure and
 // its output is theoretically predictable, which matters for a security code like this.
