@@ -26,8 +26,8 @@ const generateTempPassword = () => {
 const PORTAL_OF_ROLE = (role) => (['SUPER_ADMIN', 'PLATFORM_ADMIN'].includes(role) ? 'Super Admin' : role === 'INSTITUTE_ADMIN' ? 'Institute Admin'
   : ['STUDENT', 'PARENT'].includes(role) ? 'Student & Parent' : 'Staff');
 
-/** What the person types as their login ID (the login accepts email, mobile, admission no or employee code). */
-const loginIdOf = (user) => user.admissionNumber || user.employeeCode || user.email || user.mobile;
+/** What the person types as their login ID: the SCOMS ID first (the login also accepts email, mobile, admission no or employee code). */
+const loginIdOf = (user) => user.scomsId || user.admissionNumber || user.employeeCode || user.email || user.mobile;
 
 const mask = (value) => {
   const v = String(value || '');
@@ -44,7 +44,6 @@ const sendLoginDetails = async ({ phone, email, institutionId, institutionName, 
   const smsLang = require('../sms/smsLanguage');
   const who = institutionName || 'SCOMS';
   const portal = PORTAL_OF_ROLE(role);
-  const what = reason === 'reset' ? 'Your new' : 'Your';
   // students / parents: their family's SMS language (staff and admins: English)
   let language = lang || 'EN';
   if (!lang && ['STUDENT', 'PARENT'].includes(role) && institutionId) {
@@ -60,10 +59,13 @@ const sendLoginDetails = async ({ phone, email, institutionId, institutionName, 
     if (out.sms) out.sentTo.push(mask(phone));
   }
   if (email && !/@scoms\.edu\.in$/i.test(email)) { // placeholder parent emails can't receive mail
+    // the designed account email (HTML + plain text) — shared/email/registrationEmail.js
+    const mail = require('../email/registrationEmail').registrationEmail({ name, institutionName, portal, loginId, password, reason });
     out.email = await sendEmailNotification({
       to: email,
-      subject: `${who} — ${reason === 'reset' ? 'your new SCOMS password' : 'your SCOMS login'}`,
-      text: `Dear ${name || 'user'},\n\n${what} SCOMS ${portal} login:\n\nLogin ID: ${loginId}\nTemporary password: ${password}\n\nYou will be asked to choose your own password when you log in. Please do not share this password.\n\n${who}`,
+      subject: mail.subject,
+      text: mail.text,
+      html: mail.html,
       institutionId: institutionId || null,
       purpose: 'LOGIN_DETAILS',
     }).catch(() => false);
@@ -85,7 +87,7 @@ const issueTempPassword = async (db, { userId, byUserId = null, institutionId = 
   const user = await db.user.findFirst({
     where: { id: userId, deletedAt: null, ...(institutionId ? { institutionId } : {}) },
     select: {
-      id: true, role: true, email: true, mobile: true, admissionNumber: true, employeeCode: true, institutionId: true,
+      id: true, role: true, email: true, mobile: true, scomsId: true, admissionNumber: true, employeeCode: true, institutionId: true,
       institution: { select: { name: true } },
       student: { select: { firstName: true, lastName: true, phone: true } },
       staff: { select: { firstName: true, lastName: true } },

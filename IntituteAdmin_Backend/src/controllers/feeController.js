@@ -12,7 +12,6 @@
 const {
   prisma,
   sendSuccess,
-  generateReceiptNumber,
   generateChallanNumber,
   NotFoundError,
   ValidationError,
@@ -26,6 +25,7 @@ const {
   getFeePolicy, effectivePolicy, planPayment, applyToAssignment, recordLatePart, addCredit, autoApplyCredit, round2,
 } = require('../../../shared/fees/feePolicy');
 const { previousDuesRule, spreadOverPreviousDues, recordPreviousDuesPayments } = require('../../../shared/fees/previousDues');
+const { takeReceiptNumbers } = require('../../../shared/fees/receiptNumbers');
 
 /** This legacy single-amount fee system is sunset for NEW billing as of this change —
  * two fee systems (this one and the Dynamic Fee Engine in feeEngineController.js) were
@@ -417,12 +417,11 @@ const collectOfflineFee = async (req, res, next) => {
     }
     const received = round2(split.fee + split.credit); // money recorded as the fee payment
 
-    const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { code: true } });
-    const receiptCount = await prisma.feeReceipt.count({ where: { institutionId: req.institutionId } });
-    const receiptNo = (i) => generateReceiptNumber(inst ? inst.code : 'SCOMS', receiptCount + 1 + i);
-    const receiptNumber = receiptNo(spread.previous.length);
-
     const result = await prisma.$transaction(async (tx) => {
+      // one running number per institution, taken inside this transaction (shared/fees/receiptNumbers.js)
+      const numbers = await takeReceiptNumbers(tx, req.institutionId, spread.previous.length + 1);
+      const receiptNo = (i) => numbers[i];
+      const receiptNumber = receiptNo(spread.previous.length);
       const previousDuesPayments = await recordPreviousDuesPayments(tx, {
         institutionId: req.institutionId, studentId, previous: spread.previous, receiptNo,
         base: { paymentMode: paymentMode || 'CASH', transactionReference, bankName, chequeNumber, receivedBy: req.user.email, remarks },

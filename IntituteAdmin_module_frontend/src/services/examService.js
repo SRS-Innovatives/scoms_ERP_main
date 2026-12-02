@@ -19,6 +19,8 @@ const updateExamStatus = (id, status) => apiCall(`/exams/${id}/status`, { method
 const setHallTicketRelease = (id, released) => apiCall(`/exams/${id}/hall-tickets`, { method: 'PATCH', body: { released } });
 const setExamAssessment = (id, payload) => apiCall(`/exams/${id}/assessment`, { method: 'PATCH', body: payload });
 const getRankList = (examId) => apiCall(`/exams/${examId}/rank-list`);
+/** Reports → Exam Result Report (sectionId optional). */
+const getResultReport = (examId, sectionId) => apiCall(`/exams/${examId}/result-report${sectionId ? `?sectionId=${encodeURIComponent(sectionId)}` : ''}`);
 const getConsolidatedReport = (examId, sectionId) =>
   apiCall(`/exams/${examId}/consolidated-report${sectionId ? `?sectionId=${sectionId}` : ''}`);
 
@@ -59,7 +61,7 @@ const reviewCorrectionRequest = (id, decision, remarks) =>
   apiCall(`/exam-corrections/${id}/review`, { method: 'POST', body: { decision, remarks } });
 
 export const examService = {
-  getExams, getClassMarksOptions, downloadClassMarksTemplate, previewClassMarks, saveClassMarks, createExam, updateExamStatus, setHallTicketRelease, setExamAssessment, getRankList, getConsolidatedReport,
+  getExams, getClassMarksOptions, downloadClassMarksTemplate, previewClassMarks, saveClassMarks, createExam, updateExamStatus, setHallTicketRelease, setExamAssessment, getRankList, getResultReport, getConsolidatedReport,
   getSchedules, createSchedule, deleteSchedule, getMarksRoster, saveMarks, publishResults,
   getSubjectAnalysis, getHallTickets, getProgressReport,
   unlockSchedule, importMarksCsv, downloadMarksTemplate,

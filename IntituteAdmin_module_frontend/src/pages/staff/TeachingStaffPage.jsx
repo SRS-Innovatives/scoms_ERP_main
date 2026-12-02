@@ -51,7 +51,7 @@ export const TeachingStaffPage = () => {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const filtered = teaching.filter((s) => `${s.firstName} ${s.lastName}`.toLowerCase().includes(search.toLowerCase()) || s.employeeCode.toLowerCase().includes(search.toLowerCase()));
+  const filtered = teaching.filter((s) => `${s.firstName} ${s.lastName}`.toLowerCase().includes(search.toLowerCase()) || s.employeeCode.toLowerCase().includes(search.toLowerCase()) || (s.user?.scomsId || '').includes(search.trim()));
 
   const columns = [
     {
@@ -63,7 +63,7 @@ export const TeachingStaffPage = () => {
           <img src={initialsAvatar(`${row.firstName} ${row.lastName}`)} alt="" className="w-8 h-8 rounded-full object-cover border" />
           <div>
             <p className="font-bold text-slate-900 dark:text-white leading-tight">{row.firstName} {row.lastName}</p>
-            <p className="text-[10px] text-slate-400 font-mono">ID: {row.employeeCode}</p>
+            <p className="text-[10px] text-slate-400 font-mono">{row.user?.scomsId ? `SCOMS ID: ${row.user.scomsId} · ` : ''}Emp: {row.employeeCode}</p>
           </div>
         </div>
       ),

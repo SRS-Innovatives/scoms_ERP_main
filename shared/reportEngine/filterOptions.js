@@ -72,7 +72,7 @@ const resolveFilterOptions = async (source, institutionId, context = {}) => {
       return rows.map((r) => ({ value: r.id, label: `${r.name} (${r.examType})` }));
     }
     case 'PAYMENT_MODE':
-      return ['CASH', 'CHEQUE', 'DD', 'BANK_TRANSFER', 'UPI_MANUAL', 'RAZORPAY', 'ONLINE_CARD', 'OTHER'].map((v) => ({ value: v, label: v.replace(/_/g, ' ') }));
+      return ['CASH', 'CHEQUE', 'DD', 'BANK_TRANSFER', 'UPI_MANUAL', 'RAZORPAY', 'PHONEPE', 'PAYTM', 'ONLINE_CARD', 'OTHER'].map((v) => ({ value: v, label: v.replace(/_/g, ' ') }));
     case 'STATUS':
       return ['ACTIVE', 'INACTIVE'].map((v) => ({ value: v, label: v }));
     default:

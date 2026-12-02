@@ -9,11 +9,11 @@
 const {
   prisma,
   sendSuccess,
-  generateReceiptNumber,
   generateChallanNumber,
   NotFoundError,
   ValidationError, findList } = require('../../../shared');
 const { allocatePaymentToItems } = require('../../../shared/fees/feeItems');
+const { takeReceiptNumber } = require('../../../shared/fees/receiptNumbers');
 
 // ============================================================
 // Fee Structures & Assignments (read-only for the desk)
@@ -116,11 +116,8 @@ const collectOfflineFee = async (req, res, next) => {
       if (!installment) throw new NotFoundError('Installment not found or access denied');
     }
 
-    const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { code: true } });
-    const receiptCount = await prisma.feeReceipt.count({ where: { institutionId: req.institutionId } });
-    const receiptNumber = generateReceiptNumber(inst ? inst.code : 'SCOMS', receiptCount + 1);
-
     const result = await prisma.$transaction(async (tx) => {
+      const receiptNumber = await takeReceiptNumber(tx, req.institutionId); // shared/fees/receiptNumbers.js
       const payment = await tx.feePayment.create({
         data: {
           institutionId: req.institutionId,

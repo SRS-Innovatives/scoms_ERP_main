@@ -47,6 +47,7 @@ const getStudents = async (req, res, next) => {
           { firstName: { contains: search, mode: 'insensitive' } },
           { lastName: { contains: search, mode: 'insensitive' } },
           { admissionNumber: { contains: search, mode: 'insensitive' } },
+          { user: { scomsId: String(search).trim() } }, // the 6-digit SCOMS ID
           { rollNumber: { contains: search, mode: 'insensitive' } },
         ],
       }),
@@ -61,7 +62,7 @@ const getStudents = async (req, res, next) => {
           course: { select: { name: true, code: true } },
           department: { select: { name: true } },
           section: { select: { name: true, semester: { select: { name: true } } } },
-          user: { select: { avatar: true } },
+          user: { select: { avatar: true, scomsId: true } },
           feeAssignments: { select: { status: true, scholarshipName: true } },
         },
         orderBy: { createdAt: 'desc' },
@@ -325,7 +326,7 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
   });
 
   // the plain temporary passwords — only for sending them out (never stored, never logged)
-  return { student, user, credentials: { student: { loginId: admissionNumber, password: studentPassword }, parent: parentLogin } };
+  return { student, user, credentials: { student: { loginId: user.scomsId || admissionNumber, password: studentPassword }, parent: parentLogin } };
 };
 
 /**
@@ -637,7 +638,7 @@ const getStudentById = async (req, res, next) => {
         course: { select: { name: true, code: true } },
         department: { select: { name: true } },
         section: { select: { name: true, semester: { select: { name: true } } } },
-        user: { select: { avatar: true, email: true } },
+        user: { select: { avatar: true, email: true, scomsId: true } },
         parents: { include: { parent: true } },
         feeAssignments: { select: { status: true, scholarshipName: true, scholarshipRef: true } },
         transport: { include: { route: { select: { routeName: true } } } },

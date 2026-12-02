@@ -71,7 +71,7 @@ export const StudentProfilePage = () => {
               <div>
                 <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{fullName}</h1>
                 <p className="text-xs font-mono font-semibold text-brand-600 dark:text-brand-400 mt-0.5">
-                  Roll: {student.rollNumber || '—'} | Register No: {student.registerNumber || student.admissionNumber}
+                  {student.user?.scomsId ? <>SCOMS ID: {student.user.scomsId} | </> : null}Roll: {student.rollNumber || '—'} | Register No: {student.registerNumber || student.admissionNumber}
                 </p>
               </div>
               <div className="flex items-center justify-center gap-2">

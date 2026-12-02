@@ -40,6 +40,7 @@ const ModuleRegistryDetailPage = lazy(() => import('../pages/modules/ModuleRegis
 const FeatureFlagsPage = lazy(() => import('../pages/modules/FeatureFlagsPage'));
 // Communication
 const SmsManagerPage = lazy(() => import('../pages/communication/SmsManagerPage'));
+const AutomationsOverviewPage = lazy(() => import('../pages/communication/AutomationsOverviewPage'));
 const WhatsappManagerPage = lazy(() => import('../pages/communication/WhatsappManagerPage'));
 const EmailManagerPage = lazy(() => import('../pages/communication/EmailManagerPage'));
 const NotificationCenterPage = lazy(() => import('../pages/communication/NotificationCenterPage'));
@@ -136,6 +137,7 @@ export const AppRoutes = () => {
 
               {/* Communication */}
               <Route path="sms" element={<SmsManagerPage />} />
+              <Route path="automations" element={<AutomationsOverviewPage />} />
               <Route path="whatsapp" element={<WhatsappManagerPage />} />
               <Route path="email" element={<EmailManagerPage />} />
               <Route path="notifications" element={<NotificationCenterPage />} />

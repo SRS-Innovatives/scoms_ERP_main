@@ -59,6 +59,8 @@ app.get('/health', async (req, res) => {
 
 // Profile photos + institution logos as cacheable image files (signed links — see shared/media/mediaUrl.js)
 app.use('/api/v1/media', mediaRoutes);
+// Online payments: the payer's return from PhonePe / Paytm, the Paytm hand-off page and the gateways' webhooks (shared/payments)
+app.use('/api/v1/payments', require('../shared/payments/paymentRoutes'));
 app.use('/api/v1/super-admin', superAdminRoutes);
 // Platform Maintenance Mode (Super Admin → System) — 503 for these portals while it is on
 app.use(['/api/v1/public', '/api/v1/admin', '/api/v1/staff', '/api/v1/student'], blockDuringMaintenance);

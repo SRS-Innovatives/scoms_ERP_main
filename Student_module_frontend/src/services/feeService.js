@@ -10,6 +10,8 @@ export const feeService = {
   getFeeBadge: async () => apiCall('/fees/badge'),
   initiatePayment: async (payload) => apiCall('/fees/pay/initiate', { method: 'POST', body: payload }),
   verifyPayment: async (payload) => apiCall('/fees/pay/verify', { method: 'POST', body: payload }).then(refreshBadges),
+  // where a payment stands after coming back from PhonePe / Paytm (asks the gateway again while waiting)
+  getPaymentOrder: async (id) => apiCall(`/fees/pay/orders/${encodeURIComponent(id)}`).then(refreshBadges),
   // Scholarship / concession applications (reviewed by the Institute Admin)
   getConcessionSchemes: async () => apiCall('/fees/concession-schemes'),
   getMyConcessions: async () => apiCall('/fees/concessions'),

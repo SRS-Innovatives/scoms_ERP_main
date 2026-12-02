@@ -125,6 +125,7 @@ router.get('/fees/status', shadowPermission(PERMISSIONS.FEES_VIEW), feePaymentCo
 router.get('/fees/badge', shadowPermission(PERMISSIONS.FEES_VIEW), feePaymentController.getFeeBadge);
 router.post('/fees/pay/initiate', shadowPermission(PERMISSIONS.PAYMENTS_ONLINE), feePaymentController.initiateOnlinePayment);
 router.post('/fees/pay/verify', shadowPermission(PERMISSIONS.PAYMENTS_ONLINE), feePaymentController.verifyOnlinePayment);
+router.get('/fees/pay/orders/:id', shadowPermission(PERMISSIONS.PAYMENTS_ONLINE), feePaymentController.getPaymentOrder);
 // Scholarship / concession applications — go to the Institute Admin's approval queue
 router.get('/fees/concession-schemes', shadowPermission(PERMISSIONS.FEES_VIEW), scholarshipController.getSchemes);
 router.get('/fees/concessions', shadowPermission(PERMISSIONS.FEES_VIEW), scholarshipController.getMyApplications);

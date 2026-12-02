@@ -34,7 +34,7 @@ const getMyProfile = async (req, res, next) => {
     const staff = await prisma.staff.findUnique({
       where: { id: req.user.staffId },
       include: {
-        user: { select: { email: true, mobile: true, role: true, avatar: true } },
+        user: { select: { email: true, mobile: true, role: true, avatar: true, scomsId: true } },
         department: true,
         salary: true,
         qualifications: { orderBy: { yearOfPassing: 'desc' } },

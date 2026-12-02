@@ -13,6 +13,7 @@ const staffController = require('../controllers/staffController');
 const studentLeaveController = require('../controllers/studentLeaveController');
 const studentController = require('../controllers/studentController');
 const feeController = require('../controllers/feeController');
+const onlinePaymentController = require('../controllers/onlinePaymentController');
 const concessionController = require('../controllers/concessionController');
 const lateFeeController = require('../controllers/lateFeeController');
 const electiveController = require('../controllers/electiveController');
@@ -324,6 +325,7 @@ router.post('/students/exits/:id/cancel', shadowPermission(PERMISSIONS.STUDENTS_
 // Staff Routes
 router.use('/staff', requireModule('staff'));
 router.get('/staff', shadowPermission(PERMISSIONS.STAFF_VIEW), staffController.getStaff);
+router.get('/staff/report', shadowPermission(PERMISSIONS.STAFF_VIEW), staffController.getStaffReport);
 router.post('/staff', shadowPermission(PERMISSIONS.STAFF_CREATE), staffController.createStaff);
 router.get('/staff/salaries', shadowPermission(PERMISSIONS.STAFF_VIEW), staffController.getSalaries);
 router.get('/staff/attendance', shadowPermission(PERMISSIONS.ATTENDANCE_VIEW), staffController.getStaffAttendance);
@@ -355,6 +357,10 @@ router.post('/fees/assignments/bulk', shadowPermission(PERMISSIONS.FEES_SETUP), 
 router.get('/fees/installments', shadowPermission(PERMISSIONS.FEES_VIEW), feeController.getInstallments);
 router.post('/fees/installments', shadowPermission(PERMISSIONS.FEES_SETUP), feeController.createInstallmentPlan);
 router.post('/fees/collect', shadowPermission(PERMISSIONS.FEES_COLLECT), feeController.collectOfflineFee);
+// Online payments — the gateway is set up by the Super Admin; here: its status and every payment attempt
+router.get('/payments/gateway', shadowPermission(PERMISSIONS.FEES_VIEW), onlinePaymentController.getGatewayStatus);
+router.get('/payments/orders', shadowPermission(PERMISSIONS.FEES_VIEW), onlinePaymentController.listOrders);
+router.post('/payments/orders/:id/check', shadowPermission(PERMISSIONS.FEES_COLLECT), onlinePaymentController.checkOrder);
 router.get('/fees/receipts/:id', shadowPermission(PERMISSIONS.FEES_VIEW), feeController.getReceipt);
 router.get('/fees/challans', shadowPermission(PERMISSIONS.FEES_VIEW), feeController.getChallans);
 router.post('/fees/challans', shadowPermission(PERMISSIONS.FEES_COLLECT), feeController.createChallan);
@@ -452,6 +458,9 @@ router.patch('/library/fines/:id/collect', shadowPermission(PERMISSIONS.LIBRARY_
 router.get('/library/reports', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.getLibraryReports);
 router.get('/library/members', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.getMembers);
 router.post('/library/members', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.registerMember);
+router.post('/library/members/class', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.registerClassMembers);
+router.get('/library/cards', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.getCards);
+router.get('/library/lookup', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.lookupCard);
 router.patch('/library/members/:id/status', shadowPermission(PERMISSIONS.LIBRARY_MANAGE), libraryController.updateMemberStatus);
 
 // Transport
@@ -467,6 +476,7 @@ router.put('/transport/students/:studentId/stop', shadowPermission(PERMISSIONS.T
 router.put('/transport/vehicles/:id/driver', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.setDriver);
 router.get('/transport/bus-trips', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.trips);
 router.get('/transport/bus-trips/:id', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), busSchool.tripPath);
+router.get('/transport/report', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getTransportReport);
 router.get('/transport/vehicles', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getVehicles);
 router.post('/transport/vehicles', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.createVehicle);
 router.get('/transport/routes', shadowPermission(PERMISSIONS.TRANSPORT_MANAGE), transportController.getRoutes);
@@ -543,6 +553,13 @@ router.patch('/privacy/requests/:id', requirePermissionStrict(PERMISSIONS.STUDEN
 router.get('/privacy/consent-summary', shadowPermission(PERMISSIONS.STUDENTS_VIEW), privacySchool.consentSummary);
 router.put('/settings/sms-language', smsLanguage.set);
 router.post('/settings/backup', settingsController.requestBackup);
+// Automated messages: when each school's absence SMS, fee reminders, digest and follow-ups go (shared/automation)
+const automations = require('../../../shared/automation/automationController').school;
+router.get('/settings/automations', automations.list);
+router.post('/settings/automations/preview', automations.preview);
+router.put('/settings/automations/:jobKey', automations.save);
+router.get('/settings/automations/:jobKey/runs', automations.runs);
+router.post('/settings/automations/:jobKey/run', automations.runNow);
 
 // Announcements
 router.use('/announcements', requireModule('communication'));
@@ -789,6 +806,7 @@ router.patch('/exams/:id/status', shadowPermission(PERMISSIONS.EXAMS_CREATE), ex
 router.patch('/exams/:id/hall-tickets', shadowPermission(PERMISSIONS.EXAMS_CREATE), examController.setHallTicketRelease);
 router.patch('/exams/:id/assessment', shadowPermission(PERMISSIONS.EXAMS_CREATE), examController.setExamAssessment);
 router.get('/exams/:examId/marksheets.pdf', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getClassMarksheetsPdf);
+router.get('/exams/:examId/result-report', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getExamResultReport);
 router.get('/exams/:examId/rank-list', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getRankList);
 router.get('/exams/:examId/consolidated-report', shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getConsolidatedMarksReport);
 router.get('/students/:studentId/marksheet', requireModule('examination'), shadowPermission(PERMISSIONS.RESULTS_VIEW), examController.getStudentMarksheet);

@@ -4,18 +4,13 @@
 
 const { ROLES, PERMISSIONS } = require('../constants/roles');
 
+/** Platform owners: Platform Admin can do everything Super Admin can (fixed — not editable in the Permission Matrix). */
+const FULL_ACCESS_ROLES = [ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN];
+const hasFullAccess = (role) => FULL_ACCESS_ROLES.includes(role);
+
 const ROLE_PERMISSIONS = {
   [ROLES.SUPER_ADMIN]: Object.values(PERMISSIONS),
-
-  [ROLES.PLATFORM_ADMIN]: [
-    PERMISSIONS.INSTITUTIONS_VIEW,
-    PERMISSIONS.INSTITUTIONS_CREATE,
-    PERMISSIONS.INSTITUTIONS_UPDATE,
-    PERMISSIONS.USERS_VIEW,
-    PERMISSIONS.ANALYTICS_VIEW,
-    PERMISSIONS.REPORTS_VIEW,
-    PERMISSIONS.AUDIT_LOGS_VIEW,
-  ],
+  [ROLES.PLATFORM_ADMIN]: Object.values(PERMISSIONS),
 
   [ROLES.INSTITUTE_ADMIN]: [
     PERMISSIONS.ACADEMICS_VIEW,
@@ -293,7 +288,7 @@ const ROLE_PERMISSIONS = {
 };
 
 const hasPermission = (userRole, requiredPermission) => {
-  if (userRole === ROLES.SUPER_ADMIN) return true;
+  if (hasFullAccess(userRole)) return true;
   const permissions = ROLE_PERMISSIONS[userRole] || [];
   return permissions.includes(requiredPermission);
 };
@@ -304,7 +299,7 @@ const hasPermission = (userRole, requiredPermission) => {
  * for real enforcement, only for redisplaying it in that same page. A role with no
  * override row behaves exactly like hasPermission(). */
 const hasPermissionAsync = async (prisma, userRole, requiredPermission) => {
-  if (userRole === ROLES.SUPER_ADMIN) return true;
+  if (hasFullAccess(userRole)) return true;
   const override = await prisma.rolePermissionOverride.findUnique({ where: { role: userRole } });
   const permissions = override ? override.permissions : (ROLE_PERMISSIONS[userRole] || []);
   return Array.isArray(permissions) && permissions.includes(requiredPermission);
@@ -312,13 +307,15 @@ const hasPermissionAsync = async (prisma, userRole, requiredPermission) => {
 
 /** Every permission a role has (Super Admin's override first) — the portals hide what the person cannot use. */
 const permissionsOfRole = async (prisma, userRole) => {
-  if (userRole === ROLES.SUPER_ADMIN) return ['*'];
+  if (hasFullAccess(userRole)) return ['*'];
   const override = await prisma.rolePermissionOverride.findUnique({ where: { role: userRole } });
   const permissions = override ? override.permissions : (ROLE_PERMISSIONS[userRole] || []);
   return Array.isArray(permissions) ? permissions : [];
 };
 
 module.exports = {
+  FULL_ACCESS_ROLES,
+  hasFullAccess,
   ROLE_PERMISSIONS,
   hasPermission,
   hasPermissionAsync,

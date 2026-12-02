@@ -28,6 +28,8 @@ export interface AuthUser {
   id: string;
   email: string | null;
   mobile: string | null;
+  /** the 6-digit SCOMS ID — students and staff (not parents); used to sign in */
+  scomsId?: string | null;
   admissionNumber: string | null;
   employeeCode: string | null;
   userCode?: string;

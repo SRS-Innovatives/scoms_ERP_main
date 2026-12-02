@@ -14,20 +14,24 @@ import { queryKeys } from '../../../services/api/queryKeys';
 import {
   StudentFeeAssignment,
   fetchFeesOverview,
+  fetchPaymentOrder,
   initiateOnlinePayment,
   verifyOnlinePayment,
 } from '../services/feesService';
+import { PaymentWebPanel } from '../components/PaymentWebPanel';
 import { useSecureWhileFocused } from '../../../hooks/useSecureScreen';
 
+const wait = (ms: number) => new Promise<void>((r) => { setTimeout(() => r(), ms); });
+const GATEWAY_NAME: Record<string, string> = { PHONEPE: 'PhonePe', PAYTM: 'Paytm', RAZORPAY: 'Razorpay' };
+
 /**
- * "Pay Now" never marks a fee paid itself — /fees/pay/verify on the backend, which
- * independently re-checks the Razorpay HMAC signature, is the only source of truth.
- * When the backend is running in simulated-gateway mode (no real Razorpay keys — the
- * default), it hands back an already-valid payment id/signature pair with nothing
- * for a checkout UI to actually do, so this screen verifies immediately instead of
- * opening a widget; once real keys are configured, the exact same code opens the
- * real Razorpay Checkout SDK and waits for its result. See
- * Student_module_frontend/src/pages/fees/PayFeesPage.jsx for the same logic on web.
+ * "Pay Now" never marks a fee paid itself — the server does, and only after the
+ * institution's own gateway confirms the money through its own API (shared/payments).
+ *   Razorpay → the Razorpay SDK, then /fees/pay/verify
+ *   PhonePe / Paytm → their payment page in an in-app panel; when it comes back to SCOMS the
+ *     screen asks /fees/pay/orders/:id how it went
+ *   test payment (no gateway, development servers only) → confirmed straight away
+ * See Student_module_frontend/src/pages/fees/PayFeesPage.jsx for the same logic on web.
  */
 export function FeesScreen() {
   useSecureWhileFocused(); // no screenshots on this screen (Android)
@@ -41,6 +45,7 @@ export function FeesScreen() {
   const [selected, setSelected] = useState<StudentFeeAssignment | null>(null);
   const [amount, setAmount] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [web, setWeb] = useState<{ url: string; title: string; orderId: string } | null>(null);
 
   if (isLoading) return <LoadingView />;
   if (isError || !data) return <ErrorView onRetry={refetch} />;
@@ -52,8 +57,41 @@ export function FeesScreen() {
     setAmount(String(assignment.dueAmount));
   };
 
+  const refreshFees = () => {
+    queryClient.invalidateQueries({ queryKey: queryKeys.feesAll });
+    queryClient.invalidateQueries({ queryKey: queryKeys.dashboardAll }); // fee-due tile
+  };
+
+  const paid = (receiptNumber?: string | null, amt?: number) => {
+    Alert.alert('Payment Successful', `₹${Number(amt ?? amount).toLocaleString()} received${receiptNumber ? ` — Receipt ${receiptNumber}` : ''}`);
+    setSelected(null);
+    refreshFees();
+  };
+
+  /** after a PhonePe / Paytm page: ask the server (which asks the gateway) a few times */
+  const checkOrder = async (orderId: string, { quiet = false } = {}) => {
+    setProcessing(true);
+    try {
+      for (let i = 0; i < 6; i += 1) {
+        const r = await fetchPaymentOrder(orderId);
+        if (r.status === 'PAID') { paid(r.receipt?.receiptNumber || r.order?.receiptNumber, r.order?.amount); return; }
+        if (r.status === 'FAILED' || r.status === 'EXPIRED') {
+          if (!quiet) Alert.alert('Payment Failed', `${r.order?.failureReason || 'The payment did not go through.'} If money was taken, your bank returns it automatically.`);
+          return;
+        }
+        await wait(3000);
+      }
+      if (!quiet) Alert.alert('Confirming your payment', 'The gateway has not confirmed it yet. If money was taken it is recorded automatically within a few minutes — please do not pay again.');
+      refreshFees();
+    } catch (err: any) {
+      if (!quiet) Alert.alert('Could not check the payment', err?.response?.data?.message || 'Please check your fee status in a few minutes.');
+    } finally {
+      setProcessing(false);
+    }
+  };
+
   const finishPayment = async (order: {
-    orderToken: string;
+    paymentOrderId: string;
     razorpayOrderId: string;
     razorpayPaymentId: string;
     razorpaySignature: string;
@@ -64,13 +102,8 @@ export function FeesScreen() {
         studentFeeAssignmentId: selected.id,
         ...order,
       });
-      Alert.alert(
-        'Payment Successful',
-        `₹${Number(amount).toLocaleString()} received — Receipt ${result.receipt.receiptNumber}`,
-      );
-      setSelected(null);
-      queryClient.invalidateQueries({ queryKey: queryKeys.feesAll });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboardAll }); // fee-due tile
+      if (result.pending) { await checkOrder(order.paymentOrderId); return; }
+      paid(result.receipt?.receiptNumber);
     } catch (err: any) {
       Alert.alert('Payment Failed', err?.response?.data?.message || 'Please try again.');
     } finally {
@@ -83,16 +116,22 @@ export function FeesScreen() {
     setProcessing(true);
     try {
       const order = await initiateOnlinePayment(selected.id, Number(amount));
+      const c = order.checkout;
 
-      if (!order.simulated) {
+      if (c.type === 'REDIRECT') {
+        setWeb({ url: c.url, title: `Secure payment — ${GATEWAY_NAME[order.provider] || 'Gateway'}`, orderId: order.paymentOrderId });
+        return; // the panel's onFinished / onCancel continue
+      }
+
+      if (c.type === 'RAZORPAY') {
         const student = user?.student;
         const checkoutResult = await RazorpayCheckout.open({
-          key: order.key,
-          amount: Math.round(Number(amount) * 100),
+          key: c.key,
+          amount: Math.round(Number(order.amount) * 100),
           currency: order.currency || 'INR',
           name: 'SCOMS Fee Payment',
           description: selected.feeStructure?.name || 'Fee Payment',
-          order_id: order.orderId,
+          order_id: c.orderId,
           prefill: {
             name: student ? `${student.firstName} ${student.lastName}` : undefined,
             email: user?.email || undefined,
@@ -101,7 +140,7 @@ export function FeesScreen() {
           theme: { color: colors.primary },
         });
         await finishPayment({
-          orderToken: order.orderToken,
+          paymentOrderId: order.paymentOrderId,
           razorpayOrderId: checkoutResult.razorpay_order_id,
           razorpayPaymentId: checkoutResult.razorpay_payment_id,
           razorpaySignature: checkoutResult.razorpay_signature,
@@ -109,13 +148,13 @@ export function FeesScreen() {
         return;
       }
 
-      // Simulated gateway: the backend already precomputed a valid payment id +
-      // signature pair, so verify immediately — no real checkout UI to open.
+      // Test payment (no gateway — development servers only): the server already made a
+      // payment id + signature only it can make, so confirm straight away.
       await finishPayment({
-        orderToken: order.orderToken,
-        razorpayOrderId: order.orderId,
-        razorpayPaymentId: order.paymentId!,
-        razorpaySignature: order.signature!,
+        paymentOrderId: order.paymentOrderId,
+        razorpayOrderId: c.orderId,
+        razorpayPaymentId: c.paymentId,
+        razorpaySignature: c.signature,
       });
     } catch (err: any) {
       if (err?.code !== 0) {
@@ -125,6 +164,18 @@ export function FeesScreen() {
       setProcessing(false);
     }
   };
+
+  if (web) {
+    return (
+      <PaymentWebPanel
+        url={web.url}
+        title={web.title}
+        onFinished={() => { const id = web.orderId; setWeb(null); checkOrder(id); }}
+        // closed early: they may still have paid in a UPI app — check quietly once, the receipt comes anyway
+        onCancel={() => { const id = web.orderId; setWeb(null); checkOrder(id, { quiet: true }); }}
+      />
+    );
+  }
 
   if (selected) {
     return (

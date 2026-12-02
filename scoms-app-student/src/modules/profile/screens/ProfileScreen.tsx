@@ -108,7 +108,8 @@ export function ProfileScreen({ navigation }: Props) {
 
           <Text style={styles.section}>Login</Text>
           <View style={styles.group}>
-            <Row icon="phone-iphone" label="Mobile" value={user.mobile ?? '—'} />
+            {user.scomsId ? <Row icon="fingerprint" label="SCOMS ID" value={user.scomsId} /> : null}
+            <Row icon="phone-iphone" label="Mobile" value={user.mobile ?? '—'} divider={!!user.scomsId} />
             <Row icon="email" label="Email" value={user.email ?? '—'} divider />
             <Row icon="apartment" label="Institution" value={user.institution?.name ?? '—'} divider />
           </View>

@@ -18,7 +18,6 @@ const { enforcePreviousDues } = require('../../../shared/fees/previousDues');
 const {
   prisma,
   sendSuccess,
-  generateReceiptNumber,
   NotFoundError,
   ValidationError,
   BusinessRuleError,
@@ -33,6 +32,7 @@ const {
 const { parseSchedule, createInstallmentsFromSchedule, recomputeInstallments } = require('../../../shared/fees/installments');
 const { attachInstallments } = require('../../../shared/fees/feeView');
 const { refreshLateFee } = require('../../../shared/fees/lateFee');
+const { takeReceiptNumber } = require('../../../shared/fees/receiptNumbers');
 
 // ============================================================
 // Fee Categories (Layer 1 — institution-defined, unlimited)
@@ -583,11 +583,8 @@ const collectFeePaymentV2 = async (req, res, next) => {
       }
     }
 
-    const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { code: true } });
-    const receiptCount = await prisma.feeReceipt.count({ where: { institutionId: req.institutionId } });
-    const receiptNumber = generateReceiptNumber(inst ? inst.code : 'SCOMS', receiptCount + 1);
-
     const result = await prisma.$transaction(async (tx) => {
+      const receiptNumber = await takeReceiptNumber(tx, req.institutionId); // shared/fees/receiptNumbers.js
       const payment = await tx.feePayment.create({
         data: {
           institutionId: req.institutionId,

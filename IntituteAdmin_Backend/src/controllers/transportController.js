@@ -210,7 +210,20 @@ const markTripComplete = async (req, res, next) => {
   }
 };
 
+/** Reports → Transport Report: routes, seats, bus papers due, trips in a date range, students without a stop. */
+const getTransportReport = async (req, res, next) => {
+  try {
+    const { buildTransportReport } = require('../../../shared/transport/transportReport');
+    const { from, to, routeId } = req.query;
+    const report = await buildTransportReport(prisma, req.institutionId, { from, to, routeId: routeId || undefined });
+    return sendSuccess(res, report, 'Transport report');
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
+  getTransportReport,
   getVehicles,
   createVehicle,
   getRoutes,

@@ -77,9 +77,15 @@ export interface MarkAttendanceResult {
   duplicate?: boolean;
   /** students left out because they are no longer in this class */
   skipped?: { studentId: string; name: string }[];
-  /** SKIPPED_LATE: it reached the server a day later, so parents were not sent "absent" alerts */
-  absenceAlerts?: 'SENT' | 'SKIPPED_LATE';
+  /**
+   * When parents of absent students hear (the school's choice in Settings → Automated messages):
+   * SENT now · SCHEDULED at absenceAlertsAt · OFF not at all · SKIPPED_LATE it reached the server a day later
+   */
+  absenceAlerts?: AbsenceAlerts;
+  absenceAlertsAt?: string | null;
 }
+
+export type AbsenceAlerts = 'SENT' | 'SCHEDULED' | 'OFF' | 'SKIPPED_LATE';
 
 // The backend independently re-verifies this staff member is actually assigned to
 // this section/subject/period before accepting the submission — the client only

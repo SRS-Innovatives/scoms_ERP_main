@@ -123,7 +123,7 @@ const getApiOverview = async (req, res, next) => {
         email: isSet(process.env.SMTP_HOST, process.env.SMTP_USER, process.env.SMTP_PASSWORD) ? 'LIVE' : 'SIMULATED',
         sms: isSet(process.env.SMS_API_KEY) ? 'LIVE' : 'SIMULATED',
         whatsapp: isSet(process.env.WHATSAPP_ACCESS_TOKEN, process.env.WHATSAPP_PHONE_NUMBER_ID) ? 'LIVE' : 'SIMULATED',
-        payments: isSet(process.env.RAZORPAY_KEY_ID, process.env.RAZORPAY_KEY_SECRET) ? 'LIVE' : 'SIMULATED',
+        payments: (await prisma.institutionPaymentGateway.count({ where: { isActive: true, environment: 'LIVE' } }).catch(() => 0)) > 0 ? 'LIVE' : 'SIMULATED',
         // the key saved on Super Admin → AI Config, or the server's OPENAI_API_KEY
         ai: (aiSettings?.apiKey && aiSettings.apiKey.trim().length >= 10) || isSet(process.env.OPENAI_API_KEY) ? 'LIVE' : 'SIMULATED',
         pushNotifications: isSet(process.env.INTERNAL_PUSH_SECRET) ? 'LIVE' : 'OFF',

@@ -109,7 +109,10 @@ const sendEmail = async (subject, text) => {
   const transporter = nodemailer.createTransport({
     host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
   });
-  await transporter.sendMail({ from: `"SCOMS Alerts" <${user}>`, to: process.env.ALERT_EMAIL_TO, subject, text });
+  // SMTP_FROM when set (needed with Resend, whose SMTP login "resend" is not an address) — else the login itself
+  const from = process.env.SMTP_FROM || (user.includes('@') ? `"SCOMS Alerts" <${user}>` : null);
+  if (!from) return false;
+  await transporter.sendMail({ from, to: process.env.ALERT_EMAIL_TO, subject, text });
   return true;
 };
 

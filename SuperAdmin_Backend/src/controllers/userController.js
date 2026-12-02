@@ -123,7 +123,7 @@ const getRoles = async (req, res, next) => {
 
     const allRoles = [
       { role: 'SUPER_ADMIN', title: 'Super Admin', desc: 'Unrestricted master control over institutions, billing, security, and platform settings.' },
-      { role: 'PLATFORM_ADMIN', title: 'Platform Admin', desc: 'Can manage institutions, onboard tenants, view billing, and manage support tickets.' },
+      { role: 'PLATFORM_ADMIN', title: 'Platform Admin', desc: 'Same full access as Super Admin — for the platform team (each member signs in with their own account).' },
       { role: 'INSTITUTE_ADMIN', title: 'Institute Admin', desc: 'Administrative head of a specific school, college, or university tenant.' },
       { role: 'TEACHER', title: 'Teacher / Faculty', desc: 'Handles classroom teaching, grades entries, timetables, and student attendance.' },
       { role: 'STUDENT', title: 'Student', desc: 'Platform access for viewing classes, study materials, attendance, and online fees payment.' },
@@ -149,6 +149,9 @@ const getRolePermissions = async (req, res, next) => {
   try {
     const { role } = req.params;
     const { ROLE_PERMISSIONS } = require('../../../shared');
+    const { hasFullAccess } = require('../../../shared/permissions/permissionMatrix');
+    // Super Admin / Platform Admin always have everything (an old saved override is ignored)
+    if (hasFullAccess(role)) return sendSuccess(res, ROLE_PERMISSIONS[role], `Permissions retrieved for role ${role}`);
 
     // A saved override in the DB takes precedence over the static default matrix
     const override = await prisma.rolePermissionOverride.findUnique({ where: { role } });
@@ -168,6 +171,8 @@ const updateRolePermissions = async (req, res, next) => {
     if (!Array.isArray(permissions)) {
       throw new ValidationError('permissions must be an array of permission keys');
     }
+    const { hasFullAccess } = require('../../../shared/permissions/permissionMatrix');
+    if (hasFullAccess(role)) throw new ValidationError('Super Admin and Platform Admin always have full access — their permissions cannot be changed');
 
     const saved = await prisma.rolePermissionOverride.upsert({
       where: { role },

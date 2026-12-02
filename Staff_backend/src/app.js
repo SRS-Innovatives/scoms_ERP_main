@@ -32,6 +32,8 @@ app.use('/api/v1/staff', apiRoutes);
 app.use(require('../../scoms-app-backend/src/mobileRoutes').mobileRouterFor('staff'));
 // Profile photos + institution logos as cacheable image files (signed links — see shared/media/mediaUrl.js)
 app.use('/api/v1/media', require('../../shared/media/mediaRoutes'));
+// Online payments: return from PhonePe / Paytm, the Paytm hand-off page, gateway webhooks (shared/payments)
+app.use('/api/v1/payments', require('../../shared/payments/paymentRoutes'));
 app.use(errorHandler);
 
 module.exports = app;

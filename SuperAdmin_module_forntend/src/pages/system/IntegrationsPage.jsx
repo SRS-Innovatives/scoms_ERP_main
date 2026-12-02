@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import PageHeader from '../../components/common/PageHeader';
 import StatusBadge from '../../components/common/StatusBadge';
 import { useNotification } from '../../context/NotificationContext';
-import { CreditCard, MessageSquare, Mail, HardDrive, Video, Fingerprint, Radio, MapPin, Plus, X, Loader2, Pencil } from 'lucide-react';
+import { CreditCard, MessageSquare, Mail, HardDrive, Video, Fingerprint, Radio, MapPin, Plus, X, Loader2, Pencil, Sparkles, BellRing } from 'lucide-react';
 import systemService from '../../services/systemService';
 import ErrorState from '../../components/common/ErrorState';
 
@@ -11,6 +11,8 @@ const CHANNEL_META = {
   EMAIL: { label: 'Email', icon: Mail },
   WHATSAPP: { label: 'WhatsApp', icon: MessageSquare },
   PAYMENT_GATEWAY: { label: 'Payment Gateway', icon: CreditCard },
+  AI_ASSISTANT: { label: 'AI Study Help', icon: Sparkles },
+  PUSH_NOTIFICATIONS: { label: 'Phone Notifications (apps)', icon: BellRing },
   CLOUD_STORAGE: { label: 'Cloud Storage', icon: HardDrive },
   VIDEO_MEETING: { label: 'Video Meeting', icon: Video },
   BIOMETRIC: { label: 'Biometric', icon: Fingerprint },
@@ -84,7 +86,7 @@ const RegisterModal = ({ open, onClose, onRegistered }) => {
 const EditProviderModal = ({ provider, onClose, onSaved }) => {
   const { success, error: showError } = useNotification();
   const [submitting, setSubmitting] = useState(false);
-  const [status, setStatus] = useState(provider?.status || 'NOT_IMPLEMENTED');
+  const [status, setStatus] = useState(provider?.statusSetManually ? provider.status : 'AUTO');
   const [notes, setNotes] = useState(provider?.notes || '');
 
   if (!provider) return null;
@@ -113,8 +115,10 @@ const EditProviderModal = ({ provider, onClose, onSaved }) => {
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 text-xs">Status</label>
             <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-white font-medium">
-              {STATUSES.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+              <option value="AUTO">Automatic — SCOMS checks the real keys{provider.statusSetManually ? '' : ` (now: ${statusLabel(provider.status)})`}</option>
+              {STATUSES.map((s) => <option key={s} value={s}>Set by hand: {statusLabel(s)}</option>)}
             </select>
+            <p className="mt-1 text-[11px] text-slate-500">A status set by hand stays until you choose Automatic again.</p>
           </div>
           <div>
             <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1 text-xs">Notes</label>
@@ -198,7 +202,8 @@ export const IntegrationsPage = () => {
                   </div>
                 </div>
 
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{active?.notes || 'No real provider is wired for this channel yet.'}</p>
+                {active?.statusSetManually && <p className="text-[10px] font-bold uppercase tracking-wide text-warning-700 dark:text-warning-300">Status set by hand</p>}
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{active?.notes || alternatives.find((a) => a.status === 'NOT_IMPLEMENTED')?.notes || 'No real provider is wired for this channel yet.'}</p>
 
                 {alternatives.length > 0 && (
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -224,7 +229,7 @@ export const IntegrationsPage = () => {
       )}
 
       <RegisterModal open={modalOpen} onClose={() => setModalOpen(false)} onRegistered={() => { setModalOpen(false); fetchAll(); }} />
-      <EditProviderModal provider={editingProvider} onClose={() => setEditingProvider(null)} onSaved={() => { setEditingProvider(null); fetchAll(); }} />
+      <EditProviderModal key={editingProvider?.id || 'none'} provider={editingProvider} onClose={() => setEditingProvider(null)} onSaved={() => { setEditingProvider(null); fetchAll(); }} />
     </div>
   );
 };

@@ -96,6 +96,7 @@ export const navigationConfig = [
       { key: 'sms-manager', title: 'SMS Administration', path: '/super-admin/sms', requiredPermission: PERMISSIONS.SMS_MANAGE },
       { key: 'whatsapp-manager', title: 'WhatsApp Integration', path: '/super-admin/whatsapp', requiredPermission: PERMISSIONS.WHATSAPP_MANAGE },
       { key: 'email-manager', title: 'Email Administration', path: '/super-admin/email', requiredPermission: PERMISSIONS.EMAIL_MANAGE },
+      { key: 'automations', title: 'Automated Messages', path: '/super-admin/automations' },
       { key: 'notifications-mgr', title: 'Notifications', path: '/super-admin/notifications' },
       { key: 'announcements-mgr', title: 'Announcements', path: '/super-admin/announcements' }
     ]

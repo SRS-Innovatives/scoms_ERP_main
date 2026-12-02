@@ -81,8 +81,9 @@ const setState = (mods, hidden) => {
 
   await test("every requireModule('x') route belongs to an app module that requires 'x'", () => {
     assert.ok(ROUTES.length > 50 && ROUTES.filter((r) => r.requires).length > 10, 'route parser found the gated routes');
-    const openRoutes = new Set(app.modules.flatMap((m) => m.openRoutes || [])); // deliberately never app-gated
-    const bad = ROUTES.filter((r) => r.requires && !openRoutes.has(r.path)).filter((r) => {
+    const openRoutes = app.modules.flatMap((m) => m.openRoutes || []); // deliberately never app-gated (and anything below them)
+    const isOpen = (p) => openRoutes.some((o) => p === o || p.startsWith(`${o}/`));
+    const bad = ROUTES.filter((r) => r.requires && !isOpen(r.path)).filter((r) => {
       const mod = findModuleForPath('STUDENT_APP', r.path.replace(/:[^/]+/g, 'x'));
       return !mod || mod.requires !== r.requires;
     }).map((r) => `${r.method.toUpperCase()} ${r.path} requires ${r.requires}`);

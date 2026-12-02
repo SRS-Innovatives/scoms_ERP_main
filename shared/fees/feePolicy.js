@@ -390,7 +390,7 @@ const addCredit = (tx, { institutionId, studentId, amount, type = 'CREDIT', feeP
  * Returns the payments made.
  */
 const useCredit = async (db, { institutionId, studentId, assignmentId = null, amount = null, userId = null, receivedBy = 'Fee credit' }) => {
-  const { generateReceiptNumber } = require('../utils/idGenerators');
+  const { takeReceiptNumber } = require('./receiptNumbers');
   let balance = await creditBalance(db, studentId);
   if (amount !== null) balance = Math.min(balance, round2(amount));
   if (!(balance > 0)) return [];
@@ -402,15 +402,13 @@ const useCredit = async (db, { institutionId, studentId, assignmentId = null, am
   for (const f of fees) dated.push({ ...f, date: (await firstDueDate(db, f.id)) || new Date(8.64e15) });
   dated.sort((x, y) => x.date - y.date);
 
-  const inst = await db.institution.findUnique({ where: { id: institutionId }, select: { code: true } });
   const made = [];
   for (const f of dated) {
     if (!(balance > 0)) break;
     const use = round2(Math.min(balance, f.dueAmount));
     if (!(use > 0)) continue;
-    const count = await db.feeReceipt.count({ where: { institutionId } });
-    const receiptNumber = generateReceiptNumber(inst?.code || 'SCOMS', count + 1);
     const result = await db.$transaction(async (tx) => {
+      const receiptNumber = await takeReceiptNumber(tx, institutionId);
       const payment = await tx.feePayment.create({
         data: { institutionId, studentId, studentFeeAssignmentId: f.id, amountPaid: use, paymentMode: 'CREDIT', paymentStatus: 'SUCCESS', receivedBy, remarks: 'Paid from fee credit' },
       });

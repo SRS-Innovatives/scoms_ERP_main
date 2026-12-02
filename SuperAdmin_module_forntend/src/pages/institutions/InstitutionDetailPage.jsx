@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import institutionService from '../../services/institutionService';
 import { apiCall } from '../../services/api';
 import InstitutionPlanPanel from '../../components/institutions/InstitutionPlanPanel';
+import PaymentGatewayPanel from '../../components/institutions/PaymentGatewayPanel';
 import userService from '../../services/userService';
 import billingService from '../../services/billingService';
 import auditLogService from '../../services/auditLogService';
@@ -389,6 +390,7 @@ export const InstitutionDetailPage = () => {
     'Staff',
     'Subscription',
     'Billing',
+    'Payment Gateway',
     'Modules',
     'Documents',
     'Activity',
@@ -531,6 +533,8 @@ export const InstitutionDetailPage = () => {
         )}
 
         {activeTab === 'Billing' && <InstitutionBillingTab institutionId={inst.id} />}
+
+        {activeTab === 'Payment Gateway' && <PaymentGatewayPanel institutionId={inst.id} />}
 
         {activeTab === 'Activity' && <InstitutionActivityTab institutionId={inst.id} />}
 

@@ -117,6 +117,7 @@ const handleGetMe = async (req, res, next) => {
         id: true,
         email: true,
         mobile: true,
+        scomsId: true, // the 6-digit SCOMS ID (shown on profiles; used to sign in)
         admissionNumber: true,
         employeeCode: true,
         userCode: true,

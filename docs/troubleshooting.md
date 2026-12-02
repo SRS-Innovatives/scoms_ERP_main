@@ -61,11 +61,18 @@ backend fired `pushNotification()`/`pushNotificationToMany()` and the gateway.
 
 ## Fee payment "Pay Now" doesn't open a real checkout screen
 
-Expected with the repo's default placeholder Razorpay keys — the backend runs in
-simulated-gateway mode and the mobile screen auto-verifies with the precomputed
-pair instead of opening a UI. Configure real `RAZORPAY_KEY_ID`/`RAZORPAY_KEY_SECRET`
-and link `react-native-razorpay` natively to see the real widget. See
-`docs/student-app.md`'s fee-payment flow section.
+Expected when the institution has no payment gateway switched on: a development server then
+takes test payments (confirmed straight away, no UI), and a production server answers "pay at
+the fee office". Each institution's own Razorpay / PhonePe / Paytm account is entered by the
+Super Admin (Institution → Payment Gateway → Save and test → Use for payments). See
+`docs/payments.md`.
+
+## An online payment shows "Waiting" for a long time
+
+The payer may have closed the page before coming back. The server re-checks waiting payments
+with the gateway every few minutes (`PAYMENT_RECONCILE_JOB`), and the Institute Admin can press
+"Check again" (Fee Management → Online Payments). A payment is credited only when the gateway's
+own API confirms the full amount; after 48 hours a still-unconfirmed one is marked not completed.
 
 ## TypeScript can't find types for a native module
 

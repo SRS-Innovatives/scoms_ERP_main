@@ -130,6 +130,7 @@ export const MyProfilePage = () => {
               {profile.admissionNumber}
             </span>
           </div>
+          {profile.user?.scomsId && <p className="text-xs text-slate-500">SCOMS ID: <span className="font-mono font-bold text-slate-700 dark:text-slate-300">{profile.user.scomsId}</span> <span className="text-slate-400">(use it to sign in)</span></p>}
           <p className="text-xs text-slate-500">{profile.course?.name} • {profile.department?.name}</p>
           <p className="text-xs text-slate-500">{profile.institution?.name}</p>
         </div>

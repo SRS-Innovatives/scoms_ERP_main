@@ -13,7 +13,7 @@
  * dropped silently: SENT items are shown for a day, CONFLICT / FAILED until the teacher dismisses them.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { ClassAssignment, MarkAttendancePayload, RosterStudent } from '../services/attendanceService';
+import { AbsenceAlerts, ClassAssignment, MarkAttendancePayload, RosterStudent } from '../services/attendanceService';
 
 export type QueueState = 'WAITING' | 'SENT' | 'CONFLICT' | 'FAILED';
 
@@ -29,11 +29,12 @@ export interface QueuedAttendance {
   message?: string;
   sentAt?: string;
   skipped?: string[];
-  absenceAlerts?: 'SENT' | 'SKIPPED_LATE';
+  absenceAlerts?: AbsenceAlerts;
+  absenceAlertsAt?: string | null;
 }
 
 /** What the server answered for one send (the API call is passed in, so this file has no network code). */
-export type Sender = (payload: MarkAttendancePayload & { clientRef: string; takenAt: string }) => Promise<{ skipped?: { name: string }[]; absenceAlerts?: 'SENT' | 'SKIPPED_LATE' }>;
+export type Sender = (payload: MarkAttendancePayload & { clientRef: string; takenAt: string }) => Promise<{ skipped?: { name: string }[]; absenceAlerts?: AbsenceAlerts; absenceAlertsAt?: string | null }>;
 
 const QUEUE_KEY = (userId: string) => `scoms.staff.attendanceQueue.${userId}`;
 const CACHE_KEY = (userId: string) => `scoms.staff.attendanceCache.${userId}`;
@@ -100,6 +101,7 @@ export function flush(userId: string, send: Sender): Promise<QueuedAttendance[]>
         item.sentAt = new Date().toISOString();
         item.skipped = (r.skipped || []).map((s) => s.name);
         item.absenceAlerts = r.absenceAlerts;
+        item.absenceAlertsAt = r.absenceAlertsAt ?? null;
         item.message = undefined;
       } catch (err: any) {
         item.attempts += 1;

@@ -35,7 +35,7 @@ const getStaff = async (req, res, next) => {
     const staff = await prisma.staff.findMany({
       where: { institutionId: req.institutionId, ...(staffType && { staffType }) },
       include: {
-        user: { select: { email: true, mobile: true, role: true } },
+        user: { select: { email: true, mobile: true, role: true, scomsId: true } },
         department: true,
         salary: true,
         qualifications: { orderBy: { yearOfPassing: 'desc' } },
@@ -55,7 +55,7 @@ const getStaffById = async (req, res, next) => {
     const staff = await prisma.staff.findFirst({
       where: { id, institutionId: req.institutionId },
       include: {
-        user: { select: { email: true, mobile: true, role: true } },
+        user: { select: { email: true, mobile: true, role: true, scomsId: true } },
         department: true,
         salary: true,
         qualifications: { orderBy: { yearOfPassing: 'desc' } },
@@ -204,16 +204,16 @@ const createStaff = async (req, res, next) => {
         });
       }
 
-      return { ...staff, user: { email: user.email, role: user.role } };
+      return { ...staff, user: { email: user.email, role: user.role, scomsId: user.scomsId } };
     });
 
     // their login by SMS / email (the password masked in the SMS log); shown to the admin only if it couldn't be sent
     const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } }).catch(() => null);
     const delivered = await sendLoginDetails({
       phone, email, institutionId: req.institutionId, institutionName: inst?.name, name: `${firstName} ${lastName}`.trim(),
-      loginId: result.employeeCode || email, password: staffPlainPassword, role: role || 'TEACHER',
+      loginId: result.user?.scomsId || result.employeeCode || email, password: staffPlainPassword, role: role || 'TEACHER',
     });
-    result.login = { loginId: result.employeeCode || email, sentTo: delivered.sentTo, ...(delivered.sms || delivered.email ? {} : { temporaryPassword: staffPlainPassword }) };
+    result.login = { loginId: result.user?.scomsId || result.employeeCode || email, sentTo: delivered.sentTo, ...(delivered.sms || delivered.email ? {} : { temporaryPassword: staffPlainPassword }) };
 
     return sendSuccess(res, result, 'Staff registered successfully', 201);
   } catch (err) {
@@ -510,7 +510,18 @@ const removeTeacherAssignment = async (req, res, next) => {
   }
 };
 
+/** Reports → Staff Report: headcount, a month's attendance and leave, missing details (no salaries). */
+const getStaffReport = async (req, res, next) => {
+  try {
+    const { buildStaffReport } = require('../../../shared/staff/staffReport');
+    return sendSuccess(res, await buildStaffReport(prisma, req.institutionId, { month: req.query.month }), 'Staff report');
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
+  getStaffReport,
   getStaff,
   getStaffById,
   updateStaff,

@@ -153,6 +153,7 @@ const permissionSchema = [
 export const PermissionMatrixPage = () => {
   const { success, error: showError, warning } = useNotification();
   const [selectedRole, setSelectedRole] = useState('SUPER_ADMIN');
+  const isFixed = selectedRole === 'SUPER_ADMIN' || selectedRole === 'PLATFORM_ADMIN';
   const [permissions, setPermissions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -179,9 +180,9 @@ export const PermissionMatrixPage = () => {
   };
 
   const handleTogglePerm = (permKey) => {
-    // Super admin permissions are locked
-    if (selectedRole === 'SUPER_ADMIN') {
-      warning("Super Admin permissions are fixed and cannot be customized.", "System Protection");
+    // Super Admin / Platform Admin permissions are locked (both have full access)
+    if (isFixed) {
+      warning("Super Admin and Platform Admin have full access — their permissions cannot be customized.", "System Protection");
       return;
     }
 
@@ -220,7 +221,7 @@ export const PermissionMatrixPage = () => {
         actionLabel={modified ? "Save Permission Matrix" : null}
         onAction={handleSaveChanges}
         actionIcon={Save}
-        badge={selectedRole === 'SUPER_ADMIN' ? 'Fixed Matrix' : 'Customizable'}
+        badge={isFixed ? 'Fixed Matrix' : 'Customizable'}
       />
 
       {/* Role Selection Bar */}
@@ -238,9 +239,9 @@ export const PermissionMatrixPage = () => {
           </select>
         </div>
 
-        {selectedRole === 'SUPER_ADMIN' && (
+        {isFixed && (
           <div className="flex items-center gap-1.5 bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400 text-[10px] font-bold px-3 py-1.5 rounded-full border border-brand-200/30">
-            <Info className="w-3.5 h-3.5" /> Super Admin possesses system-wide permissions by design.
+            <Info className="w-3.5 h-3.5" /> Super Admin and Platform Admin have system-wide permissions by design.
           </div>
         )}
       </div>
@@ -266,7 +267,7 @@ export const PermissionMatrixPage = () => {
                       key={perm.key}
                       onClick={() => handleTogglePerm(perm.key)}
                       className={`p-4 rounded-xl border flex items-start justify-between gap-3 transition-all duration-200 select-none ${
-                        selectedRole === 'SUPER_ADMIN' ? 'cursor-not-allowed' : 'cursor-pointer'
+                        isFixed ? 'cursor-not-allowed' : 'cursor-pointer'
                       } ${
                         isChecked
                           ? 'bg-success-500/5 border-success-500 dark:border-success-600/60 shadow-xs'
@@ -287,7 +288,7 @@ export const PermissionMatrixPage = () => {
 
                       <button
                         type="button"
-                        disabled={selectedRole === 'SUPER_ADMIN'}
+                        disabled={isFixed}
                         className={`w-6 h-6 rounded-lg inline-flex items-center justify-center shrink-0 border transition-all ${
                           isChecked
                             ? 'bg-success-600 border-success-600 text-white shadow-xs'

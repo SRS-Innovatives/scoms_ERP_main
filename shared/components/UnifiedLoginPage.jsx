@@ -34,7 +34,7 @@ export const MODULE_ROLES = [
     borderColor: 'border-warning-200',
     activeRing: 'ring-warning-600 border-warning-600',
     inputPlaceholder: 'superadmin@scoms.in',
-    inputLabel: 'Super Admin Email',
+    inputLabel: 'Email',
     buttonColor: 'bg-warning-600 hover:bg-warning-700 focus:ring-warning-600',
     demoUser: {
       identifier: 'superadmin@scoms.in',
@@ -56,8 +56,8 @@ export const MODULE_ROLES = [
     bgColor: 'bg-brand-50',
     borderColor: 'border-brand-200',
     activeRing: 'ring-brand-600 border-brand-600',
-    inputPlaceholder: 'admin@dpis-delhi.edu.in',
-    inputLabel: 'Institute Admin Email',
+    inputPlaceholder: '6-digit SCOMS ID or email',
+    inputLabel: 'SCOMS ID / Email',
     buttonColor: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-600',
     demoUser: {
       identifier: 'admin@dpis-delhi.edu.in',
@@ -79,8 +79,8 @@ export const MODULE_ROLES = [
     bgColor: 'bg-success-50',
     borderColor: 'border-success-200',
     activeRing: 'ring-success-600 border-success-600',
-    inputPlaceholder: 'EMP-2025-0001 or email',
-    inputLabel: 'Employee Code / Email',
+    inputPlaceholder: '6-digit SCOMS ID or email',
+    inputLabel: 'SCOMS ID / Email',
     buttonColor: 'bg-success-600 hover:bg-success-700 focus:ring-success-600',
     demoUser: {
       identifier: 'teacher@dpis-delhi.edu.in',
@@ -102,8 +102,8 @@ export const MODULE_ROLES = [
     bgColor: 'bg-brand-50',
     borderColor: 'border-brand-200',
     activeRing: 'ring-brand-600 border-brand-600',
-    inputPlaceholder: 'ADM/2025/00001 or email',
-    inputLabel: 'Admission Number / Email',
+    inputPlaceholder: 'Student: SCOMS ID · Parent: mobile number',
+    inputLabel: 'SCOMS ID / Mobile / Email',
     buttonColor: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-600',
     demoUser: {
       identifier: 'arun.kumar@student.dpis.edu.in',

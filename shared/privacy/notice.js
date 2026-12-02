@@ -31,7 +31,7 @@ const NOTICE = {
       heading: 'Who can see it',
       points: [
         'Authorised school staff, only what their role needs. Teachers do not see fee details. Aadhaar, bank and similar details are shown masked; showing them in full is recorded.',
-        'Service providers working for the school: hosting, SMS, notifications and the payment gateway (Razorpay — card / UPI details go only to Razorpay).',
+        'Service providers working for the school: hosting, SMS, notifications and the school\'s payment gateway (Razorpay, PhonePe or Paytm — card / UPI details go only to the gateway, never to SCOMS).',
       ],
     },
     {

@@ -256,7 +256,7 @@ export const StaffDashboardPage = () => {
           subtitle={`Pending • ${approvedLeaveCount} Approved`}
           icon={Clock}
           tone="sky"
-          onClick={() => navigate('/staff/leave/history')}
+          onClick={() => navigate('/staff/leave/balance')}
         />
         )}
       </div>

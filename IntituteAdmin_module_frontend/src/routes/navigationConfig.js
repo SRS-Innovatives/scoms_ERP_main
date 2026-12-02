@@ -197,6 +197,7 @@ export const navigationConfig = [
       { key: 'bulk-assignment', title: 'Bulk Fee Assignment (Legacy, view only)', path: '/admin/fee/bulk-assignment' },
       { key: 'collect-fee', title: 'Collect Fee — Legacy Assignments', path: '/admin/fee/collect' },
       { key: 'collect-fee-v2', title: 'Collect Fee (POS/UPI)', path: '/admin/fee/collect-v2' },
+      { key: 'online-payments', title: 'Online Payments', path: '/admin/fee/online-payments', badge: 'NEW' },
       { key: 'pending-fees', title: 'Pending Fees List', path: '/admin/fee/pending' },
       { key: 'challan', title: 'Bank Challan Generator', path: '/admin/fee/challan' },
       { key: 'receipt-preview', title: 'Fee Receipt Printable', path: '/admin/fee/receipt' },
@@ -274,7 +275,7 @@ export const navigationConfig = [
       { key: 'issue-book', title: 'Issue Book', path: '/admin/library/issue' },
       { key: 'return-book', title: 'Return & Renew', path: '/admin/library/return' },
       { key: 'fine-collection', title: 'Fine Collection', path: '/admin/library/fines' },
-      { key: 'library-card', title: 'Student Library Card', path: '/admin/library/card' },
+      { key: 'library-card', title: 'Library Members & Cards', path: '/admin/library/card' },
       { key: 'library-reports', title: 'Library Reports', path: '/admin/library/reports' },
       { key: 'library-membership-fields', title: 'Library Form Builder', path: '/admin/library/form-builder' }
     ]
@@ -423,9 +424,10 @@ export const navigationConfig = [
       { key: 'your-plan', title: 'Your Plan', path: '/admin/plan' },
       { key: 'user-roles', title: 'User Roles', path: '/admin/settings/roles' },
       { key: 'permissions', title: 'Permissions Matrix', path: '/admin/settings/permissions' },
+      { key: 'automated-messages', title: 'Automated Messages', path: '/admin/settings/automations' },
       { key: 'sms-settings', title: 'SMS DLT Settings', path: '/admin/settings/sms' },
       { key: 'email-settings', title: 'Email SMTP Settings', path: '/admin/settings/email' },
-      { key: 'payment-gateway', title: 'Payment Gateway (Razorpay/Easebuzz)', path: '/admin/settings/gateway' },
+      { key: 'payment-gateway', title: 'Payment Gateway (status)', path: '/admin/settings/gateway' },
       { key: 'theme-settings', title: 'Portal Theme Settings', path: '/admin/settings/theme' },
       { key: 'custom-lists', title: 'Custom Lists', path: '/admin/settings/custom-lists' },
       { key: 'backup-restore', title: 'Backup & Restore', path: '/admin/settings/backup' },

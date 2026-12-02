@@ -19,7 +19,7 @@ Required env vars (root `.env`, see `.env.example` for every value):
 | `MOBILE_BACKEND_INTERNAL_URL` | where other backends reach the gateway's push-dispatch route, default `http://localhost:5005` |
 | `INTERNAL_PUSH_SECRET` | shared secret for that internal call — never sent to any client |
 | `FIREBASE_SERVICE_ACCOUNT_JSON` | real Firebase service account JSON (single-line) to send *live* push instead of simulated |
-| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | real keys to open a live Razorpay Checkout instead of the simulated auto-verify path |
+| *(online payments)* | no server keys: each institution's own Razorpay / PhonePe / Paytm account is set by the Super Admin (see `docs/payments.md`); needs `FIELD_ENCRYPTION_KEY`. Optional: `PUBLIC_API_URL`, `PAYMENT_RECONCILE_JOB=off` |
 
 ## Mobile apps — dev
 

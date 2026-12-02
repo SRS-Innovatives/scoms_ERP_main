@@ -23,7 +23,7 @@ const getProfile = async (req, res, next) => {
       where: { id: req.user.studentId },
       include: {
         institution: { select: { name: true, code: true, logo: true } },
-        user: { select: { avatar: true } },
+        user: { select: { avatar: true, scomsId: true } },
         department: true,
         // program/batch are null for institutions that don't use those levels (e.g. schools)
         course: { include: { program: { select: { name: true } } } },

@@ -98,6 +98,14 @@ const logEmail = async ({ to, subject, provider, status, institutionId, purpose 
  * `institutionId`/`purpose` are optional context used for usage logging/reporting and,
  * when a wallet has been provisioned for that institution, for credit enforcement.
  */
+/**
+ * The From address of every email. SMTP_FROM wins (e.g. "SCOMS <noreply@your-school.in>"). With Resend — and most
+ * providers' SMTP — the login is not an address (Resend's SMTP user is literally "resend"), so SMTP_FROM is required
+ * there and must be on a domain verified with the provider. Without it, the SMTP login is used if it is an address.
+ */
+const senderAddress = (user = process.env.SMTP_USER) =>
+  process.env.SMTP_FROM || (String(user || '').includes('@') ? `"SCOMS Notifications" <${user}>` : null);
+
 const sendEmailNotification = async ({ to, subject, text, html, institutionId, purpose }) => {
   // Feature Flag "Email sending" (Super Admin) — switched off: skip, but keep a record
   if (!(await isFeatureOn('email'))) {
@@ -129,6 +137,13 @@ const sendEmailNotification = async ({ to, subject, text, html, institutionId, p
     return true;
   }
 
+  const from = senderAddress(user);
+  if (!from) {
+    logger.error(`❌ Email to ${to} not sent: set SMTP_FROM (e.g. "SCOMS <noreply@your-domain.com>") — the SMTP login "${user}" is not an email address`);
+    await logEmail({ to, subject, provider: host, status: 'FAILED', institutionId, purpose });
+    return false;
+  }
+
   try {
     const transporter = nodemailer.createTransport({
       host,
@@ -141,7 +156,7 @@ const sendEmailNotification = async ({ to, subject, text, html, institutionId, p
     });
 
     const info = await transporter.sendMail({
-      from: `"SCOMS Notifications" <${user}>`,
+      from,
       to,
       subject,
       text,
@@ -368,6 +383,7 @@ module.exports = {
   isUnicodeSms,
   smsParts,
   sendEmailNotification,
+  senderAddress,
   sendSMSNotification,
   sendWhatsAppNotification,
 };

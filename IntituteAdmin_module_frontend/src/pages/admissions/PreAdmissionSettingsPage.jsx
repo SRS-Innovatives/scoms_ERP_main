@@ -43,15 +43,17 @@ const ENDPOINTS = [
   { method: 'GET', path: '/form-schema', what: 'Your custom fields + the application fee — build the form from this' },
   { method: 'POST', path: '/submit', what: 'Send an application (JSON or a plain HTML form)' },
   { method: 'POST', path: '/status', what: 'Applicant checks progress: applicationNumber + parentPhone' },
-  { method: 'POST', path: '/{id}/fee/initiate', what: 'Start the application-fee payment (returns order + orderToken)' },
-  { method: 'POST', path: '/{id}/fee/verify', what: 'Confirm the payment (Razorpay ids + orderToken)' },
+  { method: 'POST', path: '/{id}/fee/initiate', what: 'Start the application-fee payment — send returnUrl (your page); answers checkout.type RAZORPAY (open the pop-up) or REDIRECT (go to checkout.url: PhonePe / Paytm)' },
+  { method: 'POST', path: '/{id}/fee/verify', what: 'Confirm a Razorpay pop-up payment (Razorpay ids + paymentOrderId)' },
+  { method: 'GET', path: '/{id}/fee/status?paymentOrderId=…', what: 'After PhonePe / Paytm: the applicant is back on returnUrl?payment=…&status=… — ask this to be sure' },
 ];
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Recommended: a form that builds itself from /form-schema — every field you add and get
  * approved later shows up on the website on its own, with the same checks, show-when rules
- * and per-field error messages; takes the fee through Razorpay when one is set. */
+ * and per-field error messages; takes the fee through the institution's own gateway (Razorpay pop-up,
+ * or the PhonePe / Paytm page and back) when one is set. */
 const snippetAuto = (apiKey) => `<!-- SCOMS admission form — paste where the form should appear.
      It builds itself from your fields in SCOMS, so fields you add later appear automatically. -->
 <div id="scoms-admission"></div>
@@ -146,25 +148,47 @@ const snippetAuto = (apiKey) => `<!-- SCOMS admission form — paste where the f
 
     function done(text) { msg.textContent = text; btn.disabled = false; }
 
+    function confirm(app, body) {
+      call('/' + app.id + '/fee/verify', body).then(function (v) {
+        if (v.success && v.data.feePaid) { form.reset(); done('Payment received. Your application number is ' + app.applicationNumber); }
+        else if (v.success) done('Payment is being confirmed. Your application number is ' + app.applicationNumber + ' - please do not pay again.');
+        else done('Payment could not be confirmed: ' + v.message + ' Please quote ' + app.applicationNumber + ' to the office.');
+      });
+    }
+
+    // the school's payment gateway (Razorpay, PhonePe or Paytm) is chosen in SCOMS — this handles all three
     function pay(app) {
-      call('/' + app.id + '/fee/initiate', {}).then(function (o) {
+      var back = location.href.split('?')[0];
+      call('/' + app.id + '/fee/initiate', { returnUrl: back }).then(function (o) {
         if (!o.success) return done('Application ' + app.applicationNumber + ' is saved, but the payment could not start: ' + o.message);
-        var order = o.data;
+        var order = o.data, c = order.checkout || {};
+        if (c.type === 'REDIRECT') { // PhonePe / Paytm: their page, then back here with ?payment=…
+          sessionStorage.setItem('scoms-app', JSON.stringify(app));
+          location.href = c.url;
+          return;
+        }
+        if (c.type === 'SIMULATED') return confirm(app, { paymentOrderId: order.paymentOrderId, razorpayPaymentId: c.paymentId, razorpaySignature: c.signature });
         new Razorpay({
-          key: order.key, amount: Math.round(order.amount * 100), currency: order.currency, order_id: order.orderId,
+          key: c.key, amount: Math.round(order.amount * 100), currency: order.currency, order_id: c.orderId,
           description: 'Application fee ' + app.applicationNumber,
           handler: function (p) {
-            call('/' + app.id + '/fee/verify', {
-              razorpayOrderId: p.razorpay_order_id, razorpayPaymentId: p.razorpay_payment_id,
-              razorpaySignature: p.razorpay_signature, orderToken: order.orderToken
-            }).then(function (v) {
-              if (v.success) { form.reset(); done('Payment received. Your application number is ' + app.applicationNumber); }
-              else done('Payment could not be confirmed: ' + v.message + ' Please quote ' + app.applicationNumber + ' to the office.');
-            });
+            confirm(app, { paymentOrderId: order.paymentOrderId, razorpayOrderId: p.razorpay_order_id, razorpayPaymentId: p.razorpay_payment_id, razorpaySignature: p.razorpay_signature });
           },
           modal: { ondismiss: function () { done('Application ' + app.applicationNumber + ' is saved. The fee is still due - press the button again to pay.'); } }
         }).open();
       });
+    }
+
+    // back from PhonePe / Paytm
+    var q = new URLSearchParams(location.search), saved = sessionStorage.getItem('scoms-app');
+    if (q.get('payment') && saved) {
+      var app = JSON.parse(saved);
+      msg.textContent = 'Checking your payment...';
+      fetch(API + '/' + app.id + '/fee/status?paymentOrderId=' + encodeURIComponent(q.get('payment')), { headers: { 'X-Api-Key': KEY } })
+        .then(function (r) { return r.json(); }).then(function (s) {
+          if (s.success && s.data.feePaid) { sessionStorage.removeItem('scoms-app'); done('Payment received. Your application number is ' + app.applicationNumber); }
+          else done('Your application ' + app.applicationNumber + ' is saved. ' + (s.data && s.data.status === 'FAILED' ? 'The payment did not go through - submit again to retry.' : 'The payment is not confirmed yet - if money was taken it is recorded automatically; please do not pay again.'));
+        });
     }
 
     form.addEventListener('submit', function (e) {
@@ -431,7 +455,7 @@ export const PreAdmissionSettingsPage = () => {
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">Application Fee</h2>
         </div>
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-          When set, every new application must pay this amount online (via Razorpay) before it's accepted. Leave blank for a free application form. Changing this only affects <strong>new</strong> submissions — applications already received keep the fee they were submitted under.
+          When set, every new application must pay this amount online (through your payment gateway — see Fee Management → Online Payments) before it's accepted. Leave blank for a free application form. Changing this only affects <strong>new</strong> submissions — applications already received keep the fee they were submitted under.
         </p>
         <div className="flex items-center gap-2">
           <div className="relative flex-1 max-w-xs">

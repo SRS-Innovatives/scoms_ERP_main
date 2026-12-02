@@ -438,37 +438,43 @@ const history = async (db, institutionId, { kind, id }) => {
  * due today / overdue; unassigned ones go to the institution's admins. Once a day per person
  * (a Notification of type ADMISSION_FOLLOWUP is the marker). Returns how many were sent.
  */
-const sendFollowUpReminders = async (db, now = new Date()) => {
+/** One institution's follow-up reminders (the automation scheduler calls this at the school's chosen time). */
+const sendInstitutionFollowUps = async (db, institutionId, now = new Date()) => {
   const { pushNotificationsBatch } = require('../../../shared/utils/notificationCenter');
   const { getInstitutionEnabledModules } = require('../../../shared/appModules/resolveAppModules');
   const startToday = new Date(now); startToday.setHours(0, 0, 0, 0);
+  if (!(await getInstitutionEnabledModules(institutionId)).includes('pre_admission')) return 0;
+  const { rows } = await followUps(db, institutionId, { now });
+  if (!rows.length) return 0;
+  const byOwner = new Map();
+  rows.forEach((r) => { const k = r.counsellorId || 'ADMINS'; byOwner.set(k, [...(byOwner.get(k) || []), r]); });
+  const owners = await staffNames(db, [...byOwner.keys()].filter((k) => k !== 'ADMINS'));
+  const admins = byOwner.has('ADMINS') ? (await db.user.findMany({ where: { institutionId, role: 'INSTITUTE_ADMIN', status: 'ACTIVE', deletedAt: null }, select: { id: true } })).map((u) => u.id) : [];
+  const items = [];
+  for (const [owner, list] of byOwner) {
+    const userIds = owner === 'ADMINS' ? admins : [owners.get(owner)?.userId].filter(Boolean);
+    if (!userIds.length) continue;
+    const done = new Set((await db.notification.findMany({ where: { userId: { in: userIds }, type: 'ADMISSION_FOLLOWUP', createdAt: { gte: startToday } }, select: { userId: true } })).map((n) => n.userId));
+    const todo = userIds.filter((u) => !done.has(u));
+    if (!todo.length) continue;
+    const overdue = list.filter((r) => r.due === 'OVERDUE').length;
+    const names = list.slice(0, 3).map((r) => r.name).join(', ') + (list.length > 3 ? ` +${list.length - 3} more` : '');
+    items.push({
+      userIds: todo, institutionId, type: 'ADMISSION_FOLLOWUP', link: '/admin/admissions/pipeline?tab=followups',
+      title: `${list.length} admission follow-up${list.length === 1 ? '' : 's'} today`,
+      message: `${overdue ? `${overdue} overdue. ` : ''}${owner === 'ADMINS' ? 'Not assigned to anyone: ' : ''}${names}`,
+    });
+  }
+  return items.length ? (await pushNotificationsBatch(items)).reduce((t, n) => t + n, 0) : 0;
+};
+
+/** Every active institution (kept for scripts; the automation scheduler runs schools one by one). */
+const sendFollowUpReminders = async (db, now = new Date()) => {
   const institutions = await db.institution.findMany({ where: { status: 'ACTIVE' }, select: { id: true } });
   let sent = 0;
   for (const { id: institutionId } of institutions) {
     try {
-      if (!(await getInstitutionEnabledModules(institutionId)).includes('pre_admission')) continue;
-      const { rows } = await followUps(db, institutionId, { now });
-      if (!rows.length) continue;
-      const byOwner = new Map();
-      rows.forEach((r) => { const k = r.counsellorId || 'ADMINS'; byOwner.set(k, [...(byOwner.get(k) || []), r]); });
-      const owners = await staffNames(db, [...byOwner.keys()].filter((k) => k !== 'ADMINS'));
-      const admins = byOwner.has('ADMINS') ? (await db.user.findMany({ where: { institutionId, role: 'INSTITUTE_ADMIN', status: 'ACTIVE', deletedAt: null }, select: { id: true } })).map((u) => u.id) : [];
-      const items = [];
-      for (const [owner, list] of byOwner) {
-        const userIds = owner === 'ADMINS' ? admins : [owners.get(owner)?.userId].filter(Boolean);
-        if (!userIds.length) continue;
-        const done = new Set((await db.notification.findMany({ where: { userId: { in: userIds }, type: 'ADMISSION_FOLLOWUP', createdAt: { gte: startToday } }, select: { userId: true } })).map((n) => n.userId));
-        const todo = userIds.filter((u) => !done.has(u));
-        if (!todo.length) continue;
-        const overdue = list.filter((r) => r.due === 'OVERDUE').length;
-        const names = list.slice(0, 3).map((r) => r.name).join(', ') + (list.length > 3 ? ` +${list.length - 3} more` : '');
-        items.push({
-          userIds: todo, institutionId, type: 'ADMISSION_FOLLOWUP', link: '/admin/admissions/pipeline?tab=followups',
-          title: `${list.length} admission follow-up${list.length === 1 ? '' : 's'} today`,
-          message: `${overdue ? `${overdue} overdue. ` : ''}${owner === 'ADMINS' ? 'Not assigned to anyone: ' : ''}${names}`,
-        });
-      }
-      if (items.length) sent += (await pushNotificationsBatch(items)).reduce((t, n) => t + n, 0);
+      sent += await sendInstitutionFollowUps(db, institutionId, now);
     } catch (err) {
       require('../../../shared/utils/logger').error(`Admission follow-up reminders failed for ${institutionId}: ${err.message}`);
     }
@@ -477,7 +483,7 @@ const sendFollowUpReminders = async (db, now = new Date()) => {
 };
 
 module.exports = {
-  sendFollowUpReminders,
+  sendFollowUpReminders, sendInstitutionFollowUps,
   STAGES, ORDER, appStage, enquiryStage,
   getBoard, seatStatus, setSeats, moveCard, convertEnquiry, updateCard, followUps, scheduleTest, setTestResult, messageStage, report, history,
 };

@@ -33,6 +33,7 @@ export function ProfileScreen() {
 
       <Text style={styles.sectionTitle}>WORK</Text>
       <View style={styles.group}>
+        {user.scomsId ? <Row icon="fingerprint" label="SCOMS ID (sign-in)" value={user.scomsId} /> : null}
         <Row icon="badge" label="Employee code" value={user.staff?.employeeCode ?? user.employeeCode ?? '—'} />
         <Row icon="apartment" label="Department" value={user.staff?.department?.name ?? '—'} />
         <Row icon="school" label="Institution" value={user.institution?.name ?? '—'} last />

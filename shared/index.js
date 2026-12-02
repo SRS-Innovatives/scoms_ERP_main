@@ -33,7 +33,6 @@ const schemas = require('./validation/schemas');
 const { handleUnifiedLogin } = require('./auth/unifiedAuth');
 const { handleForgotPassword, handleVerifyOtp, handleResetPassword } = require('./auth/passwordReset');
 const { sendEmailNotification, sendSMSNotification, sendWhatsAppNotification } = require('./utils/notifications');
-const paymentGateway = require('./utils/paymentGateway');
 const { formatClassLabel } = require('./utils/classLabel');
 const { getHealthPayload, sendHealth } = require('./utils/health');
 const { reportServerError, installProcessAlerts } = require('./monitoring/alerts');
@@ -87,7 +86,7 @@ module.exports = {
   sendEmailNotification,
   sendSMSNotification,
   sendWhatsAppNotification,
-  paymentGateway,
+  // online payments: shared/payments (each institution's own gateway) — the old platform-wide helper is gone
   formatClassLabel,
   getHealthPayload,
   sendHealth,
