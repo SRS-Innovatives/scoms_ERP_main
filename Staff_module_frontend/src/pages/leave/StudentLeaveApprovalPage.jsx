@@ -5,6 +5,7 @@ import { CheckCircle, XCircle, Loader2, Inbox } from 'lucide-react';
 import studentLeaveService from '../../services/studentLeaveService';
 import ErrorState from '../../components/common/ErrorState';
 import { useAcademic } from '../../context/InstitutionContext';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const TYPE_LABELS = { MEDICAL: 'Medical Leave', CASUAL: 'Casual / Personal Leave', DUTY: 'On Duty (OD)', EARNED: 'Earned Leave' };
 
@@ -81,7 +82,10 @@ export const StudentLeaveApprovalPage = () => {
                   <td className="p-3 max-w-[220px] truncate">{lv.reason}</td>
                   <td className="p-3"><StatusBadge status={lv.status} size="sm" /></td>
                   <td className="p-3 text-right">
-                    {lv.status === 'PENDING' && lv.canDecide === false ? (
+                    {lv.status === 'PENDING' && lv.approvalChain ? (
+                      // in the school's approval chain — decided step by step in My Approvals
+                      <ApprovalChainBadge chain={lv.approvalChain} />
+                    ) : lv.status === 'PENDING' && lv.canDecide === false ? (
                       <span className="text-[10px] text-slate-400">View only — {academic.label('classTeacher').toLowerCase()} decides</span>
                     ) : lv.status === 'PENDING' ? (
                       <div className="flex items-center justify-end gap-1.5">

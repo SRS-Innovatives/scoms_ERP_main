@@ -4,6 +4,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { useAcademic } from '../../context/InstitutionContext';
 import ErrorState from '../../components/common/ErrorState';
 import scholarshipApprovalService from '../../services/scholarshipApprovalService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const STATUS_STYLES = {
@@ -104,7 +105,13 @@ export const ScholarshipApprovalPage = () => {
                 </div>
               </div>
 
-              {a.status === 'PENDING' && (
+              {a.status === 'PENDING' && a.approvalChain && (
+                // in the school's approval chain — decided step by step in My Approvals, not here
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                  <ApprovalChainBadge chain={a.approvalChain} showSteps />
+                </div>
+              )}
+              {a.status === 'PENDING' && !a.approvalChain && (
                 rejecting === a.id ? (
                   <div className="mt-3 flex flex-wrap gap-2 items-center">
                     <input

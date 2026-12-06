@@ -200,6 +200,8 @@ const AutomatedMessagesPage = lazy(() => import('../pages/settings/AutomatedMess
 const EmailSettingsPage = lazy(() => import('../pages/settings/EmailSettingsPage'));
 // the payment gateway is set up by the Super Admin; the admin sees its status + every online payment
 const OnlinePaymentsPage = lazy(() => import('../pages/fee/OnlinePaymentsPage'));
+// which modules each role sees in the mobile apps + their bottom tabs (inside the Super Admin's locks)
+const MobileAppAccessPage = lazy(() => import('../pages/settings/MobileAppAccessPage'));
 const ThemeSettingsPage = lazy(() => import('../pages/settings/ThemeSettingsPage'));
 const CustomListsSettingsPage = lazy(() => import('../pages/settings/CustomListsSettingsPage'));
 const BackupRestorePage = lazy(() => import('../pages/settings/BackupRestorePage'));
@@ -443,6 +445,7 @@ export const AppRoutes = () => {
         <Route path="settings/automations" element={<AutomatedMessagesPage />} />
         <Route path="settings/email" element={<EmailSettingsPage />} />
         <Route path="settings/gateway" element={<OnlinePaymentsPage />} />
+        <Route path="settings/mobile-app" element={<MobileAppAccessPage />} />
         <Route path="settings/theme" element={<ThemeSettingsPage />} />
         <Route path="settings/custom-lists" element={<CustomListsSettingsPage />} />
         <Route path="settings/backup" element={<BackupRestorePage />} />

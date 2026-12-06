@@ -16,7 +16,7 @@ export function MoreNavigator() {
 
   return (
     <Stack.Navigator screenOptions={{ ...headerOptions, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Screen name="MoreMenu" component={MoreMenuScreen} options={{ title: 'Explore' }} />
+      <Stack.Screen name="MoreMenu" component={MoreMenuScreen} options={{ title: 'More' }} />
       {more.map((m) => (
         <Stack.Screen key={m.screen} name={m.screen} component={m.component} options={{ title: m.label }} />
       ))}

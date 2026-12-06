@@ -10,6 +10,7 @@
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, findList, pushNotification } = require('../../../shared');
 const { hasValue } = require('../../../shared/media/mediaUrl');
+const workflow = require('../../../shared/workflow/engine');
 
 const VALID_DECISIONS = ['APPROVED', 'REJECTED'];
 const VALID_FILTERS = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
@@ -62,7 +63,7 @@ const getStudentLeaves = async (req, res, next) => {
         classTeacherName: teacher ? `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim() : null,
       };
     });
-    return sendSuccess(res, rows, 'Student leave requests retrieved successfully', 200, meta);
+    return sendSuccess(res, await workflow.withChainInfo('STUDENT_LEAVE', rows, req.institutionId), 'Student leave requests retrieved successfully', 200, meta);
   } catch (err) {
     next(err);
   }
@@ -80,6 +81,13 @@ const updateStudentLeaveStatus = async (req, res, next) => {
       select: { id: true, startDate: true, endDate: true, student: { select: { userId: true } } },
     });
     if (!leave) throw new NotFoundError('Leave request not found or access denied');
+
+    // In a running approval chain: the admin's decision here overrides the chain and ends it
+    const viaChain = await workflow.decideRunningAsAdmin({
+      type: 'STUDENT_LEAVE', entityId: id, institutionId: req.institutionId, user: req.user, decision: status,
+      comment: req.body.comment || (status === 'REJECTED' ? 'Rejected by the institution office' : undefined),
+    });
+    if (viaChain) return sendSuccess(res, viaChain.record, `Leave request ${status.toLowerCase()}`);
 
     const updated = await prisma.leaveRequest.update({
       where: { id },

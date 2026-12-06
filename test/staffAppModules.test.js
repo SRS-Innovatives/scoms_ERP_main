@@ -171,7 +171,7 @@ const ctx = (role, moduleKey) => ({ institutionId: 'inst-1', appKey: 'STAFF_APP'
     assert.strictEqual(await run('/dashboard/summary'), null, 'core passes');
   });
 
-  await test('Super Admin matrix: one All-staff column, forRoles, default-off; save stores only differences', async () => {
+  await test('Super Admin matrix (the LOCK layer): one All-staff column, forRoles, everything allowed until locked; save stores the locks', async () => {
     setState(null);
     const ctrl = require('../SuperAdmin_Backend/src/controllers/appModuleController');
     const call = (fn, req) => new Promise((resolve, reject) => {
@@ -185,20 +185,21 @@ const ctx = (role, moduleKey) => ({ institutionId: 'inst-1', appKey: 'STAFF_APP'
     const tt = m.modules.find((x) => x.key === 'timetable');
     assert.deepStrictEqual(tt.forRoles, STAFF_ROLES);
     assert.strictEqual(tt.roles[ALL_STAFF].visible, true);
-    assert.strictEqual(m.modules.find((x) => x.key === 'messages').roles[ALL_STAFF].defaultVisible, false);
+    // messages starts off for the SCHOOL, but it is not locked: the Super Admin page shows it allowed
+    assert.strictEqual(m.modules.find((x) => x.key === 'messages').roles[ALL_STAFF].visible, true);
 
     let written = null;
     prisma.institutionAppModuleSetting.deleteMany = (a) => ({ op: 'delete', a });
     prisma.institutionAppModuleSetting.createMany = ({ data }) => { written = data; return { op: 'create' }; };
     prisma.$transaction = async (ops) => ops;
     prisma.auditLog.create = () => Promise.resolve();
-    // hide timetable; leave messages hidden (= its default) → only the timetable row is stored
+    // lock timetable, messages and SMS → three lock rows (the school can no longer turn them on)
     await call(ctrl.updateInstitutionAppModules, {
       params: { id: 'inst-1' },
       body: { app: 'STAFF_APP', hidden: [{ role: ALL_STAFF, moduleKey: 'timetable' }, { role: ALL_STAFF, moduleKey: 'messages' }, { role: ALL_STAFF, moduleKey: 'sms' }] },
       user: { id: 'sa-1' }, ip: '', get: () => '',
     });
-    assert.deepStrictEqual(written.map((w) => `${w.role}:${w.moduleKey}:${w.visible}`), [`${ALL_STAFF}:timetable:false`]);
+    assert.deepStrictEqual(written.map((w) => `${w.role}:${w.moduleKey}:${w.visible}`).sort(), [`${ALL_STAFF}:messages:false`, `${ALL_STAFF}:sms:false`, `${ALL_STAFF}:timetable:false`]);
 
     const bad = await call(ctrl.updateInstitutionAppModules, {
       params: { id: 'inst-1' }, body: { app: 'STAFF_APP', hidden: [{ role: ROLES.TEACHER, moduleKey: 'timetable' }] }, user: { id: 'sa-1' }, ip: '', get: () => '',

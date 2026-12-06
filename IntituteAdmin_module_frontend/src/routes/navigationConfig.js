@@ -428,6 +428,7 @@ export const navigationConfig = [
       { key: 'sms-settings', title: 'SMS DLT Settings', path: '/admin/settings/sms' },
       { key: 'email-settings', title: 'Email SMTP Settings', path: '/admin/settings/email' },
       { key: 'payment-gateway', title: 'Payment Gateway (status)', path: '/admin/settings/gateway' },
+      { key: 'mobile-app-access', title: 'Mobile App Access', path: '/admin/settings/mobile-app', badge: 'NEW' },
       { key: 'theme-settings', title: 'Portal Theme Settings', path: '/admin/settings/theme' },
       { key: 'custom-lists', title: 'Custom Lists', path: '/admin/settings/custom-lists' },
       { key: 'backup-restore', title: 'Backup & Restore', path: '/admin/settings/backup' },

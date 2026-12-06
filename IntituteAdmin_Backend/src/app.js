@@ -38,6 +38,8 @@ require('../../scoms-app-backend/src/mobileRoutes').enableLocalPush();
 app.use('/api/v1/media', require('../../shared/media/mediaRoutes'));
 // Online payments: return from PhonePe / Paytm, the Paytm hand-off page, gateway webhooks (shared/payments)
 app.use('/api/v1/payments', require('../../shared/payments/paymentRoutes'));
+// the single login page's "which portal is this account for?" step (shared/auth/portalRoutes.js)
+app.use('/api/v1/auth', require('../../shared/auth/portalRoutes'));
 app.use(errorHandler);
 
 module.exports = app;

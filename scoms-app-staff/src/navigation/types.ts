@@ -39,7 +39,8 @@ export type ModuleScreenName =
   | 'QuestionBank'
   | 'Gallery'
   | 'Lab'
-  | 'Expenses';
+  | 'Expenses'
+  | 'Approvals';
 
 type ModuleScreens = { [K in ModuleScreenName]: undefined };
 

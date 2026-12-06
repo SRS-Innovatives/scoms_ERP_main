@@ -174,12 +174,13 @@ router.delete('/automation/rules/:id', automationController.deleteRule);
 router.get('/automation/events', automationController.getEventHistory);
 router.post('/automation/test-fire', automationController.testFireEvent);
 
-// Workflow Engine — generic, configurable multi-step approval chains
+// Workflow Engine — multi-step approval chains for real requests (shared/workflow/engine.js).
+// Requests join their chain automatically when created; there is no manual "start".
 router.use('/workflows', requireModule('workflow_engine'));
+router.get('/workflows/meta', workflowController.getMeta);
 router.get('/workflows/definitions', workflowController.getDefinitions);
 router.post('/workflows/definitions', workflowController.createDefinition);
 router.patch('/workflows/definitions/:id', workflowController.updateDefinition);
-router.post('/workflows/instances', workflowController.startInstance);
 router.get('/workflows/instances/for-entity', workflowController.getInstancesForEntity);
 router.get('/workflows/instances/my-approvals', workflowController.getMyPendingApprovals);
 router.get('/workflows/instances/:id', workflowController.getInstance);
@@ -543,6 +544,9 @@ router.get('/settings/roles', settingsController.getUserRoles);
 router.get('/settings/permissions', settingsController.getPermissionMatrix);
 router.get('/settings', settingsController.getSettings);
 router.patch('/settings', settingsController.updateSettings);
+// Mobile App Access: which app modules each role sees + the bottom tabs (inside the Super Admin's locks)
+router.get('/app-access', require('../controllers/appAccessController').getAppAccess);
+router.put('/app-access', requireRole(ROLES.INSTITUTE_ADMIN), require('../controllers/appAccessController').updateAppAccess);
 // SMS language for families (English / Tamil / Hindi) — shared/sms/smsLanguage.js
 const smsLanguage = require('../../../shared/sms/smsLanguageController').school;
 router.get('/settings/sms-language', smsLanguage.get);
@@ -629,6 +633,7 @@ router.get('/admissions/pipeline', admissionPipelineController.getBoard);
 router.post('/admissions/pipeline/move', admissionPipelineController.move);
 router.patch('/admissions/pipeline/card', admissionPipelineController.update);
 router.post('/admissions/enquiries/:id/convert', admissionPipelineController.convert);
+router.get('/admissions/enquiries/:id/duplicates', admissionPipelineController.duplicates);
 router.get('/admissions/follow-ups', admissionPipelineController.followUps);
 router.post('/admissions/tests', admissionPipelineController.scheduleTest);
 router.patch('/admissions/applications/:id/test-result', admissionPipelineController.testResult);

@@ -8,6 +8,8 @@ import { ModuleLayout } from '../../../navigation/moduleRegistry';
 import { ModuleKey } from '../../../navigation/moduleKeys';
 
 const RULES: [RegExp, ModuleKey][] = [
+  // "… waiting for your approval" (shared/workflow/engine.js)
+  [/^\/staff\/approvals/, 'approvals'],
   [/^\/staff\/students\/at-risk/, 'early_warning'],
   [/^\/staff\/leave\/student-approvals/, 'student_leave'],
   [/^\/(staff|admin)\/attendance/, 'attendance'],

@@ -7,8 +7,17 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { ShoppingCart } from 'lucide-react';
 import inventoryService from '../../services/inventoryService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const STATUS_OPTIONS = ['ORDERED', 'DELIVERED', 'CANCELLED'];
+// while an order waits in the school's approval chain (Workflow Engine): deciding here overrides the chain
+const WAITING_OPTIONS = [
+  { value: 'AWAITING_APPROVAL', label: 'Awaiting approval' },
+  { value: 'ORDERED', label: 'Approve now (override)' },
+  { value: 'REJECTED', label: 'Reject (override)' },
+  { value: 'CANCELLED', label: 'Cancel order' },
+];
+const selectCls = 'text-xs p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg';
 const emptyForm = { vendorId: '', items: '', totalAmount: '', orderDate: '' };
 
 export const PurchaseEntryPage = () => {
@@ -40,7 +49,9 @@ export const PurchaseEntryPage = () => {
     setSubmitting(true);
     try {
       const res = await inventoryService.createPurchaseOrder(form);
-      notifySuccess(`Purchase order ${res.data.poNumber} created successfully!`);
+      notifySuccess(res.data.status === 'AWAITING_APPROVAL'
+        ? `Purchase order ${res.data.poNumber} created — it now waits for approval.`
+        : `Purchase order ${res.data.poNumber} created successfully!`);
       setModalOpen(false);
       setForm(emptyForm);
       fetchAll();
@@ -53,8 +64,9 @@ export const PurchaseEntryPage = () => {
 
   const handleStatusChange = async (id, status) => {
     try {
-      await inventoryService.updatePurchaseOrderStatus(id, status);
-      notifySuccess(`Order marked as ${status}.`);
+      if (status === 'AWAITING_APPROVAL') return;
+      const res = await inventoryService.updatePurchaseOrderStatus(id, status);
+      notifySuccess(res?.message || `Order marked as ${status}.`);
       fetchAll();
     } catch (error) {
       notifyError(`Failed to update status: ${error.message}`);
@@ -69,11 +81,24 @@ export const PurchaseEntryPage = () => {
     { header: 'PO Date', key: 'orderDate', render: (val) => <span className="font-mono">{new Date(val).toLocaleDateString('en-IN')}</span> },
     {
       header: 'Status', key: 'status', sortable: false,
-      render: (val, row) => (
-        <select value={val} onChange={(e) => handleStatusChange(row.id, e.target.value)} className="text-xs p-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg">
-          {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-      ),
+      render: (val, row) => {
+        if (val === 'REJECTED') return <StatusBadge status="REJECTED" />;
+        if (val === 'AWAITING_APPROVAL') {
+          return (
+            <div className="space-y-1">
+              <select value={val} onChange={(e) => handleStatusChange(row.id, e.target.value)} className={selectCls}>
+                {WAITING_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <ApprovalChainBadge chain={row.approvalChain} />
+            </div>
+          );
+        }
+        return (
+          <select value={val} onChange={(e) => handleStatusChange(row.id, e.target.value)} className={selectCls}>
+            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        );
+      },
     },
   ];
 

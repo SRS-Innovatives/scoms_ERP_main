@@ -5,6 +5,7 @@ import expenseService from '../../services/expenseService';
 import ConfirmDialog from '../../components/modals/ConfirmDialog';
 import ErrorState from '../../components/common/ErrorState';
 import EmptyState from '../../components/common/EmptyState';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const CATEGORIES = ['UTILITIES', 'MAINTENANCE', 'SUPPLIES', 'TRANSPORT', 'EVENTS', 'MARKETING', 'PROFESSIONAL_FEES', 'SALARY_ADVANCE', 'OTHER'];
 const emptyForm = { category: 'OTHER', title: '', description: '', amount: '', expenseDate: '' };
@@ -159,7 +160,10 @@ export const ExpenseLogPage = () => {
                     <td className="p-3 text-slate-500">{e.category.replace('_', ' ')}</td>
                     <td className="p-3 font-bold text-slate-800 dark:text-slate-200">₹{e.amount}</td>
                     <td className="p-3 text-slate-500">{new Date(e.expenseDate).toLocaleDateString('en-IN')}</td>
-                    <td className="p-3"><span className={`px-2 py-0.5 rounded text-[9px] font-bold ${STATUS_STYLES[e.status]}`}>{e.status}</span></td>
+                    <td className="p-3">
+                      <span className={`px-2 py-0.5 rounded text-[9px] font-bold ${STATUS_STYLES[e.status]}`}>{e.status}</span>
+                      {e.status === 'PENDING' && <div><ApprovalChainBadge chain={e.approvalChain} className="mt-1" /></div>}
+                    </td>
                     <td className="p-3">
                       {e.status === 'PENDING' && (
                         <button onClick={() => setConfirming(e)} className="p-1.5 text-slate-400 hover:text-danger-600 rounded-lg hover:bg-danger-50 dark:hover:bg-danger-950"><Trash2 className="w-3.5 h-3.5" /></button>

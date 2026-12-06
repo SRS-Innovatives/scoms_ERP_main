@@ -9,6 +9,7 @@ import { Avatar } from '../../../components/Avatar';
 import { Button } from '../../../components/Button';
 import { Chip } from '../../../components/Chip';
 import { TextField } from '../../../components/TextField';
+import { ChainBadge } from '../../../components/ChainBadge';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { shortDate } from '../../../utils/dates';
 import { ScholarshipApplication, ScholarshipStatus, fetchScholarships, reviewScholarship } from '../services/scholarshipService';
@@ -25,7 +26,8 @@ const nameOf = (a: ScholarshipApplication) => `${a.student.firstName} ${a.studen
 function Card({ a, busy, onApprove, onReject }: { a: ScholarshipApplication; busy: boolean; onApprove: () => void; onReject: (reason: string) => void }) {
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState('');
-  const pending = a.status === 'PENDING';
+  const inChain = a.status === 'PENDING' && !!a.approvalChain;
+  const pending = a.status === 'PENDING' && !inChain; // in a chain it is decided in My Approvals
   const fee = a.feeAssignment;
 
   return (
@@ -51,7 +53,9 @@ function Card({ a, busy, onApprove, onReject }: { a: ScholarshipApplication; bus
         </View>
       ) : null}
 
-      {pending ? (
+      {inChain ? (
+        <ChainBadge chain={a.approvalChain} showSteps style={styles.rejectBox} />
+      ) : pending ? (
         rejecting ? (
           <View style={styles.rejectBox}>
             <TextField label="Reason for rejecting (shown to the student)" value={reason} onChangeText={setReason} multiline maxLength={500} />

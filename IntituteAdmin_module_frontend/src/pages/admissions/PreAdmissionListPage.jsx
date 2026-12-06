@@ -12,6 +12,7 @@ import {
   Trash2, X, Loader2, FileText, FileCheck,
 } from 'lucide-react';
 import { useAcademic } from '../../context/InstitutionContext';
+import { useSearchParams } from 'react-router-dom';
 
 const emptyForm = {
   studentFirstName: '', studentLastName: '', dob: '', gender: 'MALE', classAppliedFor: '', courseApplied: '',
@@ -242,7 +243,9 @@ export const PreAdmissionListPage = () => {
   const { notifySuccess, notifyError } = useNotification();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
+  // ?search=APP-… opens the list filtered to one application (e.g. from Enquiries → the converted application)
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
   const [statusFilter, setStatusFilter] = useState('');
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);

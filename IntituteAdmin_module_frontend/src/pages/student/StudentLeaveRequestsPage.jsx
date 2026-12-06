@@ -7,6 +7,7 @@ import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import { CalendarX, Check, X, Paperclip } from 'lucide-react';
 import studentLeaveService from '../../services/studentLeaveService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Pending' },
@@ -98,6 +99,8 @@ export const StudentLeaveRequestsPage = () => {
         <div>
           <StatusBadge status={v} />
           {row.approvedBy && v !== 'PENDING' && <p className="text-[10px] text-slate-400 mt-0.5">by {row.approvedBy}</p>}
+          {/* in the approval chain — your Approve/Reject here overrides it */}
+          {v === 'PENDING' && <ApprovalChainBadge chain={row.approvalChain} className="mt-1" />}
         </div>
       ),
     },

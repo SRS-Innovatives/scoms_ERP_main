@@ -176,12 +176,16 @@ export const InstitutionListPage = () => {
           columns={columns}
           data={institutions}
           searchPlaceholder="Search institution name, code, state, city..."
+          // values as stored (InstitutionType), compared with the Type column only
+          filterKey="type"
           filterOptions={[
-            { value: 'School', label: 'Schools' },
-            { value: 'College', label: 'Colleges' },
-            { value: 'University', label: 'Universities' }
+            { value: 'SCHOOL', label: 'Schools' },
+            { value: 'COLLEGE', label: 'Colleges' },
+            { value: 'AUTONOMOUS_COLLEGE', label: 'Autonomous colleges' },
+            { value: 'UNIVERSITY', label: 'Universities' }
           ]}
           onExport={handleExport}
+          selectable={false}
         />
       )}
 

@@ -1,8 +1,8 @@
 /**
- * Which app modules the logged-in user can see, from GET /app-modules (Super Admin →
- * Institutions → App Module Access, combined server-side with the institution's own
- * modules and the user's role). Navigation, the More menu and dashboard widgets all read
- * isVisible() from here — nothing else decides what's shown.
+ * Which app modules the logged-in user can see, and the bottom tabs, from GET /app-modules (the school's
+ * Mobile App Access inside the Super Admin's locks, combined server-side with the institution's own modules
+ * and the user's role). Navigation, the More menu and dashboard widgets all read isVisible() from here —
+ * nothing else decides what's shown.
  *
  * Refreshed when the app returns to the foreground and whenever the gateway answers
  * 403 APP_MODULE_HIDDEN, so a Super Admin change shows up without a re-login.
@@ -24,6 +24,8 @@ import { LEGACY_REQUIRES, PARENT_ONLY_KEYS, STUDENT_ONLY_KEYS } from '../navigat
 
 interface AppModulesContextValue {
   modules: AppModule[];
+  /** the bottom-bar modules the school chose for this role (Mobile App Access), or the defaults */
+  tabs: string[];
   /** True once the list loaded, or failed and we're on the legacy fallback. */
   isReady: boolean;
   isVisible: (key: string) => boolean;
@@ -79,6 +81,7 @@ export function AppModulesProvider({ children }: { children: React.ReactNode }) 
     const useLegacy = !query.data && query.isError;
     return {
       modules,
+      tabs: query.data?.tabs ?? [],
       isReady: !user || !!query.data || query.isError,
       isVisible: (key: string) => {
         if (useLegacy) return legacyVisible(user, key);

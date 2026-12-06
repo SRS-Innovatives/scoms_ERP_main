@@ -1,41 +1,81 @@
 /**
  * Institute Admin — Workflow Engine
  *
- * A generic, configurable multi-step approval chain (e.g. Leave Request: Dept Head ->
- * Principal). Deliberately NOT wired into any existing single-step approval flow —
- * Leave, Expense, Custom Field, Student Exit, etc. all keep working exactly as they do
- * today. This is opt-in infrastructure: an institution defines a named chain of
- * approver roles, then starts an instance against any real record it wants that chain
- * applied to (entityType/entityId are free — the engine doesn't need to know that
- * record's shape).
+ * The school's multi-step approval chains, linked to real request types (Staff leave,
+ * Student leave, Expense, Fee concession). While a type's chain is active, every new
+ * request of that type goes through it — the rules live in shared/workflow/engine.js.
+ * With no active chain, requests are decided the usual single-step way.
  *
- * A REJECTED decision at any step halts the whole instance immediately — it does not
- * bounce back to an earlier step. An APPROVED decision advances to the next step, or
- * finalizes the instance as APPROVED if it was the last step.
+ * Older chains saved with a free-text type keep working as records but are "not linked":
+ * the admin picks a request type for them to make them do anything.
  */
-const { prisma, sendSuccess, NotFoundError, ValidationError, BusinessRuleError, ROLES } = require('../../../shared');
+const { prisma, sendSuccess, NotFoundError, ValidationError, ConflictError } = require('../../../shared');
+const engine = require('../../../shared/workflow/engine');
 
-const VALID_ROLES = Object.values(ROLES);
+const MAX_NAME = 120;
 
-const validateSteps = (steps) => {
-  if (!Array.isArray(steps) || steps.length === 0) throw new ValidationError('steps must be a non-empty array');
-  steps.forEach((s, i) => {
-    if (!s.approverRole || !VALID_ROLES.includes(s.approverRole)) {
-      throw new ValidationError(`steps[${i}].approverRole must be a valid role`);
-    }
-  });
+const cleanName = (name) => {
+  const n = typeof name === 'string' ? name.trim() : '';
+  if (!n) throw new ValidationError('Give the chain a name');
+  if (n.length > MAX_NAME) throw new ValidationError(`The name can be at most ${MAX_NAME} characters`);
+  return n;
 };
 
-// ============================================================
-// Workflow Definitions (Institute Admin configures the chain)
-// ============================================================
+/** Expense / Purchase order chains may start only from an amount upwards; '' / null = every amount. */
+const cleanMinAmount = (value, type) => {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  if (!engine.AMOUNT_TYPES.includes(type)) throw new ValidationError('An amount limit only applies to Expense and Purchase order chains');
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0) throw new ValidationError('The amount limit must be a number of 0 or more');
+  return Math.round(n * 100) / 100;
+};
+
+const linkedType = (workflowType) => {
+  if (!engine.TYPE_KEYS.includes(workflowType)) {
+    throw new ValidationError(`Choose what this chain approves: ${engine.TYPE_KEYS.map(engine.typeLabel).join(', ')}`);
+  }
+  return workflowType;
+};
+
+/** A chain as the page shows it: linked or not, how many requests are on their way, roles nobody holds. */
+const present = async (definition, institutionId, runningCounts) => ({
+  ...definition,
+  linked: engine.TYPE_KEYS.includes(definition.workflowType),
+  typeLabel: engine.TYPE_KEYS.includes(definition.workflowType) ? engine.typeLabel(definition.workflowType) : null,
+  steps: (definition.steps || []).map((s) => ({ ...s, label: engine.roleLabel(s.approverRole) })),
+  running: runningCounts[definition.id] || 0,
+  rolesWithoutPeople: await engine.rolesWithoutPeople(institutionId, definition.steps || []),
+});
+
+const runningCountsFor = async (institutionId) => {
+  const rows = await prisma.workflowInstance.groupBy({ by: ['workflowDefinitionId'], where: { institutionId, status: 'IN_PROGRESS' }, _count: { _all: true } });
+  return Object.fromEntries(rows.map((r) => [r.workflowDefinitionId, r._count._all]));
+};
+
+/** GET /workflows/meta — what a chain can approve, and who can be a step. */
+const getMeta = async (req, res, next) => {
+  try {
+    return sendSuccess(res, {
+      requestTypes: engine.TYPE_KEYS.map((key) => ({ key, label: engine.typeLabel(key), amountLimit: engine.AMOUNT_TYPES.includes(key) })),
+      // request types with an active chain right now — e.g. Student exit's Approve button reads "Send for approval"
+      activeTypes: (await prisma.workflowDefinition.findMany({ where: { institutionId: req.institutionId, isActive: true, workflowType: { in: engine.TYPE_KEYS } }, select: { workflowType: true } })).map((d) => d.workflowType),
+      roles: engine.APPROVER_ROLES.map((key) => ({ key, label: engine.roleLabel(key) })),
+      moduleEnabled: await engine.isEnabled(req.institutionId),
+    }, 'Workflow options');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const getDefinitions = async (req, res, next) => {
   try {
-    const definitions = await prisma.workflowDefinition.findMany({
-      where: { institutionId: req.institutionId },
-      orderBy: { createdAt: 'desc' },
-    });
-    return sendSuccess(res, definitions, 'Workflow definitions retrieved successfully');
+    const [definitions, counts] = await Promise.all([
+      prisma.workflowDefinition.findMany({ where: { institutionId: req.institutionId }, orderBy: { createdAt: 'desc' } }),
+      runningCountsFor(req.institutionId),
+    ]);
+    const rows = await Promise.all(definitions.map((d) => present(d, req.institutionId, counts)));
+    return sendSuccess(res, rows, 'Workflow definitions retrieved successfully');
   } catch (err) {
     next(err);
   }
@@ -43,72 +83,58 @@ const getDefinitions = async (req, res, next) => {
 
 const createDefinition = async (req, res, next) => {
   try {
-    const { workflowType, name, steps } = req.body;
-    if (!workflowType || !name) throw new ValidationError('workflowType and name are required');
-    validateSteps(steps);
+    const workflowType = linkedType(req.body.workflowType);
+    const name = cleanName(req.body.name);
+    const steps = engine.normalizeSteps(req.body.steps);
+    const minAmount = cleanMinAmount(req.body.minAmount, workflowType);
 
     const existing = await prisma.workflowDefinition.findUnique({
       where: { institutionId_workflowType: { institutionId: req.institutionId, workflowType } },
     });
-    if (existing) throw new ValidationError(`A workflow definition for "${workflowType}" already exists — update it instead`);
-
-    // Normalize stepOrder to array position so the caller doesn't have to get it right.
-    const orderedSteps = steps.map((s, i) => ({ stepOrder: i, approverRole: s.approverRole }));
+    if (existing) throw new ConflictError(`There is already a chain for ${engine.typeLabel(workflowType)} ("${existing.name}") — edit that one instead`);
 
     const definition = await prisma.workflowDefinition.create({
-      data: { institutionId: req.institutionId, workflowType, name, steps: orderedSteps, createdById: req.user.id },
+      data: { institutionId: req.institutionId, workflowType, name, steps, isActive: req.body.isActive !== false, minAmount: minAmount ?? null, createdById: req.user.id },
     });
-    return sendSuccess(res, definition, 'Workflow definition created successfully', 201);
+    return sendSuccess(res, await present(definition, req.institutionId, {}), 'Approval chain created', 201);
   } catch (err) {
     next(err);
   }
 };
 
+/** PATCH /workflows/definitions/:id { name?, steps?, isActive?, workflowType? (only to link an old, unlinked chain) } */
 const updateDefinition = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const existing = await prisma.workflowDefinition.findFirst({ where: { id, institutionId: req.institutionId } });
-    if (!existing) throw new NotFoundError('Workflow definition not found');
+    const existing = await prisma.workflowDefinition.findFirst({ where: { id: req.params.id, institutionId: req.institutionId } });
+    if (!existing) throw new NotFoundError('Approval chain not found');
 
-    const { name, steps, isActive } = req.body;
-    if (steps !== undefined) validateSteps(steps);
-    const orderedSteps = steps ? steps.map((s, i) => ({ stepOrder: i, approverRole: s.approverRole })) : undefined;
+    const data = {};
+    if (req.body.name !== undefined) data.name = cleanName(req.body.name);
+    if (req.body.steps !== undefined) data.steps = engine.normalizeSteps(req.body.steps);
+    if (req.body.isActive !== undefined) data.isActive = !!req.body.isActive;
+    if (req.body.workflowType !== undefined && req.body.workflowType !== existing.workflowType) {
+      const type = linkedType(req.body.workflowType);
+      const running = await prisma.workflowInstance.count({ where: { workflowDefinitionId: existing.id, status: 'IN_PROGRESS' } });
+      if (running) throw new ValidationError('Requests are still on their way through this chain — its request type can\'t change until they are decided');
+      const taken = await prisma.workflowDefinition.findUnique({ where: { institutionId_workflowType: { institutionId: req.institutionId, workflowType: type } } });
+      if (taken) throw new ConflictError(`There is already a chain for ${engine.typeLabel(type)} ("${taken.name}")`);
+      data.workflowType = type;
+    }
+    const minAmount = cleanMinAmount(req.body.minAmount, data.workflowType || existing.workflowType);
+    if (minAmount !== undefined) data.minAmount = minAmount;
 
-    const definition = await prisma.workflowDefinition.update({
-      where: { id },
-      data: {
-        ...(name !== undefined && { name }),
-        ...(orderedSteps !== undefined && { steps: orderedSteps }),
-        ...(isActive !== undefined && { isActive: !!isActive }),
-      },
-    });
-    return sendSuccess(res, definition, 'Workflow definition updated successfully');
+    // requests already on their way keep the steps they started with (WorkflowInstance.steps)
+    const definition = await prisma.workflowDefinition.update({ where: { id: existing.id }, data });
+    return sendSuccess(res, await present(definition, req.institutionId, await runningCountsFor(req.institutionId)), 'Approval chain updated');
   } catch (err) {
     next(err);
   }
 };
 
-// ============================================================
-// Workflow Instances (a real request moving through the chain)
-// ============================================================
-const startInstance = async (req, res, next) => {
+/** GET /workflows/instances/my-approvals — the admin sees every running request (and may decide any step). */
+const getMyPendingApprovals = async (req, res, next) => {
   try {
-    const { workflowDefinitionId, entityType, entityId } = req.body;
-    if (!workflowDefinitionId || !entityType || !entityId) throw new ValidationError('workflowDefinitionId, entityType and entityId are required');
-
-    const definition = await prisma.workflowDefinition.findFirst({ where: { id: workflowDefinitionId, institutionId: req.institutionId } });
-    if (!definition) throw new NotFoundError('Workflow definition not found');
-    if (!definition.isActive) throw new BusinessRuleError('This workflow definition is not active');
-
-    const existing = await prisma.workflowInstance.findFirst({
-      where: { entityType, entityId, status: 'IN_PROGRESS' },
-    });
-    if (existing) throw new BusinessRuleError('An in-progress workflow instance already exists for this record');
-
-    const instance = await prisma.workflowInstance.create({
-      data: { institutionId: req.institutionId, workflowDefinitionId, entityType, entityId, startedById: req.user.id },
-    });
-    return sendSuccess(res, instance, 'Workflow instance started successfully', 201);
+    return sendSuccess(res, await engine.pendingFor(req.user, req.institutionId), 'Pending approvals retrieved successfully');
   } catch (err) {
     next(err);
   }
@@ -116,98 +142,39 @@ const startInstance = async (req, res, next) => {
 
 const getInstance = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const instance = await prisma.workflowInstance.findFirst({
-      where: { id, institutionId: req.institutionId },
-      include: { workflowDefinition: true, stepLogs: { orderBy: { decidedAt: 'asc' } } },
-    });
-    if (!instance) throw new NotFoundError('Workflow instance not found');
-    return sendSuccess(res, instance, 'Workflow instance retrieved successfully');
+    return sendSuccess(res, await engine.historyOf(req.params.id, req.institutionId), 'Approval history');
   } catch (err) {
     next(err);
   }
 };
 
+/** GET /workflows/instances/for-entity?entityType=STAFF_LEAVE&entityId=… — a request's chain history. */
 const getInstancesForEntity = async (req, res, next) => {
   try {
     const { entityType, entityId } = req.query;
     if (!entityType || !entityId) throw new ValidationError('entityType and entityId are required');
     const instances = await prisma.workflowInstance.findMany({
       where: { institutionId: req.institutionId, entityType, entityId },
-      include: { stepLogs: { orderBy: { decidedAt: 'asc' } } },
+      select: { id: true },
       orderBy: { createdAt: 'desc' },
     });
-    return sendSuccess(res, instances, 'Workflow instances retrieved successfully');
+    const rows = await Promise.all(instances.map((i) => engine.historyOf(i.id, req.institutionId)));
+    return sendSuccess(res, rows, 'Approval history');
   } catch (err) {
     next(err);
   }
 };
 
-/** Every IN_PROGRESS instance whose current step's approverRole matches the caller's
- * own role — "what's waiting on me to decide". */
-const getMyPendingApprovals = async (req, res, next) => {
-  try {
-    const instances = await prisma.workflowInstance.findMany({
-      where: { institutionId: req.institutionId, status: 'IN_PROGRESS' },
-      include: { workflowDefinition: true },
-    });
-    const mine = instances.filter((inst) => {
-      const steps = inst.workflowDefinition.steps;
-      const currentStep = steps[inst.currentStepIndex];
-      return currentStep?.approverRole === req.user.role;
-    });
-    return sendSuccess(res, mine, 'Pending approvals retrieved successfully');
-  } catch (err) {
-    next(err);
-  }
-};
-
+/** POST /workflows/instances/:id/decide { decision: APPROVED | REJECTED, comment } */
 const decideStep = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const { decision, comment } = req.body;
-    if (!['APPROVED', 'REJECTED'].includes(decision)) throw new ValidationError('decision must be APPROVED or REJECTED');
-
-    const instance = await prisma.workflowInstance.findFirst({
-      where: { id, institutionId: req.institutionId },
-      include: { workflowDefinition: true },
+    const result = await engine.decide({
+      instanceId: req.params.id, institutionId: req.institutionId, user: req.user, decision: req.body.decision, comment: req.body.comment,
     });
-    if (!instance) throw new NotFoundError('Workflow instance not found');
-    if (instance.status !== 'IN_PROGRESS') throw new BusinessRuleError('This workflow instance is already finalized');
-
-    const steps = instance.workflowDefinition.steps;
-    const currentStep = steps[instance.currentStepIndex];
-    if (currentStep.approverRole !== req.user.role) {
-      throw new BusinessRuleError(`This step requires a decision from ${currentStep.approverRole}, not ${req.user.role}`);
-    }
-
-    const isLastStep = instance.currentStepIndex === steps.length - 1;
-    const nextStatus = decision === 'REJECTED' ? 'REJECTED' : (isLastStep ? 'APPROVED' : 'IN_PROGRESS');
-
-    const [, updated] = await prisma.$transaction([
-      prisma.workflowStepLog.create({
-        data: {
-          workflowInstanceId: id,
-          stepIndex: instance.currentStepIndex,
-          approverRole: currentStep.approverRole,
-          decision,
-          decidedById: req.user.id,
-          comment: comment || null,
-        },
-      }),
-      prisma.workflowInstance.update({
-        where: { id },
-        data: {
-          status: nextStatus,
-          ...(nextStatus === 'IN_PROGRESS' && { currentStepIndex: instance.currentStepIndex + 1 }),
-        },
-      }),
-    ]);
-
-    return sendSuccess(res, updated, `Step ${decision.toLowerCase()}${nextStatus === 'IN_PROGRESS' ? ' — advanced to next step' : ` — workflow ${nextStatus.toLowerCase()}`}`);
+    return sendSuccess(res, engine.progressOf(result.instance), result.message);
   } catch (err) {
     next(err);
   }
 };
 
-module.exports = { getDefinitions, createDefinition, updateDefinition, startInstance, getInstance, getInstancesForEntity, getMyPendingApprovals, decideStep };
+module.exports = { getMeta, getDefinitions, createDefinition, updateDefinition, getInstance, getInstancesForEntity, getMyPendingApprovals, decideStep };

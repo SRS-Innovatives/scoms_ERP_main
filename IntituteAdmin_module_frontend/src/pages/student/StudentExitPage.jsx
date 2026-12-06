@@ -8,6 +8,8 @@ import { useNotification } from '../../context/NotificationContext';
 import { LogOut, X, CheckCircle2, XCircle, ArrowRightCircle } from 'lucide-react';
 import studentExitService from '../../services/studentExitService';
 import feePolicyService from '../../services/feePolicyService';
+import workflowService from '../../services/workflowService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const EXIT_TYPES = [{ value: 'WITHDRAWAL', label: 'Withdrawal' }, { value: 'TRANSFER', label: 'Transfer to Another Institution' }];
 const emptyForm = { studentId: '', exitType: 'WITHDRAWAL', reason: '', transferToInstitution: '' };
@@ -64,7 +66,8 @@ const SettleFeesBox = ({ studentId, onDone }) => {
   );
 };
 
-const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
+// chainOn: the school has an active Student-exit approval chain (Workflow Engine) — Approve then sends it there
+const ClearanceModal = ({ record: initialRecord, onClose, onRefresh, chainOn = false }) => {
   const { notifySuccess, notifyError } = useNotification();
   const [record, setRecord] = useState(initialRecord);
   const [computed, setComputed] = useState(null);
@@ -100,8 +103,8 @@ const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
   const handleApprove = async () => {
     setBusy(true);
     try {
-      await studentExitService.approveExit(record.id);
-      notifySuccess('Exit approved — ready to complete');
+      const res = await studentExitService.approveExit(record.id);
+      notifySuccess(res?.message || 'Exit approved — ready to complete');
       onRefresh();
       onClose();
     } catch (err) {
@@ -185,12 +188,29 @@ const ClearanceModal = ({ record: initialRecord, onClose, onRefresh }) => {
           </div>
         )}
 
+        {record.approvalChain && (
+          <div className="mt-4 text-xs">
+            <ApprovalChainBadge chain={record.approvalChain} showSteps />
+          </div>
+        )}
+        {!record.approvalChain && chainOn && ['REQUESTED', 'CLEARANCE_PENDING'].includes(record.status) && (
+          <p className="mt-4 text-[11px] text-slate-500">When all three are cleared, <b>Send for approval</b> passes it through the school&apos;s approval chain; it is then completed here.</p>
+        )}
+
         <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
           {!['COMPLETED', 'CANCELLED'].includes(record.status) && (
             <button onClick={handleCancel} disabled={busy} className="px-3 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-lg font-semibold flex items-center gap-1.5"><XCircle className="w-3.5 h-3.5" />Cancel Request</button>
           )}
           {['REQUESTED', 'CLEARANCE_PENDING'].includes(record.status) && (
-            <button onClick={handleApprove} disabled={busy} className="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"><CheckCircle2 className="w-3.5 h-3.5" />Approve</button>
+            <button
+              onClick={handleApprove}
+              disabled={busy}
+              title={record.approvalChain ? 'Approves it now as Institute Admin — this ends the approval chain' : undefined}
+              className="px-3 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {record.approvalChain ? 'Approve now (override)' : chainOn ? 'Send for approval' : 'Approve'}
+            </button>
           )}
           {record.status === 'APPROVED' && (
             <button onClick={handleComplete} disabled={busy} className="px-3 py-2 bg-success-600 hover:bg-success-700 text-white rounded-lg font-semibold flex items-center gap-1.5 disabled:opacity-50"><ArrowRightCircle className="w-3.5 h-3.5" />Complete Exit</button>
@@ -210,6 +230,12 @@ export const StudentExitPage = () => {
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [activeRecord, setActiveRecord] = useState(null);
+  const [chainOn, setChainOn] = useState(false);
+
+  // does the school send exits through an approval chain? (module off → the call fails → no)
+  useEffect(() => {
+    workflowService.getMeta().then((r) => setChainOn((r.data?.activeTypes || []).includes('STUDENT_EXIT'))).catch(() => setChainOn(false));
+  }, []);
 
   const fetchAll = useCallback(() => {
     setLoading(true);
@@ -246,7 +272,7 @@ export const StudentExitPage = () => {
     { header: 'Type', key: 'exitType' },
     { header: 'Reason', key: 'reason', render: (val) => <span className="truncate max-w-xs block">{val}</span> },
     { header: 'Requested', key: 'requestedDate', render: (val) => <span className="font-mono">{new Date(val).toLocaleDateString()}</span> },
-    { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
+    { header: 'Status', key: 'status', render: (val, row) => <div><StatusBadge status={val} />{row.approvalChain && <ApprovalChainBadge chain={row.approvalChain} className="mt-1" />}</div> },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (_, row) => <button onClick={() => setActiveRecord(row)} className="text-brand-600 font-semibold hover:underline">Manage</button>,
@@ -291,7 +317,7 @@ export const StudentExitPage = () => {
         ]}
       />
 
-      {activeRecord && <ClearanceModal record={activeRecord} onClose={() => setActiveRecord(null)} onRefresh={fetchAll} />}
+      {activeRecord && <ClearanceModal record={activeRecord} chainOn={chainOn} onClose={() => setActiveRecord(null)} onRefresh={fetchAll} />}
     </div>
   );
 };

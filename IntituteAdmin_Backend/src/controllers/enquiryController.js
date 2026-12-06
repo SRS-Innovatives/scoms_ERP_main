@@ -14,7 +14,14 @@ const getEnquiries = async (req, res, next) => {
       include: { createdBy: { select: { firstName: true, lastName: true } } },
       orderBy: { createdAt: 'desc' },
     }, req);
-    return sendSuccess(res, enquiries, 'Enquiries retrieved successfully', 200, listMeta);
+    // the application each converted enquiry became (number + status, for the link on the page)
+    const appIds = enquiries.map((e) => e.convertedApplicationId).filter(Boolean);
+    const apps = appIds.length
+      ? await prisma.preAdmissionApplication.findMany({ where: { id: { in: appIds }, institutionId: req.institutionId }, select: { id: true, applicationNumber: true, status: true } })
+      : [];
+    const appOf = Object.fromEntries(apps.map((a) => [a.id, a]));
+    const rows = enquiries.map((e) => ({ ...e, application: (e.convertedApplicationId && appOf[e.convertedApplicationId]) || null }));
+    return sendSuccess(res, rows, 'Enquiries retrieved successfully', 200, listMeta);
   } catch (err) {
     next(err);
   }
@@ -54,6 +61,14 @@ const updateEnquiry = async (req, res, next) => {
 
     const existing = await prisma.enquiry.findFirst({ where: { id, institutionId: req.institutionId } });
     if (!existing) throw new NotFoundError('Enquiry not found');
+    // CONVERTED is set only by "Convert to application", which also creates the application — picking it by
+    // hand used to mark an enquiry converted with nothing behind it
+    if (status === 'CONVERTED' && existing.status !== 'CONVERTED') {
+      throw new ValidationError('Use "Convert to application" — it creates the admission application and marks the enquiry converted');
+    }
+    if (status && status !== existing.status && existing.convertedApplicationId) {
+      throw new ValidationError('This enquiry is already an admission application — follow it up there');
+    }
 
     const enquiry = await prisma.enquiry.update({
       where: { id },

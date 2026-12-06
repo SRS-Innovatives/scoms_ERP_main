@@ -1,5 +1,4 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from './types';
@@ -7,9 +6,12 @@ import { DashboardScreen } from '../modules/dashboard/screens/DashboardScreen';
 import { MoreNavigator } from './MoreNavigator';
 import { useModuleLayout } from './moduleRegistry';
 import { headerOptions } from './headerOptions';
+import { AppTabBar } from './AppTabBar';
 import { useRefreshAppModulesOnForeground } from '../services/api/appModules';
 import { useOfflineAttendanceSync } from '../modules/attendance/offline/useOfflineAttendance';
-import { colors, radius, shadow } from '../constants/theme';
+import { useUnreadCount } from '../modules/notifications/services/notificationsService';
+import { useApprovalsCount } from '../modules/approvals/services/approvalsService';
+import { colors } from '../constants/theme';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -17,57 +19,34 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 // react-native-vector-icons' fonts.gradle; iOS still needs the .ttf added to the
 // Xcode project's Copy Bundle Resources on a Mac (see ios/*/Info.plist's UIAppFonts).
 const tabIcon = (name: string) =>
-  function TabIcon({ color, size, focused }: { color: string; size: number; focused: boolean }) {
-    return (
-      <View style={[styles.iconWrap, focused && styles.iconWrapFocused]}>
-        <Icon name={name} color={color} size={size - 2} />
-      </View>
-    );
+  function TabIcon({ color, size }: { color: string; size: number }) {
+    return <Icon name={name} color={color} size={size} />;
   };
 
-/** Home · <up to 3 module tabs for this role> · More — built from moduleRegistry, which
- * follows Super Admin's App Module Access (Staff App) and the signed-in role. */
+/** Home · <3 module tabs: the school's choice for this role (Mobile App Access), or the defaults> · More.
+ * Drawn by AppTabBar; the More tab carries the unread-notifications count. */
 export function MainTabNavigator() {
   useRefreshAppModulesOnForeground();
   useOfflineAttendanceSync(); // attendance saved with no network goes as soon as the internet is back
-  const { tabs } = useModuleLayout();
+  const { tabs, more } = useModuleLayout();
+  const unread = useUnreadCount();
+  // requests waiting for my approval — on the My Approvals tab when the school made it one
+  const waiting = useApprovalsCount([...tabs, ...more].some((m) => m.key === 'approvals'));
 
   return (
     <Tab.Navigator
-      screenOptions={{
-        ...headerOptions,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textSecondary,
-        tabBarLabelStyle: styles.label,
-        tabBarStyle: styles.tabBar,
-      }}
+      tabBar={(props) => <AppTabBar {...props} accent={colors.primary} accentSoft={colors.primarySoft} />}
+      screenOptions={{ ...headerOptions, tabBarHideOnKeyboard: true }}
     >
-      <Tab.Screen name="Home" component={DashboardScreen} options={{ headerShown: false, tabBarIcon: tabIcon('home') }} />
+      <Tab.Screen name="Home" component={DashboardScreen} options={{ title: 'Home', headerShown: false, tabBarIcon: tabIcon('home') }} />
       {tabs.map((m) => (
-        <Tab.Screen
-          key={m.screen}
-          name={m.screen}
-          component={m.component}
-          options={{ title: m.label, tabBarIcon: tabIcon(m.icon) }}
-        />
+        <Tab.Screen key={m.screen} name={m.screen} component={m.component} options={{ title: m.label, tabBarIcon: tabIcon(m.icon), tabBarBadge: m.key === 'approvals' && waiting > 0 ? waiting : undefined }} />
       ))}
-      <Tab.Screen name="More" component={MoreNavigator} options={{ headerShown: false, tabBarIcon: tabIcon('grid-view') }} />
+      <Tab.Screen
+        name="More"
+        component={MoreNavigator}
+        options={{ title: 'More', headerShown: false, tabBarIcon: tabIcon('grid-view'), tabBarBadge: unread > 0 ? unread : undefined }}
+      />
     </Tab.Navigator>
   );
 }
-
-const styles = StyleSheet.create({
-  // No fixed height / absolute position: React Navigation then adds the device's bottom
-  // safe-area inset itself and screens keep their full content area above the bar.
-  tabBar: {
-    paddingTop: 6,
-    borderTopWidth: 0,
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.lg,
-    borderTopRightRadius: radius.lg,
-    ...shadow(3),
-  },
-  label: { fontSize: 11, fontWeight: '700' },
-  iconWrap: { width: 44, height: 28, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
-  iconWrapFocused: { backgroundColor: colors.primarySoft },
-});

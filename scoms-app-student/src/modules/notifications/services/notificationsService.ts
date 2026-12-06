@@ -1,4 +1,6 @@
+import { useQuery } from '@tanstack/react-query';
 import { apiClient } from '../../../services/api/client';
+import { queryKeys } from '../../../services/api/queryKeys';
 import { ApiEnvelope } from '../../../types/api';
 
 export interface NotificationItem {
@@ -21,6 +23,17 @@ export async function fetchNotifications(limit = 30): Promise<NotificationItem[]
 export async function fetchUnreadCount(): Promise<number> {
   const { data } = await apiClient.get<ApiEnvelope<{ count: number }>>('/notifications/unread-count');
   return data.data.count;
+}
+
+/** Unread notifications — the badge on the More tab. Under notificationsAll, so reading them updates it. */
+export function useUnreadCount(): number {
+  const { data } = useQuery({
+    queryKey: [...queryKeys.notificationsAll, 'unread'],
+    queryFn: fetchUnreadCount,
+    refetchInterval: 60_000,
+    staleTime: 30_000,
+  });
+  return data ?? 0;
 }
 
 export async function markNotificationRead(id: string) {

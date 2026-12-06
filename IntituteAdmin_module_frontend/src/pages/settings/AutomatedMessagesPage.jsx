@@ -186,7 +186,7 @@ const ScheduleCard = ({ schedule, onSaved }) => {
 
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mb-5 text-xs">
         <span className="font-bold text-slate-800 dark:text-slate-200">{schedule.summary}</span>
-        {schedule.nextRunAt && <span className="text-slate-500 dark:text-slate-400"><Clock className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />Next: {fmt(schedule.nextRunAt, schedule.timezone)}</span>}
+        {schedule.nextRunAt && <span className="text-slate-500 dark:text-slate-400"><Clock className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />Next: {schedule.dueNow ? 'due now' : fmt(schedule.nextRunAt, schedule.timezone)}</span>}
         {schedule.lastRunAt && <span className="text-slate-500 dark:text-slate-400">Last: {fmt(schedule.lastRunAt, schedule.timezone)} <StatusBadge status={schedule.lastStatus} /></span>}
         {schedule.usesSms && <span className="text-slate-400">Uses SMS credits</span>}
       </div>

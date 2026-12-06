@@ -11,6 +11,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { Wallet, CheckCircle2, XCircle, IndianRupee, Trash2, PiggyBank } from 'lucide-react';
 import expenseService from '../../services/expenseService';
 import budgetService from '../../services/budgetService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const CATEGORIES = [
   { value: 'UTILITIES', label: 'Utilities' },
@@ -121,7 +122,11 @@ export const ExpenseManagementPage = () => {
     { header: 'Category', key: 'category' },
     { header: 'Amount', key: 'amount', render: (val) => <span className="font-mono font-semibold">₹{val.toLocaleString('en-IN')}</span> },
     { header: 'Date', key: 'expenseDate', render: (val) => <span className="font-mono">{new Date(val).toLocaleDateString()}</span> },
-    { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
+    {
+      header: 'Status', key: 'status',
+      // in the approval chain — your Approve/Reject here overrides it
+      render: (val, row) => <div><StatusBadge status={val} />{val === 'PENDING' && <ApprovalChainBadge chain={row.approvalChain} className="mt-1" />}</div>,
+    },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (id, row) => (

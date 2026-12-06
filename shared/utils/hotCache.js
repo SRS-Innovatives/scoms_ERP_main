@@ -48,6 +48,7 @@ const DEPENDENCIES = {
   InstitutionModuleAssignment: ['institutionModules', 'institutionFeatures'],
   ModuleDefinition: ['institutionModules', 'institutionFeatures'],
   InstitutionAppModuleSetting: ['appModuleSettings'],
+  InstitutionAppPreference: ['appModulePrefs'],
   ParentStudent: ['parentLinks'],
   SubjectTeacherMapping: ['teacherSections'],
   RolePermissionOverride: ['rolePermissions'],

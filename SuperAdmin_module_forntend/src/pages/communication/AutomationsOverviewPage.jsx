@@ -104,7 +104,7 @@ export const AutomationsOverviewPage = () => {
                     </td>
                     <td className="px-4 py-2.5">{s.label}</td>
                     <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">{s.summary}{s.mode === 'CRON' && s.cron ? <code className="ml-1 text-[10px] text-slate-400">{s.cron}</code> : null}</td>
-                    <td className="px-4 py-2.5 whitespace-nowrap">{fmt(s.nextRunAt, s.timezone)}</td>
+                    <td className="px-4 py-2.5 whitespace-nowrap">{s.dueNow ? 'Due now' : fmt(s.nextRunAt, s.timezone)}</td>
                     <td className="px-4 py-2.5 whitespace-nowrap">
                       {fmt(s.lastRunAt, s.timezone)}
                       {s.lastStatus && <span className={`ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold ${STATUS_STYLE[s.lastStatus] || ''}`}>{s.lastStatus}</span>}

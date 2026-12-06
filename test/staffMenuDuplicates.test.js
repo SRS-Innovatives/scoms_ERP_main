@@ -67,11 +67,11 @@ test('every menu item opens its own page (no redirect, no page that only renders
   assert.deepStrictEqual(bad, []);
 });
 
-test('no page is reached from two menu items with different addresses', () => {
+test('no page is reached from two menu items, and no address is listed twice', () => {
+  assert.deepStrictEqual(menuPaths.filter((p, i) => menuPaths.indexOf(p) !== i), [], 'an address listed twice');
   const seen = new Map();
   const dup = [];
-  // the same address listed twice is a shortcut (e.g. Parent-Teacher Meetings at the top and under Performance)
-  for (const p of new Set(menuPaths)) {
+  for (const p of menuPaths) {
     const comp = elementFor(p);
     if (!comp || comp === 'Navigate') continue;
     if (seen.has(comp)) dup.push(`${comp}: ${seen.get(comp)} and ${p}`);
@@ -86,7 +86,14 @@ test('the 15 old addresses forward to the real page', () => {
     assert.ok(!menuPaths.includes(from), `${from} is not in the menu`);
     assert.ok(menuPaths.includes(to), `${to} (the real page) is in the menu`);
   }
-  assert.strictEqual(menuPaths.length, 92);
+  assert.strictEqual(menuPaths.length, 92); // 91 + My Approvals (Workflow Engine)
+});
+
+test('Parent-Teacher Meetings is one top-level item, shown only when the school has the PTM module', () => {
+  // the Sidebar hides a top-level item whose key is a module that is off — so PTM must stay top-level with key 'ptm'
+  const block = nav.match(/\{\s*key: 'ptm',[\s\S]*?\}/);
+  assert.ok(block && /path: '\/staff\/performance\/parent-notes'/.test(block[0]), 'the top-level ptm item');
+  assert.ok(!/key: 'parent-notes'/.test(nav), 'no second copy under Student Performance');
 });
 
 test('nothing links to a removed page; the feature catalog does not list one', () => {

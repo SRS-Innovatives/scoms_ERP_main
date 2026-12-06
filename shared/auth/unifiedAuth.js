@@ -92,45 +92,84 @@ const LOGIN_INCLUDE = {
   },
 };
 
+/**
+ * Step one of every sign-in: who is it, and is the password right? Throws the same errors a login always has
+ * (one message for an unknown ID and a wrong password, the account lock, the wrong-password count).
+ * → { user, searchInput }
+ */
+const checkCredentials = async (req, { include } = {}) => {
+  const { identifier, email, admissionNumber, employeeCode, password } = req.body || {};
+
+  const searchInput = identifier || email || admissionNumber || employeeCode;
+  if (!searchInput || !password) {
+    throw new AuthenticationError('Please provide a valid login identifier and password');
+  }
+
+  // SCOMS ID (6 digits, unique everywhere), email, mobile — or the school's own admission number / employee
+  // code when only one account in all schools has it (shared/auth/findLoginUser.js)
+  const { findLoginUser, AMBIGUOUS_MESSAGE } = require('./findLoginUser');
+  const found = await findLoginUser(prisma, searchInput, include ? { include } : {});
+  if (found.ambiguous) {
+    await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'AMBIGUOUS_IDENTIFIER' });
+    throw new AuthenticationError(AMBIGUOUS_MESSAGE);
+  }
+  const { user } = found;
+
+  if (!user) {
+    await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'ACCOUNT_NOT_FOUND' });
+    throw new AuthenticationError(BAD_LOGIN);
+  }
+
+  // Locked after repeated wrong passwords (shared/auth/accountLock.js) — even the right password waits
+  const lockedFor = accountLock.lockedMinutes(user);
+  if (lockedFor) {
+    await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'ACCOUNT_LOCKED' });
+    throw new AuthenticationError(`Too many wrong passwords — this account is locked for ${lockedFor} more minute${lockedFor === 1 ? '' : 's'}. Try again later or use "Forgot password".`);
+  }
+
+  // Verify password hash
+  const isMatch = await comparePassword(password, user.password);
+  if (!isMatch) {
+    await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'WRONG_PASSWORD' });
+    const r = await accountLock.recordFailure(prisma, user, req);
+    if (r.locked) throw new AuthenticationError(`Too many wrong passwords — this account is locked for ${accountLock.LOCK_MINUTES} minutes. Try again later or use "Forgot password".`);
+    throw new AuthenticationError(r.left <= 3 ? `${BAD_LOGIN} ${r.left} more wrong attempt${r.left === 1 ? '' : 's'} will lock the account for ${accountLock.LOCK_MINUTES} minutes.` : BAD_LOGIN);
+  }
+  return { user, searchInput };
+};
+
+/** Which web portal an account signs in to (the single login page sends the person there). */
+const PORTAL_OF_ROLE = {
+  [ROLES.SUPER_ADMIN]: 'SUPER_ADMIN',
+  [ROLES.PLATFORM_ADMIN]: 'SUPER_ADMIN',
+  [ROLES.INSTITUTE_ADMIN]: 'INSTITUTE_ADMIN',
+  [ROLES.STUDENT]: 'STUDENT',
+  [ROLES.PARENT]: 'STUDENT',
+  ...Object.fromEntries([ROLES.PRINCIPAL, ROLES.VICE_PRINCIPAL, ROLES.HOD, ROLES.TEACHER, ROLES.STAFF, ROLES.ACCOUNTANT, ROLES.LIBRARIAN,
+    ROLES.TRANSPORT_MANAGER, ROLES.HOSTEL_WARDEN, ROLES.EXAM_ADMIN, ROLES.PLACEMENT_OFFICER].map((r) => [r, 'STAFF'])),
+};
+
+/**
+ * POST /api/v1/auth/portal { identifier, password } — the single login page's first step: checks the ID and
+ * password exactly like a login (same errors, same lock), and answers only which portal the account belongs
+ * to — so the portal is told only to someone who knows the password. No session is created here; the page
+ * then signs in to that portal as before (login codes, temporary passwords … unchanged).
+ */
+const handleWhichPortal = async (req, res, next) => {
+  try {
+    const { user } = await checkCredentials(req);
+    const portal = PORTAL_OF_ROLE[user.role];
+    if (!portal) throw new AuthenticationError('This account cannot sign in on the website.');
+    return sendSuccess(res, { portal }, 'Continue to your portal');
+  } catch (err) {
+    next(err);
+  }
+};
+
 const handleUnifiedLogin = async (req, res, next, allowedRoles = null) => {
   try {
-    const { identifier, email, admissionNumber, employeeCode, password } = req.body;
-
-    const searchInput = identifier || email || admissionNumber || employeeCode;
-    if (!searchInput || !password) {
-      throw new AuthenticationError('Please provide a valid login identifier and password');
-    }
-
-    // SCOMS ID (6 digits, unique everywhere), email, mobile — or the school's own admission number / employee
-    // code when only one account in all schools has it (shared/auth/findLoginUser.js)
-    const { findLoginUser, AMBIGUOUS_MESSAGE } = require('./findLoginUser');
-    const found = await findLoginUser(prisma, searchInput, { include: LOGIN_INCLUDE });
-    if (found.ambiguous) {
-      await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'AMBIGUOUS_IDENTIFIER' });
-      throw new AuthenticationError(AMBIGUOUS_MESSAGE);
-    }
-    const { user } = found;
-
-    if (!user) {
-      await logLoginAttempt({ req, success: false, identifier: searchInput, reason: 'ACCOUNT_NOT_FOUND' });
-      throw new AuthenticationError(BAD_LOGIN);
-    }
-
-    // Locked after repeated wrong passwords (shared/auth/accountLock.js) — even the right password waits
-    const lockedFor = accountLock.lockedMinutes(user);
-    if (lockedFor) {
-      await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'ACCOUNT_LOCKED' });
-      throw new AuthenticationError(`Too many wrong passwords — this account is locked for ${lockedFor} more minute${lockedFor === 1 ? '' : 's'}. Try again later or use "Forgot password".`);
-    }
-
-    // Verify password hash
-    const isMatch = await comparePassword(password, user.password);
-    if (!isMatch) {
-      await logLoginAttempt({ req, success: false, identifier: searchInput, userId: user.id, institutionId: user.institutionId, reason: 'WRONG_PASSWORD' });
-      const r = await accountLock.recordFailure(prisma, user, req);
-      if (r.locked) throw new AuthenticationError(`Too many wrong passwords — this account is locked for ${accountLock.LOCK_MINUTES} minutes. Try again later or use "Forgot password".`);
-      throw new AuthenticationError(r.left <= 3 ? `${BAD_LOGIN} ${r.left} more wrong attempt${r.left === 1 ? '' : 's'} will lock the account for ${accountLock.LOCK_MINUTES} minutes.` : BAD_LOGIN);
-    }
+    const { password } = req.body;
+    const { user, searchInput } = await checkCredentials(req, { include: LOGIN_INCLUDE });
     await accountLock.recordSuccess(prisma, user);
     // an older, weaker hash is upgraded now that we have the right password (never blocks the login)
     if (needsRehash(user.password)) hashPassword(password).then((h) => prisma.user.update({ where: { id: user.id }, data: { password: h } })).catch(() => {});
@@ -257,6 +296,8 @@ const handleResendLoginOtp = async (req, res, next, allowedRoles = null) => {
 
 module.exports = {
   handleUnifiedLogin,
+  handleWhichPortal,
+  PORTAL_OF_ROLE,
   handleVerifyLoginOtp,
   handleResendLoginOtp,
 };

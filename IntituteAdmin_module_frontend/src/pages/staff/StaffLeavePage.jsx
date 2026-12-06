@@ -8,6 +8,7 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { Clock, Plus, Check, X } from 'lucide-react';
 import staffService from '../../services/staffService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const emptyForm = { staffId: '', startDate: '', endDate: '', reason: '' };
 
@@ -77,7 +78,11 @@ export const StaffLeavePage = () => {
     { header: 'Designation', key: 'staff3', sortable: false, render: (_, row) => row.staff?.designation },
     { header: 'Dates', key: 'startDate', sortable: false, render: (_, row) => <span className="font-mono">{new Date(row.startDate).toLocaleDateString('en-IN')} – {new Date(row.endDate).toLocaleDateString('en-IN')}</span> },
     { header: 'Reason', key: 'reason' },
-    { header: 'Status', key: 'status', render: (val) => <StatusBadge status={val} /> },
+    {
+      header: 'Status', key: 'status',
+      // in the approval chain — your Approve/Reject here overrides it
+      render: (val, row) => <div><StatusBadge status={val} />{val === 'PENDING' && <ApprovalChainBadge chain={row.approvalChain} className="mt-1" />}</div>,
+    },
     {
       header: 'Action', key: 'id', sortable: false,
       render: (id, row) => row.status === 'PENDING' && (

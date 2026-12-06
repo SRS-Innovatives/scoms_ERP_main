@@ -163,7 +163,7 @@ const convertEnquiry = async (db, institutionId, enquiryId, { userId, code } = {
     const existing = await db.preAdmissionApplication.findFirst({ where: { id: e.convertedApplicationId, institutionId } });
     if (existing) return { application: existing, already: true };
   }
-  if (e.status === 'CONVERTED') throw new ValidationError('This enquiry was already converted');
+  // an enquiry marked CONVERTED by hand (before Convert existed) has no application — create it now
   const parts = String(e.studentName || '').trim().split(/\s+/);
   const first = parts.shift() || e.studentName;
   const { application } = await createApplicationWithNumber({
@@ -177,6 +177,26 @@ const convertEnquiry = async (db, institutionId, enquiryId, { userId, code } = {
   await db.enquiry.update({ where: { id: e.id }, data: { status: 'CONVERTED', convertedApplicationId: application.id } });
   await log(db, { institutionId, enquiryId: e.id, applicationId: application.id, fromStage: 'ENQUIRY', toStage: 'APPLIED', note: `Converted to application ${application.applicationNumber}`, userId });
   return { application, already: false };
+};
+
+const last10 = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+const firstWord = (n) => String(n || '').trim().split(/\s+/)[0].toLowerCase();
+
+/** Applications that look like this enquiry's (same parent phone and same student first name) — shown
+ * as a warning before converting; converting is still allowed. */
+const enquiryDuplicates = async (db, institutionId, enquiryId) => {
+  const e = await loadEnquiry(db, institutionId, enquiryId);
+  const phone = last10(e.phone);
+  if (phone.length < 6) return [];
+  const candidates = await db.preAdmissionApplication.findMany({
+    where: { institutionId, parentPhone: { contains: phone.slice(-4) }, ...(e.convertedApplicationId && { id: { not: e.convertedApplicationId } }) },
+    select: { id: true, applicationNumber: true, status: true, studentFirstName: true, studentLastName: true, parentPhone: true, createdAt: true },
+    orderBy: { createdAt: 'desc' },
+    take: 200,
+  });
+  return candidates
+    .filter((a) => last10(a.parentPhone) === phone && firstWord(a.studentFirstName) === firstWord(e.studentName))
+    .map(({ parentPhone, ...a }) => ({ ...a, studentName: [a.studentFirstName, a.studentLastName].filter(Boolean).join(' ') }));
 };
 
 /**
@@ -485,5 +505,5 @@ const sendFollowUpReminders = async (db, now = new Date()) => {
 module.exports = {
   sendFollowUpReminders, sendInstitutionFollowUps,
   STAGES, ORDER, appStage, enquiryStage,
-  getBoard, seatStatus, setSeats, moveCard, convertEnquiry, updateCard, followUps, scheduleTest, setTestResult, messageStage, report, history,
+  getBoard, seatStatus, setSeats, moveCard, convertEnquiry, enquiryDuplicates, updateCard, followUps, scheduleTest, setTestResult, messageStage, report, history,
 };

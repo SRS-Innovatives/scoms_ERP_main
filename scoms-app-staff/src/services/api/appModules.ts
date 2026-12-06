@@ -10,9 +10,9 @@ import { useAuth } from '../../store/AuthContext';
 import { LEGACY_REQUIRES, ModuleKey } from '../../navigation/moduleKeys';
 
 /**
- * GET /app-modules: which Staff App modules this staff member sees (Super Admin →
- * Institutions → App Module Access → Staff App, combined with the institution's modules
- * and the role). Catalog: shared/appModules/catalog.js STAFF_APP_MODULES.
+ * GET /app-modules: which Staff App modules this staff member sees, and the bottom-bar tabs — the school's
+ * choice in Mobile App Access (inside the Super Admin's locks), the institution's modules and the role.
+ * Catalog: shared/appModules/catalog.js STAFF_APP_MODULES.
  */
 export interface AppModule {
   key: string;
@@ -22,9 +22,15 @@ export interface AppModule {
   reason: 'NOT_FOR_ROLE' | 'INSTITUTION_MODULE_DISABLED' | 'HIDDEN_BY_SUPER_ADMIN' | 'NO_INSTITUTION' | null;
 }
 
-async function fetchAppModules(): Promise<AppModule[]> {
-  const { data } = await apiClient.get<ApiEnvelope<{ modules: AppModule[] }>>('/app-modules');
-  return data.data.modules;
+interface AppModulesAnswer {
+  modules: AppModule[];
+  /** the bottom-bar modules the school chose for this role (or the defaults), in order */
+  tabs: string[];
+}
+
+async function fetchAppModules(): Promise<AppModulesAnswer> {
+  const { data } = await apiClient.get<ApiEnvelope<{ modules: AppModule[]; tabs?: string[] }>>('/app-modules');
+  return { modules: data.data.modules, tabs: data.data.tabs ?? [] };
 }
 
 /** Re-load the list, e.g. after the gateway answered 403 APP_MODULE_HIDDEN. */
@@ -53,7 +59,8 @@ export function useAppModules() {
     staleTime: 5 * 60_000,
     enabled: !!user,
   });
-  const modules = query.data;
+  const modules = query.data?.modules;
+  const tabs = query.data?.tabs ?? EMPTY;
   const enabledModules = user?.institution?.enabledModules;
   const failed = !modules && query.isError;
 
@@ -68,8 +75,9 @@ export function useAppModules() {
     },
     [modules, failed, enabledModules],
   );
-  return { modules, isVisible, isLoading: query.isLoading, refetch: query.refetch };
+  return { modules, tabs, isVisible, isLoading: query.isLoading, refetch: query.refetch };
 }
+const EMPTY: string[] = [];
 
 /** Re-load the list whenever the app returns to the foreground, so a Super Admin change
  * shows without re-login. Mount once (MainTabNavigator). */

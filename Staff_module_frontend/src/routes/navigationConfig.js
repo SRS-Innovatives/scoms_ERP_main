@@ -21,7 +21,8 @@ import {
   Receipt,
   Bus,
   Building2,
-  Briefcase
+  Briefcase,
+  GitBranch
 } from 'lucide-react';
 
 export const navigationConfig = [
@@ -30,6 +31,13 @@ export const navigationConfig = [
     title: 'Dashboard',
     icon: LayoutDashboard,
     path: '/staff/dashboard'
+  },
+  {
+    // key = the module: shown only where the school has the Workflow Engine on
+    key: 'workflow_engine',
+    title: 'My Approvals',
+    icon: GitBranch,
+    path: '/staff/approvals'
   },
   {
     key: 'profile',
@@ -125,8 +133,7 @@ export const navigationConfig = [
       { key: 'subject-perf', title: 'Subject Performance', path: '/staff/performance/subject' },
       { key: 'weak-students', title: 'Weak Students', path: '/staff/performance/weak' },
       { key: 'top-performers', title: 'Top Performers', path: '/staff/performance/top' },
-      { key: 'marks-vs-attd', title: 'Attendance vs Marks', path: '/staff/performance/marks-vs-attendance' },
-      { key: 'parent-notes', title: 'Parent Meeting Notes', path: '/staff/performance/parent-notes' }
+      { key: 'marks-vs-attd', title: 'Attendance vs Marks', path: '/staff/performance/marks-vs-attendance' }
     ]
   },
   {

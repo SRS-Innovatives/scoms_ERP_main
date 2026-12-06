@@ -17,10 +17,15 @@ import {
   GraduationCap,
   CreditCard,
   ArrowRight,
-  Sparkles,
   MessageSquare,
   UserPlus,
-  CalendarDays
+  CalendarDays,
+  Building2,
+  Award,
+  MapPin,
+  Phone,
+  Mail,
+  Globe
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAcademic } from '../../context/InstitutionContext';
@@ -34,6 +39,65 @@ const formatMoney = (v) => {
   if (n >= 1000) return `₹${trim((n / 1000).toFixed(1))}k`;
   return `₹${Math.round(n)}`;
 };
+
+const TYPE_LABEL = { SCHOOL: 'School', COLLEGE: 'College', UNIVERSITY: 'University' };
+const initialsOf = (name) => String(name || 'S').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const websiteHref = (w) => (/^https?:\/\//i.test(w) ? w : `https://${w}`);
+
+/** The school's identity at the top of its dashboard: a large logo (or its initials), its name, and what it
+ * has filled in under Institute Profile — code, type, board / affiliation, year founded, place, contacts. */
+function InstitutionIdentity({ inst }) {
+  if (!inst) return null;
+  const place = [inst.city, inst.state].filter(Boolean).join(', ');
+  const chips = [
+    inst.code && { key: 'code', icon: Building2, text: inst.code, mono: true },
+    TYPE_LABEL[inst.type] && { key: 'type', text: TYPE_LABEL[inst.type] },
+    (inst.board || inst.affiliation) && { key: 'board', icon: Award, text: [inst.board, inst.affiliation].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(' · ') },
+    inst.establishedYear && { key: 'est', text: `Est. ${inst.establishedYear}` },
+  ].filter(Boolean);
+  const contacts = [
+    place && { key: 'place', icon: MapPin, text: place },
+    inst.phone && { key: 'phone', icon: Phone, text: inst.phone, href: `tel:${inst.phone}` },
+    inst.email && { key: 'email', icon: Mail, text: inst.email, href: `mailto:${inst.email}` },
+    inst.website && { key: 'web', icon: Globe, text: inst.website.replace(/^https?:\/\//i, '').replace(/\/$/, ''), href: websiteHref(inst.website), external: true },
+  ].filter(Boolean);
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white shadow-lg shadow-black/20 ring-4 ring-white/25 flex items-center justify-center overflow-hidden shrink-0">
+        {inst.logo ? (
+          <img src={inst.logo} alt={`${inst.name} logo`} className="w-full h-full object-contain p-2" />
+        ) : (
+          <span className="text-3xl font-black text-[#4a3bb0]" aria-hidden="true">{initialsOf(inst.name)}</span>
+        )}
+      </div>
+      <div className="min-w-0 space-y-2">
+        {chips.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {chips.map((c) => (
+              <span key={c.key} className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white/95 ${c.mono ? 'font-mono' : ''}`}>
+                {c.icon ? <c.icon className="w-3 h-3" /> : null}{c.text}
+              </span>
+            ))}
+          </div>
+        )}
+        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-balance leading-tight">{inst.name}</h1>
+        {contacts.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-white/85">
+            {contacts.map((c) => {
+              const body = <><c.icon className="w-3.5 h-3.5 shrink-0" /><span className="truncate max-w-[240px]">{c.text}</span></>;
+              return c.href ? (
+                <a key={c.key} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="inline-flex items-center gap-1.5 hover:text-white hover:underline">{body}</a>
+              ) : (
+                <span key={c.key} className="inline-flex items-center gap-1.5">{body}</span>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 // "Dr. Rajesh Sharma" → "Rajesh": a leading title is not a first name
 const greetingName = (full) => String(full || '').trim().split(/\s+/).find((w) => w && !/^(dr|mr|mrs|ms|miss|prof|shri|smt|sri)\.?$/i.test(w)) || '';
@@ -127,29 +191,22 @@ export const DashboardPage = () => {
           style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '18px 18px' }}
         />
 
-        <div className="relative z-10 flex flex-col md:flex-row md:items-start justify-between gap-6">
-          <div className="flex items-start gap-4 max-w-xl">
-            {data.institution?.logo && (
-              <img
-                src={data.institution.logo}
-                alt={data.institution?.name}
-                className="hidden sm:block w-14 h-14 rounded-2xl object-cover border-2 border-white/30 shadow-md shrink-0"
-              />
-            )}
-            <div className="space-y-2">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+          <div className="min-w-0 flex-1 space-y-5">
+            {/* The school's own identity first — logo, name, board, place, contacts — so it feels like its own site */}
+            <InstitutionIdentity inst={data.institution} />
+
+            <div className="pt-4 border-t border-white/15 space-y-2 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-semibold text-white/90 border border-white/20">
-                  <Sparkles className="w-3.5 h-3.5 text-warning-300" /> SCOMS Institute Admin Portal
-                </span>
+                <h2 className="text-lg sm:text-xl font-bold tracking-tight">
+                  Welcome back{greetingName(profile?.institution?.principalName) ? `, ${greetingName(profile.institution.principalName)}` : ''} 👋
+                </h2>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[11px] font-medium text-white/90 border border-white/20">
                   <CalendarDays className="w-3.5 h-3.5" /> {TODAY_LABEL}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-balance">
-                Welcome back{greetingName(profile?.institution?.principalName) ? `, ${greetingName(profile.institution.principalName)}` : ''} 👋
-              </h1>
               <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
-                Here is your daily operational summary for <span className="font-bold">{data.institution?.name}</span>. You have{' '}
+                Here is today&apos;s summary. You have{' '}
                 <span className="font-bold text-warning-300">{data.totalStudents - data.todayAttendance.present} absent students</span> and{' '}
                 <span className="font-bold text-white">₹{(data.pendingFees.amount / 100000).toFixed(2)} Lakhs</span> pending fees today.
               </p>

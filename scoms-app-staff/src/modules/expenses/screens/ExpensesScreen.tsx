@@ -8,6 +8,7 @@ import { ErrorView } from '../../../components/ErrorView';
 import { EmptyView } from '../../../components/EmptyView';
 import { Button } from '../../../components/Button';
 import { Chip, ChipTone } from '../../../components/Chip';
+import { ChainBadge } from '../../../components/ChainBadge';
 import { TextField } from '../../../components/TextField';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { parseDayMonthYear, shortDate, startOfToday } from '../../../utils/dates';
@@ -169,6 +170,7 @@ export function ExpensesScreen() {
               </View>
             </View>
             {item.description ? <Text style={styles.desc} numberOfLines={3}>{item.description}</Text> : null}
+            {item.status === 'PENDING' ? <ChainBadge chain={item.approvalChain} style={{ marginTop: 6 }} /> : null}
             {item.status === 'REJECTED' && item.rejectionReason ? <Text style={styles.rejected}>Rejected: {item.rejectionReason}</Text> : null}
             {item.canDelete ? (
               <TouchableOpacity onPress={() => confirmDelete(item)} disabled={busyId === item.id} style={styles.delete} accessibilityRole="button" accessibilityLabel={`Delete ${item.title}`}>

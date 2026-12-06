@@ -251,6 +251,11 @@ router.post('/early-warning/:studentId/message', earlyWarning.message);
 // Scholarship applications from students of my class(es) — the class teacher decides
 router.get('/scholarship-approvals', requireModule('fee'), scholarshipApprovalController.getApprovals);
 router.post('/scholarship-approvals/:id/review', requireModule('fee'), scholarshipApprovalController.reviewApplication);
+// My Approvals — steps of the school's approval chains waiting for my role (shared/workflow/engine.js)
+const approvalsController = require('../controllers/approvalsController');
+router.get('/approvals', requireModule('workflow_engine'), approvalsController.getMyApprovals);
+router.get('/approvals/:id', requireModule('workflow_engine'), approvalsController.getApproval);
+router.post('/approvals/:id/decide', requireModule('workflow_engine'), approvalsController.decide);
 
 // Messages
 router.use('/messages', requireModule('messaging'));

@@ -9,6 +9,7 @@
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, AuthorizationError, teachingScope } = require('../../../shared');
 const { decideConcession, studentInitiatedIds } = require('../../../shared/fees/concession');
+const workflow = require('../../../shared/workflow/engine');
 
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'REVOKED'];
 
@@ -35,7 +36,8 @@ const getApprovals = async (req, res, next) => {
       take: 200,
     });
     const fromStudent = await studentInitiatedIds(applications);
-    return sendSuccess(res, applications.filter((a) => fromStudent.has(a.id)), 'Scholarship applications retrieved');
+    // approvalChain set → it is in the school's approval chain and decided in My Approvals, not here
+    return sendSuccess(res, await workflow.withChainInfo('FEE_CONCESSION', applications.filter((a) => fromStudent.has(a.id)), req.institutionId), 'Scholarship applications retrieved');
   } catch (err) {
     next(err);
   }
@@ -60,6 +62,7 @@ const reviewApplication = async (req, res, next) => {
     if (!(await studentInitiatedIds([application])).has(application.id)) {
       throw new AuthorizationError('This request was raised by the fee office — it is decided there');
     }
+    await workflow.assertNotInChain('FEE_CONCESSION', application.id, req.institutionId);
 
     const updated = await decideConcession({
       applicationId: application.id,
