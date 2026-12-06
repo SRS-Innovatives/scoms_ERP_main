@@ -33,14 +33,9 @@ export const MODULE_ROLES = [
     bgColor: 'bg-warning-50',
     borderColor: 'border-warning-200',
     activeRing: 'ring-warning-600 border-warning-600',
-    inputPlaceholder: 'superadmin@scoms.in',
+    inputPlaceholder: 'Your email address',
     inputLabel: 'Email',
     buttonColor: 'bg-warning-600 hover:bg-warning-700 focus:ring-warning-600',
-    demoUser: {
-      identifier: 'superadmin@scoms.in',
-      password: 'Password@123',
-      roleName: 'Super Admin',
-    },
     redirectUrl: '/super-admin/dashboard',
     apiPrefix: '/api/v1/super-admin',
     forgotPasswordUrl: '/super-admin/forgot-password',
@@ -59,11 +54,6 @@ export const MODULE_ROLES = [
     inputPlaceholder: '6-digit SCOMS ID or email',
     inputLabel: 'SCOMS ID / Email',
     buttonColor: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-600',
-    demoUser: {
-      identifier: 'admin@dpis-delhi.edu.in',
-      password: 'Password@123',
-      roleName: 'Institute Admin',
-    },
     redirectUrl: '/admin/dashboard',
     apiPrefix: '/api/v1/admin',
     forgotPasswordUrl: '/admin/forgot-password',
@@ -82,11 +72,6 @@ export const MODULE_ROLES = [
     inputPlaceholder: '6-digit SCOMS ID or email',
     inputLabel: 'SCOMS ID / Email',
     buttonColor: 'bg-success-600 hover:bg-success-700 focus:ring-success-600',
-    demoUser: {
-      identifier: 'teacher@dpis-delhi.edu.in',
-      password: 'Password@123',
-      roleName: 'Staff / Faculty',
-    },
     redirectUrl: '/staff/dashboard',
     apiPrefix: '/api/v1/staff',
     forgotPasswordUrl: '/staff/forgot-password',
@@ -105,19 +90,16 @@ export const MODULE_ROLES = [
     inputPlaceholder: 'Student: SCOMS ID · Parent: mobile number',
     inputLabel: 'SCOMS ID / Mobile / Email',
     buttonColor: 'bg-brand-600 hover:bg-brand-700 focus:ring-brand-600',
-    demoUser: {
-      identifier: 'arun.kumar@student.dpis.edu.in',
-      password: 'Password@123',
-      roleName: 'Student',
-    },
     redirectUrl: '/student/dashboard',
     apiPrefix: '/api/v1/student',
     forgotPasswordUrl: '/student/forgot-password',
   },
 ];
 
-// Each portal's login page signs in to THAT portal (its own `defaultRole`) — there is no portal picker.
-// The backend of a portal comes from VITE_API_URL (or the per-portal VITE_<ROLE>_API_URL); nothing set = local dev ports.
+// ONE sign-in page for every account (each portal shows the same page): the account's role decides which portal
+// opens — first POST /api/v1/auth/portal (checks the password, says which portal), then that portal's own login.
+// `defaultRole` is only the portal whose site the page is on. The backend of a portal comes from VITE_API_URL
+// (or the per-portal VITE_<ROLE>_API_URL); nothing set = local dev ports.
 const env = import.meta.env || {};
 const API_URL_OVERRIDES = {
   SUPER_ADMIN: env.VITE_SUPER_ADMIN_API_URL,
@@ -136,7 +118,24 @@ export const getModuleApiUrl = (moduleItem, portalRole) =>
 // something a real deployment should ship — import.meta.env.DEV is false in every
 // `vite build` output (what actually gets deployed), true only under `vite`/`vite dev`,
 // so this needs no separate config flag to stay off in production.
-const isDevEnvironment = Boolean(import.meta.env?.DEV);
+const isDevEnvironment = Boolean(import.meta.env.DEV);
+
+// Demo logins (the seeded test accounts) — ONLY in a development build. Written as `import.meta.env.DEV ? … : {}` so
+// `vite build` replaces the condition with false and drops the whole object: no demo email or password is shipped in
+// the production JavaScript, where anyone could read it.
+const DEMO_USERS = import.meta.env.DEV
+  ? {
+    SUPER_ADMIN: { identifier: 'superadmin@scoms.in', password: 'Password@123', roleName: 'Super Admin' },
+    INSTITUTE_ADMIN: { identifier: 'admin@dpis-delhi.edu.in', password: 'Password@123', roleName: 'Institute Admin' },
+    STAFF: { identifier: 'teacher@dpis-delhi.edu.in', password: 'Password@123', roleName: 'Staff / Faculty' },
+    STUDENT: { identifier: 'arun.kumar@student.dpis.edu.in', password: 'Password@123', roleName: 'Student' },
+  }
+  : {};
+const demoFor = (moduleId) => DEMO_USERS[moduleId] || { identifier: '', password: '', roleName: '' };
+
+// one sign-in page for every account: the ID typed here is remembered for all portals ("Remember me")
+const ANY_PORTAL = 'ANY';
+const SIGN_IN_ID = { label: 'SCOMS ID / Email / Mobile', placeholder: 'SCOMS ID, email or mobile number' };
 
 /**
  * Every alert on the login page goes through react-toastify: one at a time (a new one replaces the last, so a
@@ -164,13 +163,23 @@ const FieldError = ({ id, children }) =>
 
 export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLoginSuccess }) => {
   const navigate = useNavigate();
+  // the portal whose site this page is on — everyone can sign in here
   const activeModule = useMemo(() => MODULE_ROLES.find((m) => m.id === defaultRole) || MODULE_ROLES[1], [defaultRole]);
-  const PortalIcon = activeModule.icon;
+  // the portal the account belongs to (from /api/v1/auth/portal). A ref, not state: it is found and the sign-in is
+  // finished in the same click, and the login-code / new-password steps that follow talk to that portal too.
+  const targetRef = useRef(activeModule.id);
+  const chooseTarget = (id) => { targetRef.current = id; };
+  const currentTarget = () => MODULE_ROLES.find((m) => m.id === targetRef.current) || activeModule;
 
   // "Remember me": ticked by default only if an ID was remembered on this device before (the person chose it then)
-  const remembered = useMemo(() => getRememberedId(activeModule.id), [activeModule.id]);
-  const [identifier, setIdentifier] = useState(() => remembered || (isDevEnvironment ? activeModule.demoUser.identifier : ''));
-  const [password, setPassword] = useState(isDevEnvironment ? activeModule.demoUser.password : '');
+  const remembered = useMemo(() => getRememberedId(ANY_PORTAL) || getRememberedId(activeModule.id), [activeModule.id]);
+  // ?id=… : sent here from another portal's sign-in page (local development) — the ID is filled in
+  const [identifier, setIdentifier] = useState(() => {
+    let fromLink = '';
+    try { fromLink = new URLSearchParams(window.location.search).get('id') || ''; } catch { /* no window */ }
+    return fromLink || remembered || (isDevEnvironment ? demoFor(activeModule.id).identifier : '');
+  });
+  const [password, setPassword] = useState(isDevEnvironment ? demoFor(activeModule.id).password : '');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(Boolean(remembered));
   const [capsLock, setCapsLock] = useState(false);
@@ -203,9 +212,10 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
     return () => toast.dismiss();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const apiBase = `${getModuleApiUrl(activeModule, defaultRole)}${activeModule.apiPrefix}`;
+  // the login code, resend and "choose your own password" steps talk to the portal the account belongs to
   const post = async (path, body, token) => {
-    const response = await fetch(`${apiBase}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
+    const t = currentTarget();
+    const response = await fetch(`${getModuleApiUrl(t, defaultRole)}${t.apiPrefix}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.success) throw new Error(result.message || 'Something went wrong — please try again.');
     return result;
@@ -261,9 +271,12 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
       localStorage.setItem('scoms_student_user', JSON.stringify(user));
     }
 
-    // The portal can refuse the account (e.g. a student signing in on the Super Admin site). Then nothing of the
-    // sign-in may stay behind, and no success message is shown.
-    if (onCustomLoginSuccess) {
+    // This site's own portal can refuse the account (e.g. a student signing in on the Super Admin site). Then
+    // nothing of the sign-in may stay behind, and no success message is shown. An account of ANOTHER portal is
+    // not this portal's business — that portal opens and checks it itself.
+    const target = currentTarget(); // the portal this account belongs to (not the state value — see targetRef)
+    const here = target.id === activeModule.id;
+    if (onCustomLoginSuccess && here) {
       try {
         onCustomLoginSuccess(user, accessToken, activeModule.id);
       } catch (err) {
@@ -274,17 +287,22 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
 
     // "Remember me": ticked → stay signed in on this device and remember the ID; unticked → the sign-in ends
     // when the browser is closed and no ID is kept
-    applySessionChoice(activeModule.id, { remember: rememberMe, identifier: identifier.trim() });
-    notify.success('Signed in. Taking you to your dashboard…');
+    applySessionChoice(ANY_PORTAL, { remember: rememberMe, identifier: identifier.trim() });
+    applySessionChoice(target.id, { remember: rememberMe, identifier: identifier.trim() });
+    notify.success(here ? 'Signed in. Taking you to your dashboard…' : `Signed in. Opening the ${target.name} portal…`);
 
     setTimeout(() => {
-      const targetFrontendPort = activeModule.frontendPort;
-      const finalUrl = redirectUrl || activeModule.redirectUrl;
-      if (window.location.port && window.location.port !== String(targetFrontendPort)) {
-        window.location.href = `http://localhost:${targetFrontendPort}${finalUrl}`;
-      } else {
-        navigate(finalUrl);
+      const finalUrl = redirectUrl || target.redirectUrl;
+      if (here) { navigate(finalUrl); return; }
+      // another portal: load its app. Live, every portal is on this same site (/super-admin, /admin, /staff,
+      // /student) so the session just stored is there. In local development each portal runs on its own port
+      // (its own storage): open that portal's own sign-in page with the ID filled in.
+      if (window.location.port && Number(window.location.port) === activeModule.frontendPort && target.frontendPort !== activeModule.frontendPort) {
+        const loginPath = target.redirectUrl.replace(/\/dashboard$/, '/login');
+        window.location.href = `http://localhost:${target.frontendPort}${loginPath}?id=${encodeURIComponent(identifier.trim())}`;
+        return;
       }
+      window.location.assign(finalUrl);
     }, 900);
   };
 
@@ -328,7 +346,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
   const handleSubmit = async (e) => {
     e.preventDefault();
     const errors = {};
-    if (!identifier.trim()) errors.identifier = `Enter your ${activeModule.inputLabel.toLowerCase()}.`;
+    if (!identifier.trim()) errors.identifier = 'Enter your SCOMS ID, email or mobile number.';
     if (!password) errors.password = 'Enter your password.';
     setFieldErrors(errors);
     if (errors.identifier || errors.password) {
@@ -339,9 +357,26 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
     setLoading(true);
     toast.dismiss();
     const id = identifier.trim();
-    const backendUrl = `${getModuleApiUrl(activeModule, defaultRole)}${activeModule.apiPrefix}/auth/login`;
 
     try {
+      // 1. Which portal is this account for? (asked of this site's own backend; it checks the password first,
+      //    so the answer is only given to someone who knows it — shared/auth/unifiedAuth.js handleWhichPortal)
+      let portalId = activeModule.id;
+      const which = await fetch(`${getModuleApiUrl(activeModule, defaultRole)}/api/v1/auth/portal`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: id, password }),
+      });
+      if (which.status !== 404) { // 404: a backend from before the single login page — sign in here as before
+        const w = await which.json().catch(() => ({}));
+        if (!which.ok || !w.success) throw new Error(w.message || 'Invalid credentials. Please check your details and try again.');
+        portalId = w.data.portal;
+      }
+      const portal = MODULE_ROLES.find((m) => m.id === portalId) || activeModule;
+      chooseTarget(portal.id);
+
+      // 2. Sign in to that portal exactly as its own page always did (login code, temporary password … as before)
+      const backendUrl = `${getModuleApiUrl(portal, defaultRole)}${portal.apiPrefix}/auth/login`;
       const response = await fetch(backendUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -351,7 +386,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
           admissionNumber: id,
           employeeCode: id,
           password,
-          targetRole: activeModule.id,
+          targetRole: portal.id,
         }),
       });
 
@@ -436,13 +471,10 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-            {/* Which portal this is — fixed by the site you are on, not a choice */}
+            {/* One sign-in for everyone — the account decides which portal opens */}
             <div className="mb-6">
-              <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700 ring-1 ring-inset ring-brand-100">
-                <PortalIcon className="h-3.5 w-3.5" aria-hidden="true" /> {activeModule.name} · {activeModule.subtitle}
-              </span>
-              <h2 className="mt-4 text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
-              <p className="mt-1.5 text-sm text-slate-500">Sign in with your credentials to continue to your dashboard.</p>
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
+              <p className="mt-1.5 text-sm text-slate-500">One sign-in for everyone — platform team, school admins, staff, students and parents. You are taken to your own portal.</p>
             </div>
 
             {otp && !pending && (
@@ -494,7 +526,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
               <form onSubmit={handleSubmit} className="space-y-5" noValidate>
                 <div>
                   <label htmlFor="login-identifier" className="mb-1.5 block text-sm font-medium text-slate-700">
-                    {activeModule.inputLabel}
+                    {SIGN_IN_ID.label}
                   </label>
                   <div className="relative">
                     <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
@@ -511,7 +543,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                       spellCheck={false}
                       value={identifier}
                       onChange={(e) => { setIdentifier(e.target.value); if (fieldErrors.identifier) setFieldErrors((f) => ({ ...f, identifier: undefined })); }}
-                      placeholder={activeModule.inputPlaceholder}
+                      placeholder={SIGN_IN_ID.placeholder}
                       aria-invalid={Boolean(fieldErrors.identifier)}
                       aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : undefined}
                       className={`${inputClass(fieldErrors.identifier)} pl-11 pr-4`}
@@ -602,13 +634,13 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
             Trouble signing in? Contact your institution administrator.
           </p>
 
-          {/* Quick Demo Pre-fill helper banner — dev builds only, see isDevEnvironment above */}
-          {isDevEnvironment && (
+          {/* Quick Demo Pre-fill helper banner — dev builds only (import.meta.env.DEV: removed from production builds) */}
+          {import.meta.env.DEV && (
             <div className="mt-6 p-4 rounded-xl bg-white border border-slate-200">
               <p className="text-xs text-slate-500 text-center flex flex-wrap items-center justify-center gap-2">
                 <span>Demo credentials pre-filled.</span>
                 <span className="flex items-center gap-1.5">
-                  Test Password: <code className="text-xs font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">Password@123</code>
+                  Test Password: <code className="text-xs font-semibold text-slate-700 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">{demoFor(activeModule.id).password}</code>
                 </span>
               </p>
             </div>

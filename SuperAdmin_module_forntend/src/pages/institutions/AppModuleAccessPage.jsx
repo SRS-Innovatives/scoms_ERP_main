@@ -179,7 +179,7 @@ export const AppModuleAccessPage = () => {
     <div className="space-y-6">
       <PageHeader
         title="App Module Access"
-        subtitle="Choose which modules students, parents and staff see in the SCOMS mobile apps, per institution. This can only hide modules — anything the institution doesn't have under Institution Modules stays off."
+        subtitle="Lock modules off in the SCOMS mobile apps, per institution. Inside what you allow, each school chooses per role in its own Mobile App Access page. Anything the institution doesn't have under Institution Modules stays off."
         badge={`${institutions.length} Total`}
       />
 
@@ -283,10 +283,12 @@ export const AppModuleAccessPage = () => {
                   <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                     Login, Dashboard, Profile, Notifications and Settings are always available. A module marked
                     <Lock className="inline w-3 h-3 mx-1" />needs to be turned on for this institution under Institution Modules first.
-                    Hidden modules disappear from the app and their API is blocked for that role.
+                    A module switched off here is <b>locked off</b> for the institution: it disappears from the app, its API
+                    is blocked, and the school cannot turn it on. Everything left on is the school&apos;s own choice —
+                    the Institute Admin decides per role (and picks the bottom tabs) under Settings → Mobile App Access.
                     {app === 'STAFF_APP' && (
-                      <> In the Staff App one switch covers all staff; the tags under each module show which roles
-                      actually get it (decided by their permissions). Messages and SMS start off.</>
+                      <> In the Staff App one lock covers all staff; the tags under each module show which roles
+                      can get it (decided by their permissions). Messages and SMS start off — the school can switch them on.</>
                     )}
                   </p>
                 </div>
@@ -359,7 +361,7 @@ export const AppModuleAccessPage = () => {
                                             on={on}
                                             disabled={disabled}
                                             onClick={() => toggle(role, m.key)}
-                                            title={disabled ? 'Enable this module for the institution first' : on ? 'Visible — click to hide' : 'Hidden — click to show'}
+                                            title={disabled ? 'Enable this module for the institution first' : on ? 'Allowed (the school decides) — click to lock off' : 'Locked off — click to allow'}
                                           />
                                           {r.defaultVisible === false && (
                                             <span className="text-[9px] font-semibold text-slate-400" title="Starts hidden for this role until you turn it on">

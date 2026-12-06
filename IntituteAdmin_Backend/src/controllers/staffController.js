@@ -20,6 +20,7 @@ const {
 } = require('../../../shared');
 const { generateTempPassword, sendLoginDetails } = require('../../../shared/auth/tempPassword');
 const { hasValue } = require('../../../shared/media/mediaUrl');
+const workflow = require('../../../shared/workflow/engine');
 
 const computeGross = (salary) => {
   if (!salary) return 0;
@@ -392,7 +393,8 @@ const getLeaveRequests = async (req, res, next) => {
     });
     const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
     leaves.forEach((l) => { l.hasAttachment = withAttachment.get(l.id) || false; });
-    return sendSuccess(res, leaves, 'Staff leave requests retrieved successfully');
+    // approvalChain: where a request is in its approval chain (step, waiting for whom)
+    return sendSuccess(res, await workflow.withChainInfo('STAFF_LEAVE', leaves, req.institutionId), 'Staff leave requests retrieved successfully');
   } catch (err) {
     next(err);
   }
@@ -409,7 +411,9 @@ const createLeaveRequest = async (req, res, next) => {
     const leave = await prisma.leaveRequest.create({
       data: { institutionId: req.institutionId, staffId, startDate: new Date(startDate), endDate: new Date(endDate), reason },
     });
-    return sendSuccess(res, leave, 'Leave application submitted successfully', 201);
+    // the school's Staff-leave approval chain, if it has an active one (shared/workflow/engine.js)
+    const chain = await workflow.startIfConfigured({ type: 'STAFF_LEAVE', entityId: leave.id, institutionId: req.institutionId, startedById: req.user.id });
+    return sendSuccess(res, leave, chain ? 'Leave application submitted — it now goes through the approval chain' : 'Leave application submitted successfully', 201);
   } catch (err) {
     next(err);
   }
@@ -421,6 +425,17 @@ const updateLeaveStatus = async (req, res, next) => {
     const { status } = req.body; // APPROVED, REJECTED, CANCELLED
     const leave = await prisma.leaveRequest.findFirst({ where: { id, institutionId: req.institutionId, staffId: { not: null } } });
     if (!leave) throw new NotFoundError('Leave request not found');
+
+    // In a running approval chain: the admin's decision here overrides the chain and ends it
+    if (['APPROVED', 'REJECTED'].includes(status)) {
+      const viaChain = await workflow.decideRunningAsAdmin({
+        type: 'STAFF_LEAVE', entityId: id, institutionId: req.institutionId, user: req.user, decision: status,
+        comment: req.body.comment || (status === 'REJECTED' ? 'Rejected by the Institute Admin' : undefined),
+      });
+      if (viaChain) return sendSuccess(res, viaChain.record, `Leave application ${status.toLowerCase()}`);
+    } else {
+      await workflow.cancelRunning('STAFF_LEAVE', id, req.institutionId);
+    }
 
     const updated = await prisma.leaveRequest.update({
       where: { id },

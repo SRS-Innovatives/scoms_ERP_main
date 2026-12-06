@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../services/authService';
 
@@ -24,17 +24,22 @@ export const AuthProvider = ({ children }) => {
   // never by whether the background profile fetch happened to already succeed once.
   // A genuinely expired/invalid token is caught by api.js's global 401 handler (which
   // clears storage and hard-redirects), not by this flag going stale.
+  // The one place that calls /auth/me. Callers that ask while a request is already
+  // running share it (ProtectedRoute and InstitutionContext used to fire their own).
+  const inFlight = useRef(null);
   const loadProfile = useCallback(() => {
     if (!hasToken()) {
       setProfile(null);
       setLoading(false);
-      return;
+      return Promise.resolve(null);
     }
+    if (inFlight.current) return inFlight.current;
     setLoading(true);
-    authService.getMe()
-      .then((res) => setProfile(res.data))
-      .catch(() => {}) // a real auth failure is handled globally by api.js's 401 redirect
-      .finally(() => setLoading(false));
+    inFlight.current = authService.getMe()
+      .then((res) => { setProfile(res.data); return res.data; })
+      .catch(() => null) // a real auth failure is handled globally by api.js's 401 redirect
+      .finally(() => { inFlight.current = null; setLoading(false); });
+    return inFlight.current;
   }, []);
 
   useEffect(() => {

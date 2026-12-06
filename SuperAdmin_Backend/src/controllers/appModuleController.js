@@ -46,10 +46,9 @@ const buildMatrix = async (institutionId, app) => {
     }),
   ]);
   const overrides = new Map(rows.map((r) => [`${r.role}:${r.moduleKey}`, r.visible]));
-  const shown = (m, col) => {
-    const o = overrides.get(`${col}:${m.key}`);
-    return o === undefined ? isDefaultVisible(m, col) : o;
-  };
+  // this page is the Super Admin's LOCK layer: on = allowed (the school then decides), off = locked off.
+  // Only a visible=false row locks; everything else is allowed.
+  const shown = (m, col) => overrides.get(`${col}:${m.key}`) !== false;
   const lastUpdatedAt = rows.reduce((max, r) => (!max || r.updatedAt > max ? r.updatedAt : max), null);
 
   return {
@@ -72,7 +71,7 @@ const buildMatrix = async (institutionId, app) => {
           return [col.key, {
             applicable,
             visible: applicable && shown(m, col.key),
-            defaultVisible: applicable && isDefaultVisible(m, col.key),
+            defaultVisible: applicable, // nothing is locked until the Super Admin locks it
           }];
         }),
       ),
@@ -126,13 +125,16 @@ const updateInstitutionAppModules = async (req, res, next) => {
       select: { role: true, moduleKey: true, visible: true },
     });
 
-    // Store only what differs from the catalog default: a hidden row for a module that
-    // starts visible, a visible row for one that starts hidden (defaultHiddenFor).
+    // Locks: a visible=false row for every module switched off here. A visible=true row from before schools chose
+    // for themselves ("Super Admin turned Messages on") is kept while the module stays allowed — it makes the
+    // module start ON for the school (shared/appModules/resolveAppModules.js schoolDefault).
+    const wasOn = new Set(before.filter((r) => r.visible).map((r) => `${r.role}:${r.moduleKey}`));
     const next_ = [];
     app.modules.forEach((m) => {
       app.columns.filter((col) => isApplicableToColumn(m, col)).forEach((col) => {
-        const visible = !unique.has(`${col.key}:${m.key}`);
-        if (visible !== isDefaultVisible(m, col.key)) next_.push({ role: col.key, moduleKey: m.key, visible });
+        const k = `${col.key}:${m.key}`;
+        if (unique.has(k)) next_.push({ role: col.key, moduleKey: m.key, visible: false });
+        else if (wasOn.has(k) && !isDefaultVisible(m, col.key)) next_.push({ role: col.key, moduleKey: m.key, visible: true });
       });
     });
 

@@ -3,6 +3,7 @@
  */
 const { prisma, sendSuccess, ValidationError, getActiveList, pushNotificationToMany, ROLES } = require('../../../shared');
 const { hasValue } = require('../../../shared/media/mediaUrl');
+const workflow = require('../../../shared/workflow/engine');
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
@@ -78,7 +79,8 @@ const getMyLeaves = async (req, res, next) => {
     });
     const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
     leaves.forEach((l) => { l.hasAttachment = withAttachment.get(l.id) || false; });
-    return sendSuccess(res, leaves, 'Leave requests retrieved successfully');
+    // where a pending request is in the school's approval chain (step, waiting for whom)
+    return sendSuccess(res, await workflow.withChainInfo('STUDENT_LEAVE', leaves, req.institutionId), 'Leave requests retrieved successfully');
   } catch (err) {
     next(err);
   }
@@ -109,10 +111,12 @@ const applyLeave = async (req, res, next) => {
       },
     });
 
-    // Tell the people who decide it: the class teacher (Staff portal → Student Leave
-    // Approvals) and the Institute Admin(s) (Admin portal → Student Leave Requests).
-    // Best-effort — never blocks or fails the leave request itself.
-    notifyLeaveApprovers(req.institutionId, req.user.studentId, leave).catch(() => {});
+    // The school's Student-leave approval chain, if it has an active one — its first
+    // step's approvers are told (shared/workflow/engine.js). Otherwise tell the usual
+    // deciders: the class teacher (Staff portal → Student Leave Approvals) and the
+    // Institute Admin(s). Best-effort — never blocks or fails the leave request itself.
+    const chain = await workflow.startIfConfigured({ type: 'STUDENT_LEAVE', entityId: leave.id, institutionId: req.institutionId, startedById: req.user.id });
+    if (!chain) notifyLeaveApprovers(req.institutionId, req.user.studentId, leave).catch(() => {});
 
     return sendSuccess(res, leave, 'Leave request submitted for approval', 201);
   } catch (err) {

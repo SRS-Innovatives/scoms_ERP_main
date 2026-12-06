@@ -20,7 +20,7 @@
  * A module key may back more than one screen (attendance = marking for teachers and
  * correction review for HOD / Principal / VP).
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AttendanceScreen } from '../modules/attendance/screens/AttendanceScreen';
 import { HomeworkScreen } from '../modules/homework/screens/HomeworkScreen';
 import { ExaminationScreen } from '../modules/examination/screens/ExaminationScreen';
@@ -52,6 +52,7 @@ import { ExpensesScreen } from '../modules/expenses/screens/ExpensesScreen';
 import { MessagesScreen } from '../modules/messages/screens/MessagesScreen';
 import { DriverScreen } from '../modules/driver/screens/DriverScreen';
 import { AtRiskScreen } from '../modules/atRisk/screens/AtRiskScreen';
+import { ApprovalsScreen } from '../modules/approvals/screens/ApprovalsScreen';
 import { useIsDriver } from '../modules/driver/useIsDriver';
 import { ModuleUnavailableView } from '../components/ModuleUnavailableView';
 import { useAppModules } from '../services/api/appModules';
@@ -149,6 +150,9 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   entry('appointments', 'Appointments', 'Appointments', 'event-available', false, [...TEACHING, ...LEADERS], 'teaching', AppointmentsScreen),
   // lab.manage: Teacher, HOD — lab equipment of the school; issuing only to students of classes you teach
   entry('lab', 'Lab', 'Lab Equipment', 'build', false, TEACHING, 'desk', LabScreen),
+  // My Approvals (Workflow Engine): any staff role can be a step of a chain. Not tab-eligible, so it never
+  // takes a default bottom tab — the school can still choose it as one (Mobile App Access).
+  entry('approvals', 'Approvals', 'My Approvals', 'approval', false, ALL_STAFF_ROLES, 'work', ApprovalsScreen),
   entry('timetable', 'Timetable', 'Timetable', 'calendar-today', true, OWN_TIMETABLE, 'work', TimetableScreen),
   entry('leave', 'Leave', 'My Leave', 'event-available', false, ALL_STAFF_ROLES, 'work', LeaveScreen),
   entry('my_attendance', 'MyAttendance', 'My Attendance', 'event-note', false, ALL_STAFF_ROLES, 'work', MyAttendanceScreen),
@@ -175,17 +179,30 @@ export interface ModuleLayout {
   more: ModuleEntry[];
 }
 
-/** Splits the modules this role can see into bottom tabs and More-menu items. */
-export function buildModuleLayout(role: string | undefined, isVisible: (key: string) => boolean, isDriver = false): ModuleLayout {
+/**
+ * Splits the modules this role can see into bottom tabs and More-menu items. Tabs: a linked bus driver's
+ * Driver screen first; then the modules the school chose for this role (`chosen`, from /app-modules — the
+ * school's Mobile App Access, or the suggested defaults); any free place is filled in the usual order.
+ */
+export function buildModuleLayout(role: string | undefined, isVisible: (key: string) => boolean, isDriver = false, chosen: string[] = []): ModuleLayout {
   const visible = MODULE_REGISTRY.filter((m) => !!role && m.roles.includes(role) && isVisible(m.key) && (!m.driverOnly || isDriver));
-  const tabs = visible.filter((m) => m.tabEligible).slice(0, MAX_MODULE_TABS);
+  const tabs: ModuleEntry[] = visible.filter((m) => m.driverOnly).slice(0, 1);
+  for (const key of chosen) {
+    if (tabs.length >= MAX_MODULE_TABS) break;
+    const m = visible.find((x) => x.key === key && !tabs.includes(x));
+    if (m) tabs.push(m);
+  }
+  for (const m of visible) {
+    if (tabs.length >= MAX_MODULE_TABS) break;
+    if (m.tabEligible && !tabs.includes(m)) tabs.push(m);
+  }
   const more = visible.filter((m) => !tabs.includes(m));
   return { tabs, more };
 }
 
 export function useModuleLayout(): ModuleLayout {
   const { user } = useAuth();
-  const { isVisible } = useAppModules();
+  const { isVisible, tabs } = useAppModules();
   const isDriver = useIsDriver(isVisible('driver'));
-  return buildModuleLayout(user?.role, isVisible, isDriver);
+  return useMemo(() => buildModuleLayout(user?.role, isVisible, isDriver, tabs), [user?.role, isVisible, isDriver, tabs]);
 }

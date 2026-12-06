@@ -292,6 +292,28 @@ const smsDeps = (sent, { fail = () => false } = {}) => ({
     assert.strictEqual(row.lastStatus, 'FAILED');
   });
 
+  await test('the screen never shows a next run that has gone by: "due now" within 2 hours, else the real next time', () => {
+    const row = { jobKey: 'FEE_REMINDER', enabled: true, mode: 'DAILY', times: ['10:00'], daysOfWeek: null, timezone: 'Asia/Kolkata', pausedByPlatform: false, nextRunAt: new Date('2026-12-03T04:30:00Z') };
+    const soon = scheduler.present(row, new Date('2026-12-03T05:00:00Z')); // 10:30 IST, 30 min late
+    assert.deepStrictEqual([soon.dueNow, soon.nextRunAt.toISOString()], [true, '2026-12-03T04:30:00.000Z']);
+    const late = scheduler.present(row, new Date('2026-12-03T15:00:00Z')); // 20:30 IST: it will be skipped
+    assert.deepStrictEqual([late.dueNow, late.nextRunAt.toISOString()], [false, '2026-12-04T04:30:00.000Z'], 'tomorrow 10:00');
+    const fine = scheduler.present(row, new Date('2026-12-03T03:00:00Z'));
+    assert.deepStrictEqual([fine.dueNow, fine.nextRunAt.toISOString()], [false, '2026-12-03T04:30:00.000Z']);
+  });
+
+  await test('a run skipped because the server was asleep records when it was looked at', async () => {
+    const db = fakeDb();
+    const t0 = new Date('2026-11-30T04:00:00Z');
+    await scheduler.seedAllSchedules(db, t0);
+    await scheduler.saveSchedule(db, 'I1', 'ABSENCE_ALERT', { mode: 'DAILY', times: ['10:00'] }, { now: t0 });
+    onlyAbsence(db);
+    const now = new Date('2026-11-30T15:30:00Z');
+    await scheduler.tick(db, { now, jobs: { ABSENCE_ALERT: { run: async () => ({}) } } });
+    const row = db._schedules.find((x) => x.institutionId === 'I1' && x.jobKey === 'ABSENCE_ALERT');
+    assert.deepStrictEqual([row.lastStatus, row.lastRunAt && row.lastRunAt.toISOString()], ['SKIPPED', now.toISOString()]);
+  });
+
   // ---------------------------------------------------------------- absence SMS
   await test('absence SMS: once per child per day — a second period or teacher does not text again', async () => {
     const db = fakeDb();

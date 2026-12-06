@@ -28,7 +28,7 @@ export function TimetableScreen() {
 
   if (isLoading) return <LoadingView />;
   if (isError) return <ErrorView onRetry={refetch} />;
-  if (!data?.length) return <EmptyView title="No timetable published yet" />;
+  if (!data?.length) return <EmptyView icon="calendar-today" title="No timetable published yet" message="Your class timetable appears here once the school publishes it." />;
 
   return (
     <SectionList

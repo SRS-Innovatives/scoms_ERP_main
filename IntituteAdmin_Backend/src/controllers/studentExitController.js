@@ -13,6 +13,8 @@
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, BusinessRuleError, findList } = require('../../../shared');
 
+const workflow = require('../../../shared/workflow/engine');
+
 const EXIT_TYPES = ['WITHDRAWAL', 'TRANSFER'];
 
 const getExitRecords = async (req, res, next) => {
@@ -23,7 +25,8 @@ const getExitRecords = async (req, res, next) => {
       include: { student: { select: { firstName: true, lastName: true, admissionNumber: true } } },
       orderBy: { requestedDate: 'desc' },
     }, req);
-    return sendSuccess(res, records, 'Exit records retrieved successfully', 200, listMeta);
+    // approvalChain: where an exit sent for approval is in the school's chain (Workflow Engine)
+    return sendSuccess(res, await workflow.withChainInfo('STUDENT_EXIT', records, req.institutionId), 'Exit records retrieved successfully', 200, listMeta);
   } catch (err) {
     next(err);
   }
@@ -99,6 +102,10 @@ const updateClearance = async (req, res, next) => {
         status: existing.status === 'REQUESTED' ? 'CLEARANCE_PENDING' : existing.status,
       },
     });
+    // an item un-cleared while the exit waits in the approval chain → it is no longer ready; end the chain
+    if (!(record.libraryCleared && record.feesCleared && record.hostelCleared)) {
+      await workflow.cancelRunning('STUDENT_EXIT', id, req.institutionId);
+    }
     return sendSuccess(res, record, 'Clearance updated successfully');
   } catch (err) {
     next(err);
@@ -113,6 +120,16 @@ const approveExit = async (req, res, next) => {
     if (!['REQUESTED', 'CLEARANCE_PENDING'].includes(existing.status)) throw new BusinessRuleError('Only a REQUESTED or CLEARANCE_PENDING exit record can be approved');
     if (!(existing.libraryCleared && existing.feesCleared && existing.hostelCleared)) {
       throw new BusinessRuleError('All clearance items (library, fees, hostel) must be marked cleared before approval');
+    }
+
+    // Already in the school's approval chain → the admin's Approve here overrides it and ends it
+    const viaChain = await workflow.decideRunningAsAdmin({ type: 'STUDENT_EXIT', entityId: id, institutionId: req.institutionId, user: req.user, decision: 'APPROVED', comment: req.body?.comment });
+    if (viaChain) return sendSuccess(res, viaChain.record, 'Exit approved — ready to be completed');
+    // The school has an active Student-exit chain → send it there instead of approving alone
+    const chain = await workflow.startIfConfigured({ type: 'STUDENT_EXIT', entityId: id, institutionId: req.institutionId, startedById: req.user.id });
+    if (chain) {
+      const progress = workflow.progressOf(await workflow.runningInstance('STUDENT_EXIT', id, req.institutionId));
+      return sendSuccess(res, { ...existing, approvalChain: progress }, `Sent for approval — waiting for ${progress.waitingForLabel} (step 1 of ${progress.totalSteps})`);
     }
 
     const record = await prisma.studentExitRecord.update({
@@ -154,6 +171,7 @@ const cancelExit = async (req, res, next) => {
     if (existing.status === 'COMPLETED') throw new BusinessRuleError('A COMPLETED exit record cannot be cancelled');
 
     const record = await prisma.studentExitRecord.update({ where: { id }, data: { status: 'CANCELLED' } });
+    await workflow.cancelRunning('STUDENT_EXIT', id, req.institutionId);
     return sendSuccess(res, record, 'Exit request cancelled');
   } catch (err) {
     next(err);

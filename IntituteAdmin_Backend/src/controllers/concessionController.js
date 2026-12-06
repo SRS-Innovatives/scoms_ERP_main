@@ -16,6 +16,7 @@ const {
   round2, schemeAmount, dueAfter, loadAssignment, decideConcession, studentInitiatedIds,
 } = require('../../../shared/fees/concession');
 const { recomputeItems } = require('../../../shared/fees/feeItems');
+const workflow = require('../../../shared/workflow/engine');
 
 const SCHEME_TYPES = ['SCHOLARSHIP', 'CONCESSION', 'WAIVER'];
 const VALUE_TYPES = ['PERCENT', 'FIXED'];
@@ -147,15 +148,19 @@ const getApplications = async (req, res, next) => {
     // Who decides each row: a student's own application → their class teacher (the admin
     // is informed, read-only) unless the class has no class teacher; office requests → admin.
     const fromStudent = await studentInitiatedIds(applications);
+    // in the school's approval chain → decided there; the admin may still decide (override)
+    const chainInfo = await workflow.chainInfoFor('FEE_CONCESSION', applications.map((a) => a.id), req.institutionId);
     const rows = applications.map((a) => {
       const teacher = a.student?.section?.classTeacher;
-      const byClassTeacher = fromStudent.has(a.id) && !!a.student?.section?.classTeacherId;
+      const approvalChain = chainInfo[a.id] || null;
+      const byClassTeacher = !approvalChain && fromStudent.has(a.id) && !!a.student?.section?.classTeacherId;
       return {
         ...a,
         appliedByStudent: fromStudent.has(a.id),
-        decidedBy: byClassTeacher ? 'CLASS_TEACHER' : 'ADMIN',
+        decidedBy: approvalChain ? 'APPROVAL_CHAIN' : byClassTeacher ? 'CLASS_TEACHER' : 'ADMIN',
         classTeacherName: teacher ? `${teacher.firstName || ''} ${teacher.lastName || ''}`.trim() : null,
         canReview: !byClassTeacher,
+        approvalChain,
       };
     });
     return sendSuccess(res, rows, 'Concession applications retrieved', 200, listMeta);
@@ -201,7 +206,9 @@ const createApplication = async (req, res, next) => {
       },
     });
     await audit(req.institutionId, req.user.id, 'CONCESSION_REQUESTED', application.id, { schemeId, feeAssignmentId, amount: finalAmount });
-    return sendSuccess(res, application, 'Concession request submitted for approval', 201);
+    // the school's Fee-concession approval chain, if it has an active one (shared/workflow/engine.js)
+    const chain = await workflow.startIfConfigured({ type: 'FEE_CONCESSION', entityId: application.id, institutionId: req.institutionId, startedById: req.user.id });
+    return sendSuccess(res, application, chain ? 'Concession request submitted — it now goes through the approval chain' : 'Concession request submitted for approval', 201);
   } catch (err) {
     next(err);
   }
@@ -215,6 +222,15 @@ const reviewApplication = async (req, res, next) => {
       select: { id: true, requestedById: true, student: { select: { section: { select: { classTeacherId: true } } } } },
     });
     if (!application) throw new NotFoundError('Concession application not found');
+
+    // In a running approval chain: the admin's decision here overrides the chain and ends it
+    if (['APPROVE', 'REJECT'].includes(decision)) {
+      const viaChain = await workflow.decideRunningAsAdmin({
+        type: 'FEE_CONCESSION', entityId: application.id, institutionId: req.institutionId, user: req.user,
+        decision: decision === 'APPROVE' ? 'APPROVED' : 'REJECTED', comment: remarks,
+      });
+      if (viaChain) return sendSuccess(res, viaChain.record, decision === 'APPROVE' ? 'Concession approved and applied to the fee' : 'Concession rejected');
+    }
 
     // A student's own application is decided by their class teacher (Staff portal); the
     // admin only sees it — except when the class has no class teacher to decide it.

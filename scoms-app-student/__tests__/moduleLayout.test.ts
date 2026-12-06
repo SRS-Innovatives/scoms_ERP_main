@@ -53,6 +53,17 @@ test('non-tab-eligible modules never become tabs', () => {
   expect(screens(more)).toEqual(['Certificates']);
 });
 
+test('the school\'s chosen bottom tabs come first, in its order; hidden ones are skipped and gaps filled', () => {
+  // student defaults from the server: Timetable · Homework · Fees
+  expect(screens(buildModuleLayout(() => true, ['timetable', 'homework', 'fees']).tabs)).toEqual(['Timetable', 'Homework', 'Fees']);
+  // parent defaults: Attendance · Fees · Notices — Notices is not a usual tab, but the school's choice wins
+  const parent = buildModuleLayout(() => true, ['attendance', 'fees', 'announcements']);
+  expect(screens(parent.tabs)).toEqual(['Attendance', 'Fees', 'Announcements']);
+  expect(screens(parent.more)).not.toContain('Announcements');
+  // a chosen module the user cannot see is skipped; the usual order fills the place
+  expect(screens(buildModuleLayout((k) => k !== 'fees', ['timetable', 'homework', 'fees']).tabs)).toEqual(['Timetable', 'Homework', 'Attendance']);
+});
+
 test('nothing visible → no module tabs or More entries (Home, More and core screens remain)', () => {
   const { tabs, more } = buildModuleLayout(() => false);
   expect(tabs).toEqual([]);

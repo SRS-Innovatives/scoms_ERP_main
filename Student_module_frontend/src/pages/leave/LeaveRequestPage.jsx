@@ -6,6 +6,7 @@ import ApplyLeaveModal from '../../components/modals/ApplyLeaveModal';
 import ErrorState from '../../components/common/ErrorState';
 import { useNotification } from '../../context/NotificationContext';
 import leaveService from '../../services/leaveService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 // Fallback only — real names come from the institution's own leave-type list (/leave/types)
 const TYPE_LABELS = { MEDICAL: 'Medical Leave', CASUAL: 'Casual / Personal Leave', DUTY: 'On Duty (OD)', EARNED: 'Earned Leave' };
@@ -43,7 +44,11 @@ export const LeaveRequestPage = () => {
     { header: 'Days', key: 'startDate', sortable: false, render: (_v, row) => `${daysBetween(row.startDate, row.endDate)} Day(s)` },
     { header: 'Reason', key: 'reason' },
     { header: 'Approved By', key: 'approvedBy', render: (v) => v || '—' },
-    { header: 'Status', key: 'status', render: (v) => <StatusBadge status={STATUS_LABELS[v] || v} size="sm" /> },
+    {
+      header: 'Status', key: 'status',
+      // step by step through the school's approval chain: where it is now
+      render: (v, row) => <div><StatusBadge status={STATUS_LABELS[v] || v} size="sm" />{v === 'PENDING' && <ApprovalChainBadge chain={row.approvalChain} className="mt-1" />}</div>,
+    },
   ];
 
   if (error) {

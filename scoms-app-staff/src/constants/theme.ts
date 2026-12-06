@@ -63,6 +63,7 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
   gallery: { solid: '#DB2777', soft: '#FCE7F3' },
   lab: { solid: '#4338CA', soft: '#E0E7FF' },
   expenses: { solid: '#B45309', soft: '#FEF3C7' },
+  approvals: { solid: '#4F46E5', soft: '#E0E7FF' },
   early_warning: { solid: '#E11D48', soft: '#FFE4E6' },
   notifications: { solid: '#E11D48', soft: '#FFE4E6' },
   profile: { solid: '#64748B', soft: '#F1F5F9' },

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../../context/NotificationContext';
 import profileService from '../../services/profileService';
 import ErrorState from '../../components/common/ErrorState';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const TYPE_LABELS = { CASUAL: 'Casual Leave (CL)', EARNED: 'Earned Leave (EL)', MEDICAL: 'Medical Leave (ML)', DUTY: 'Duty Leave (DL)' };
 
@@ -90,7 +91,11 @@ export const LeaveBalancePage = () => {
                     <td className="p-3">{new Date(l.endDate).toLocaleDateString('en-IN')}</td>
                     <td className="p-3 text-slate-500">{l.reason}</td>
                     <td className="p-3 font-semibold">{l.approvedBy || '—'}</td>
-                    <td className="p-3 text-right"><StatusBadge status={l.status} size="sm" /></td>
+                    <td className="p-3 text-right">
+                      <StatusBadge status={l.status} size="sm" />
+                      {/* step by step through the school's approval chain: where it is now */}
+                      {l.status === 'PENDING' && <div><ApprovalChainBadge chain={l.approvalChain} className="mt-1" /></div>}
+                    </td>
                   </tr>
                 ))}
               </tbody>

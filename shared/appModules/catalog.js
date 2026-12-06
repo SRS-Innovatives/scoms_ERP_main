@@ -1,6 +1,8 @@
 /**
- * Mobile App Module Catalog — what Super Admin can show/hide per institution, per app,
- * per role (Super Admin → Institutions → App Module Access).
+ * Mobile App Module Catalog — the modules of each mobile app, and who may see them. Two layers decide what a
+ * school's users see: the Super Admin can LOCK a module off for an institution (Institutions → App Module
+ * Access), and inside that the school chooses per role and picks the bottom tabs (Institute Admin → Settings →
+ * Mobile App Access). shared/appModules/resolveAppModules.js combines them.
  *
  * Each entry:
  *   key       app-module key (what the app's navigation registry and the DB rows use)
@@ -145,6 +147,9 @@ const STAFF_APP_MODULES = [
   { key: 'research', label: 'Research & Publications', group: 'Desks', requires: 'research', roles: [T, H], routes: ['/research'] },
 
   // My work
+  // My Approvals: steps of the school's approval chains (Workflow Engine) waiting for my role —
+  // any staff role can be a step, so every role may see it (shared/workflow/engine.js)
+  { key: 'approvals', label: 'My Approvals', group: 'My Work', requires: 'workflow_engine', roles: STAFF_ROLES, routes: ['/approvals'] },
   { key: 'leave', label: 'My Leave', group: 'My Work', requires: null, roles: STAFF_ROLES, routes: ['/leave'] },
   { key: 'my_attendance', label: 'My Attendance', group: 'My Work', requires: 'attendance', roles: STAFF_ROLES, routes: ['/attendance/self'] },
 ];
@@ -176,6 +181,38 @@ const APPS = {
 };
 
 const APP_KEYS = Object.keys(APPS);
+
+/** The names a school admin sees for each role (Institute Admin → Settings → Mobile App Access). */
+const ROLE_LABELS = {
+  [S]: 'Student', [P]: 'Parent',
+  [T]: 'Teacher', [H]: 'HOD', [PR]: 'Principal', [VP]: 'Vice Principal', [ST]: 'Other staff', [AC]: 'Accountant',
+  [LB]: 'Librarian', [TM]: 'Transport Manager', [HW]: 'Hostel Warden', [EA]: 'Exam Admin', [PO]: 'Placement Officer',
+};
+
+/**
+ * The bottom bar (Home · 3 of these · More) when the school has not chosen its own. A module the role cannot see
+ * is skipped and the app fills the gap from its usual order. A school changes them in Mobile App Access.
+ */
+const DEFAULT_TABS = {
+  STUDENT_APP: {
+    [S]: ['timetable', 'homework', 'fees'],
+    [P]: ['attendance', 'fees', 'announcements'],
+  },
+  STAFF_APP: {
+    [T]: ['attendance', 'timetable', 'homework'],
+    [H]: ['attendance', 'timetable', 'homework'],
+    [PR]: ['student_leave', 'attendance', 'messages'],
+    [VP]: ['student_leave', 'attendance', 'messages'],
+    [ST]: ['timetable', 'leave', 'announcements'],
+    [AC]: ['expenses', 'leave', 'announcements'],
+    [LB]: ['library', 'timetable', 'leave'],
+    [TM]: ['transport', 'timetable', 'leave'],
+    [HW]: ['hostel', 'timetable', 'leave'],
+    [EA]: ['exam_setup', 'examination', 'exam_duties'],
+    [PO]: ['placement', 'timetable', 'leave'],
+  },
+};
+const MAX_TABS = 3;
 
 const getApp = (appKey) => APPS[appKey] || null;
 
@@ -209,5 +246,6 @@ const isApplicableToColumn = (mod, column) => mod.roles.some((r) => column.roles
 const isDefaultVisible = (mod, columnKey) => !mod.defaultHidden && !(mod.defaultHiddenFor || []).includes(columnKey);
 
 module.exports = {
-  APPS, APP_KEYS, STAFF_ROLES, ALL_STAFF, getApp, findModuleForPath, columnForRole, isApplicableToColumn, isDefaultVisible,
+  APPS, APP_KEYS, STAFF_ROLES, ALL_STAFF, ROLE_LABELS, DEFAULT_TABS, MAX_TABS,
+  getApp, findModuleForPath, columnForRole, isApplicableToColumn, isDefaultVisible,
 };

@@ -30,6 +30,9 @@ const convert = wrap(async (req, res) => {
   return sendSuccess(res, r.application, r.already ? `Already converted — ${r.application.applicationNumber}` : `Application ${r.application.applicationNumber} created from the enquiry`, r.already ? 200 : 201);
 });
 
+/** GET /admissions/enquiries/:id/duplicates — applications with the same parent phone and student first name. */
+const duplicates = wrap(async (req, res) => sendSuccess(res, await pipeline.enquiryDuplicates(prisma, req.institutionId, req.params.id), 'Possible duplicates'));
+
 const followUps = wrap(async (req, res) => sendSuccess(res, await pipeline.followUps(prisma, req.institutionId, { counsellorId: req.query.counsellorId || undefined }), 'Follow-ups'));
 
 const scheduleTest = wrap(async (req, res) => {
@@ -60,4 +63,4 @@ const counsellors = wrap(async (req, res) => {
   return sendSuccess(res, rows.map((s) => ({ id: s.id, name: `${s.firstName} ${s.lastName}`.trim(), designation: s.designation })), 'Counsellors');
 });
 
-module.exports = { getBoard, move, update, convert, followUps, scheduleTest, testResult, getSeats, saveSeats, message, report, history, counsellors };
+module.exports = { getBoard, move, update, convert, duplicates, followUps, scheduleTest, testResult, getSeats, saveSeats, message, report, history, counsellors };

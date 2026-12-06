@@ -115,7 +115,7 @@ const tick = async (db, { now = new Date(), jobs = JOBS } = {}) => {
       await db.automationRun.create({
         data: { institutionId: s.institutionId, jobKey: s.jobKey, scheduledFor: s.nextRunAt, startedAt: now, finishedAt: now, status: 'SKIPPED', message: `Missed — the server was not running at the scheduled time (${hours} h late)` },
       }).catch(() => {});
-      await db.automationSchedule.update({ where: { id: s.id }, data: { lastStatus: 'SKIPPED' } }).catch(() => {});
+      await db.automationSchedule.update({ where: { id: s.id }, data: { lastRunAt: now, lastStatus: 'SKIPPED' } }).catch(() => {});
       out.skipped += 1;
       continue;
     }
@@ -126,7 +126,18 @@ const tick = async (db, { now = new Date(), jobs = JOBS } = {}) => {
 };
 
 /** The screen's view of one schedule row. */
-const present = (row) => {
+/**
+ * The screen's view of one schedule row. A stored next run that is already past (the server was asleep, or its timer is
+ * off) is shown as it really stands: "due now" while it can still run (within 2 hours), otherwise the next time it
+ * will actually run — never a time that has gone by.
+ */
+const present = (row, now = new Date()) => {
+  let { nextRunAt } = row;
+  let dueNow = false;
+  if (nextRunAt && new Date(nextRunAt) <= now) {
+    if (now - new Date(nextRunAt) <= GRACE_MS) dueNow = true;
+    else nextRunAt = computeNextRun(row, now);
+  }
   const job = JOBS[row.jobKey] || {};
   return {
     jobKey: row.jobKey,
@@ -143,7 +154,8 @@ const present = (row) => {
     timezone: row.timezone,
     pausedByPlatform: row.pausedByPlatform,
     summary: describeSchedule(row),
-    nextRunAt: row.nextRunAt,
+    nextRunAt,
+    dueNow,
     lastRunAt: row.lastRunAt,
     lastStatus: row.lastStatus,
     updatedAt: row.updatedAt,
@@ -154,7 +166,7 @@ const present = (row) => {
 const listSchedules = async (db, institutionId) => {
   await ensureSchedules(db, institutionId);
   const rows = await db.automationSchedule.findMany({ where: { institutionId } });
-  return JOB_KEYS.map((k) => rows.find((r) => r.jobKey === k)).filter(Boolean).map(present);
+  return JOB_KEYS.map((k) => rows.find((r) => r.jobKey === k)).filter(Boolean).map((r) => present(r));
 };
 
 /** Saves a school's choice for one job (validated) and works out its next run. */

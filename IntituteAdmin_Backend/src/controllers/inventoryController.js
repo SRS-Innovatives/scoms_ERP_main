@@ -11,13 +11,28 @@ const {
   sendSuccess,
   NotFoundError,
   ValidationError,
+  BusinessRuleError,
 } = require('../../../shared');
+const workflow = require('../../../shared/workflow/engine');
 
+/** PO numbers are unique across ALL schools (PurchaseOrder.poNumber @unique), so each carries the school's
+ * code: PO/<CODE>/<year>/<n>. They used to be PO/<year>/<n> for every school — the second school's first
+ * order clashed with the first school's and could not be saved. Skips any number already taken. */
 const nextPoNumber = async (institutionId) => {
-  const count = await prisma.purchaseOrder.count({ where: { institutionId } });
+  const [count, inst] = await Promise.all([
+    prisma.purchaseOrder.count({ where: { institutionId } }),
+    prisma.institution.findUnique({ where: { id: institutionId }, select: { code: true } }),
+  ]);
   const year = new Date().getFullYear();
-  return `PO/${year}/${String(count + 1).padStart(3, '0')}`;
+  const prefix = `PO/${inst?.code || institutionId.slice(0, 8)}/${year}/`;
+  for (let n = count + 1; ; n += 1) {
+    const poNumber = `${prefix}${String(n).padStart(3, '0')}`;
+    // eslint-disable-next-line no-await-in-loop
+    if (!(await prisma.purchaseOrder.findUnique({ where: { poNumber }, select: { id: true } }))) return poNumber;
+  }
 };
+
+const PO_STATUSES = ['AWAITING_APPROVAL', 'ORDERED', 'DELIVERED', 'CANCELLED', 'REJECTED'];
 
 // ============================================================
 // Vendors
@@ -212,7 +227,8 @@ const getPurchaseOrders = async (req, res, next) => {
       include: { vendor: { select: { name: true } } },
       orderBy: { orderDate: 'desc' },
     });
-    return sendSuccess(res, orders, 'Purchase orders retrieved successfully');
+    // approvalChain: where an order awaiting approval is in the school's chain (Workflow Engine)
+    return sendSuccess(res, await workflow.withChainInfo('PURCHASE_ORDER', orders, req.institutionId), 'Purchase orders retrieved successfully');
   } catch (err) {
     next(err);
   }
@@ -226,18 +242,34 @@ const createPurchaseOrder = async (req, res, next) => {
     const vendor = await prisma.vendor.findFirst({ where: { id: vendorId, institutionId: req.institutionId } });
     if (!vendor) throw new NotFoundError('Vendor not found or access denied');
 
+    const amount = Number(totalAmount);
+    if (!Number.isFinite(amount) || amount <= 0) throw new ValidationError('totalAmount must be a number greater than 0');
+
+    // The school's Purchase-order chain (if active, and the amount is at or above its limit): the order
+    // waits as AWAITING_APPROVAL until the chain approves it; otherwise it is ORDERED straight away as before.
+    const needsApproval = !!(await workflow.chainFor('PURCHASE_ORDER', req.institutionId, amount));
     const poNumber = await nextPoNumber(req.institutionId);
-    const order = await prisma.purchaseOrder.create({
+    let order = await prisma.purchaseOrder.create({
       data: {
         institutionId: req.institutionId,
         poNumber,
         vendorId,
         items,
-        totalAmount: Number(totalAmount),
+        totalAmount: amount,
         orderDate: orderDate ? new Date(orderDate) : new Date(),
+        status: needsApproval ? 'AWAITING_APPROVAL' : 'ORDERED',
       },
       include: { vendor: { select: { name: true } } },
     });
+    if (needsApproval) {
+      const chain = await workflow.startIfConfigured({ type: 'PURCHASE_ORDER', entityId: order.id, institutionId: req.institutionId, startedById: req.user.id, amount });
+      if (!chain) {
+        // the chain could not start (logged) — never leave an order stuck waiting for nobody
+        order = await prisma.purchaseOrder.update({ where: { id: order.id }, data: { status: 'ORDERED' }, include: { vendor: { select: { name: true } } } });
+      } else {
+        return sendSuccess(res, order, 'Purchase order created — it now goes through the approval chain', 201);
+      }
+    }
     return sendSuccess(res, order, 'Purchase order created successfully', 201);
   } catch (err) {
     next(err);
@@ -248,8 +280,25 @@ const updatePurchaseOrderStatus = async (req, res, next) => {
   try {
     const { id } = req.params;
     const { status } = req.body;
+    if (!PO_STATUSES.includes(status)) throw new ValidationError(`status must be one of ${PO_STATUSES.join(', ')}`);
     const existing = await prisma.purchaseOrder.findFirst({ where: { id, institutionId: req.institutionId } });
     if (!existing) throw new NotFoundError('Purchase order not found');
+
+    if (existing.status === 'AWAITING_APPROVAL') {
+      if (status === 'DELIVERED') throw new BusinessRuleError('This order is still waiting for approval — it cannot be delivered yet');
+      // the admin deciding it here overrides the approval chain and ends it
+      if (status === 'ORDERED' || status === 'REJECTED') {
+        const viaChain = await workflow.decideRunningAsAdmin({
+          type: 'PURCHASE_ORDER', entityId: id, institutionId: req.institutionId, user: req.user,
+          decision: status === 'ORDERED' ? 'APPROVED' : 'REJECTED', comment: req.body.comment || (status === 'REJECTED' ? 'Rejected by the Institute Admin' : undefined),
+        });
+        if (viaChain) return sendSuccess(res, viaChain.record, status === 'ORDERED' ? 'Purchase order approved — now ordered' : 'Purchase order rejected');
+      }
+      if (status === 'CANCELLED') await workflow.cancelRunning('PURCHASE_ORDER', id, req.institutionId);
+    }
+    if (['AWAITING_APPROVAL', 'REJECTED'].includes(status) && existing.status !== status) {
+      throw new BusinessRuleError('Only the approval chain puts an order in that state');
+    }
 
     const order = await prisma.purchaseOrder.update({ where: { id }, data: { status } });
     return sendSuccess(res, order, 'Purchase order status updated successfully');

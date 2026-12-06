@@ -7,6 +7,7 @@
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, AuthorizationError, teachingScope, pushNotificationToMany } = require('../../../shared');
 const { hasValue } = require('../../../shared/media/mediaUrl');
+const workflow = require('../../../shared/workflow/engine');
 
 const VALID_STATUSES = ['APPROVED', 'REJECTED'];
 
@@ -30,8 +31,10 @@ const getStudentLeaves = async (req, res, next) => {
     const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
     leaves.forEach((l) => { l.hasAttachment = withAttachment.get(l.id) || false; });
 
-    // canDecide: true only where this staff member is the deciding authority
-    const withRights = leaves.map((l) => ({ ...l, canDecide: decideSectionIds.includes(l.student?.sectionId) }));
+    // canDecide: true only where this staff member is the deciding authority — and never while
+    // the request is in the school's approval chain (it is decided in My Approvals then)
+    const withChain = await workflow.withChainInfo('STUDENT_LEAVE', leaves, req.institutionId);
+    const withRights = withChain.map((l) => ({ ...l, canDecide: !l.approvalChain && decideSectionIds.includes(l.student?.sectionId) }));
     return sendSuccess(res, withRights, 'Student leave requests retrieved');
   } catch (err) {
     next(err);
@@ -58,6 +61,7 @@ const updateStudentLeaveStatus = async (req, res, next) => {
     if (!sectionIds.includes(leave.student?.sectionId)) {
       throw new AuthorizationError("Only the student's class teacher can approve or reject this leave");
     }
+    await workflow.assertNotInChain('STUDENT_LEAVE', id, req.institutionId);
 
     const updated = await prisma.leaveRequest.update({
       where: { id },

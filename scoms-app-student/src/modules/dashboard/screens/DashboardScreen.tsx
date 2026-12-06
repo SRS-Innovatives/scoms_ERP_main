@@ -9,7 +9,7 @@ import { useAuth } from '../../../store/AuthContext';
 import { useAppModules } from '../../../store/AppModulesContext';
 import { useParent } from '../../../store/ParentContext';
 import { MODULE_KEYS, ModuleKey } from '../../../navigation/moduleKeys';
-import { MODULE_REGISTRY } from '../../../navigation/moduleRegistry';
+import { MODULE_REGISTRY, useModuleLayout } from '../../../navigation/moduleRegistry';
 import { useOpenModule } from '../../../navigation/useOpenModule';
 import { MainTabParamList } from '../../../navigation/types';
 import { colors, moduleColors, radius, shadow, spacing, typography } from '../../../constants/theme';
@@ -48,6 +48,7 @@ export function DashboardScreen() {
   const { user, refreshUser } = useAuth();
   const { isVisible, refresh: refreshModules } = useAppModules();
   const { isParent, activeChild, children, openSwitcher } = useParent();
+  const layout = useModuleLayout();
 
   // Widgets follow App Module Access — a hidden module's widget isn't rendered or fetched
   const attendanceEnabled = isVisible(MODULE_KEYS.attendance);
@@ -106,11 +107,14 @@ export function DashboardScreen() {
 
   const pendingHomework = summary?.homework?.pending ?? 0;
   const pendingFees = summary?.fees?.totalDue ?? 0;
-  const attendancePct = summary?.attendance ? Math.round(summary.attendance.percentage) : null;
+  // nothing marked yet → "—" (the server answers 100 % for 0 of 0 classes)
+  const attendancePct = summary?.attendance && summary.attendance.totalClasses ? Math.round(summary.attendance.percentage) : null;
   const unread = summary?.notifications?.unread ?? 0;
   const recentNotifications = summary?.notifications?.recent ?? [];
 
-  const quickAccess = MODULE_REGISTRY.filter((m) => isVisible(m.key));
+  // Quick access: the most useful modules that are NOT already on the bottom bar (those are one tap away),
+  // at most 7 + "All features" (→ More) — not every module, which made Home a long list repeating More.
+  const quickAccess = MODULE_REGISTRY.filter((m) => isVisible(m.key) && !layout.tabs.some((t) => t.key === m.key)).slice(0, 7);
   const openNotifications = () => navigation.navigate('More', { screen: 'Notifications' });
 
   return (
@@ -227,7 +231,7 @@ export function DashboardScreen() {
               )}
               {homeworkEnabled && (
                 <StatTile
-                  label="Pending homework"
+                  label="Homework due"
                   value={summary?.homework ? String(pendingHomework) : '—'}
                   hint={summary?.homework ? (pendingHomework === 0 ? 'All caught up 🎉' : 'to be submitted') : undefined}
                   icon="menu-book"
@@ -257,7 +261,7 @@ export function DashboardScreen() {
           {quickAccess.map((m) => (
             <QuickTile key={m.key} moduleKey={m.key} label={m.label} icon={m.icon} onPress={() => openModule(m.key)} />
           ))}
-          <QuickTile moduleKey="notifications" label="Alerts" icon="notifications" onPress={openNotifications} />
+          <QuickTile moduleKey="profile" label="All features" icon="apps" onPress={() => navigation.navigate('More', { screen: 'MoreMenu' })} />
         </View>
 
         {/* Recent updates */}
@@ -295,7 +299,7 @@ export function DashboardScreen() {
   );
 }
 
-function QuickTile({ moduleKey, label, icon, onPress }: { moduleKey: ModuleKey | 'notifications'; label: string; icon: string; onPress: () => void }) {
+function QuickTile({ moduleKey, label, icon, onPress }: { moduleKey: ModuleKey | 'notifications' | 'profile'; label: string; icon: string; onPress: () => void }) {
   const tint = moduleColors[moduleKey] ?? moduleColors.profile;
   return (
     <TouchableOpacity style={styles.quickTile} onPress={onPress} activeOpacity={0.8} accessibilityRole="button" accessibilityLabel={label}>

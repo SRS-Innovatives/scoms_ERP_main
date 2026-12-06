@@ -16,6 +16,8 @@ export interface ScholarshipApplication {
   scheme: { name: string; code: string; type: string; valueType: string; value: number };
   student: { firstName: string; lastName: string; rollNumber: string; admissionNumber: string | null; section: { name: string } | null };
   feeAssignment: { totalAmount: number; discountAmount: number; paidAmount: number; dueAmount: number; feeStructure: { name: string } | null } | null;
+  /** set while it is in the school's approval chain — then decided in My Approvals, not here */
+  approvalChain?: import('../../../components/ChainBadge').ChainInfo | null;
 }
 
 export interface ScholarshipList {

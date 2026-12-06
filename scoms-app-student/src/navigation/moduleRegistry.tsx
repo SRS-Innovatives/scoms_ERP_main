@@ -7,7 +7,7 @@
  * bottom tabs (between Home and More); every other visible module goes into More. So if
  * Super Admin hides Attendance, Timetable moves up and Fees takes the free tab slot.
  */
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AttendanceScreen } from '../modules/attendance/screens/AttendanceScreen';
 import { TimetableScreen } from '../modules/timetable/screens/TimetableScreen';
 import { HomeworkScreen } from '../modules/homework/screens/HomeworkScreen';
@@ -113,15 +113,28 @@ export interface ModuleLayout {
   more: ModuleEntry[];
 }
 
-/** Splits the visible modules into bottom tabs and More-menu items. */
-export function buildModuleLayout(isVisible: (key: string) => boolean): ModuleLayout {
+/**
+ * Splits the visible modules into bottom tabs and More-menu items. Tabs: the modules the school chose for
+ * this role (`chosen`, from /app-modules — Mobile App Access, or the suggested defaults); any free place is
+ * filled in the usual order.
+ */
+export function buildModuleLayout(isVisible: (key: string) => boolean, chosen: string[] = []): ModuleLayout {
   const visible = MODULE_REGISTRY.filter((m) => isVisible(m.key));
-  const tabs = visible.filter((m) => m.tabEligible).slice(0, MAX_MODULE_TABS);
+  const tabs: ModuleEntry[] = [];
+  for (const key of chosen) {
+    if (tabs.length >= MAX_MODULE_TABS) break;
+    const m = visible.find((x) => x.key === key && !tabs.includes(x));
+    if (m) tabs.push(m);
+  }
+  for (const m of visible) {
+    if (tabs.length >= MAX_MODULE_TABS) break;
+    if (m.tabEligible && !tabs.includes(m)) tabs.push(m);
+  }
   const more = visible.filter((m) => !tabs.includes(m));
   return { tabs, more };
 }
 
 export function useModuleLayout(): ModuleLayout {
-  const { isVisible } = useAppModules();
-  return buildModuleLayout(isVisible);
+  const { isVisible, tabs } = useAppModules();
+  return useMemo(() => buildModuleLayout(isVisible, tabs), [isVisible, tabs]);
 }

@@ -7,6 +7,7 @@
  * it, and goes through its own approval rather than a purchase-order lifecycle.
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, BusinessRuleError, findList } = require('../../../shared');
+const workflow = require('../../../shared/workflow/engine');
 
 const CATEGORIES = ['UTILITIES', 'MAINTENANCE', 'SUPPLIES', 'TRANSPORT', 'EVENTS', 'MARKETING', 'PROFESSIONAL_FEES', 'SALARY_ADVANCE', 'OTHER'];
 
@@ -22,7 +23,7 @@ const getExpenses = async (req, res, next) => {
       include: { vendor: { select: { name: true } } },
       orderBy: { expenseDate: 'desc' },
     }, req);
-    return sendSuccess(res, expenses, 'Expenses retrieved successfully', 200, listMeta);
+    return sendSuccess(res, await workflow.withChainInfo('EXPENSE', expenses, req.institutionId), 'Expenses retrieved successfully', 200, listMeta);
   } catch (err) {
     next(err);
   }
@@ -71,7 +72,9 @@ const createExpense = async (req, res, next) => {
         requestedById: req.user.id,
       },
     });
-    return sendSuccess(res, expense, 'Expense logged successfully', 201);
+    // the school's Expense approval chain, if it has an active one (shared/workflow/engine.js)
+    const chain = await workflow.startIfConfigured({ type: 'EXPENSE', entityId: expense.id, institutionId: req.institutionId, startedById: req.user.id, amount: expense.amount });
+    return sendSuccess(res, expense, chain ? 'Expense logged — it now goes through the approval chain' : 'Expense logged successfully', 201);
   } catch (err) {
     next(err);
   }
@@ -83,6 +86,10 @@ const approveExpense = async (req, res, next) => {
     const existing = await prisma.expense.findFirst({ where: { id, institutionId: req.institutionId } });
     if (!existing) throw new NotFoundError('Expense not found');
     if (existing.status !== 'PENDING') throw new BusinessRuleError('Only a PENDING expense can be approved');
+
+    // In a running approval chain: the admin's decision here overrides the chain and ends it
+    const viaChain = await workflow.decideRunningAsAdmin({ type: 'EXPENSE', entityId: id, institutionId: req.institutionId, user: req.user, decision: 'APPROVED', comment: req.body?.comment });
+    if (viaChain) return sendSuccess(res, viaChain.record, 'Expense approved');
 
     const expense = await prisma.expense.update({
       where: { id },
@@ -103,6 +110,9 @@ const rejectExpense = async (req, res, next) => {
     const existing = await prisma.expense.findFirst({ where: { id, institutionId: req.institutionId } });
     if (!existing) throw new NotFoundError('Expense not found');
     if (existing.status !== 'PENDING') throw new BusinessRuleError('Only a PENDING expense can be rejected');
+
+    const viaChain = await workflow.decideRunningAsAdmin({ type: 'EXPENSE', entityId: id, institutionId: req.institutionId, user: req.user, decision: 'REJECTED', comment: reason });
+    if (viaChain) return sendSuccess(res, viaChain.record, 'Expense rejected');
 
     const expense = await prisma.expense.update({
       where: { id },
@@ -136,6 +146,7 @@ const deleteExpense = async (req, res, next) => {
     if (existing.status !== 'PENDING') throw new BusinessRuleError('Only a PENDING expense can be deleted — a decided expense is a financial record, not something to erase');
 
     await prisma.expense.delete({ where: { id } });
+    await workflow.cancelRunning('EXPENSE', id, req.institutionId);
     return sendSuccess(res, null, 'Expense deleted');
   } catch (err) {
     next(err);

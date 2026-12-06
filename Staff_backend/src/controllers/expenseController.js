@@ -7,6 +7,7 @@
  */
 const { prisma, sendSuccess, NotFoundError, ValidationError, BusinessRuleError, findList } = require('../../../shared');
 const { indiaToday, isRealDay } = require('../../../shared/utils/calendarDay');
+const workflow = require('../../../shared/workflow/engine');
 
 const CATEGORIES = ['UTILITIES', 'MAINTENANCE', 'SUPPLIES', 'TRANSPORT', 'EVENTS', 'MARKETING', 'PROFESSIONAL_FEES', 'SALARY_ADVANCE', 'OTHER'];
 const STATUSES = ['PENDING', 'APPROVED', 'REJECTED', 'PAID'];
@@ -37,7 +38,8 @@ const getExpenses = async (req, res, next) => {
     }, req);
     // the app shows a Delete button only where the server would allow it: your own entry, still pending
     const expenses = rows.map(({ requestedById, ...e }) => ({ ...e, canDelete: e.status === 'PENDING' && requestedById === req.user.id }));
-    return sendSuccess(res, expenses, 'Expenses retrieved successfully', 200, listMeta);
+    // where a pending expense is in the school's approval chain (step, waiting for whom)
+    return sendSuccess(res, await workflow.withChainInfo('EXPENSE', expenses, req.institutionId), 'Expenses retrieved successfully', 200, listMeta);
   } catch (err) {
     next(err);
   }
@@ -98,7 +100,9 @@ const createExpense = async (req, res, next) => {
       },
       select: { id: true, category: true, title: true, description: true, amount: true, expenseDate: true, status: true },
     });
-    return sendSuccess(res, { ...expense, canDelete: true }, 'Expense logged successfully', 201);
+    // the school's Expense approval chain, if it has an active one (shared/workflow/engine.js)
+    const chain = await workflow.startIfConfigured({ type: 'EXPENSE', entityId: expense.id, institutionId: req.institutionId, startedById: req.user.id, amount: expense.amount });
+    return sendSuccess(res, { ...expense, canDelete: true }, chain ? 'Expense logged — it now goes through the approval chain' : 'Expense logged successfully', 201);
   } catch (err) {
     next(err);
   }
@@ -116,6 +120,7 @@ const deleteExpense = async (req, res, next) => {
     // the status check is repeated in the delete itself, so an expense approved a moment ago is not erased
     const gone = await prisma.expense.deleteMany({ where: { id, status: 'PENDING', requestedById: req.user.id } });
     if (gone.count === 0) throw new BusinessRuleError('This expense was just decided, so it can no longer be deleted');
+    await workflow.cancelRunning('EXPENSE', id, req.institutionId);
     return sendSuccess(res, null, 'Expense deleted');
   } catch (err) {
     next(err);

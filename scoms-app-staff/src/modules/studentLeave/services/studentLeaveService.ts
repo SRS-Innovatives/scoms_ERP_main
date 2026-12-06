@@ -1,5 +1,6 @@
 import { apiClient } from '../../../services/api/client';
 import { ApiEnvelope } from '../../../types/api';
+import { ChainInfo } from '../../../components/ChainBadge';
 
 /** A student's leave request, as Staff_backend studentLeaveController returns it. */
 export interface StudentLeaveRequest {
@@ -14,6 +15,8 @@ export interface StudentLeaveRequest {
   hasAttachment: boolean;
   /** true only where this staff member decides (class teacher / HOD's department / Principal) */
   canDecide: boolean;
+  /** set while it is in the school's approval chain — then decided in My Approvals, not here */
+  approvalChain?: ChainInfo | null;
   student: { firstName: string; lastName: string; rollNumber: string; sectionId: string; section: { name: string } | null } | null;
 }
 

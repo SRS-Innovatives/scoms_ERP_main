@@ -37,9 +37,10 @@ function sharedCjsForBrowser() {
         /module\.exports\s*=\s*\{\s*ROLES\s*,\s*PERMISSIONS\s*,?\s*\};?/,
         'export { ROLES, PERMISSIONS };',
       )
-      // any list of names (a new export added to permissionMatrix.js must not blank the portal again)
+      // any list of names, in any order (a new export added to permissionMatrix.js — e.g. FULL_ACCESS_ROLES put
+      // first — must not blank the portal again)
       next = next.replace(
-        /module\.exports\s*=\s*\{\s*(ROLE_PERMISSIONS\s*,[\w\s,]*?)\s*,?\s*\};?/,
+        /module\.exports\s*=\s*\{\s*([A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*)\s*,?\s*\};?/,
         (_, names) => `export { ${names.split(',').map((n) => n.trim()).filter(Boolean).join(', ')} };`,
       )
 

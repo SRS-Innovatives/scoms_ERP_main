@@ -122,7 +122,9 @@ const test = async (name, fn) => {
     assert.ok(!/handleModuleSelect|visibleModules|Role Selector/.test(src), 'the four portal cards are gone');
     assert.ok(/from 'react-toastify'/.test(src) && /<ToastContainer/.test(src));
     assert.ok(!/setErrorMessage|setSuccessMessage|animate-shake/.test(src), 'no inline alert banners left');
-    assert.ok(/applySessionChoice\(activeModule\.id,\s*\{\s*remember:\s*rememberMe/.test(src), 'the checkbox is used');
+    // one sign-in page for everyone: the choice is kept for the portal the account belongs to, and the ID for all
+    assert.ok(/applySessionChoice\(target\.id,\s*\{\s*remember:\s*rememberMe/.test(src), 'the checkbox is used');
+    assert.ok(/applySessionChoice\(ANY_PORTAL,\s*\{\s*remember:\s*rememberMe/.test(src), 'the ID is remembered for every portal');
     assert.ok(/getRememberedId\(/.test(src));
     assert.ok(!/Remember for 30 days/.test(src), 'the false "30 days" promise is gone (a session lasts 7 days)');
     // the exports other pages rely on

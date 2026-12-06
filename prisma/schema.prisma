@@ -191,6 +191,7 @@ model Institution {
   degreesIssuedForOthers  DegreeRecord[]                @relation("DegreeIssuedBy")
   moduleAssignments       InstitutionModuleAssignment[]
   appModuleSettings       InstitutionAppModuleSetting[]
+  appPreferences          InstitutionAppPreference[]
   automationSchedules     AutomationSchedule[]
   automationRuns          AutomationRun[]
   attendanceAlertLogs     AttendanceAlertLog[]
@@ -332,6 +333,25 @@ model InstitutionAppModuleSetting {
 
   @@unique([institutionId, app, role, moduleKey])
   @@index([institutionId, app])
+}
+
+/// The SCHOOL's own choices for its mobile apps (Institute Admin → Settings → Mobile App Access), one row per
+/// app + role. Two layers: InstitutionAppModuleSetting above is the Super Admin's — a module it hides is LOCKED
+/// off for the school; inside what is allowed, this decides (shared/appModules/resolveAppModules.js).
+model InstitutionAppPreference {
+  id            String   @id @default(uuid())
+  institutionId String
+  app           String // STUDENT_APP | STAFF_APP
+  role          String // the user role: STUDENT, PARENT, TEACHER, PRINCIPAL, ACCOUNTANT …
+  hidden        Json? // module keys the school hides for this role
+  shown         Json? // module keys the school turns on that start hidden (e.g. staff messages)
+  tabs          Json? // the bottom-bar modules, in order (up to 3); empty = the app's defaults
+  updatedById   String? // Institute Admin User.id
+  updatedAt     DateTime @updatedAt
+
+  institution Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  @@unique([institutionId, app, role])
 }
 
 // ------------------------------------------------------
@@ -507,6 +527,7 @@ enum WorkflowInstanceStatus {
   IN_PROGRESS
   APPROVED
   REJECTED
+  CANCELLED // the request itself was withdrawn/deleted while the chain was running
 }
 
 enum WorkflowStepDecision {
@@ -524,6 +545,8 @@ model WorkflowDefinition {
   name          String
   steps         Json // ordered: [{ stepOrder: 0, approverRole: "HOD" }, { stepOrder: 1, approverRole: "PRINCIPAL" }]
   isActive      Boolean  @default(true)
+  // Expense / Purchase order chains only: amounts below this skip the chain (decided the usual way); null = every amount
+  minAmount     Float?
   createdById   String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -544,6 +567,9 @@ model WorkflowInstance {
   workflowDefinitionId String
   entityType           String
   entityId             String
+  // the chain's steps as they were when this request started — editing the chain later
+  // never moves a request that is already on its way (shared/workflow/engine.js)
+  steps                Json?
   currentStepIndex     Int                    @default(0)
   status               WorkflowInstanceStatus @default(IN_PROGRESS)
   startedById          String?

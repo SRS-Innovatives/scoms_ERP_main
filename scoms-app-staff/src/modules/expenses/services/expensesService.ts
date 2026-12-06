@@ -39,6 +39,8 @@ export interface Expense {
   vendor: { name: string } | null;
   /** true only for your own entry that is still pending — the server enforces the same rule */
   canDelete: boolean;
+  /** set while it is in the school's approval chain: which step, waiting for whom */
+  approvalChain?: import('../../../components/ChainBadge').ChainInfo | null;
 }
 
 export const EXPENSE_PAGE_SIZE = 30;

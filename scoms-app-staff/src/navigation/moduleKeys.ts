@@ -34,6 +34,7 @@ export const MODULE_KEYS = {
   gallery: 'gallery',
   lab: 'lab',
   expenses: 'expenses',
+  approvals: 'approvals',
 } as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[keyof typeof MODULE_KEYS];
@@ -73,6 +74,7 @@ export const LEGACY_REQUIRES: Record<ModuleKey, string | null> = {
   gallery: 'gallery',
   lab: 'inventory',
   expenses: 'expense_management',
+  approvals: 'workflow_engine',
 };
 
 export const ROLES = {

@@ -42,6 +42,16 @@ const loginLimiter = rateLimit({
   handler: jsonRateLimitHandler,
 });
 
+/** The single login page's first step ("which portal?" — it checks the password too): the same 10 per
+ * 15 minutes, counted separately, so one sign-in (portal check + login) never uses up two of the 10. */
+const portalLookupLimiter = rateLimit({
+  windowMs: RATE_LIMITS.login.windowMs,
+  max: RATE_LIMITS.login.max,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: jsonRateLimitHandler,
+});
+
 /** OTP request/verify/reset: 5 per 15 minutes per IP. This is the critical one — it's
  * what actually closes the OTP brute-force window described above. */
 const otpLimiter = rateLimit({
@@ -78,4 +88,4 @@ const publicSubmissionLimiter = rateLimit({
   handler: jsonRateLimitHandler,
 });
 
-module.exports = { loginLimiter, otpLimiter, publicFormSchemaLimiter, publicSubmissionLimiter, RATE_LIMITS };
+module.exports = { loginLimiter, portalLookupLimiter, otpLimiter, publicFormSchemaLimiter, publicSubmissionLimiter, RATE_LIMITS };

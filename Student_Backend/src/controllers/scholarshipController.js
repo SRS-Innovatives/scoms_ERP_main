@@ -17,6 +17,7 @@ const {
   pushNotificationToMany, ROLES, logger,
 } = require('../../../shared');
 const { schemeAmount, concessionHeadroom } = require('../../../shared/fees/concession');
+const workflow = require('../../../shared/workflow/engine');
 
 /** GET /fees/concession-schemes — the institution's ACTIVE schemes a student can apply for. */
 const getSchemes = async (req, res, next) => {
@@ -106,9 +107,12 @@ const applyForConcession = async (req, res, next) => {
       },
     }).catch((err) => logger.warn('[Scholarship] audit log write failed', { error: err.message }));
 
-    notifyFeeOffice(req.institutionId, req.user.studentId, scheme, assignment, amount).catch(() => {});
+    // The school's Fee-concession approval chain, if it has an active one (its first step's
+    // approvers are told); otherwise the class teacher / fee office as before.
+    const chain = await workflow.startIfConfigured({ type: 'FEE_CONCESSION', entityId: application.id, institutionId: req.institutionId, startedById: req.user.id });
+    if (!chain) notifyFeeOffice(req.institutionId, req.user.studentId, scheme, assignment, amount).catch(() => {});
 
-    return sendSuccess(res, application, 'Application submitted — your class teacher will review it', 201);
+    return sendSuccess(res, application, chain ? 'Application submitted — it will be reviewed step by step by the school' : 'Application submitted — your class teacher will review it', 201);
   } catch (err) {
     next(err);
   }

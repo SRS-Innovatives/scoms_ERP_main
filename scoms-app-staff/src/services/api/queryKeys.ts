@@ -30,4 +30,5 @@ export const queryKeys = {
   gallery: ['staff', 'gallery'] as const,
   lab: ['staff', 'lab'] as const,
   expenses: ['staff', 'expenses'] as const,
+  approvals: ['staff', 'approvals'] as const,
 };

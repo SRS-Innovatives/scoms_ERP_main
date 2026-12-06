@@ -14,6 +14,7 @@ const {
   getActiveList,
 } = require('../../../shared');
 const { isAvatarUrl, hasValue } = require('../../../shared/media/mediaUrl');
+const workflow = require('../../../shared/workflow/engine');
 
 /** The leave types this institution actually offers right now — its own customized
  * list if it has one, the standard default otherwise. Powers the Apply Leave dropdown. */
@@ -131,6 +132,9 @@ const getMyLeaves = async (req, res, next) => {
     });
     const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
     leaves.forEach((l) => { l.hasAttachment = withAttachment.get(l.id) || false; });
+    // where each pending request is in the approval chain (step, waiting for whom)
+    const chainInfo = await workflow.chainInfoFor('STAFF_LEAVE', leaves.map((l) => l.id), req.institutionId);
+    leaves.forEach((l) => { l.approvalChain = chainInfo[l.id] || null; });
 
     const currentYear = new Date().getFullYear();
     const usedByType = { CASUAL: 0, EARNED: 0, MEDICAL: 0, DUTY: 0 };
@@ -155,7 +159,9 @@ const applyMyLeave = async (req, res, next) => {
     const leave = await prisma.leaveRequest.create({
       data: { institutionId: req.institutionId, staffId: req.user.staffId, type: type || 'CASUAL', startDate: new Date(startDate), endDate: new Date(endDate), reason },
     });
-    return sendSuccess(res, leave, 'Leave application submitted to Principal & HOD for approval!', 201);
+    // the school's Staff-leave approval chain, if it has an active one (shared/workflow/engine.js)
+    const chain = await workflow.startIfConfigured({ type: 'STAFF_LEAVE', entityId: leave.id, institutionId: req.institutionId, startedById: req.user.id });
+    return sendSuccess(res, leave, chain ? 'Leave application submitted — it now goes through the approval chain' : 'Leave application submitted to Principal & HOD for approval!', 201);
   } catch (err) {
     next(err);
   }

@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import authService from '../services/authService';
+import React, { createContext, useContext, useMemo } from 'react';
+import { useAuth } from './AuthContext';
 import { createAcademicHelpers } from '../../../shared/components/academicStructure';
 import { createFeatureAccess } from '../../../shared/components/featureAccess';
 import { navigationConfig } from '../routes/navigationConfig';
@@ -10,28 +10,12 @@ const InstitutionContext = createContext();
 const CORE_MODULE_KEYS = ['dashboard', 'setup', 'settings'];
 
 export const InstitutionProvider = ({ children }) => {
-  const [institution, setInstitution] = useState(null);
-  const [enabledModules, setEnabledModules] = useState(null); // null = not yet resolved
-  const [loading, setLoading] = useState(true);
-
-  const refetch = () => {
-    const token = localStorage.getItem('scoms_admin_token');
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-    return authService
-      .getMe()
-      .then((res) => {
-        const inst = res.data?.institution || null;
-        setInstitution(inst);
-        setEnabledModules(inst?.enabledModules || null);
-      })
-      .catch((err) => console.error('Failed to load institution context', err))
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => { refetch(); }, []);
+  // The institution comes from the same /auth/me response AuthContext already loads —
+  // no second request. refetch() reloads that one shared profile.
+  const { profile, loading, refetchProfile } = useAuth();
+  const institution = profile?.institution || null;
+  const enabledModules = institution?.enabledModules || null; // null = not yet resolved
+  const refetch = refetchProfile;
 
   // Core modules are always visible. While the institution context hasn't resolved yet
   // (or for institutions that predate module assignment) we fail-open so the sidebar

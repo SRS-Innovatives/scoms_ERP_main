@@ -9,6 +9,7 @@ import { EmptyView } from '../../../components/EmptyView';
 import { Button } from '../../../components/Button';
 import { TextField } from '../../../components/TextField';
 import { Chip, statusTone } from '../../../components/Chip';
+import { ChainBadge } from '../../../components/ChainBadge';
 import { DateStrip } from '../../../components/DateStrip';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { addDays, fromYmd, shortDate, startOfToday, ymd } from '../../../utils/dates';
@@ -160,6 +161,7 @@ export function LeaveScreen() {
               <Text style={styles.cardMeta} numberOfLines={2}>
                 {typeLabel(item.type)} · {item.reason}
               </Text>
+              {item.status === 'PENDING' ? <ChainBadge chain={item.approvalChain} style={styles.chain} /> : null}
             </View>
             <Chip label={item.status} tone={statusTone(item.status)} />
           </View>
@@ -172,6 +174,7 @@ export function LeaveScreen() {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
+  chain: { marginTop: 6 },
   list: { padding: spacing.md, paddingBottom: spacing.xl, flexGrow: 1 },
   form: { padding: spacing.md, paddingBottom: spacing.xl },
   statsRow: { flexDirection: 'row', marginHorizontal: -3 },

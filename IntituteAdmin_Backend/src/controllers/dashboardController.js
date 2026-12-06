@@ -28,7 +28,15 @@ const getDashboard = async (req, res, next) => {
       recentStudents,
       recentAnnouncements,
     ] = await Promise.all([
-      prisma.institution.findUnique({ where: { id: institutionId }, select: { name: true, code: true, type: true, modules: true, logo: true } }),
+      // the school's own details for the dashboard header (its logo, name, board, place and contacts)
+      prisma.institution.findUnique({
+        where: { id: institutionId },
+        select: {
+          name: true, code: true, type: true, modules: true, logo: true,
+          affiliation: true, board: true, city: true, state: true, address: true, pincode: true,
+          phone: true, email: true, website: true, establishedYear: true, principalName: true,
+        },
+      }),
       prisma.student.count({ where: { institutionId, status: 'ACTIVE' } }),
       prisma.staff.count({ where: { institutionId } }),
       prisma.department.count({ where: { institutionId } }),

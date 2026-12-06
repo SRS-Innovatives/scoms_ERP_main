@@ -9,6 +9,7 @@ import { EmptyView } from '../../../components/EmptyView';
 import { Avatar } from '../../../components/Avatar';
 import { Button } from '../../../components/Button';
 import { Chip, statusTone } from '../../../components/Chip';
+import { ChainBadge } from '../../../components/ChainBadge';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { shortDate } from '../../../utils/dates';
 import { StudentLeaveRequest, decideStudentLeave, fetchStudentLeaves } from '../services/studentLeaveService';
@@ -66,6 +67,8 @@ function LeaveCard({ item, onDecide, busy }: { item: StudentLeaveRequest; onDeci
           <Button label="Reject" variant="danger" icon="close" onPress={() => onDecide('REJECTED')} disabled={busy} style={styles.actionBtn} />
           <Button label="Approve" icon="check" onPress={() => onDecide('APPROVED')} loading={busy} style={styles.actionBtn} color={colors.success} />
         </View>
+      ) : pending && item.approvalChain ? (
+        <ChainBadge chain={item.approvalChain} showSteps style={styles.chain} />
       ) : pending ? (
         <Text style={styles.viewOnly}>View only — the class teacher decides this request.</Text>
       ) : item.approvedBy ? (
@@ -176,4 +179,5 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', marginTop: spacing.md, marginHorizontal: -spacing.xs },
   actionBtn: { flex: 1, marginHorizontal: spacing.xs, height: 46 },
   viewOnly: { ...typography.caption, color: colors.textSecondary, fontStyle: 'italic', marginTop: spacing.sm },
+  chain: { marginTop: spacing.md },
 });

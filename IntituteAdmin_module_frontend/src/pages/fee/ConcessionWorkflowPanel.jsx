@@ -5,6 +5,7 @@ import FormModal from '../../components/common/FormModal';
 import { useNotification } from '../../context/NotificationContext';
 import { Award, Plus, Edit3, Trash2, Loader2, FilePlus } from 'lucide-react';
 import feeService from '../../services/feeService';
+import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
 
 const inr = (n) => `₹${Number(n || 0).toLocaleString('en-IN')}`;
 const btn = 'px-3 py-1.5 text-xs font-bold rounded-lg disabled:opacity-50';
@@ -214,7 +215,16 @@ export const ConcessionRequestsPanel = () => {
     { header: 'Fee', key: 'feeAssignment', sortable: false, render: (v) => <span>{v?.feeStructure?.name} · {inr(v?.totalAmount)}</span> },
     { header: 'Amount', key: 'amount', render: (v) => <span className="font-mono font-bold text-success-600">{inr(v)}</span> },
     { header: 'Reason', key: 'reason', render: (v, row) => <span title={row.reviewRemarks || ''}>{v}{row.referenceNo ? ` (Ref ${row.referenceNo})` : ''}</span> },
-    { header: 'Status', key: 'status', render: (v) => <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${STATUS_STYLES[v]}`}>{v}</span> },
+    {
+      header: 'Status', key: 'status',
+      // in the approval chain — Approve/Reject here overrides it
+      render: (v, row) => (
+        <div>
+          <span className={`text-[10px] font-bold px-2 py-1 rounded-lg ${STATUS_STYLES[v]}`}>{v}</span>
+          {v === 'PENDING' && <ApprovalChainBadge chain={row.approvalChain} className="mt-1.5" />}
+        </div>
+      ),
+    },
     {
       header: 'Actions', key: 'id', sortable: false,
       render: (_, row) => (
