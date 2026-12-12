@@ -14,7 +14,7 @@ type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 const scomsMark = require('../../../assets/scoms-mark.png'); // the SCOMS logo (branding/scoms-mark.svg)
 
 export function LoginScreen({ navigation }: Props) {
-  const { login } = useAuth();
+  const { login, addingAccount, cancelAddAccount } = useAuth();
   const insets = useSafeAreaInsets();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -58,8 +58,12 @@ export function LoginScreen({ navigation }: Props) {
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.title}>Sign in</Text>
-          <Text style={styles.subtitle}>Use the login details shared by your institution.</Text>
+          <Text style={styles.title}>{addingAccount ? 'Add another school' : 'Sign in'}</Text>
+          <Text style={styles.subtitle}>
+            {addingAccount
+              ? 'Sign in with the parent login your other school shared. You can switch between the schools from Switch profile.'
+              : 'Use the login details shared by your institution.'}
+          </Text>
 
           <TextField
             label="SCOMS ID (student) / Mobile (parent)"
@@ -91,6 +95,12 @@ export function LoginScreen({ navigation }: Props) {
           <Text style={styles.forgot} onPress={() => navigation.navigate('ForgotPassword')}>
             Forgot password?
           </Text>
+          {addingAccount ? (
+            // back to the login this was opened from (it is still signed in)
+            <Text style={styles.cancel} onPress={cancelAddAccount} accessibilityRole="button">
+              Cancel
+            </Text>
+          ) : null}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -165,4 +175,5 @@ const styles = StyleSheet.create({
   error: { color: colors.danger, marginLeft: spacing.sm, flex: 1, ...typography.caption, fontWeight: '600' },
   submit: { marginTop: spacing.xs },
   forgot: { ...typography.body, color: colors.primary, textAlign: 'center', marginTop: spacing.lg, fontWeight: '700' },
+  cancel: { ...typography.body, color: colors.textSecondary, textAlign: 'center', marginTop: spacing.md, fontWeight: '600', paddingVertical: spacing.xs },
 });

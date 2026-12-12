@@ -56,6 +56,7 @@ const WeakStudentsPage = lazy(() => import('../pages/performance/WeakStudentsPag
 const TopPerformersPage = lazy(() => import('../pages/performance/TopPerformersPage'));
 const AttendanceVsMarksPage = lazy(() => import('../pages/performance/AttendanceVsMarksPage'));
 const ParentMeetingNotesPage = lazy(() => import('../pages/performance/ParentMeetingNotesPage'));
+const StaffMeetingsPage = lazy(() => import('../pages/meetings/StaffMeetingsPage'));
 const AchievementEntryPage = lazy(() => import('../pages/performance/AchievementEntryPage'));
 const GalleryPage = lazy(() => import('../pages/communication/GalleryPage'));
 // Timetable
@@ -200,6 +201,7 @@ export const AppRoutes = () => {
             <Route path="performance/top" element={<TopPerformersPage />} />
             <Route path="performance/marks-vs-attendance" element={<AttendanceVsMarksPage />} />
             <Route path="performance/parent-notes" element={<ParentMeetingNotesPage />} />
+            <Route path="meetings" element={<StaffMeetingsPage />} />
             <Route path="performance/achievements" element={<AchievementEntryPage />} />
             <Route path="gallery" element={<GalleryPage />} />
 

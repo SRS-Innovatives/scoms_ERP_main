@@ -14,7 +14,7 @@ const FEE_BADGE = { OVERDUE: { text: 'Overdue', cls: 'bg-danger-500' }, DUE: { t
 
 export const StudentSidebar = ({ isOpen, setIsOpen }) => {
   const location = useLocation();
-  const { student } = useStudentAuth();
+  const { student, isParent } = useStudentAuth();
   const { institution, isModuleEnabled, isPathAllowed, academic } = useInstitution();
 
   // Live badges (navigationConfig `liveBadge`) — real state for this student, refreshed every
@@ -40,6 +40,7 @@ export const StudentSidebar = ({ isOpen, setIsOpen }) => {
   // children is dropped once every child under it has been module-gated out.
   const moduleFilteredNav = navigationConfig
     .filter((item) => isModuleEnabled(item.module))
+    .filter((item) => !item.parentOnly || isParent) // e.g. Online Meetings: parents only
     .filter((item) => item.children || !item.path || isPathAllowed(item.path))
     // titleTemplate: items whose title uses the institution's own academic terms
     .map((item) => (item.children ? { ...item, children: item.children.filter((c) => isModuleEnabled(c.module) && isPathAllowed(c.path)).map((c) => (c.titleTemplate ? { ...c, title: c.titleTemplate(academic) } : c)) } : item))

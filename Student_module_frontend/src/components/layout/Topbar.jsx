@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDismiss } from '../../../../shared/components/useDismiss';
 import { useInstitution } from '../../context/InstitutionContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useStudentAuth } from '../../context/StudentAuthContext';
@@ -31,6 +32,13 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showChildSwitcher, setShowChildSwitcher] = useState(false);
   const [announcements, setAnnouncements] = useState([]);
+  // each menu closes on a click anywhere outside it, or Esc
+  const childRef = useRef(null);
+  const announcementsRef = useRef(null);
+  const profileRef = useRef(null);
+  useDismiss(childRef, showChildSwitcher, () => setShowChildSwitcher(false));
+  useDismiss(announcementsRef, showNotifications, () => setShowNotifications(false));
+  useDismiss(profileRef, showProfileMenu, () => setShowProfileMenu(false));
 
   useEffect(() => {
     announcementService.getAll()
@@ -73,7 +81,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
         {/* Child Switcher — only when a Parent has more than one child linked here;
             with exactly one child (the common case) there's nothing to switch between. */}
         {isParent && parentChildren.length > 1 && (
-          <div className="relative shrink-0">
+          <div className="relative shrink-0" ref={childRef}>
             <button
               onClick={() => setShowChildSwitcher(!showChildSwitcher)}
               className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 rounded-xl hover:bg-brand-100 transition-all"
@@ -138,7 +146,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
           <NotificationBell />
 
           {/* Announcements — real institution-wide notices, distinct from personal notifications */}
-          <div className="relative">
+          <div className="relative" ref={announcementsRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
               className="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors relative"
@@ -185,7 +193,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
           </div>
 
           {/* Profile Dropdown */}
-          <div className="relative">
+          <div className="relative" ref={profileRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
               className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

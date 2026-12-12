@@ -223,6 +223,8 @@ export const navigationConfig = [
       { key: 'email-center', title: 'Email Broadcast', path: '/admin/communication/email-center' },
       { key: 'whatsapp', title: 'WhatsApp Broadcast', path: '/admin/communication/whatsapp' },
       { key: 'templates', title: 'Message Templates', path: '/admin/communication/templates', badge: 'NEW' },
+      // video parent-teacher meetings — shown only when the school has the module
+      { key: 'online-meetings', title: 'Online Meetings', path: '/admin/communication/meetings', module: 'online_meetings' },
     ]
   },
   {

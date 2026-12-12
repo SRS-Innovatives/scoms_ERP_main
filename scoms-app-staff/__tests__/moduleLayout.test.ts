@@ -56,8 +56,8 @@ const COMMON_MORE = ['Approvals', 'Leave', 'MyAttendance', 'ExamDuties', 'Notice
 // Teacher / HOD also review scholarships (class teacher), log achievements and answer appointments, after Materials
 const TEACHING_DESK = ['QuestionBank', 'ScholarshipApprovals', 'Achievements', 'Appointments', 'Lab'];
 // after My Calendar & Events: PTM notes, then SMS (Teacher / HOD only) and the Photo Gallery, then Messages
-const TEACHING_TAIL = ['PtmNotes', 'Sms', 'Gallery', 'Messages'];
-const LEADER_TAIL = ['PtmNotes', 'Gallery', 'Messages'];
+const TEACHING_TAIL = ['PtmNotes', 'Meetings', 'Sms', 'Gallery', 'Messages'];
+const LEADER_TAIL = ['PtmNotes', 'Meetings', 'Gallery', 'Messages'];
 const TEACHING_MORE = ['Leave', 'MyAttendance', 'Research', 'ExamDuties', 'Notices', 'AcademicCalendar', 'EventsClubs'];
 
 test('general Staff: Timetable tab; study materials and messages in More', () => {

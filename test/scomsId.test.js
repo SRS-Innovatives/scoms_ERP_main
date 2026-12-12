@@ -38,7 +38,11 @@ const userTable = (users = []) => {
     if (where.scomsId?.not === null && !u.scomsId) return false;
     if (where.role?.notIn && where.role.notIn.includes(u.role)) return false;
     if (where.id && u.id !== where.id) return false;
-    if (where.OR && !where.OR.some((c) => Object.entries(c).every(([k, v]) => u[k] === v))) return false;
+    // { equals, mode: 'insensitive' } compares ignoring case, as Postgres does
+    const eq = (val, cond) => (cond && typeof cond === 'object'
+      ? val != null && (cond.mode === 'insensitive' ? String(val).toLowerCase() === String(cond.equals).toLowerCase() : val === cond.equals)
+      : val === cond);
+    if (where.OR && !where.OR.some((c) => Object.entries(c).every(([k, v]) => eq(u[k], v)))) return false;
     return true;
   };
   return {

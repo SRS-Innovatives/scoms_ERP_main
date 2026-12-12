@@ -36,7 +36,8 @@ export type ModuleScreenName =
   | 'CareerPortfolio'
   | 'Discipline'
   | 'Health'
-  | 'PtmNotes';
+  | 'PtmNotes'
+  | 'Meetings';
 
 type ModuleScreens = { [K in ModuleScreenName]: undefined };
 

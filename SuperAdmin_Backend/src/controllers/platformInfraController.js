@@ -121,7 +121,8 @@ const getApiOverview = async (req, res, next) => {
       featureFlags: FLAGS.map((f) => ({ key: f.key, name: f.name, enabled: flagState[f.key]?.enabled !== false })),
       integrations: {
         email: isSet(process.env.SMTP_HOST, process.env.SMTP_USER, process.env.SMTP_PASSWORD) ? 'LIVE' : 'SIMULATED',
-        sms: isSet(process.env.SMS_API_KEY) ? 'LIVE' : 'SIMULATED',
+        // the gateway chosen in SMS Administration → SMS Gateway, or the server's SMS_API_KEY
+        sms: await require('../../../shared/sms/smsGateway').activeSmsGateway().then((g) => (g.provider && g.provider !== 'OFF' ? 'LIVE' : 'SIMULATED')).catch(() => 'SIMULATED'),
         whatsapp: isSet(process.env.WHATSAPP_ACCESS_TOKEN, process.env.WHATSAPP_PHONE_NUMBER_ID) ? 'LIVE' : 'SIMULATED',
         payments: (await prisma.institutionPaymentGateway.count({ where: { isActive: true, environment: 'LIVE' } }).catch(() => 0)) > 0 ? 'LIVE' : 'SIMULATED',
         // the key saved on Super Admin → AI Config, or the server's OPENAI_API_KEY

@@ -10,7 +10,7 @@ export const AnnouncementsPage = () => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    announcementService.getAll()
+    announcementService.getAll({ fresh: true }) // this page always shows the latest
       .then((res) => setAnnouncements(res.data || []))
       .catch((err) => setError(err.message || 'Failed to load announcements'))
       .finally(() => setLoading(false));

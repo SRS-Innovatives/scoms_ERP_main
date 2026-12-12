@@ -32,6 +32,7 @@ export const queryKeys = {
   discipline: ['parent', 'discipline'] as const,
   health: ['parent', 'health'] as const,
   ptm: ['parent', 'ptm'] as const,
+  meetings: ['parent', 'meetings'] as const,
 
   leave: ['leave', 'list'] as const,
   leaveTypes: ['leave', 'types'] as const,

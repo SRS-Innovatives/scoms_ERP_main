@@ -222,9 +222,78 @@ const allocateSmsCredits = async (req, res, next) => {
   }
 };
 
+// ============================================================
+// SMS Gateway — which gateway sends every SMS, and its keys (shared/sms/smsGateway.js)
+// ============================================================
+
+const smsGateway = require('../../../shared/sms/smsGateway');
+
+/** GET /sms/gateway — the choice and each gateway's fields; keys only masked (••••3f9a) */
+const getSmsGateway = async (req, res, next) => {
+  try {
+    return sendSuccess(res, await smsGateway.smsSettingsForPage(), 'SMS gateway settings');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** PUT /sms/gateway { provider, keys: { FAST2SMS: { apiKey }, TEXTBEE: { apiKey, deviceId } }, clear: [] }
+ * An empty field keeps the saved key. The audit log records the change — never a key. */
+const saveSmsGateway = async (req, res, next) => {
+  try {
+    const { provider, keys, clear } = req.body || {};
+    const before = await smsGateway.smsSettingsForPage();
+    let after;
+    try {
+      after = await smsGateway.saveSmsSettings({ provider, keys: keys && typeof keys === 'object' ? keys : {}, clear: Array.isArray(clear) ? clear : [], updatedBy: req.user.email || req.user.id });
+    } catch (err) {
+      if (err.status === 400) throw new ValidationError(err.message);
+      throw err;
+    }
+    // which keys changed, by name only
+    const changed = Object.entries(keys || {}).flatMap(([gw, f]) => Object.entries(f || {}).filter(([, v]) => typeof v === 'string' && v.trim()).map(([k]) => `${gw}.${k}`));
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id, action: 'SMS_GATEWAY_SETTINGS', module: 'SMS', entity: 'PlatformSmsSettings', entityId: 'singleton',
+        oldValues: JSON.stringify({ provider: before.provider }),
+        newValues: JSON.stringify({ provider: after.provider, keysChanged: changed, keysCleared: Array.isArray(clear) ? clear : [] }),
+        ipAddress: req.ip || '',
+      },
+    }).catch(() => {});
+    return sendSuccess(res, after, `SMS gateway saved — ${after.active.label || 'nothing'} sends SMS now`);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** POST /sms/gateway/test { phone } — one real SMS through the gateway in use now; the gateway's own answer
+ * comes back. Not charged to any institution's credits; recorded in the SMS log as purpose TEST. */
+const testSmsGateway = async (req, res, next) => {
+  try {
+    const phone = String(req.body?.phone || '').trim();
+    if (!/^\+?\d[\d\s-]{8,15}$/.test(phone)) throw new ValidationError('Enter a mobile number');
+    smsGateway.forgetSmsSettings();
+    const gateway = await smsGateway.activeSmsGateway();
+    if (!gateway.provider) throw new ValidationError('No SMS gateway is set up — choose one and enter its keys first');
+    if (gateway.provider === 'OFF') throw new ValidationError('The SMS gateway is off — choose Fast2SMS or textbee to send a test');
+    const message = 'SCOMS test SMS - your SMS gateway works.';
+    const result = await smsGateway.sendThrough(gateway, { to: phone.replace(/[\s-]/g, ''), message });
+    await prisma.smsLog.create({
+      data: { recipientPhone: phone, message, provider: result.provider, status: result.ok ? 'SENT' : 'FAILED', purpose: 'TEST' },
+    }).catch(() => {});
+    return sendSuccess(res, { sent: result.ok, provider: result.provider, error: result.error || null },
+      result.ok ? `Test SMS sent through ${result.provider}` : `${result.provider} did not send it: ${result.error}`);
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   getSmsStats,
   getWalletOverview,
   purchaseSmsCredits,
   allocateSmsCredits,
+  getSmsGateway,
+  saveSmsGateway,
+  testSmsGateway,
 };

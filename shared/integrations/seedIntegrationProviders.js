@@ -18,16 +18,47 @@ const prisma = require('../database/client');
 const isConfigured = (...envVars) =>
   envVars.every((v) => v && !v.includes('your-') && !v.includes('example.com') && !v.includes('scoms.in') && v !== 'rzp_test_key' && v !== 'rzp_test_secret');
 
+/** which video meeting server is in use */
+const videoServerInUse = async () => {
+  try {
+    const v = require('../meetings/videoProvider');
+    v.forgetVideoSettings();
+    return (await v.activeVideo()).provider;
+  } catch { return 'JITSI_PUBLIC'; }
+};
+
+/** which SMS gateway sends now (null = none / off) */
+const smsGatewayInUse = async () => {
+  try {
+    const { activeSmsGateway, forgetSmsSettings } = require('../sms/smsGateway');
+    forgetSmsSettings();
+    const g = await activeSmsGateway();
+    return g.provider === 'OFF' ? null : g.provider;
+  } catch { return null; }
+};
+
 const aiKeyConfigured = async (db) => {
   const s = await db.platformAiSettings.findFirst({ select: { apiKey: true } }).catch(() => null);
   return Boolean((s?.apiKey && s.apiKey.trim().length >= 10) || isConfigured(process.env.OPENAI_API_KEY));
 };
 
 const PROVIDERS = [
+  // the gateway the Super Admin chose (SMS Administration → SMS Gateway) is LIVE; without a choice there,
+  // Fast2SMS with the server's SMS_API_KEY (shared/sms/smsGateway.js)
   {
     channel: 'SMS', providerName: 'Fast2SMS', isActive: true,
-    liveCheck: () => isConfigured(process.env.SMS_API_KEY),
-    notes: 'shared/utils/notifications.js — sendSMSNotification()',
+    liveCheck: async () => (await smsGatewayInUse()) === 'FAST2SMS',
+    notes: 'shared/sms/smsGateway.js — chosen in SMS Administration → SMS Gateway (or SMS_API_KEY on the server). Needs one ₹100+ Fast2SMS recharge before its API sends.',
+  },
+  {
+    channel: 'SMS', providerName: 'Gupshup', isActive: true,
+    liveCheck: async () => (await smsGatewayInUse()) === 'GUPSHUP',
+    notes: 'shared/sms/smsGateway.js — Gupshup Enterprise SMS (User ID, password, Sender ID). In India it delivers once DLT (Sender ID + templates) is done; chosen in SMS Administration → SMS Gateway.',
+  },
+  {
+    channel: 'SMS', providerName: 'textbee (own Android phone)', isActive: true,
+    liveCheck: async () => (await smsGatewayInUse()) === 'TEXTBEE',
+    notes: 'shared/sms/smsGateway.js — sends from the owner’s Android phone (textbee app). Free, for testing; chosen in SMS Administration → SMS Gateway.',
   },
   {
     channel: 'EMAIL', providerName: 'SMTP (Nodemailer)', isActive: true,
@@ -71,8 +102,14 @@ const PROVIDERS = [
     notes: 'No cloud storage yet. Uploaded files (photos, logos, gallery, study material, submissions) are saved in the database and served by shared/media — this works, but the database grows with every file.',
   },
   {
-    channel: 'VIDEO_MEETING', providerName: 'Not yet selected', isActive: false, status: 'NOT_IMPLEMENTED',
-    notes: 'No video-meeting code path exists in this codebase yet (e.g. for virtual PTM / online classes).',
+    channel: 'VIDEO_MEETING', providerName: 'Jitsi Meet (meet.jit.si)', isActive: true,
+    liveCheck: async () => (await videoServerInUse()) === 'JITSI_PUBLIC',
+    notes: 'Online Meetings module (shared/meetings): video parent-teacher meetings, a whole class or one parent. Free meet.jit.si rooms with long random names, opened in their own tab (free meet.jit.si cuts embedded calls after 5 minutes); a host may use their own Google Meet / Zoom / Teams link instead. Switched on per school in Institution → Modules.',
+  },
+  {
+    channel: 'VIDEO_MEETING', providerName: 'Own Jitsi server', isActive: true,
+    liveCheck: async () => (await videoServerInUse()) === 'JITSI_OWN',
+    notes: 'shared/meetings/videoProvider.js — the platform’s own Jitsi server (docs/jitsi-server-setup.md): meetings run inside the portals and the parent app, entered only with a one-time pass (JWT) from SCOMS; the teacher is the host. Set in Integrations → Video meeting server.',
   },
   {
     channel: 'RFID', providerName: 'Not yet selected', isActive: false, status: 'NOT_IMPLEMENTED',
@@ -92,6 +129,7 @@ const OLD_NOTES = new Set([
 const RETIRED = [
   { channel: 'GPS_TRACKING', providerName: 'Not yet selected', notes: 'Live bus GPS tracking was explicitly deferred earlier this session pending a hardware vendor decision. TransportRoute/Vehicle records exist; no live location feed does.' },
   { channel: 'BIOMETRIC', providerName: 'Not yet selected', notes: 'Biometric attendance was explicitly deferred earlier this session pending a hardware vendor decision.' },
+  { channel: 'VIDEO_MEETING', providerName: 'Not yet selected', notes: 'No video-meeting code path exists in this codebase yet (e.g. for virtual PTM / online classes).' },
 ];
 
 /** → { created, updated, removed } */

@@ -89,6 +89,9 @@ const broadcastSms = async (req, res, next) => {
   try {
     const { recipientGroup, courseId, message } = req.body;
     if (!message) throw new ValidationError('message is required');
+    // a ready-made template's [blanks] (date, time, reason…) must be filled in first
+    const blanks = require('../../../shared/messaging/systemSmsTemplates').blanksIn(message);
+    if (blanks.length) throw new ValidationError(`Fill in ${[...new Set(blanks)].join(', ')} before sending`);
 
     const recipients = await resolveRecipients(req.institutionId, recipientGroup, courseId);
     let sent = 0;
@@ -127,6 +130,9 @@ const broadcastWhatsapp = async (req, res, next) => {
   try {
     const { recipientGroup, courseId, message } = req.body;
     if (!message) throw new ValidationError('message is required');
+    // a ready-made template's [blanks] (date, time, reason…) must be filled in first
+    const blanks = require('../../../shared/messaging/systemSmsTemplates').blanksIn(message);
+    if (blanks.length) throw new ValidationError(`Fill in ${[...new Set(blanks)].join(', ')} before sending`);
 
     const recipients = await resolveRecipients(req.institutionId, recipientGroup, courseId);
     let sent = 0;

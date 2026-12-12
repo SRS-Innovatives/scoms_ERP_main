@@ -125,8 +125,11 @@ const getDashboard = async (req, res, next) => {
       feeStatus: s.feeAssignments[0]?.status || 'N/A',
     }));
 
+    // the header's "at a glance" strip shows the current academic year (Setup → Academic Year)
+    const currentYear = await prisma.academicYear.findFirst({ where: { institutionId, isCurrent: true }, select: { yearName: true } });
+
     const stats = {
-      institution,
+      institution: institution && { ...institution, currentAcademicYear: currentYear?.yearName || null },
       totalStudents,
       totalStaff,
       totalDepartments,

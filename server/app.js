@@ -42,7 +42,9 @@ app.disable('x-powered-by');
 // CORS_ORIGINS: comma-separated frontend URLs allowed in production; unset = allow all (local dev)
 const corsOrigins = process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()) : '*';
 
-app.use(helmet());
+// strict security headers for the API; the web portals (server/webApp.js) get the Vercel site's headers instead,
+// so a payment gateway's script or an outside image is never blocked on a page
+app.use(['/api', '/health'], helmet());
 // gzip JSON responses — lists of students/fees/marks shrink 5–10x, saving bandwidth
 // (Render free egress is capped) and load time on slow mobile connections
 app.use(compression());
@@ -76,6 +78,10 @@ app.use('/api/v1/student', studentRoutes);
 // (scoms-app-backend/src/mobileRoutes.js). Loading it also makes push delivery in-process
 // for notifications written by ANY portal here (shared/utils/notificationCenter.js).
 app.use(require('../scoms-app-backend/src/mobileRoutes').combinedMobileRouter());
+
+// The four web portals from dist-web/ (built by scripts/build-web.mjs) — one address for the API and every portal,
+// e.g. on DigitalOcean App Platform (docs/digitalocean.md). Not built (local development): API only, as before.
+require('./webApp').mountWeb(app);
 
 app.use(errorHandler);
 

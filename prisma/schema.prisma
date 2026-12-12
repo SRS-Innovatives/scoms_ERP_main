@@ -140,6 +140,7 @@ model Institution {
   settings                        InstitutionSettings?
   studentAchievements             StudentAchievement[]
   appointments                    Appointment[]
+  onlineMeetings                  OnlineMeeting[]
   jobPostings                     JobPosting[]
   parentMeetingNotes              ParentMeetingNote[]
   institutionReports              InstitutionReport[]
@@ -462,13 +463,15 @@ model DeviceToken {
   id            String         @id @default(uuid())
   userId        String
   institutionId String? // denormalized from User for fast "notify everyone in institution X" push fan-out
-  token         String         @unique
+  token         String // one phone may be registered for several of its owner's logins (unique per token + user)
   platform      DevicePlatform
   createdAt     DateTime       @default(now())
   lastSeenAt    DateTime       @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([token, userId])
+  @@index([token])
   @@index([userId])
   @@index([institutionId])
 }
@@ -968,6 +971,7 @@ model Section {
   semester           Semester                @relation(fields: [semesterId], references: [id], onDelete: Cascade)
   classTeacher       Staff?                  @relation("SectionClassTeacher", fields: [classTeacherId], references: [id])
   students           Student[]
+  onlineMeetings     OnlineMeeting[] // whole-class online parent meetings
   attendanceSessions AttendanceSession[]
   timetables         Timetable[]
   announcements      Announcement[]
@@ -1210,6 +1214,7 @@ model Student {
   achievements          StudentAchievement[]
   courseFeedback        CourseFeedback[]
   appointments          Appointment[]
+  onlineMeetings        OnlineMeeting[] // one-parent online meetings about this child
   jobApplications       JobApplication[]
   parentMeetingNotes    ParentMeetingNote[]
   equipmentIssues       EquipmentIssue[]
@@ -1326,6 +1331,7 @@ model Staff {
   salary                    StaffSalary?
   selfAttendance            StaffAttendance[]
   appointments              Appointment[]
+  hostedMeetings            OnlineMeeting[]
   parentMeetingNotes        ParentMeetingNote[]
   sentSmsLogs               SmsLog[]
   equipmentIssues           EquipmentIssue[]
@@ -3537,6 +3543,30 @@ model AiUsageLog {
 // by Super Admin (billed centrally, usage tracked per-institution via AiUsageLog above).
 // Singleton row (id is always "singleton"). apiKey is write-only from the API's point of
 // view — GET responses never echo it back, only whether one is set.
+/// Super Admin → SMS Administration → SMS Gateway: which gateway sends every SMS, and its keys
+/// (shared/sms/smsGateway.js). No row → the server's SMS_API_KEY (Fast2SMS), as before.
+model PlatformSmsSettings {
+  id          String   @id @default("singleton")
+  provider    String   @default("FAST2SMS") // FAST2SMS | TEXTBEE | OFF (nothing sent, logged as simulated)
+  // JSON { FAST2SMS: { apiKey }, TEXTBEE: { apiKey, deviceId } } — each gateway's keys, kept when switching;
+  // encrypted (shared/security/fieldEncryption.js), never sent back to the browser
+  credentials String?
+  updatedBy   String?
+  updatedAt   DateTime @updatedAt
+}
+
+/// Super Admin → Integrations → Video meeting server: free meet.jit.si, or the platform's own Jitsi server
+/// (meetings inside the portals / apps, entered only with a one-time pass). shared/meetings/videoProvider.js
+model PlatformVideoSettings {
+  id        String   @id @default("singleton")
+  provider  String   @default("JITSI_PUBLIC") // JITSI_PUBLIC (meet.jit.si, opens in its own tab) | JITSI_OWN
+  serverUrl String? // https://meet.example.in — the own server
+  appId     String? // the server's JWT_APP_ID (token issuer)
+  appSecret String? // the server's JWT_APP_SECRET — encrypted (shared/security/fieldEncryption.js), never sent to a browser
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
 model PlatformAiSettings {
   id          String   @id @default("singleton")
   provider    String   @default("openai") // openai | gemini | anthropic — only openai actually wired up right now
@@ -5174,4 +5204,71 @@ model AttendanceAlertLog {
 
   @@unique([studentId, date])
   @@index([institutionId, date])
+}
+
+// ------------------------------------------------------
+// ONLINE MEETINGS (parent-teacher meetings by video) — optional module `online_meetings`
+// (Super Admin → Institution → Modules). shared/meetings/meetingService.js
+// ------------------------------------------------------
+
+enum OnlineMeetingKind {
+  CLASS // every parent of a class is invited (worked out from the class when needed — no per-parent rows)
+  PARENT // the parents of one student
+}
+
+enum OnlineMeetingStatus {
+  SCHEDULED
+  CANCELLED
+}
+
+model OnlineMeeting {
+  id             String              @id @default(uuid())
+  institutionId  String
+  kind           OnlineMeetingKind
+  title          String
+  agenda         String?
+  sectionId      String // the class (a one-parent meeting: the student's class)
+  studentId      String? // PARENT meetings only
+  hostStaffId    String? // the teacher holding it (null = scheduled by an Institute Admin)
+  createdById    String // User.id of whoever scheduled it
+  scheduledAt    DateTime
+  durationMins   Int                 @default(30)
+  provider       String              @default("JITSI") // JITSI (free meet.jit.si room) | LINK (the host's own Google Meet / Zoom link)
+  roomName       String              @unique // long random — the Jitsi room; never guessable
+  externalUrl    String? // LINK meetings
+  status         OnlineMeetingStatus @default(SCHEDULED)
+  cancelReason   String?
+  reminderSentAt DateTime? // the 15-minutes-before alert went out (sent once)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  institution Institution         @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+  section     Section             @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  student     Student?            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  hostStaff   Staff?              @relation(fields: [hostStaffId], references: [id], onDelete: SetNull)
+  joins       OnlineMeetingJoin[]
+
+  @@index([institutionId, scheduledAt])
+  @@index([sectionId, scheduledAt])
+  @@index([studentId, scheduledAt])
+  @@index([hostStaffId, scheduledAt])
+  @@index([status, reminderSentAt, scheduledAt])
+}
+
+/// who pressed Join (one row per person per meeting) — the meeting's attendance
+model OnlineMeetingJoin {
+  id            String   @id @default(uuid())
+  institutionId String
+  meetingId     String
+  userId        String
+  studentId     String? // a parent joining: for which child
+  role          String
+  firstJoinedAt DateTime @default(now())
+  lastJoinedAt  DateTime @default(now())
+  joinCount     Int      @default(1)
+
+  meeting OnlineMeeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, userId])
+  @@index([institutionId])
 }

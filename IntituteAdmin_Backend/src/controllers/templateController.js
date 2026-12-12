@@ -18,11 +18,15 @@ const getTemplates = async (req, res, next) => {
     const templates = await prisma.messageTemplate.findMany({
       where: {
         ...(channel && { channel }),
-        OR: [{ isSystem: true }, { institutionId: req.institutionId }],
+        // built-in ones (not the Super Admin's notices to schools) + this school's own
+        OR: [{ isSystem: true, NOT: { category: { startsWith: 'PLATFORM_' } } }, { institutionId: req.institutionId }],
       },
       orderBy: [{ isSystem: 'desc' }, { category: 'asc' }],
     });
-    return sendSuccess(res, templates, 'Templates retrieved successfully');
+    // {{school}} in the built-in texts → this school's name (shared/messaging/systemSmsTemplates.js)
+    const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } });
+    const { withSchool } = require('../../../shared/messaging/systemSmsTemplates');
+    return sendSuccess(res, templates.map((t) => ({ ...t, body: withSchool(t.body, inst?.name) })), 'Templates retrieved successfully');
   } catch (err) {
     next(err);
   }

@@ -16,6 +16,7 @@ const { prisma, sendSuccess, ValidationError } = require('../../../shared');
 const { pushNotificationToMany } = require('../../../shared/utils/notificationCenter');
 const { sendEmailNotification, sendSMSNotification } = require('../../../shared/utils/notifications');
 const logger = require('../../../shared/utils/logger');
+const { blanksIn } = require('../../../shared/messaging/systemSmsTemplates');
 
 const AUDIENCE_ROLES = {
   INSTITUTE_ADMINS: ['INSTITUTE_ADMIN'],
@@ -81,6 +82,9 @@ const sendBroadcast = async (req, res, next) => {
     if (!message) throw new ValidationError('A message is required');
     if (title.length > 150) throw new ValidationError('The headline must be at most 150 characters');
     if (message.length > 2000) throw new ValidationError('The message must be at most 2000 characters');
+    // a ready-made template's [blanks] (date, time…) must be filled in first
+    const blanks = blanksIn(`${title} ${message}`);
+    if (blanks.length) throw new ValidationError(`Fill in ${[...new Set(blanks)].join(', ')} before sending`);
     const email = req.body.channels?.email === true;
     const sms = req.body.channels?.sms === true;
     const { audiences, institutionIds, where } = await audienceWhere(req.body);
@@ -186,4 +190,18 @@ const getBroadcasts = async (req, res, next) => {
   }
 };
 
-module.exports = { previewBroadcast, sendBroadcast, getBroadcasts, AUDIENCE_ROLES };
+/** GET /message-templates — the ready-made notices to schools (PLATFORM_* in shared/messaging/systemSmsTemplates.js) */
+const getPlatformTemplates = async (req, res, next) => {
+  try {
+    const templates = await prisma.messageTemplate.findMany({
+      where: { isSystem: true, institutionId: null, channel: 'SMS', category: { startsWith: 'PLATFORM_' } },
+      select: { id: true, category: true, title: true, body: true, isSystem: true },
+      orderBy: { title: 'asc' },
+    });
+    return sendSuccess(res, templates, 'Platform message templates');
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { previewBroadcast, sendBroadcast, getBroadcasts, getPlatformTemplates, AUDIENCE_ROLES };

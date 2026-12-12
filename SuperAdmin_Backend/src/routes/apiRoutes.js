@@ -217,6 +217,15 @@ router.get('/sms-stats', smsController.getSmsStats);
 router.get('/sms/wallet', smsController.getWalletOverview);
 router.post('/sms/purchase', shadowPermission(PERMISSIONS.SMS_MANAGE), smsController.purchaseSmsCredits);
 router.post('/sms/allocate', shadowPermission(PERMISSIONS.SMS_MANAGE), smsController.allocateSmsCredits);
+// SMS Gateway — which gateway sends SMS (Fast2SMS / textbee / off) and its keys, encrypted
+router.get('/sms/gateway', shadowPermission(PERMISSIONS.SMS_MANAGE), smsController.getSmsGateway);
+router.put('/sms/gateway', shadowPermission(PERMISSIONS.SMS_MANAGE), smsController.saveSmsGateway);
+router.post('/sms/gateway/test', shadowPermission(PERMISSIONS.SMS_MANAGE), smsController.testSmsGateway);
+// Video meeting server — free meet.jit.si or the platform's own Jitsi server (Online Meetings)
+const videoSettingsController = require('../controllers/videoSettingsController');
+router.get('/video-meetings/settings', videoSettingsController.getVideoSettings);
+router.put('/video-meetings/settings', requireRole(ROLES.SUPER_ADMIN, ROLES.PLATFORM_ADMIN), videoSettingsController.saveVideoSettings);
+router.post('/video-meetings/test', videoSettingsController.testVideoServer);
 
 // Email Stats & Credit Wallet
 router.get('/email-stats', emailController.getEmailStats);
@@ -233,6 +242,7 @@ router.post('/whatsapp/allocate', shadowPermission(PERMISSIONS.WHATSAPP_MANAGE),
 
 // Notification Center — platform-wide broadcasts (in-app + optional email / SMS)
 router.get('/broadcasts', platformBroadcastController.getBroadcasts);
+router.get('/message-templates', platformBroadcastController.getPlatformTemplates); // ready-made notices to schools
 router.post('/broadcasts/preview', shadowPermission(PERMISSIONS.ANNOUNCEMENTS_CREATE), platformBroadcastController.previewBroadcast);
 router.post('/broadcasts', shadowPermission(PERMISSIONS.ANNOUNCEMENTS_CREATE), platformBroadcastController.sendBroadcast);
 

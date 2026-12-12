@@ -9,6 +9,8 @@ const { logger } = require('../../../../shared');
 let firebaseApp = null;
 
 function isConfigured() {
+  // SCOMS_NO_OUTBOUND=1 (the test command): never a real push (shared/utils/outbound.js)
+  if (require('../../../../shared/utils/outbound').outboundDisabled()) return false;
   return Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
 }
 

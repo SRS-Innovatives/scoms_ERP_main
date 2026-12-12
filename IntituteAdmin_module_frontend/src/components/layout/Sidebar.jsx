@@ -22,6 +22,7 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
           children: item.children
             .filter((child) => (!child.level || academic.isLevelEnabled(child.level))
               && (!child.types || !academic.type || child.types.includes(academic.type))
+              && (!child.module || isModuleEnabled(child.module)) // an item of its own optional module (e.g. Online Meetings)
               && isPathAllowed(child.path))
             .map((child) => {
               const titleKey = child.labelKey || child.level;
@@ -82,12 +83,13 @@ export const Sidebar = ({ isCollapsed, isMobileOpen, onCloseMobile }) => {
           <div className="flex items-center gap-3 overflow-hidden">
             <ScomsMark className="w-10 h-10" />
             {!isCollapsed && (
-              <div className="flex flex-col truncate">
-                <span className="font-extrabold text-sm text-slate-900 dark:text-white tracking-tight truncate">
-                  {institution?.name || 'SCOMS'} Admin
-                </span>
-                <span className="text-[10px] text-slate-400 font-medium">SCOMS ERP v3.4</span>
-              </div>
+              // the institution's full name — up to two lines instead of being cut off ("Delhi Public Internation...")
+              <span
+                title={institution?.name || 'SCOMS'}
+                className="min-w-0 font-extrabold text-[13px] leading-snug text-slate-900 dark:text-white tracking-tight line-clamp-2 break-words"
+              >
+                {institution?.name || 'SCOMS'}
+              </span>
             )}
           </div>
 

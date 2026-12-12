@@ -7,7 +7,7 @@ const { registerDevice, unregisterDevice, dispatchToUsers, VALID_PLATFORMS } = r
 
 const register = async (req, res, next) => {
   try {
-    const { token, platform } = req.body;
+    const { token, platform, shared } = req.body;
     if (!token || !platform) throw new ValidationError('token and platform are required');
     if (!VALID_PLATFORMS.includes(platform)) {
       throw new ValidationError(`platform must be one of: ${VALID_PLATFORMS.join(', ')}`);
@@ -18,6 +18,7 @@ const register = async (req, res, next) => {
       institutionId: req.user.institutionId,
       token,
       platform,
+      shared: shared === true, // the app holds more than one of this person's logins
     });
 
     return sendSuccess(res, record, 'Device registered for push notifications');

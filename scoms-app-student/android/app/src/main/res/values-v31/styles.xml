@@ -1,0 +1,12 @@
+<resources>
+
+    <!-- Android 12 and newer draw their own splash screen: the SCOMS logo on white. After it,
+         the window background (the same logo) stays until the app's first screen is drawn. -->
+    <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <item name="android:windowBackground">@drawable/splash_screen</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+    </style>
+
+</resources>

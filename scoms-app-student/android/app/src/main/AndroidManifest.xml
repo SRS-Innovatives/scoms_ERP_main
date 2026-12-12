@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Online Meetings: the video call inside the app (asked only when joining) -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
     <!-- fee payment pages (PhonePe / Paytm) hand over to the parent's UPI app (GPay, PhonePe, Paytm, BHIM …) -->
     <queries>

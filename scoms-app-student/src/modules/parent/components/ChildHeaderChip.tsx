@@ -6,15 +6,15 @@ import { Avatar } from '../../../components/Avatar';
 import { colors, radius, spacing } from '../../../constants/theme';
 import { childName } from '../services/parentService';
 
-/** Header-right pill on every screen in Parent View: shows whose data you're looking at,
- * and opens the switcher when the parent has more than one child. Renders nothing for
- * students. */
+/** Header-right pill on every screen in Parent View: shows whose data you're looking at, and opens Switch
+ * profile (the other children, in this school or another one, and "Add another school account"). Renders
+ * nothing for students. */
 export function ChildHeaderChip() {
-  const { isParent, activeChild, children, openSwitcher } = useParent();
+  const { isParent, activeChild, openSwitcher } = useParent();
   if (!isParent || !activeChild) return null;
 
   const name = childName(activeChild);
-  const canSwitch = children.length > 1;
+  const canSwitch = true; // always: Switch profile also adds another school's account
 
   return (
     <TouchableOpacity

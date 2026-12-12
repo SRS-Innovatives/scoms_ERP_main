@@ -4,6 +4,8 @@
     <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <!-- Customize your theme here. -->
         <item name="android:editTextBackground">@drawable/rn_edit_text_material</item>
+        <!-- the SCOMS logo on white while the app opens (see drawable/splash_screen.xml) -->
+        <item name="android:windowBackground">@drawable/splash_screen</item>
     </style>
 
 </resources>

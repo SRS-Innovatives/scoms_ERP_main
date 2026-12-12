@@ -5,6 +5,7 @@ import DataTable from '../../components/common/DataTable';
 import EmptyState from '../../components/common/EmptyState';
 import PurchaseSmsCreditsModal from '../../components/modals/PurchaseSmsCreditsModal';
 import AllocateSmsCreditsModal from '../../components/modals/AllocateSmsCreditsModal';
+import SmsGatewayCard from '../../components/sms/SmsGatewayCard';
 import { useNotification } from '../../context/NotificationContext';
 import smsService from '../../services/smsService';
 import { MessageSquare, CheckCircle, AlertTriangle, Wallet, ShoppingCart, Send, Loader2 } from 'lucide-react';
@@ -92,6 +93,9 @@ export const SmsManagerPage = () => {
         actionIcon={ShoppingCart}
         onAction={() => setPurchaseModalOpen(true)}
       />
+
+      {/* which gateway sends every SMS (Fast2SMS / textbee / off) and its keys */}
+      <SmsGatewayCard />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard title="Total SMS Sent" value={totalSent.toLocaleString()} icon={MessageSquare} color="indigo" />

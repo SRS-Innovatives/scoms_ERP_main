@@ -5,6 +5,7 @@ import broadcastService from '../../services/broadcastService';
 import courseService from '../../services/courseService';
 import templateService from '../../services/templateService';
 import { useAcademic } from '../../context/InstitutionContext';
+import { BlanksWarning, blanksIn, groupTemplates } from '../../../../shared/components/TemplateBlanks';
 
 const RECIPIENT_OPTIONS = [
   { value: 'absentees', label: "Today's Absent Students' Parents" },
@@ -41,7 +42,7 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
   if (!isOpen) return null;
 
   const handleSend = async () => {
-    if (!message.trim()) return;
+    if (!message.trim() || blanksIn(message).length) return;
     if (recipientType === 'course' && !courseId) {
       showError('Select a course for this recipient group.', 'Course Required');
       return;
@@ -106,7 +107,11 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
               className="w-full p-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 font-medium"
             >
               <option value="">— Start blank —</option>
-              {templates.map((t) => <option key={t.id} value={t.id}>{t.title}{t.isSystem ? '' : ' (Custom)'}</option>)}
+              {groupTemplates(templates).map((g) => (
+                <optgroup key={g.label} label={g.label}>
+                  {g.items.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+                </optgroup>
+              ))}
             </select>
           </div>
 
@@ -122,8 +127,9 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
               placeholder="Write your message, or pick a template above..."
               className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-800 dark:text-slate-200 font-medium"
             />
+            <BlanksWarning text={message} />
             <p className="text-[10px] text-slate-400 mt-1">
-              <span className="font-mono">{'{{name}}'}</span> is filled in automatically per recipient. Other placeholders like <span className="font-mono">{'{{otp}}'}</span> or <span className="font-mono">{'{{amount}}'}</span> need to be filled in by hand before sending.
+              <span className="font-mono">{'{{name}}'}</span> is filled in automatically for each person. Replace every <span className="font-mono">[blank]</span> (date, time, reason…) before sending.
             </p>
           </div>
         </div>
@@ -134,7 +140,7 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
           </button>
           <button
             onClick={handleSend}
-            disabled={isSending}
+            disabled={isSending || !message.trim() || blanksIn(message).length > 0}
             className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50"
           >
             <Send className="w-4 h-4" />

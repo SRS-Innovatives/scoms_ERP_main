@@ -23,6 +23,7 @@ const RULES: [RegExp, ModuleKey][] = [
   [/^\/staff\/timetable/, 'timetable'],
   [/^\/staff\/(announcements|circulars|notices)/, 'announcements'],
   [/^\/staff\/(parent-meetings|ptm)/, 'ptm'],
+  [/^\/staff\/meetings/, 'online_meetings'],
   [/^\/staff\/materials/, 'materials'],
   [/^\/staff\/library/, 'library'],
   [/^\/staff\/hostel/, 'hostel'],

@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
+import { useDismiss } from '../../../../shared/components/useDismiss';
 import { useTheme } from '../../context/ThemeContext';
 import { useNotification } from '../../context/NotificationContext';
 import { useAuth } from '../../context/AuthContext';
@@ -27,6 +28,9 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen, onOpenCompose }) => {
   const { isFeatureEnabled } = useInstitution();
   const studentLeaveOn = isFeatureEnabled('student.leave');
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  // closes on a click anywhere outside it, or Esc
+  const profileRef = useRef(null);
+  useDismiss(profileRef, showProfileMenu, () => setShowProfileMenu(false));
   const [pendingLeaves, setPendingLeaves] = useState([]);
 
   useEffect(() => {
@@ -107,7 +111,7 @@ export const Navbar = ({ sidebarOpen, setSidebarOpen, onOpenCompose }) => {
           )}
 
           {/* Profile Dropdown */}
-          <div className="relative">
+          <div className="relative" ref={profileRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
               className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

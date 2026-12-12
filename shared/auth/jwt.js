@@ -24,6 +24,18 @@ if (!JWT_ACCESS_SECRET || !JWT_REFRESH_SECRET) {
   );
 }
 
+// On a live server, a placeholder ("CHANGE_ME" from .do/app.yaml), a short secret or the same secret twice would let
+// anyone who guesses it sign in as any user — refuse to start instead (docs/digitalocean.md says how to make one).
+if (process.env.NODE_ENV === 'production') {
+  const weak = (s) => s.length < 32 || /^change[_-]?me$/i.test(s) || /^(secret|password|scoms)/i.test(s);
+  if (weak(JWT_ACCESS_SECRET) || weak(JWT_REFRESH_SECRET) || JWT_ACCESS_SECRET === JWT_REFRESH_SECRET) {
+    throw new Error(
+      'JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be two different random values of at least 32 characters — refusing to start. '
+      + 'Make one with: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"'
+    );
+  }
+}
+
 const generateAccessToken = (payload) => {
   return jwt.sign(payload, JWT_ACCESS_SECRET, { expiresIn: JWT_ACCESS_EXPIRES, algorithm: 'HS256' });
 };

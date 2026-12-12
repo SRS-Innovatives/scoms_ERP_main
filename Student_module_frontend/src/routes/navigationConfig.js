@@ -12,7 +12,8 @@ import {
   Calendar as CalendarIcon,
   User,
   Settings,
-  HelpCircle
+  HelpCircle,
+  Video
 } from 'lucide-react';
 
 export const navigationConfig = [
@@ -125,6 +126,15 @@ export const navigationConfig = [
     icon: MessageSquare,
     path: '/student/messages',
     module: 'messaging'
+  },
+  {
+    // video parent-teacher meetings — parents only (a student login has none)
+    key: 'meetings',
+    title: 'Online Meetings',
+    icon: Video,
+    path: '/student/meetings',
+    module: 'online_meetings',
+    parentOnly: true
   },
   {
     key: 'calendar',

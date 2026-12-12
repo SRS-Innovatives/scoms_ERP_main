@@ -49,6 +49,7 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
   announcements: { solid: '#2563EB', soft: '#DBEAFE' },
   academic_calendar: { solid: '#65A30D', soft: '#ECFCCB' },
   ptm: { solid: '#C026D3', soft: '#FAE8FF' },
+  online_meetings: { solid: '#0D9488', soft: '#CCFBF1' },
   materials: { solid: '#0891B2', soft: '#CFFAFE' },
   exam_duties: { solid: '#7C3AED', soft: '#EDE9FE' },
   messages: { solid: '#6366F1', soft: '#E0E7FF' },

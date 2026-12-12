@@ -20,6 +20,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useNotification } from '../../context/NotificationContext';
 import { useAcademic, useInstitution } from '../../context/InstitutionContext';
+import { useAuth } from '../../context/AuthContext';
 import profileService from '../../services/profileService';
 import attendanceService from '../../services/attendanceService';
 import assignmentService from '../../services/assignmentService';
@@ -45,6 +46,8 @@ export const StaffDashboardPage = () => {
   const { error: showError } = useNotification();
   const academic = useAcademic();
   const { isModuleEnabled, isFeatureEnabled } = useInstitution();
+  // the signed-in profile is already loaded at login (AuthContext) — no second /profile/me
+  const { profile: signedIn } = useAuth();
   const [profile, setProfile] = useState(null);
   const [myClasses, setMyClasses] = useState([]);
   const [attendanceHistory, setAttendanceHistory] = useState([]);
@@ -60,7 +63,7 @@ export const StaffDashboardPage = () => {
     setLoading(true);
     setError(false);
     Promise.all([
-      profileService.getMyProfile(),
+      signedIn ? Promise.resolve({ data: signedIn }) : profileService.getMyProfile(),
       optional(isModuleEnabled('attendance'), () => attendanceService.getMyClasses()),
       optional(isModuleEnabled('attendance'), () => attendanceService.getHistory()),
       // optional parts: skipped when their module / sub-module is off, and never allowed to

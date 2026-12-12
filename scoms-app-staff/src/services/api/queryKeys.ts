@@ -16,6 +16,7 @@ export const queryKeys = {
   circulars: ['communication', 'circulars'] as const,
   academicCalendar: ['academicCalendar'] as const,
   ptm: ['staff', 'ptm'] as const,
+  meetings: ['staff', 'meetings'] as const,
   materials: ['staff', 'materials'] as const,
   examDuties: ['staff', 'examDuties'] as const,
   messages: ['staff', 'messages'] as const,

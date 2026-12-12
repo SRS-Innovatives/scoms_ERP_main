@@ -5,6 +5,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { CreditCard, MessageSquare, Mail, HardDrive, Video, Fingerprint, Radio, MapPin, Plus, X, Loader2, Pencil, Sparkles, BellRing } from 'lucide-react';
 import systemService from '../../services/systemService';
 import ErrorState from '../../components/common/ErrorState';
+import VideoServerCard from '../../components/meetings/VideoServerCard';
 
 const CHANNEL_META = {
   SMS: { label: 'SMS', icon: MessageSquare },
@@ -170,6 +171,9 @@ export const IntegrationsPage = () => {
         actionIcon={Plus}
         onAction={() => setModalOpen(true)}
       />
+
+      {/* where Online Meetings run: free meet.jit.si or the platform's own Jitsi server */}
+      <VideoServerCard />
 
       {loading ? (
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin text-brand-600" /></div>

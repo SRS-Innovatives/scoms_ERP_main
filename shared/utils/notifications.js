@@ -125,7 +125,8 @@ const sendEmailNotification = async ({ to, subject, text, html, institutionId, p
   }
 
   // Check if SMTP is unconfigured or using placeholders
-  const isMockMode = !host || !user || !pass || pass === 'your-app-password' || user.includes('example.com') || user.includes('scoms.in');
+  // SCOMS_NO_OUTBOUND=1 (the test command): never a real email (shared/utils/outbound.js)
+  const isMockMode = require('./outbound').outboundDisabled() || !host || !user || !pass || pass === 'your-app-password' || user.includes('example.com') || user.includes('scoms.in');
 
   if (isMockMode) {
     logger.info(`✉️ [SIMULATED EMAIL SENT]
@@ -236,8 +237,6 @@ const sendSMSNotification = async ({ to, message, institutionId, purpose, sentBy
     await logSms({ to, message: logged, provider: 'Recipient preference', status: 'OPTED_OUT', institutionId, purpose, sentByStaffId });
     return false;
   }
-  const apiKey = process.env.SMS_API_KEY;
-
   const unicode = isUnicodeSms(message);
   const credit = critical ? { allowed: true } : await consumeInstitutionCredit(prisma.institutionSmsWallet, institutionId, 'SMS', smsParts(message));
   if (!credit.allowed) {
@@ -246,44 +245,33 @@ const sendSMSNotification = async ({ to, message, institutionId, purpose, sentBy
     return false;
   }
 
-  const isMockMode = !apiKey || apiKey === 'your-sms-api-key' || !to;
+  // the gateway the Super Admin chose (SMS Administration → SMS Gateway), or the server's SMS_API_KEY
+  const { activeSmsGateway, sendThrough } = require('../sms/smsGateway');
+  const gateway = await activeSmsGateway();
 
-  if (isMockMode) {
+  // SCOMS_NO_OUTBOUND=1 (the test command): never a real SMS, whichever gateway is set (shared/utils/outbound.js)
+  if (require('./outbound').outboundDisabled() || !gateway.provider || gateway.provider === 'OFF' || !to) {
     logger.info(`📱 [SIMULATED SMS SENT]
     To:      ${to}
     Message: ${printable}
     ---------------------------------------------`);
-    await logSms({ to, message: logged, provider: 'Simulated Gateway', status: 'SIMULATED', institutionId, purpose, sentByStaffId });
+    await logSms({ to, message: logged, provider: gateway.provider === 'OFF' ? 'Gateway off (Super Admin)' : 'Simulated Gateway', status: 'SIMULATED', institutionId, purpose, sentByStaffId });
     return true;
   }
 
-  try {
-    // Attempting sending SMS via a generic provider (e.g. Fast2SMS API example)
-    const response = await fetch(`https://www.fast2sms.com/dev/bulkV2?authorization=${apiKey}&route=q&message=${encodeURIComponent(message)}${unicode ? '&language=unicode' : ''}&flash=0&numbers=${to}`, {
-      method: 'GET',
-      headers: {
-        'cache-control': 'no-cache'
-      }
-    });
-
-    const result = await response.json();
-    if (response.ok && result.return === true) {
-      logger.info(`📱 SMS successfully sent to ${to}`);
-      await logSms({ to, message: logged, provider: 'Fast2SMS', status: 'SENT', institutionId, purpose, sentByStaffId });
-      return true;
-    } else {
-      throw new Error(result.message || 'SMS Gateway returned failure');
-    }
-  } catch (err) {
-    logger.error(`❌ Failed to send SMS to ${to}:`, err);
-    // Graceful fallback to console output
-    logger.info(`📱 [FALLBACK SIMULATED SMS]
+  const result = await sendThrough(gateway, { to, message, unicode });
+  if (result.ok) {
+    logger.info(`📱 SMS successfully sent to ${to} via ${result.provider}`);
+    await logSms({ to, message: logged, provider: result.provider, status: 'SENT', institutionId, purpose, sentByStaffId });
+    return true;
+  }
+  logger.error(`❌ Failed to send SMS to ${to} via ${result.provider}: ${result.error}`);
+  logger.info(`📱 [FALLBACK SIMULATED SMS]
     To:      ${to}
     Message: ${printable}
     ---------------------------------------------`);
-    await logSms({ to, message: logged, provider: 'Fast2SMS', status: 'FAILED', institutionId, purpose, sentByStaffId });
-    return false;
-  }
+  await logSms({ to, message: logged, provider: result.provider, status: 'FAILED', institutionId, purpose, sentByStaffId });
+  return false;
 };
 
 // ============================================================
@@ -334,7 +322,8 @@ const sendWhatsAppNotification = async ({ to, message, institutionId, purpose })
     return false;
   }
 
-  const isMockMode = !accessToken || !phoneNumberId || accessToken === 'your-whatsapp-access-token' || !to;
+  // SCOMS_NO_OUTBOUND=1 (the test command): never a real WhatsApp message (shared/utils/outbound.js)
+  const isMockMode = require('./outbound').outboundDisabled() || !accessToken || !phoneNumberId || accessToken === 'your-whatsapp-access-token' || !to;
 
   if (isMockMode) {
     logger.info(`💬 [SIMULATED WHATSAPP SENT]

@@ -206,12 +206,24 @@ router.patch('/appointments/:id', shadowPermission(PERMISSIONS.APPOINTMENTS_MANA
 
 // Parent-Teacher Meeting Notes
 router.use('/parent-meetings', requireModule('ptm'));
+// Online Meetings — a teacher's video parent meetings (a class or one parent) · shared/meetings
+const meetingController = require('../../../shared/meetings/meetingController');
+router.use('/meetings', requireModule('online_meetings'));
+router.get('/meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.list);
+router.get('/meetings/options', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.options);
+router.get('/meetings/students', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.students);
+router.post('/meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.create);
+router.patch('/meetings/:id', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.update);
+router.post('/meetings/:id/cancel', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.cancel);
+router.post('/meetings/:id/join', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.join);
+router.get('/meetings/:id/attendance', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.attendance);
 router.get('/parent-meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), parentMeetingController.getMyNotes);
 router.get('/parent-meetings/students', shadowPermission(PERMISSIONS.PTM_MANAGE), parentMeetingController.getMyStudents);
 router.post('/parent-meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), parentMeetingController.createNote);
 
 // SMS Broadcast Center & History
 router.get('/sms/sections', smsController.getMySections); // classes I can message
+router.get('/sms/templates', smsController.getSmsTemplates); // ready-made class messages + the school's own
 router.get('/sms/preview', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.previewBroadcast); // how many SMS, before sending
 router.post('/sms/broadcast', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.broadcastToSection);
 router.post('/sms/send-to-parent', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.sendToParent);

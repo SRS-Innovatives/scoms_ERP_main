@@ -261,9 +261,23 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
     },
   });
 
-  // 5. Create Parent User (optional)
+  // 5. Parent account (optional).
+  //    A brother or sister already in this school with the same parent phone (or email) → the new student is
+  //    linked to that parent's existing account: no second login, no new password. A phone (or email) already
+  //    used by an account in another school can't be a second login (both are unique everywhere), so the new
+  //    parent account here signs in with its email instead; the phone is still kept for SMS.
   let parentLogin = null;
-  if (fatherName || motherName || guardianName) {
+  let parentLinked = null; // { name } when linked to an existing parent account
+  let parentPhoneElsewhere = false;
+  const relation = fatherName ? 'FATHER' : (motherName ? 'MOTHER' : 'GUARDIAN');
+  const existing = (fatherName || motherName || guardianName) ? await findParentAccount(tx, parentPhone, parentEmail) : {};
+  if (existing.sameSchoolParent && existing.sameSchoolParent.institutionId === institutionId) {
+    const p = existing.sameSchoolParent.parent;
+    await tx.parentStudent.create({ data: { parentId: p.id, studentId: student.id, relation } });
+    parentLinked = { name: p.fatherName || p.motherName || p.guardianName || 'Parent', loginId: existing.sameSchoolParent.mobile || existing.sameSchoolParent.email };
+  } else if (fatherName || motherName || guardianName) {
+    parentPhoneElsewhere = Boolean(existing.phoneTaken);
+    const emailTaken = Boolean(existing.emailTaken);
     const parentPlain = generateTempPassword();
     const parentPassword = await hashPassword(parentPlain);
     const parentCount = await tx.user.count({ where: { institutionId, role: ROLES.PARENT } });
@@ -274,8 +288,8 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
     const parentUser = await tx.user.create({
       data: {
         institutionId,
-        email: parentEmail || `parent.${admissionNumber.replace(/\//g, '')}@scoms.edu.in`,
-        mobile: parentPhone,
+        email: (!emailTaken && parentEmail) || `parent.${admissionNumber.replace(/\//g, '')}@scoms.edu.in`,
+        mobile: parentPhoneElsewhere ? null : (parentPhone || null),
         userCode: parentUserCode,
         password: parentPassword,
         role: ROLES.PARENT,
@@ -283,7 +297,11 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
         mustChangePassword: true,
       }
     });
-    parentLogin = { loginId: parentPhone || parentUser.email, password: parentPlain, phone: parentPhone || null, email: parentEmail || null, name: fatherName || motherName || guardianName };
+    parentLogin = {
+      loginId: parentUser.mobile || parentUser.email, password: parentPlain, phone: parentPhone || null, email: parentEmail || null, name: fatherName || motherName || guardianName,
+      // the phone already signs in to a parent account in another school: this one signs in with its email
+      ...(parentPhoneElsewhere ? { phoneUsedElsewhere: true } : {}),
+    };
 
     const parent = await tx.parent.create({
       data: {
@@ -307,7 +325,7 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
       data: {
         parentId: parent.id,
         studentId: student.id,
-        relation: fatherName ? 'FATHER' : (motherName ? 'MOTHER' : 'GUARDIAN')
+        relation,
       }
     });
   }
@@ -326,7 +344,31 @@ const admitStudentWithinTx = async (tx, institutionId, actingUserId, data) => {
   });
 
   // the plain temporary passwords — only for sending them out (never stored, never logged)
-  return { student, user, credentials: { student: { loginId: user.scomsId || admissionNumber, password: studentPassword }, parent: parentLogin } };
+  return { student, user, parentLinked, credentials: { student: { loginId: user.scomsId || admissionNumber, password: studentPassword }, parent: parentLogin } };
+};
+
+/** last 10 digits of an Indian mobile, or null */
+const last10 = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : null; };
+
+/**
+ * Who already uses this parent phone / email?
+ *   sameSchoolParent — a PARENT account (with its parent record) using it; the caller links when it is this school's
+ *   phoneTaken / emailTaken — some other account uses it (another school, or not a parent), so it can't be a login
+ */
+const findParentAccount = async (tx, parentPhone, parentEmail) => {
+  const tail = last10(parentPhone);
+  const phoneForms = tail ? [String(parentPhone).trim(), tail, `+91${tail}`, `91${tail}`, `0${tail}`] : [];
+  const email = String(parentEmail || '').trim();
+  const or = [...(phoneForms.length ? [{ mobile: { in: phoneForms } }] : []), ...(email ? [{ email }] : [])];
+  if (!or.length) return {};
+  const users = await tx.user.findMany({
+    where: { OR: or },
+    select: { id: true, role: true, institutionId: true, mobile: true, email: true, parent: { select: { id: true, fatherName: true, motherName: true, guardianName: true } } },
+  });
+  const byPhone = users.find((u) => u.mobile && phoneForms.includes(u.mobile));
+  const byEmail = users.find((u) => email && u.email === email);
+  const parentMatch = [byPhone, byEmail].find((u) => u && u.role === ROLES.PARENT && u.parent);
+  return { sameSchoolParent: parentMatch || null, phoneTaken: Boolean(byPhone), emailTaken: Boolean(byEmail) };
 };
 
 /**
@@ -400,7 +442,7 @@ const createStudentAdmission = async (req, res, next) => {
         // the temporary password is shown to the admin only when it could not be sent to the person
         login: {
           student: { loginId: credentials.student.loginId, sentTo: delivered.student?.sentTo || [], ...(sent(delivered.student) ? {} : { temporaryPassword: credentials.student.password }) },
-          ...(credentials.parent ? { parent: { loginId: credentials.parent.loginId, sentTo: delivered.parent?.sentTo || [], ...(sent(delivered.parent) ? {} : { temporaryPassword: credentials.parent.password }) } } : {}),
+          ...(credentials.parent ? { parent: { loginId: credentials.parent.loginId, sentTo: delivered.parent?.sentTo || [], ...(credentials.parent.phoneUsedElsewhere ? { phoneUsedElsewhere: true } : {}), ...(sent(delivered.parent) ? {} : { temporaryPassword: credentials.parent.password }) } } : {}),
         },
         ...(feeSync && { feesAssigned: feeSync.assigned }),
       },
@@ -561,6 +603,7 @@ const bulkStudentAdmission = async (req, res, next) => {
           // only when it could not be sent — the admin hands it over (must be changed at first login)
           ...(reached ? {} : { temporaryPassword: result.credentials.student.password }),
           parentLoginSent: delivered.parent ? Boolean(delivered.parent.sms || delivered.parent.email) : null,
+          ...(result.parentLinked ? { parentLinked: result.parentLinked.name } : {}),
           ...(feeSync && { feesAssigned: feeSync.assigned.length }),
         });
       } catch (err) {

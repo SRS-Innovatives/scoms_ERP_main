@@ -75,7 +75,7 @@ const PLATFORM_TABLES = [
   'SubscriptionPlan', 'PlanAddOn',
   'RolePermissionOverride',
   'KnowledgeBaseArticle',
-  'PlatformSetting', 'PlatformAiSettings',
+  'PlatformSetting', 'PlatformAiSettings', 'PlatformSmsSettings', 'PlatformVideoSettings',
   'PlatformSmsWallet', 'SmsPurchase', 'PlatformEmailWallet', 'EmailPurchase', 'PlatformWhatsappWallet', 'WhatsappPurchase',
   'Report', 'ReportFilter', 'ReportColumn',
   'CertificateTemplate', 'CertificateField',

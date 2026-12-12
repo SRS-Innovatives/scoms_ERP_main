@@ -1,0 +1,127 @@
+# SCOMS on DigitalOcean App Platform — one app serves the API, the 4 web portals and the mobile apps' API.
+# Guide: docs/digitalocean.md
+#
+# Create the Managed PostgreSQL cluster FIRST (Bangalore, named "scoms-db"), then: Apps → Create App →
+# "Import from an app spec" (or `doctl apps create --spec .do/app.yaml`). After creating, fill in every value
+# marked SECRET in Settings → App-Level Environment Variables, and press Deploy.
+name: scoms
+region: blr
+
+databases:
+  - name: db
+    engine: PG
+    production: true
+    cluster_name: scoms-db   # the Managed PostgreSQL cluster you created (Databases → Create → PostgreSQL)
+
+# Every deploy: database migrations run once, BEFORE the new version starts (a failure stops the deploy).
+jobs:
+  - name: migrate
+    kind: PRE_DEPLOY
+    github:
+      repo: SRS-Innovatives/scoms_ERP_main
+      branch: main
+      deploy_on_push: true
+    environment_slug: node-js
+    build_command: npm install --include=dev && npx prisma generate
+    run_command: npx prisma migrate deploy
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    envs:
+      - key: DATABASE_URL
+        value: ${db.DATABASE_URL}
+      - key: DIRECT_URL
+        value: ${db.DATABASE_URL}
+
+services:
+  - name: scoms
+    github:
+      repo: SRS-Innovatives/scoms_ERP_main
+      branch: main
+      deploy_on_push: true          # every git push to main updates the site, the API and the portals together
+    environment_slug: node-js
+    # the server + the 4 web portals (scripts/build-web.mjs → dist-web/, served by server/webApp.js)
+    build_command: npm install --include=dev && npx prisma generate && node scripts/build-web.mjs
+    run_command: node server/server.js
+    http_port: 8080                 # App Platform sets PORT=8080; server/server.js listens on PORT
+    instance_size_slug: apps-s-1vcpu-1gb
+    instance_count: 1
+    health_check:
+      http_path: /health
+      initial_delay_seconds: 40
+      period_seconds: 15
+    envs:
+      # --- the address: ${APP_URL} is the app's own address (your domain once it is set as the primary domain;
+      #     redeploy after adding the domain so the portals are rebuilt with it)
+      - key: SCOMS_API_URL
+        scope: BUILD_TIME
+        value: ${APP_URL}
+      - key: CORS_ORIGINS
+        scope: RUN_TIME
+        value: ${APP_URL}
+      - key: WEB_APP_URL
+        scope: RUN_TIME
+        value: ${APP_URL}
+      # --- database (the cluster above, private connection)
+      - key: DATABASE_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      - key: DIRECT_URL
+        scope: RUN_TIME
+        value: ${db.DATABASE_URL}
+      # --- fixed settings
+      - key: NODE_ENV
+        value: production
+      - key: JWT_ACCESS_EXPIRES
+        value: 1d
+      - key: JWT_REFRESH_EXPIRES
+        value: 7d
+      - key: MODULE_REGISTRY_ENABLED
+        value: "false"
+      - key: RBAC_ENFORCEMENT_ENABLED
+        value: "true"
+      # --- secrets: fill these in after creating the app (Settings → Environment Variables → Edit → Encrypt)
+      - key: JWT_ACCESS_SECRET       # a long random value — see docs/digitalocean.md
+        scope: RUN_TIME
+        type: SECRET
+        value: CHANGE_ME
+      - key: JWT_REFRESH_SECRET      # another, different long random value
+        scope: RUN_TIME
+        type: SECRET
+        value: CHANGE_ME
+      - key: FIELD_ENCRYPTION_KEY    # npm run security:new-key — keep two offline copies
+        scope: RUN_TIME
+        type: SECRET
+        value: ""
+      - key: SMS_API_KEY             # Fast2SMS
+        scope: RUN_TIME
+        type: SECRET
+        value: ""
+      - key: SMTP_HOST               # smtp.resend.com
+        scope: RUN_TIME
+        value: ""
+      - key: SMTP_PORT               # 465
+        scope: RUN_TIME
+        value: ""
+      - key: SMTP_USER               # resend
+        scope: RUN_TIME
+        value: ""
+      - key: SMTP_PASSWORD           # the Resend API key
+        scope: RUN_TIME
+        type: SECRET
+        value: ""
+      - key: SMTP_FROM               # SCOMS <noreply@your-domain.in>  (a domain verified in Resend)
+        scope: RUN_TIME
+        value: ""
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON   # phone notifications for the mobile apps (one line of JSON)
+        scope: RUN_TIME
+        type: SECRET
+        value: ""
+      - key: WHATSAPP_ACCESS_TOKEN
+        scope: RUN_TIME
+        type: SECRET
+        value: ""
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        scope: RUN_TIME
+        value: ""
+      - key: ALERT_EMAIL_TO          # who gets an email when the server has an error
+        scope: RUN_TIME
+        value: ""

@@ -64,6 +64,7 @@ const AiStudyPlanPage = lazy(() => import('../pages/ai/AiStudyPlanPage'));
 const DigitalIdCardPage = lazy(() => import('../pages/documents/DigitalIdCardPage'));
 const MyDegreePage = lazy(() => import('../pages/documents/MyDegreePage'));
 const MessagesPage = lazy(() => import('../pages/communication/MessagesPage'));
+const ParentMeetingsPage = lazy(() => import('../pages/meetings/ParentMeetingsPage'));
 const GalleryPage = lazy(() => import('../pages/communication/GalleryPage'));
 const NotificationsPage = lazy(() => import('../pages/communication/NotificationsPage'));
 const AcademicCalendarPage = lazy(() => import('../pages/calendar/AcademicCalendarPage'));
@@ -139,6 +140,7 @@ export const AppRoutes = () => {
               <Route path="student/id-card" element={<DigitalIdCardPage />} />
               <Route path="student/degree" element={<MyDegreePage />} />
               <Route path="student/messages" element={<MessagesPage />} />
+              <Route path="student/meetings" element={<ParentMeetingsPage />} />
               <Route path="student/gallery" element={<GalleryPage />} />
               <Route path="student/notifications" element={<NotificationsPage />} />
               <Route path="student/calendar" element={<AcademicCalendarPage />} />

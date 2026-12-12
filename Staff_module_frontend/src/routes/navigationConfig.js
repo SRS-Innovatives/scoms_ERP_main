@@ -1,4 +1,5 @@
 import {
+  Video,
   LayoutDashboard,
   UserCheck,
   Users,
@@ -193,6 +194,13 @@ export const navigationConfig = [
     title: 'Parent-Teacher Meetings',
     icon: MessageSquare,
     path: '/staff/performance/parent-notes'
+  },
+  {
+    // video parent meetings (a whole class or one parent) — module `online_meetings`
+    key: 'online_meetings',
+    title: 'Online Meetings',
+    icon: Video,
+    path: '/staff/meetings'
   },
   {
     key: 'career_portfolio',
