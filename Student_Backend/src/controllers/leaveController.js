@@ -4,6 +4,7 @@
 const { prisma, sendSuccess, ValidationError, getActiveList, pushNotificationToMany, ROLES } = require('../../../shared');
 const { hasValue } = require('../../../shared/media/mediaUrl');
 const workflow = require('../../../shared/workflow/engine');
+const { offDaysBetween, schoolDaysIn, dayKey } = require('../../../shared/academic/offDays');
 
 const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 
@@ -78,7 +79,14 @@ const getMyLeaves = async (req, res, next) => {
       orderBy: { createdAt: 'desc' },
     });
     const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
-    leaves.forEach((l) => { l.hasAttachment = withAttachment.get(l.id) || false; });
+    // school days in each leave — Sundays and the school's holidays are not counted (shared/academic/offDays.js)
+    const off = leaves.length
+      ? await offDaysBetween(prisma, req.institutionId, leaves.reduce((m, l) => (l.startDate < m ? l.startDate : m), leaves[0].startDate), leaves.reduce((m, l) => (l.endDate > m ? l.endDate : m), leaves[0].endDate))
+      : new Map();
+    leaves.forEach((l) => {
+      l.hasAttachment = withAttachment.get(l.id) || false;
+      l.schoolDays = schoolDaysIn(l.startDate, l.endDate, off);
+    });
     // where a pending request is in the school's approval chain (step, waiting for whom)
     return sendSuccess(res, await workflow.withChainInfo('STUDENT_LEAVE', leaves, req.institutionId), 'Leave requests retrieved successfully');
   } catch (err) {
@@ -95,6 +103,10 @@ const applyLeave = async (req, res, next) => {
     if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) throw new ValidationError('startDate and endDate must be valid dates');
     if (end < start) throw new ValidationError('endDate cannot be before startDate');
     if (String(reason).length > 1000) throw new ValidationError('reason is too long (max 1000 characters)');
+    // Sundays and the school's holidays: a leave can't start on one, and must have a school day in it
+    const off = await offDaysBetween(prisma, req.institutionId, start, end);
+    if (off.has(dayKey(start))) throw new ValidationError(`${fmt(start)} is a holiday (${off.get(dayKey(start))}) — start the leave on a school day`);
+    if (schoolDaysIn(start, end, off) === 0) throw new ValidationError('These dates are all holidays — there is no school day to take leave from');
     // Only the institution's own leave types (Settings → Custom Lists, or the defaults)
     const allowedTypes = (await getActiveList(req.institutionId, 'LEAVE_TYPE')).map((t) => t.code);
     const leaveType = type || (allowedTypes.includes('CASUAL') ? 'CASUAL' : allowedTypes[0]);
@@ -124,4 +136,24 @@ const applyLeave = async (req, res, next) => {
   }
 };
 
-module.exports = { getMyLeaves, applyLeave, getLeaveTypes };
+/**
+ * GET /leave/off-days?from=YYYY-MM-DD&to=YYYY-MM-DD — Sundays and the school's holidays in that range (at most
+ * 120 days; default today + 60), so the leave form can grey them out and count only school days.
+ * → [{ date: 'YYYY-MM-DD', label: 'Sunday' | holiday title }]
+ */
+const getOffDays = async (req, res, next) => {
+  try {
+    const valid = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !Number.isNaN(new Date(s).getTime());
+    const from = valid(req.query.from) ? req.query.from : new Date().toISOString().slice(0, 10);
+    let to = valid(req.query.to) ? req.query.to : new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+    if (to < from) throw new ValidationError('to cannot be before from');
+    const maxTo = new Date(new Date(from).getTime() + 120 * 86_400_000).toISOString().slice(0, 10);
+    if (to > maxTo) to = maxTo;
+    const off = await offDaysBetween(prisma, req.institutionId, from, to);
+    return sendSuccess(res, [...off].map(([date, label]) => ({ date, label })), 'Off days retrieved successfully');
+  } catch (err) {
+    next(err);
+  }
+};
+
+module.exports = { getMyLeaves, applyLeave, getLeaveTypes, getOffDays };

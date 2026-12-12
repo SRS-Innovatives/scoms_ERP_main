@@ -15,15 +15,19 @@ function assertValidPlatform(platform) {
   }
 }
 
-/** Upserts on the unique token so a device re-registering (app reopened) or a token
- * moving to a different account (phone re-logged-in as someone else) always ends up
- * owned by the currently authenticated user, never left pointing at the old one. */
-async function registerDevice({ userId, institutionId, token, platform }) {
+/** Registers this phone for the signed-in user. Normally the phone belongs to one person: any other account
+ * it was registered for (phone re-logged-in as someone else) is dropped, so it is never left pointing at the
+ * old one. `shared` = the app holds several of the same person's logins (a parent with children in two
+ * schools switches between them in the app): the phone stays registered for the others too, so it gets
+ * every school's notifications. Each login registers itself with its own token, so nobody can add a phone
+ * to an account they are not signed in to. */
+async function registerDevice({ userId, institutionId, token, platform, shared = false }) {
   assertValidPlatform(platform);
 
+  if (!shared) await prisma.deviceToken.deleteMany({ where: { token, userId: { not: userId } } });
   return prisma.deviceToken.upsert({
-    where: { token },
-    update: { userId, institutionId: institutionId ?? null, platform, lastSeenAt: new Date() },
+    where: { token_userId: { token, userId } },
+    update: { institutionId: institutionId ?? null, platform, lastSeenAt: new Date() },
     create: { userId, institutionId: institutionId ?? null, token, platform },
     select: { id: true, platform: true, lastSeenAt: true },
   });
@@ -54,7 +58,7 @@ async function dispatchToUsers({ userIds, title, message, link }) {
   });
   if (!devices.length) return { recipients: 0 };
 
-  const tokens = devices.map((d) => d.token);
+  const tokens = [...new Set(devices.map((d) => d.token))]; // one push per phone, even if two of its logins are told
   const result = await sendPushToTokens(tokens, { title, body: message, data: link ? { link } : {} });
 
   if (result.invalidTokens.length) {

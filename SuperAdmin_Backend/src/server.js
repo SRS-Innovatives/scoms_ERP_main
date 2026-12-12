@@ -16,6 +16,8 @@ app.listen(PORT, () => {
   startPlanChangeJob(); // plan changes scheduled for the renewal date
   // the Super Admin's Integrations list: missing rows added, statuses worked out from the real keys
   require('../../shared/integrations/seedIntegrationProviders').syncIntegrationProviders().catch((err) => logger.warn(`Integration list check failed: ${err.message}`));
+  // the built-in ready-made SMS templates (school / class / platform) — missing ones added
+  require('../../shared/messaging/systemSmsTemplates').syncSystemSmsTemplates().catch((err) => logger.warn(`SMS template check failed: ${err.message}`));
   // every student / staff account has its 6-digit SCOMS ID (existing ones are given theirs now, then hourly)
   require('../../shared/identity/scomsId').startScomsIdJob();
   // the platform team's own Super Admin logins (shared/auth/platformAdmins.js) — created if missing, never changed

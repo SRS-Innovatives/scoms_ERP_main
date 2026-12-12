@@ -25,7 +25,9 @@ import {
   MapPin,
   Phone,
   Mail,
-  Globe
+  Globe,
+  Plus,
+  ImagePlus
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAcademic } from '../../context/InstitutionContext';
@@ -44,9 +46,11 @@ const TYPE_LABEL = { SCHOOL: 'School', COLLEGE: 'College', UNIVERSITY: 'Universi
 const initialsOf = (name) => String(name || 'S').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const websiteHref = (w) => (/^https?:\/\//i.test(w) ? w : `https://${w}`);
 
-/** The school's identity at the top of its dashboard: a large logo (or its initials), its name, and what it
- * has filled in under Institute Profile — code, type, board / affiliation, year founded, place, contacts. */
-function InstitutionIdentity({ inst }) {
+/** The school's identity at the top of its dashboard: its logo (or initials), name and what it has filled in
+ * under Institute Profile — code, type, board / affiliation, year founded, place, contacts — then an
+ * "at a glance" strip (academic year, principal, students, staff) and, while details are missing, a short
+ * "Complete your profile" line whose buttons open Institute Profile. Nothing empty is shown. */
+function InstitutionIdentity({ inst, students, staff, onComplete }) {
   if (!inst) return null;
   const place = [inst.city, inst.state].filter(Boolean).join(', ');
   const chips = [
@@ -61,40 +65,82 @@ function InstitutionIdentity({ inst }) {
     inst.email && { key: 'email', icon: Mail, text: inst.email, href: `mailto:${inst.email}` },
     inst.website && { key: 'web', icon: Globe, text: inst.website.replace(/^https?:\/\//i, '').replace(/\/$/, ''), href: websiteHref(inst.website), external: true },
   ].filter(Boolean);
+  const glance = [
+    { key: 'year', label: 'Academic year', value: inst.currentAcademicYear },
+    { key: 'principal', label: 'Principal', value: inst.principalName },
+    { key: 'students', label: 'Students', value: Number.isFinite(students) ? students.toLocaleString('en-IN') : null },
+    { key: 'staff', label: 'Staff', value: Number.isFinite(staff) ? staff.toLocaleString('en-IN') : null },
+  ].filter((g) => g.value !== null && g.value !== undefined && g.value !== '');
+  const missing = [
+    !inst.logo && { key: 'logo', icon: ImagePlus, text: 'Logo' },
+    !(inst.city || inst.address) && { key: 'address', icon: MapPin, text: 'Address' },
+    !inst.phone && { key: 'phone', icon: Phone, text: 'Phone' },
+    !inst.email && { key: 'email', icon: Mail, text: 'Email' },
+    !inst.website && { key: 'web', icon: Globe, text: 'Website' },
+  ].filter(Boolean);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-5">
-      <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white shadow-lg shadow-black/20 ring-4 ring-white/25 flex items-center justify-center overflow-hidden shrink-0">
-        {inst.logo ? (
-          <img src={inst.logo} alt={`${inst.name} logo`} className="w-full h-full object-contain p-2" />
-        ) : (
-          <span className="text-3xl font-black text-[#4a3bb0]" aria-hidden="true">{initialsOf(inst.name)}</span>
-        )}
+    <div className="space-y-4">
+      <div className="flex items-center gap-4 sm:gap-5">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg shadow-black/20 ring-4 ring-white/20 flex items-center justify-center overflow-hidden shrink-0">
+          {inst.logo ? (
+            <img src={inst.logo} alt={`${inst.name} logo`} className="w-full h-full object-contain p-1.5" />
+          ) : (
+            <span className="text-2xl sm:text-3xl font-black text-[#4a3bb0]" aria-hidden="true">{initialsOf(inst.name)}</span>
+          )}
+        </div>
+        <div className="min-w-0 space-y-1.5">
+          {chips.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {chips.map((c) => (
+                <span key={c.key} className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white/95 ${c.mono ? 'font-mono' : ''}`}>
+                  {c.icon ? <c.icon className="w-3 h-3" /> : null}{c.text}
+                </span>
+              ))}
+            </div>
+          )}
+          <h1 className="font-sans text-2xl sm:text-3xl font-bold tracking-tight leading-tight text-balance break-words">{inst.name}</h1>
+          {contacts.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-[13px] text-white/85">
+              {contacts.map((c) => {
+                const body = <><c.icon className="w-3.5 h-3.5 shrink-0" /><span className="truncate max-w-[240px]">{c.text}</span></>;
+                return c.href ? (
+                  <a key={c.key} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="inline-flex items-center gap-1.5 hover:text-white hover:underline">{body}</a>
+                ) : (
+                  <span key={c.key} className="inline-flex items-center gap-1.5">{body}</span>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
-      <div className="min-w-0 space-y-2">
-        {chips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            {chips.map((c) => (
-              <span key={c.key} className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[11px] font-semibold text-white/95 ${c.mono ? 'font-mono' : ''}`}>
-                {c.icon ? <c.icon className="w-3 h-3" /> : null}{c.text}
-              </span>
-            ))}
-          </div>
-        )}
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-balance leading-tight">{inst.name}</h1>
-        {contacts.length > 0 && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-white/85">
-            {contacts.map((c) => {
-              const body = <><c.icon className="w-3.5 h-3.5 shrink-0" /><span className="truncate max-w-[240px]">{c.text}</span></>;
-              return c.href ? (
-                <a key={c.key} href={c.href} {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="inline-flex items-center gap-1.5 hover:text-white hover:underline">{body}</a>
-              ) : (
-                <span key={c.key} className="inline-flex items-center gap-1.5">{body}</span>
-              );
-            })}
-          </div>
-        )}
-      </div>
+
+      {glance.length > 0 && (
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-3xl">
+          {glance.map((g) => (
+            <div key={g.key} className="min-w-0 rounded-xl bg-white/10 border border-white/15 px-3 py-2">
+              <dt className="text-[10px] font-semibold uppercase tracking-wider text-white/70">{g.label}</dt>
+              <dd className="text-sm font-bold text-white truncate" title={String(g.value)}>{g.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {missing.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          <span className="font-semibold text-white/80 mr-1">Complete your profile:</span>
+          {missing.map((m) => (
+            <button
+              key={m.key}
+              type="button"
+              onClick={onComplete}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-white/40 text-white/90 hover:bg-white/15 hover:border-white/60 transition-colors"
+            >
+              <Plus className="w-3 h-3" />{m.text}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -194,7 +240,7 @@ export const DashboardPage = () => {
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="min-w-0 flex-1 space-y-5">
             {/* The school's own identity first — logo, name, board, place, contacts — so it feels like its own site */}
-            <InstitutionIdentity inst={data.institution} />
+            <InstitutionIdentity inst={data.institution} students={data.totalStudents} staff={data.totalStaff} onComplete={() => navigate('/admin/setup/profile')} />
 
             <div className="pt-4 border-t border-white/15 space-y-2 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">

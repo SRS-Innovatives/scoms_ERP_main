@@ -32,6 +32,7 @@ export const MODULE_KEYS = {
   discipline: 'discipline',
   health: 'health',
   ptm: 'ptm',
+  online_meetings: 'online_meetings',
 } as const;
 
 export type ModuleKey = (typeof MODULE_KEYS)[keyof typeof MODULE_KEYS];
@@ -69,10 +70,11 @@ export const LEGACY_REQUIRES: Record<string, string | null> = {
   discipline: 'discipline',
   health: 'health',
   ptm: 'ptm',
+  online_meetings: 'online_meetings',
 };
 
 /** Fallback only: modules that exist for parents only (catalog roles: [PARENT]). */
-export const PARENT_ONLY_KEYS: readonly string[] = ['discipline', 'health', 'ptm'];
+export const PARENT_ONLY_KEYS: readonly string[] = ['discipline', 'health', 'ptm', 'online_meetings'];
 
 /** Fallback only: modules that exist for the student alone (catalog roles: [STUDENT]) — a parent never sees them. */
 export const STUDENT_ONLY_KEYS: readonly string[] = ['messages', 'placements', 'career_portfolio'];

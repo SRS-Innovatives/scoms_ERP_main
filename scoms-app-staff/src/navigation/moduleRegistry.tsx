@@ -36,6 +36,7 @@ import { AttendanceCorrectionsScreen } from '../modules/corrections/screens/Atte
 import { NoticesScreen } from '../modules/communication/screens/NoticesScreen';
 import { AcademicCalendarScreen } from '../modules/calendar/screens/AcademicCalendarScreen';
 import { PtmNotesScreen } from '../modules/ptm/screens/PtmNotesScreen';
+import { MeetingsScreen } from '../modules/meetings/screens/MeetingsScreen';
 import { MaterialsScreen } from '../modules/materials/screens/MaterialsScreen';
 import { ExamDutiesScreen } from '../modules/examDuties/screens/ExamDutiesScreen';
 import { MyAttendanceScreen } from '../modules/selfAttendance/screens/MyAttendanceScreen';
@@ -165,6 +166,8 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   entry('events_clubs', 'EventsClubs', 'Events & Clubs', 'event', false, ALL_STAFF_ROLES, 'communication', EventsClubsScreen),
   // ptm.manage: Teacher, HOD, Principal, VP — notes only for students of classes you teach
   entry('ptm', 'PtmNotes', 'PTM Notes', 'forum', false, [...TEACHING, ...LEADERS], 'communication', PtmNotesScreen),
+  // video parent meetings — a whole class or one parent (shared/meetings)
+  entry('online_meetings', 'Meetings', 'Online Meetings', 'videocam', false, [...TEACHING, ...LEADERS], 'communication', MeetingsScreen),
   // notifications.send for Teacher and HOD only: SMS goes to the parents of classes you are assigned to, and the
   // Principal / VP are not assigned to any (hidden by default in the catalog — it spends the school's SMS credits)
   entry('sms', 'Sms', 'SMS to Parents', 'sms', false, TEACHING, 'communication', SmsScreen),

@@ -4,11 +4,12 @@
 // — this prefix must match that mount exactly.
 
 import { renewAccessToken } from '../../../shared/components/sessionKeeper';
+import { shareInFlight } from '../../../shared/components/shareInFlight';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5004';
 const API_PREFIX = '/api/v1/student';
 
-export const apiCall = async (endpoint, options = {}) => {
+const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('scoms_student_token');
   // A Parent has no studentId of their own — this tells the backend's resolveActiveChild
   // middleware which real, verified child to scope the request to. A Student never sets
@@ -59,5 +60,8 @@ export const apiCall = async (endpoint, options = {}) => {
     throw err;
   }
 };
+
+// identical reads made at the same moment share one call (shared/components/shareInFlight.js)
+export const apiCall = shareInFlight(request, () => `${localStorage.getItem('scoms_student_token') || ''}|${localStorage.getItem('scoms_active_child_id') || ''}`);
 
 export default apiCall;

@@ -83,6 +83,26 @@ if (!prisma.__blankUniqueGuard) {
   prisma.__blankUniqueGuard = true;
 }
 
+// Account emails are saved in lowercase, whichever screen saves them — the sign-in box only sends lowercase
+// (shared/auth/findLoginUser.js), so "Admin@School.in" must never be stored as typed.
+const lowerEmail = (data) => {
+  if (data && typeof data === 'object' && typeof data.email === 'string') data.email = data.email.trim().toLowerCase();
+  if (data && typeof data === 'object' && data.email && typeof data.email === 'object' && typeof data.email.set === 'string') {
+    data.email.set = data.email.set.trim().toLowerCase();
+  }
+};
+if (!prisma.__lowercaseEmail) {
+  prisma.$use(async (params, next) => {
+    if (params.model === 'User' && params.args) {
+      const { action, args } = params;
+      if (['create', 'update', 'updateMany', 'createMany'].includes(action)) [].concat(args.data || []).forEach(lowerEmail);
+      else if (action === 'upsert') { lowerEmail(args.create); lowerEmail(args.update); }
+    }
+    return next(params);
+  });
+  prisma.__lowercaseEmail = true;
+}
+
 // SCOMS ID: every new student / staff account gets its 6-digit platform ID as it is saved (shared/identity/scomsId.js)
 if (!prisma.__scomsId) {
   prisma.$use(require('../identity/scomsId').middleware(() => prisma));

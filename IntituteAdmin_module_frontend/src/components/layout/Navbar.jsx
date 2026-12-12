@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useNavigate } from 'react-router-dom';
+import { useDismiss } from '../../../../shared/components/useDismiss';
 import {
   Menu,
   Sun,
@@ -25,6 +26,9 @@ export const Navbar = ({ onToggleSidebar, onToggleMobile }) => {
   const { institution } = useInstitution();
   const { profile, logout } = useAuth();
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  // closes on a click anywhere outside it, or Esc
+  const profileRef = useRef(null);
+  useDismiss(profileRef, showProfileMenu, () => setShowProfileMenu(false));
   const selectedInstitute = institution?.code || institution?.name || 'SCOMS';
   const adminName = profile?.institution?.principalName || profile?.staff?.designation || 'Institute Admin';
   const adminEmail = profile?.email || '';
@@ -80,7 +84,7 @@ export const Navbar = ({ onToggleSidebar, onToggleMobile }) => {
         <NotificationBell />
 
         {/* User Profile Menu */}
-        <div className="relative">
+        <div className="relative" ref={profileRef}>
           <button
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

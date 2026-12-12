@@ -188,6 +188,7 @@ router.post('/materials/:id/opened', shadowPermission(PERMISSIONS.MATERIALS_VIEW
 
 // Leave / Absence Requests
 router.get('/leave/types', leaveController.getLeaveTypes);
+router.get('/leave/off-days', leaveController.getOffDays); // Sundays + school holidays, for the leave form
 router.get('/leave', leaveController.getMyLeaves);
 router.post('/leave', shadowPermission(PERMISSIONS.LEAVE_APPLY), leaveController.applyLeave);
 
@@ -246,5 +247,23 @@ router.get('/dashboard/summary', dashboardSummaryController.getDashboardSummary)
 router.get('/discipline', requireModule('discipline'), parentRecordsController.getDisciplineRecords);
 router.get('/health-records', requireModule('health'), parentRecordsController.getHealthRecords);
 router.get('/ptm-notes', requireModule('ptm'), parentRecordsController.getPtmNotes);
+// Online Meetings — a parent's video meetings with teachers (all their children) · shared/meetings
+router.get('/meetings', requireModule('online_meetings'), async (req, res, next) => {
+  try {
+    const { listForParent } = require('../../../shared/meetings/meetingService');
+    const data = await listForParent(require('../../../shared/database/client'), req.institutionId, req.user, { before: req.query.before, take: Math.min(Number(req.query.take) || 20, 50) });
+    return require('../../../shared').sendSuccess(res, data, 'Meetings');
+  } catch (err) { next(err); }
+});
+router.post('/meetings/:id/join', requireModule('online_meetings'), async (req, res, next) => {
+  try {
+    const db = require('../../../shared/database/client');
+    const { joinMeeting } = require('../../../shared/meetings/meetingService');
+    // shown in the call: "Parent of Arun"
+    const child = req.user.studentId ? await db.student.findUnique({ where: { id: req.user.studentId }, select: { firstName: true } }) : null;
+    const data = await joinMeeting(db, { institutionId: req.institutionId, user: req.user, id: req.params.id, displayName: `Parent of ${child?.firstName || 'student'}` });
+    return require('../../../shared').sendSuccess(res, data, 'Opening the meeting');
+  } catch (err) { next(err); }
+});
 
 module.exports = router;

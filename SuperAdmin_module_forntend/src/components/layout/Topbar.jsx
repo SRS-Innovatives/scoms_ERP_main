@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import NotificationBell from './NotificationBell';
@@ -22,6 +22,24 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
   const navigate = useNavigate();
 
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const profileRef = useRef(null);
+
+  // the profile menu closes on a click / tap anywhere outside it, or on Esc
+  useEffect(() => {
+    if (!showProfileMenu) return undefined;
+    const onPointer = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) setShowProfileMenu(false);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') setShowProfileMenu(false); };
+    document.addEventListener('mousedown', onPointer);
+    document.addEventListener('touchstart', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointer);
+      document.removeEventListener('touchstart', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [showProfileMenu]);
 
   return (
     <header className="sticky top-0 z-30 glass-nav border-b border-slate-200 dark:border-slate-800 transition-colors">
@@ -82,7 +100,7 @@ export const Topbar = ({ sidebarOpen, setSidebarOpen }) => {
           <NotificationBell />
 
           {/* Profile Dropdown */}
-          <div className="relative">
+          <div className="relative" ref={profileRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
               className="flex items-center gap-2.5 p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"

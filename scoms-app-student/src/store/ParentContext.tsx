@@ -10,14 +10,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useAuth } from './AuthContext';
+import { activeChildKey, useAuth } from './AuthContext';
 import { setActiveStudentId } from '../services/api/client';
-import { fetchMyChildren, LinkedChild } from '../modules/parent/services/parentService';
+import { childClassLabel, childName, fetchMyChildren, LinkedChild } from '../modules/parent/services/parentService';
+import { rememberChildren } from '../utils/accountStore';
 
 /** Queries that don't depend on which child is active — kept across a switch. */
 const CHILD_INDEPENDENT = new Set(['appModules', 'parentChildren', 'parentProfile']);
 
-const storageKey = (userId: string) => `scoms.parent.activeChild.${userId}`;
+const storageKey = activeChildKey;
 
 export type ParentStatus =
   | 'not-parent' // student login (or logged out)
@@ -86,6 +87,12 @@ export function ParentProvider({ children: node }: { children: React.ReactNode }
       cancelled = true;
     };
   }, [isParent, userId]);
+
+  // what Switch profile lists for this login while another one is open (utils/accountStore.ts)
+  useEffect(() => {
+    if (!isParent || !userId || !childrenQuery.data) return;
+    rememberChildren(userId, childrenQuery.data.map((c) => ({ id: c.id, name: childName(c), classLabel: childClassLabel(c) })));
+  }, [isParent, userId, childrenQuery.data]);
 
   // Once children are known: drop a stale stored choice; auto-pick the only child
   useEffect(() => {

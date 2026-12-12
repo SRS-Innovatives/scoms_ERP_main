@@ -22,7 +22,7 @@ export const StudentLeaveApprovalPage = () => {
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    studentLeaveService.getStudentLeaves()
+    studentLeaveService.getStudentLeaves({ fresh: true })
       .then((res) => setLeaves(res.data || []))
       .catch((err) => { showError(err.message || 'Failed to load leave requests', 'Load Failed'); setError(true); })
       .finally(() => setLoading(false));

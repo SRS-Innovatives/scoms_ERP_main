@@ -41,7 +41,8 @@ export const LeaveRequestPage = () => {
     { header: 'Type', key: 'type', render: (v) => <span className="font-bold text-slate-900 dark:text-slate-100">{typeLabels[v] || v}</span> },
     { header: 'From Date', key: 'startDate', render: (v) => new Date(v).toLocaleDateString() },
     { header: 'To Date', key: 'endDate', render: (v) => new Date(v).toLocaleDateString() },
-    { header: 'Days', key: 'startDate', sortable: false, render: (_v, row) => `${daysBetween(row.startDate, row.endDate)} Day(s)` },
+    // school days: Sundays and the school's holidays are not counted
+    { header: 'Days', key: 'startDate', sortable: false, render: (_v, row) => (row.schoolDays !== undefined ? `${row.schoolDays} school day(s)` : `${daysBetween(row.startDate, row.endDate)} Day(s)`) },
     { header: 'Reason', key: 'reason' },
     { header: 'Approved By', key: 'approvedBy', render: (v) => v || '—' },
     {

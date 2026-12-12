@@ -5,6 +5,7 @@ import attendanceService from '../../services/attendanceService';
 import smsService from '../../services/smsService';
 import ErrorState from '../../components/common/ErrorState';
 import { useAcademic } from '../../context/InstitutionContext';
+import { BlanksWarning, blanksIn, groupTemplates } from '../../../../shared/components/TemplateBlanks';
 
 export const SmsCenterPage = () => {
   const academic = useAcademic();
@@ -15,6 +16,8 @@ export const SmsCenterPage = () => {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(false);
+  const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState('');
 
   const load = useCallback(() => {
     setLoading(true);
@@ -33,14 +36,24 @@ export const SmsCenterPage = () => {
   }, [showError]);
 
   useEffect(() => { load(); }, [load]);
+  // ready-made class messages (and the school's own) — a missing list just means no dropdown
+  useEffect(() => { smsService.getTemplates().then((res) => setTemplates(res.data || [])).catch(() => {}); }, []);
+
+  const pickTemplate = (id) => {
+    setTemplateId(id);
+    const t = templates.find((x) => x.id === id);
+    if (t) setMessage(t.body);
+  };
+  const blanksLeft = blanksIn(message).length > 0;
 
   const handleSend = async () => {
-    if (!sectionId || !message.trim()) return;
+    if (!sectionId || !message.trim() || blanksLeft) return;
     setSending(true);
     try {
       const res = await smsService.broadcastToSection(sectionId, message.trim());
       success(res.message, 'SMS Broadcast Sent');
       setMessage('');
+      setTemplateId('');
     } catch (err) {
       showError(err.message || 'Failed to send SMS broadcast', 'Send Failed');
     } finally {
@@ -80,6 +93,20 @@ export const SmsCenterPage = () => {
         </select>
       </div>
 
+      {templates.length > 0 && (
+        <div>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Use a template</label>
+          <select value={templateId} onChange={(e) => pickTemplate(e.target.value)} className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+            <option value="">— Write my own —</option>
+            {groupTemplates(templates).map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.items.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </optgroup>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Message</label>
         <textarea
@@ -89,11 +116,13 @@ export const SmsCenterPage = () => {
           placeholder="Type your broadcast message..."
           className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl"
         />
+        <BlanksWarning text={message} />
+        <p className="text-[10px] text-slate-400 mt-1"><span className="font-mono">{'{{name}}'}</span> becomes each child's first name. Replace every <span className="font-mono">[blank]</span> before sending.</p>
       </div>
 
       <button
         onClick={handleSend}
-        disabled={sending || !message.trim()}
+        disabled={sending || !message.trim() || blanksLeft}
         className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-danger-600 hover:bg-danger-700 rounded-xl disabled:opacity-50"
       >
         {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

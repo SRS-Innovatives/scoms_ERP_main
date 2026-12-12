@@ -37,6 +37,8 @@ const ENCRYPTED_FIELDS = {
   StudentDocument: ['fileData'],
   StaffDocument: ['fileData'],
   InstitutionPaymentGateway: ['secret'], // each institution's payment gateway key / salt (shared/payments)
+  PlatformSmsSettings: ['credentials'], // the SMS gateway's keys (Super Admin → SMS Gateway, shared/sms/smsGateway.js)
+  PlatformVideoSettings: ['appSecret'], // the own Jitsi server's token secret (shared/meetings/videoProvider.js)
 };
 
 // ------------------------------------------------------------------ keys

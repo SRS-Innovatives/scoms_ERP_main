@@ -86,7 +86,7 @@ test('the 15 old addresses forward to the real page', () => {
     assert.ok(!menuPaths.includes(from), `${from} is not in the menu`);
     assert.ok(menuPaths.includes(to), `${to} (the real page) is in the menu`);
   }
-  assert.strictEqual(menuPaths.length, 92); // 91 + My Approvals (Workflow Engine)
+  assert.strictEqual(menuPaths.length, 93); // 91 + My Approvals (Workflow Engine) + Online Meetings
 });
 
 test('Parent-Teacher Meetings is one top-level item, shown only when the school has the PTM module', () => {

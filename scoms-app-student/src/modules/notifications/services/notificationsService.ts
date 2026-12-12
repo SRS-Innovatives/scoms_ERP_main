@@ -52,10 +52,15 @@ export async function sendTestPush(): Promise<{ pushConfigured: boolean; devices
 
 export type DevicePlatform = 'ANDROID' | 'IOS';
 
-export async function registerDeviceToken(token: string, platform: DevicePlatform) {
-  await apiClient.post('/notifications/device-token', { token, platform });
+/** `shared` = this phone also keeps other logins of the same person (Switch profile): stay registered for them too */
+export async function registerDeviceToken(token: string, platform: DevicePlatform, shared = false) {
+  await apiClient.post('/notifications/device-token', { token, platform, shared });
 }
 
-export async function unregisterDeviceToken(token: string) {
-  await apiClient.delete('/notifications/device-token', { data: { token } });
+/** `accessToken` = sign out another kept login's registration, with that login's own token */
+export async function unregisterDeviceToken(token: string, accessToken?: string) {
+  await apiClient.delete('/notifications/device-token', {
+    data: { token },
+    ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+  });
 }

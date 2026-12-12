@@ -4,6 +4,7 @@ import { Send, Users, Radio, History, Loader2, RefreshCw, ShieldAlert } from 'lu
 import { useNotification } from '../../context/NotificationContext';
 import broadcastService from '../../services/broadcastService';
 import institutionService from '../../services/institutionService';
+import { BlanksWarning, blanksIn } from '../../../../shared/components/TemplateBlanks';
 
 const AUDIENCES = [
   ['INSTITUTE_ADMINS', 'Institute Admins'],
@@ -40,7 +41,18 @@ export const NotificationCenterPage = () => {
 
   useEffect(() => {
     institutionService.getInstitutions({ limit: 100 }).then((r) => setInstitutions(r?.data || [])).catch(() => {});
+    broadcastService.getTemplates().then((r) => setTemplates(r?.data || [])).catch(() => {});
   }, []);
+
+  // ready-made notices: the template's title becomes the headline, its text the message
+  const [templates, setTemplates] = useState([]);
+  const [templateId, setTemplateId] = useState('');
+  const pickTemplate = (id) => {
+    setTemplateId(id);
+    const t = templates.find((x) => x.id === id);
+    if (t) setForm((f) => ({ ...f, title: t.title, message: t.body }));
+  };
+  const blanksLeft = blanksIn(`${form.title} ${form.message}`).length > 0;
 
   const target = { audiences: form.audiences, institutionIds: form.scope === 'SOME' ? form.institutionIds : [] };
   const targetKey = JSON.stringify(target);
@@ -80,6 +92,7 @@ export const NotificationCenterPage = () => {
 
   const handleSend = async (e) => {
     e.preventDefault();
+    if (blanksLeft) { showError('Fill in every [blank] in the message first.', 'Not ready'); return; }
     if (!reach?.recipients) { showError('Nobody matches this audience yet.', 'Nothing to send'); return; }
     if (!window.confirm(`Send "${form.title}" to ${fmt(reach.recipients)} people${form.email ? ' (also by email)' : ''}${form.sms ? ' (also by SMS)' : ''}?`)) return;
     setSending(true);
@@ -140,6 +153,16 @@ export const NotificationCenterPage = () => {
             )}
           </div>
 
+          {templates.length > 0 && (
+            <div>
+              <label className="block font-bold text-slate-600 dark:text-slate-400 mb-1">Use a template</label>
+              <select value={templateId} onChange={(e) => pickTemplate(e.target.value)} className={field}>
+                <option value="">— Write my own —</option>
+                {templates.map((t) => <option key={t.id} value={t.id}>{t.title}</option>)}
+              </select>
+            </div>
+          )}
+
           <div>
             <label className="block font-bold text-slate-600 dark:text-slate-400 mb-1">Headline</label>
             <input type="text" required maxLength={150} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. Scheduled downtime on Sunday 6–8 AM" className={field} />
@@ -147,6 +170,7 @@ export const NotificationCenterPage = () => {
           <div>
             <label className="block font-bold text-slate-600 dark:text-slate-400 mb-1">Message</label>
             <textarea required rows={4} maxLength={2000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Write the full notice here…" className={field} />
+            <BlanksWarning text={form.message} />
             <p className="text-[11px] text-slate-400 mt-1">{form.message.length} / 2000{form.sms ? ' — SMS sends the headline and the first part of the message (300 characters)' : ''}</p>
           </div>
 
@@ -159,7 +183,7 @@ export const NotificationCenterPage = () => {
             </div>
           </div>
 
-          <button type="submit" disabled={sending || !reach?.recipients} className="px-5 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 disabled:opacity-50">
+          <button type="submit" disabled={sending || !reach?.recipients || blanksLeft} className="px-5 py-2 font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl flex items-center gap-1.5 disabled:opacity-50">
             {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
             <span>{sending ? 'Sending…' : 'Send broadcast'}</span>
           </button>

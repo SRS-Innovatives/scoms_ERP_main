@@ -1,5 +1,4 @@
 import React from 'react';
-import Icon from 'react-native-vector-icons/MaterialIcons';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { MainTabParamList } from './types';
 import { DashboardScreen } from '../modules/dashboard/screens/DashboardScreen';
@@ -12,16 +11,11 @@ import { useOfflineAttendanceSync } from '../modules/attendance/offline/useOffli
 import { useUnreadCount } from '../modules/notifications/services/notificationsService';
 import { useApprovalsCount } from '../modules/approvals/services/approvalsService';
 import { colors } from '../constants/theme';
+// outline / filled icon pairs. Fonts are linked by android/app/build.gradle (fonts.gradle);
+// iOS still needs the .ttf files added to the Xcode project (see ios/*/Info.plist's UIAppFonts).
+import { tabIcon } from './tabIcons';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
-
-// Requires the font actually linked per-platform: android/app/build.gradle applies
-// react-native-vector-icons' fonts.gradle; iOS still needs the .ttf added to the
-// Xcode project's Copy Bundle Resources on a Mac (see ios/*/Info.plist's UIAppFonts).
-const tabIcon = (name: string) =>
-  function TabIcon({ color, size }: { color: string; size: number }) {
-    return <Icon name={name} color={color} size={size} />;
-  };
 
 /** Home · <3 module tabs: the school's choice for this role (Mobile App Access), or the defaults> · More.
  * Drawn by AppTabBar; the More tab carries the unread-notifications count. */

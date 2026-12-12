@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -13,6 +13,7 @@ import { ModuleGrid, GridItem } from '../../../components/ModuleGrid';
 import { SearchField } from '../../../components/SearchField';
 import { useUnreadCount } from '../../notifications/services/notificationsService';
 import { childClassLabel, childName } from '../../parent/services/parentService';
+import { ChildHeaderChip } from '../../parent/components/ChildHeaderChip';
 
 type Props = NativeStackScreenProps<MoreStackParamList, 'MoreMenu'>;
 type Screen = Exclude<keyof MoreStackParamList, 'MoreMenu'>;
@@ -27,8 +28,8 @@ const GROUP_ORDER = ['Parent Corner', 'Academics', 'Examinations', 'Fees', 'Comm
 export function MoreMenuScreen({ navigation }: Props) {
   const { more } = useModuleLayout();
   const { modules } = useAppModules();
-  const { isParent, activeChild, children, openSwitcher } = useParent();
-  const { user, logout } = useAuth();
+  const { isParent, activeChild, openSwitcher } = useParent();
+  const { user, logout, logoutAll, accounts } = useAuth();
   const unread = useUnreadCount();
   const [query, setQuery] = useState('');
   const accent = isParent ? colors.parent : colors.primary;
@@ -52,11 +53,32 @@ export function MoreMenuScreen({ navigation }: Props) {
     return [...by.entries()].sort(([a], [b]) => rank(a) - rank(b));
   }, [more, modules, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const confirmLogout = () => Alert.alert('Sign out?', 'You will need to sign in again to use the app.', [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Sign out', style: 'destructive', onPress: logout },
-  ]);
+  // with logins of other schools kept on the phone (Switch profile): this school only, or all of them
+  const confirmLogout = () => (accounts.length
+    ? Alert.alert('Sign out?', `You are also signed in to ${accounts.length === 1 ? 'another school' : `${accounts.length} other schools`} on this phone.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'All schools', style: 'destructive', onPress: logoutAll },
+      { text: 'This school only', onPress: logout },
+    ])
+    : Alert.alert('Sign out?', 'You will need to sign in again to use the app.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: logout },
+    ]));
   const name = isParent ? 'My account' : user?.student ? `${user.student.firstName} ${user.student.lastName}`.trim() : 'My profile';
+
+  // top-right of the header: the child chip (Parent View) and a Sign out button
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <View style={styles.headerRight}>
+          <ChildHeaderChip />
+          <Pressable onPress={confirmLogout} style={styles.headerLogout} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={8} android_ripple={{ color: '#FECACA', borderless: true, radius: 22 }}>
+            <Icon name="logout" size={20} color={colors.danger} />
+          </Pressable>
+        </View>
+      ),
+    });
+  }); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -71,14 +93,14 @@ export function MoreMenuScreen({ navigation }: Props) {
       </TouchableOpacity>
 
       {isParent && activeChild ? (
-        <TouchableOpacity activeOpacity={children.length > 1 ? 0.85 : 1} onPress={children.length > 1 ? openSwitcher : undefined} style={styles.childBanner}>
+        <TouchableOpacity activeOpacity={0.85} onPress={openSwitcher} style={styles.childBanner} accessibilityRole="button" accessibilityLabel="Switch profile">
           <Avatar name={childName(activeChild)} size={40} ring />
           <View style={styles.flex}>
             <Text style={styles.bannerOverline}>VIEWING</Text>
             <Text style={styles.bannerName}>{childName(activeChild)}</Text>
             <Text style={styles.bannerMeta}>{childClassLabel(activeChild)}</Text>
           </View>
-          {children.length > 1 ? <View style={styles.bannerSwitch}><Icon name="swap-horiz" size={18} color={colors.parent} /></View> : null}
+          <View style={styles.bannerSwitch}><Icon name="swap-horiz" size={18} color={colors.parent} /></View>
         </TouchableOpacity>
       ) : null}
 
@@ -91,6 +113,7 @@ export function MoreMenuScreen({ navigation }: Props) {
 
       <Text style={styles.section}>ACCOUNT</Text>
       <View style={styles.group}>
+        {isParent ? <Row icon="swap-horiz" tint={moduleColors.profile} label="Switch profile" onPress={openSwitcher} /> : null}
         <Row icon="notifications" tint={moduleColors.notifications} label="Notifications" badge={unread} onPress={() => go('Notifications')} />
         <Row icon="person" tint={moduleColors.profile} label={isParent ? 'My Account' : 'My Profile'} onPress={() => go('Profile')} last />
       </View>
@@ -118,6 +141,8 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md, paddingBottom: spacing.xl },
   flex: { flex: 1, marginLeft: spacing.md },
+  headerRight: { flexDirection: 'row', alignItems: 'center' },
+  headerLogout: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.dangerLight, alignItems: 'center', justifyContent: 'center', marginLeft: spacing.sm },
   profile: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, ...shadow(1) },
   profileName: { ...typography.h3, fontWeight: '700', color: colors.textPrimary },
   profileMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },

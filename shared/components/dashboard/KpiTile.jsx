@@ -61,16 +61,22 @@ export const KpiTile = ({ title, value, subtitle, icon: Icon, tone = 'purple', o
       tabIndex={interactive ? 0 : undefined}
       className={`group relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-300 dark:border-slate-800 dark:bg-slate-900 sm:p-5 ${interactive ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#6b5bd2]' : ''}`}
     >
-      <span className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full opacity-[0.12]" style={{ background: t.solid }} />
       <div className="relative flex items-start justify-between gap-3">
         <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{title}</p>
-        {ring != null ? (
-          <ProgressRing percent={ring} color={t.solid} label={ringLabel} />
-        ) : Icon ? (
-          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${t.chip}`}>
-            <Icon className="h-5 w-5" />
-          </span>
-        ) : null}
+        {(ring != null || Icon) && (
+          // the soft colour halo sits centred behind the icon / ring (it used to be pinned to the card's
+          // corner, so it showed up off to the top-right of the icon and got cut by the card edge)
+          <div className="relative shrink-0">
+            <span className="pointer-events-none absolute -inset-3 rounded-full opacity-[0.12]" style={{ background: t.solid }} aria-hidden="true" />
+            {ring != null ? (
+              <ProgressRing percent={ring} color={t.solid} label={ringLabel} />
+            ) : (
+              <span className={`relative flex h-10 w-10 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${t.chip}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <div className="relative -mt-1 flex items-baseline gap-2">
         <h3 className="text-2xl font-black tracking-tight text-slate-900 dark:text-white sm:text-[28px]">{value}</h3>

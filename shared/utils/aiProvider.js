@@ -34,7 +34,8 @@ const askAi = async ({ systemPrompt, userPrompt }) => {
   const temperature = settings?.temperature ?? 0.3;
   const apiKey = settings?.apiKey;
 
-  const isMockMode = !apiKey || apiKey.trim().length < 10;
+  // SCOMS_NO_OUTBOUND=1 (the test command): never a real (paid) AI call (shared/utils/outbound.js)
+  const isMockMode = require('./outbound').outboundDisabled() || !apiKey || apiKey.trim().length < 10;
 
   if (isMockMode) {
     logger.info('🤖 [SIMULATED AI RESPONSE] No real OpenAI API key configured (Super Admin → AI Configuration).');

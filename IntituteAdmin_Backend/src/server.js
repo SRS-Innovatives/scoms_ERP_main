@@ -22,6 +22,10 @@ app.listen(PORT, () => {
   startBusTrackingJob();
   startEarlyWarningJob();
   startRetentionJob();
+  // the built-in ready-made SMS templates (school / class / platform) — missing ones added
+  require('../../shared/messaging/systemSmsTemplates').syncSystemSmsTemplates().catch((err) => logger.warn(`SMS template check failed: ${err.message}`));
+  // online meetings: the 15-minutes-before alert (each meeting claimed once, even with several servers)
+  require('../../shared/meetings/meetingService').startMeetingReminderJob(logger);
   // every student / staff account has its 6-digit SCOMS ID (existing ones are given theirs now, then hourly)
   require('../../shared/identity/scomsId').startScomsIdJob();
 });

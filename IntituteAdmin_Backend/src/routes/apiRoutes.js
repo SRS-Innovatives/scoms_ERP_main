@@ -580,6 +580,8 @@ router.patch('/circulars/:id', shadowPermission(PERMISSIONS.ANNOUNCEMENTS_CREATE
 router.delete('/circulars/:id', shadowPermission(PERMISSIONS.ANNOUNCEMENTS_CREATE), circularController.deleteCircular);
 
 // Bulk SMS, Email & WhatsApp Broadcast
+// Online Meetings — every video parent meeting of the school · shared/meetings
+require('../../../shared/meetings/meetingController').mountMeetingRoutes(router, { requireModule });
 router.use('/broadcast', requireModule('communication'));
 router.post('/broadcast/sms', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), broadcastController.broadcastSms);
 router.get('/broadcast/sms/logs', broadcastController.getSmsLogs);

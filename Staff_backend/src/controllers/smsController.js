@@ -37,10 +37,17 @@ const sentToday = (staffId) =>
     },
   });
 
+const { blanksIn } = require('../../../shared/messaging/systemSmsTemplates');
+/** {{name}} → the child's first name(s) for that phone (ready-made templates) */
+const personalize = (text, names) => text.replace(/\{\{\s*name\s*\}\}/gi, names && names.length ? names.join(' & ') : 'your ward');
+
 const cleanMessage = (value) => {
   const message = typeof value === 'string' ? value.trim() : '';
   if (!message) throw new ValidationError('A message is required');
   if (message.length > MAX_LENGTH) throw new ValidationError(`A message can be at most ${MAX_LENGTH} characters`);
+  // a ready-made template's [blanks] (date, time, reason…) must be filled in first
+  const blanks = blanksIn(message);
+  if (blanks.length) throw new ValidationError(`Fill in ${[...new Set(blanks)].join(', ')} before sending`);
   return message;
 };
 
@@ -64,16 +71,16 @@ const getMySections = async (req, res, next) => {
 const audienceOf = async (sectionId) => {
   const students = await prisma.student.findMany({
     where: { sectionId, status: 'ACTIVE' },
-    select: { parents: { take: 1, select: { parent: { select: PARENT_PHONES } } } },
+    select: { firstName: true, parents: { take: 1, select: { parent: { select: PARENT_PHONES } } } },
   });
-  const phones = new Set();
+  const namesByPhone = new Map(); // one SMS per phone; brothers / sisters share it
   let withoutPhone = 0;
   for (const s of students) {
     const phone = primaryPhone(s.parents[0]?.parent);
-    if (phone) phones.add(phone);
+    if (phone) namesByPhone.set(phone, [...(namesByPhone.get(phone) || []), s.firstName]);
     else withoutPhone += 1;
   }
-  return { totalStudents: students.length, withoutPhone, phones: [...phones] };
+  return { totalStudents: students.length, withoutPhone, phones: [...namesByPhone.keys()], namesByPhone };
 };
 
 /** GET /sms/preview?sectionId= — what a broadcast to this class would do, before it is sent. */
@@ -110,7 +117,7 @@ const broadcastToSection = async (req, res, next) => {
     const sectionIds = await getTaughtSectionIds(req.user.staffId);
     if (!sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
 
-    const { totalStudents, withoutPhone, phones } = await audienceOf(sectionId);
+    const { totalStudents, withoutPhone, phones, namesByPhone } = await audienceOf(sectionId);
     if (phones.length === 0) throw new BusinessRuleError('No parent in this class has a phone number on file');
 
     const remaining = Math.max(0, dailyLimit() - (await sentToday(req.user.staffId)));
@@ -122,7 +129,7 @@ const broadcastToSection = async (req, res, next) => {
     for (let i = 0; i < phones.length; i += PARALLEL) {
       const results = await Promise.all(
         phones.slice(i, i + PARALLEL).map((to) =>
-          sendSMSNotification({ to, message, institutionId: req.institutionId, purpose: 'STAFF_BROADCAST', sentByStaffId: req.user.staffId }).catch(() => false),
+          sendSMSNotification({ to, message: personalize(message, namesByPhone.get(to)), institutionId: req.institutionId, purpose: 'STAFF_BROADCAST', sentByStaffId: req.user.staffId }).catch(() => false),
         ),
       );
       sentCount += results.filter(Boolean).length;
@@ -193,7 +200,7 @@ const sendToParent = async (req, res, next) => {
     const sectionIds = await getTaughtSectionIds(req.user.staffId);
     const student = await prisma.student.findFirst({
       where: { id: studentId, sectionId: { in: sectionIds } },
-      select: { parents: { select: { parent: { select: PARENT_PHONES } } } },
+      select: { firstName: true, parents: { select: { parent: { select: PARENT_PHONES } } } },
     });
     if (!student) throw new BusinessRuleError('You may only contact parents of students in your own assigned classes');
 
@@ -209,13 +216,32 @@ const sendToParent = async (req, res, next) => {
 
     const ok = await sendSMSNotification({
       to: match,
-      message,
+      message: personalize(message, [student.firstName]),
       institutionId: req.institutionId,
       purpose: 'STAFF_BROADCAST',
       sentByStaffId: req.user.staffId,
     });
 
     return sendSuccess(res, { sent: ok }, ok ? 'Message sent to parent' : 'Message could not be sent — check institution SMS credits');
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** GET /sms/templates — ready-made class messages (shared/messaging/systemSmsTemplates.js) + the school's own
+ * SMS templates; {{school}} already filled in, {{name}} filled per parent when sent. */
+const getSmsTemplates = async (req, res, next) => {
+  try {
+    const { withSchool } = require('../../../shared/messaging/systemSmsTemplates');
+    const [templates, inst] = await Promise.all([
+      prisma.messageTemplate.findMany({
+        where: { channel: 'SMS', OR: [{ isSystem: true, category: { startsWith: 'CLASS_' } }, { institutionId: req.institutionId }] },
+        select: { id: true, category: true, title: true, body: true, isSystem: true },
+        orderBy: [{ isSystem: 'desc' }, { category: 'asc' }],
+      }),
+      prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } }),
+    ]);
+    return sendSuccess(res, templates.map((t) => ({ ...t, body: withSchool(t.body, inst?.name) })), 'SMS templates');
   } catch (err) {
     next(err);
   }
@@ -236,4 +262,5 @@ const getMyHistory = async (req, res, next) => {
   }
 };
 
-module.exports = { broadcastToSection, sendToParent, getMyHistory, getParentContacts, getMySections, previewBroadcast, MAX_LENGTH };
+module.exports = {
+  getSmsTemplates, personalize, broadcastToSection, sendToParent, getMyHistory, getParentContacts, getMySections, previewBroadcast, MAX_LENGTH };

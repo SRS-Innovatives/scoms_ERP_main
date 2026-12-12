@@ -73,6 +73,8 @@ const STUDENT_APP_MODULES = [
   { key: 'discipline', label: 'Discipline Records', group: 'Parent Corner', requires: 'discipline', roles: [P], routes: ['/discipline'] },
   { key: 'health', label: 'Health & Sick-room Visits', group: 'Parent Corner', requires: 'health', roles: [P], routes: ['/health-records'] },
   { key: 'ptm', label: 'Parent-Teacher Meeting Notes', group: 'Parent Corner', requires: 'ptm', roles: [P], routes: ['/ptm-notes'] },
+  // video parent-teacher meetings (a whole class or one parent) — Join opens the meeting (shared/meetings)
+  { key: 'online_meetings', label: 'Online Meetings', group: 'Parent Corner', requires: 'online_meetings', roles: [P], routes: ['/meetings'] },
 
   // Career
   { key: 'placements', label: 'Placements & Internships', group: 'Career', requires: 'placement', roles: [S], routes: ['/postings'] },
@@ -127,6 +129,7 @@ const STAFF_APP_MODULES = [
   { key: 'messages', label: 'Messages (chat with students)', group: 'Communication', requires: 'messaging', roles: [T, H, ...LEADERS, ST], defaultHidden: true, routes: ['/messages'] },
   { key: 'sms', label: 'SMS to Parents', group: 'Communication', requires: null, roles: [T, H, ...LEADERS], defaultHidden: true, routes: ['/sms'] },
   { key: 'ptm', label: 'Parent-Teacher Meeting Notes', group: 'Communication', requires: 'ptm', roles: [T, H, ...LEADERS], routes: ['/parent-meetings'] },
+  { key: 'online_meetings', label: 'Online Meetings', group: 'Communication', requires: 'online_meetings', roles: [T, H, ...LEADERS], routes: ['/meetings'] },
   { key: 'gallery', label: 'Photo Gallery', group: 'Communication', requires: 'gallery', roles: [T, H, ...LEADERS], routes: ['/gallery'] },
 
   // Student life

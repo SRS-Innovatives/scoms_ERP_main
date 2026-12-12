@@ -58,8 +58,11 @@ const NO_KEYS = { SMS_API_KEY: undefined, SMTP_HOST: undefined, SMTP_USER: undef
 (async () => {
   await test('every channel gets its row; a second run changes nothing', async () => withEnv(NO_KEYS, async () => {
     const db = fakeDb();
-    // 11 channels; payments has three rows (each institution uses its own Razorpay / PhonePe / Paytm account)
-    assert.deepStrictEqual(await syncIntegrationProviders(db), { created: 13, updated: 0, removed: 0 });
+    // 11 channels; payments has three rows (each institution uses its own Razorpay / PhonePe / Paytm account),
+    // SMS three (Fast2SMS, Gupshup, textbee — the Super Admin picks one in SMS Administration → SMS Gateway),
+    // video meetings two (free meet.jit.si, own Jitsi server)
+    assert.deepStrictEqual(await syncIntegrationProviders(db), { created: 16, updated: 0, removed: 0 });
+    assert.deepStrictEqual(db._rows.filter((r) => r.channel === 'SMS').map((r) => r.providerName).sort(), ['Fast2SMS', 'Gupshup', 'textbee (own Android phone)']);
     assert.deepStrictEqual(db._rows.filter((r) => r.channel === 'PAYMENT_GATEWAY').map((r) => r.providerName).sort(), ['Paytm', 'PhonePe', 'Razorpay']);
     assert.deepStrictEqual(await syncIntegrationProviders(db), { created: 0, updated: 0, removed: 0 });
     const channels = new Set(db._rows.map((r) => r.channel));

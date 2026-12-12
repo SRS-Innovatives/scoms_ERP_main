@@ -162,6 +162,12 @@ export const StudentAdmissionPage = () => {
     ...(customFieldDefs.length > 0 ? [{ label: 'Additional Info' }] : []),
   ];
 
+  // a brother / sister already here → linked to that parent's account; a phone used by a parent login in
+  // another school → this parent signs in with the email instead (studentController admitStudentWithinTx)
+  const parentNote = (linked, parentLogin) => (linked
+    ? `Linked to the existing parent account of ${linked.name} (sign-in ${linked.loginId}) — they see both children in the app.`
+    : parentLogin?.phoneUsedElsewhere ? `The parent's mobile already signs in to another school's account, so this parent signs in with ${parentLogin.loginId}.` : null);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
@@ -175,7 +181,12 @@ export const StudentAdmissionPage = () => {
 ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPassword}`).join(String.fromCharCode(10))}`);
       }
       const told = (l, who) => (l ? (l.temporaryPassword ? `${who}: no mobile / email — temporary password ${l.temporaryPassword} (ID ${l.loginId})` : `${who} login sent to ${l.sentTo.join(' and ')}`) : null);
-      notifySuccess([`Admission created for ${formData.firstName} ${formData.lastName}.`, told(login?.student, 'Student'), told(login?.parent, 'Parent')].filter(Boolean).join(' '), 'Admission Created');
+      notifySuccess([
+        `Admission created for ${formData.firstName} ${formData.lastName}.`,
+        told(login?.student, 'Student'),
+        told(login?.parent, 'Parent'),
+        parentNote(res.data?.parentLinked, login?.parent),
+      ].filter(Boolean).join(' '), 'Admission Created');
       navigate('/admin/student/list');
     } catch (error) {
       notifyError(`Failed to create admission: ${error.message}`);

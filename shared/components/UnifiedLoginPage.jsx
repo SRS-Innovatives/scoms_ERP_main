@@ -13,10 +13,16 @@ import {
   ArrowRight,
   ArrowLeft,
   AlertCircle,
-  Sparkles,
   KeyRound,
   Smartphone,
   Loader2,
+  Info,
+  Headphones,
+  BadgeCheck,
+  CalendarCheck,
+  Wallet,
+  ClipboardCheck,
+  Bus,
 } from 'lucide-react';
 import { ScomsMark } from './ScomsLogo';
 import { AUTH_KEYS, applySessionChoice, getRememberedId } from './rememberSession.mjs';
@@ -135,7 +141,25 @@ const demoFor = (moduleId) => DEMO_USERS[moduleId] || { identifier: '', password
 
 // one sign-in page for every account: the ID typed here is remembered for all portals ("Remember me")
 const ANY_PORTAL = 'ANY';
-const SIGN_IN_ID = { label: 'SCOMS ID / Email / Mobile', placeholder: 'SCOMS ID, email or mobile number' };
+const SIGN_IN_ID = { label: 'SCOMS ID, email or mobile', placeholder: 'e.g. 482917 or name@school.in' };
+
+/**
+ * The login ID is always lowercase: whatever is typed or pasted becomes lowercase as it is entered, and the server
+ * looks it up in lowercase too (shared/auth/findLoginUser.js). The password is NOT changed — it is case-sensitive.
+ */
+const toLoginId = (value) => String(value ?? '').toLowerCase();
+
+const SELLING_POINTS = [
+  { icon: CalendarCheck, label: 'Attendance' },
+  { icon: Wallet, label: 'Fees' },
+  { icon: ClipboardCheck, label: 'Exams' },
+  { icon: Bus, label: 'Transport' },
+];
+const TRUST_POINTS = [
+  { icon: ShieldCheck, text: 'Secure sign-in with one-time codes' },
+  { icon: BadgeCheck, text: 'One SCOMS ID for every portal' },
+  { icon: Headphones, text: 'Support every day of the year' },
+];
 
 /**
  * Every alert on the login page goes through react-toastify: one at a time (a new one replaces the last, so a
@@ -177,7 +201,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
   const [identifier, setIdentifier] = useState(() => {
     let fromLink = '';
     try { fromLink = new URLSearchParams(window.location.search).get('id') || ''; } catch { /* no window */ }
-    return fromLink || remembered || (isDevEnvironment ? demoFor(activeModule.id).identifier : '');
+    return toLoginId(fromLink || remembered || (isDevEnvironment ? demoFor(activeModule.id).identifier : ''));
   });
   const [password, setPassword] = useState(isDevEnvironment ? demoFor(activeModule.id).password : '');
   const [showPassword, setShowPassword] = useState(false);
@@ -188,7 +212,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
   // two-step login (SMS OTP) and "set your own password" after a temporary one
   const [otp, setOtp] = useState(null); // { challengeId, channel, sentTo, resendAt }
   const [code, setCode] = useState('');
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   const [pending, setPending] = useState(null); // { data } — logged in, but must choose a new password first
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -356,7 +380,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
 
     setLoading(true);
     toast.dismiss();
-    const id = identifier.trim();
+    const id = toLoginId(identifier.trim());
 
     try {
       // 1. Which portal is this account for? (asked of this site's own backend; it checks the password first,
@@ -415,66 +439,76 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
     <div className="flex min-h-screen bg-white font-sans text-slate-900 selection:bg-brand-100 selection:text-brand-900">
       <ToastContainer position="top-right" autoClose={5000} limit={2} newestOnTop closeOnClick pauseOnHover pauseOnFocusLoss={false} theme="light" />
 
-      {/* Left Pane - Branding & Graphic (Hidden on mobile) */}
-      <div className="hidden lg:flex lg:w-5/12 xl:w-1/2 relative bg-[#0B0F19] overflow-hidden flex-col justify-between p-12">
-        {/* Abstract Background Elements */}
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/30 rounded-full blur-3xl" />
-          <div className="absolute top-1/3 -right-20 w-80 h-80 bg-info-500/20 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 left-1/4 w-96 h-96 bg-brand-600/20 rounded-full blur-3xl" />
-          {/* Subtle Grid overlay */}
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] opacity-50"></div>
+      {/* Left pane — what SCOMS is (wide screens only) */}
+      <aside className="hidden lg:flex lg:w-5/12 xl:w-1/2 relative overflow-hidden flex-col justify-between p-10 xl:p-14 bg-gradient-to-br from-[#16133F] via-[#1E1B4B] to-[#312E81]" aria-label="About SCOMS">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          <div className="absolute -top-32 -right-24 h-96 w-96 rounded-full bg-info-500/20 blur-3xl" />
+          <div className="absolute -bottom-40 -left-24 h-[28rem] w-[28rem] rounded-full bg-brand-500/25 blur-3xl" />
         </div>
 
-        <div className="relative z-10">
-          <div className="flex items-center gap-3 mb-16">
-            <ScomsMark className="w-12 h-12 drop-shadow-xl" />
+        <div className="relative z-10 flex items-center gap-3">
+          <ScomsMark className="h-11 w-11 drop-shadow-xl" />
+          <div>
+            <p className="text-xl font-bold tracking-[0.18em] text-white">SCOMS</p>
+            <p className="text-xs text-indigo-200">Smart Campus Organization Management System</p>
+          </div>
+        </div>
+
+        <div className="relative z-10 max-w-lg">
+          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-cyan-300">Schools · Colleges · Universities</p>
+          <h2 className="mt-4 text-4xl xl:text-5xl font-bold leading-[1.1] tracking-tight text-white">
+            Your whole campus,<br /><span className="text-cyan-300">one sign-in.</span>
+          </h2>
+          <p className="mt-5 text-base xl:text-lg leading-relaxed text-indigo-100/90">
+            Admissions, classes, fees and results — for management, staff, students and parents, on the web and on every phone.
+          </p>
+
+          <ul className="mt-8 grid grid-cols-4 gap-3" aria-label="Some of what you can do in SCOMS">
+            {SELLING_POINTS.map(({ icon: Icon, label }) => (
+              <li key={label} className="flex flex-col items-center gap-2 rounded-2xl border border-white/10 bg-white/[0.06] px-2 py-4 backdrop-blur-sm">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-400 to-info-500 text-white shadow-lg">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <span className="text-xs font-semibold text-white">{label}</span>
+              </li>
+            ))}
+          </ul>
+
+          <ul className="mt-8 space-y-3">
+            {TRUST_POINTS.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-3 text-sm text-indigo-100">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-cyan-300">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <p className="relative z-10 text-xs text-indigo-300/80">© {new Date().getFullYear()} SCOMS · All rights reserved</p>
+      </aside>
+
+      {/* Right pane — sign-in */}
+      <main className="relative flex w-full flex-col items-center justify-center bg-slate-50 px-5 py-8 sm:p-10 lg:w-7/12 xl:w-1/2">
+        <div className="w-full max-w-[420px]">
+
+          {/* Small screens: the brand above the card */}
+          <div className="mb-6 flex items-center gap-3 lg:hidden">
+            <ScomsMark className="h-10 w-10" />
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-white flex items-center gap-2">
-                SCOMS <span className="text-[10px] uppercase tracking-widest px-2 py-0.5 rounded-full bg-white/10 text-white border border-white/20">Enterprise</span>
-              </h1>
+              <p className="text-lg font-bold tracking-[0.15em] text-slate-900">SCOMS</p>
+              <p className="text-[11px] text-slate-500">Smart Campus Organization Management System</p>
             </div>
           </div>
 
-          <div className="space-y-6 max-w-md">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 text-slate-300 text-xs font-medium backdrop-blur-md">
-              <Sparkles className="w-3.5 h-3.5 text-brand-400" /> Unified Education Platform
-            </div>
-            <h2 className="text-4xl xl:text-5xl font-semibold text-white leading-[1.15] tracking-tight">
-              Manage your institution with intelligent precision.
-            </h2>
-            <p className="text-slate-400 text-lg leading-relaxed font-light">
-              A centralized ecosystem seamlessly connecting administrators, faculty, students, and parents in one secure environment.
-            </p>
-          </div>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-4 text-sm text-slate-500 font-medium">
-          <p>© 2026 SCOMS Solutions Inc.</p>
-          <span className="w-1 h-1 rounded-full bg-slate-700"></span>
-          <a href="#" className="hover:text-slate-300 transition-colors">Privacy</a>
-          <span className="w-1 h-1 rounded-full bg-slate-700"></span>
-          <a href="#" className="hover:text-slate-300 transition-colors">Terms</a>
-        </div>
-      </div>
-
-      {/* Right Pane - Sign-in */}
-      <div className="w-full lg:w-7/12 xl:w-1/2 flex items-center justify-center p-6 sm:p-10 relative bg-slate-50">
-        <div className="w-full max-w-[440px]">
-
-          {/* Mobile Header (Visible only on small screens) */}
-          <div className="flex lg:hidden items-center gap-3 mb-8">
-            <ScomsMark className="w-10 h-10" />
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">
-              SCOMS <span className="text-brand-600">ERP</span>
-            </h1>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_10px_40px_-12px_rgba(49,46,129,0.18)] sm:p-8">
             {/* One sign-in for everyone — the account decides which portal opens */}
             <div className="mb-6">
-              <h2 className="text-2xl font-bold tracking-tight text-slate-900">Welcome back</h2>
-              <p className="mt-1.5 text-sm text-slate-500">One sign-in for everyone — platform team, school admins, staff, students and parents. You are taken to your own portal.</p>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900">{pending ? 'Choose your password' : otp ? 'Check your phone' : 'Sign in to SCOMS'}</h1>
+              <p className="mt-1.5 text-sm text-slate-500">
+                {pending ? 'One last step before your dashboard.' : otp ? 'Enter the code we just sent you.' : 'For management, staff, students and parents.'}
+              </p>
             </div>
 
             {otp && !pending && (
@@ -542,14 +576,16 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                       autoCorrect="off"
                       spellCheck={false}
                       value={identifier}
-                      onChange={(e) => { setIdentifier(e.target.value); if (fieldErrors.identifier) setFieldErrors((f) => ({ ...f, identifier: undefined })); }}
+                      onChange={(e) => { setIdentifier(toLoginId(e.target.value)); if (fieldErrors.identifier) setFieldErrors((f) => ({ ...f, identifier: undefined })); }}
                       placeholder={SIGN_IN_ID.placeholder}
                       aria-invalid={Boolean(fieldErrors.identifier)}
-                      aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : undefined}
+                      aria-describedby={fieldErrors.identifier ? 'login-identifier-error' : 'login-identifier-hint'}
                       className={`${inputClass(fieldErrors.identifier)} pl-11 pr-4`}
                     />
                   </div>
-                  <FieldError id="login-identifier-error">{fieldErrors.identifier}</FieldError>
+                  {fieldErrors.identifier
+                    ? <FieldError id="login-identifier-error">{fieldErrors.identifier}</FieldError>
+                    : <p id="login-identifier-hint" className="mt-1.5 text-xs text-slate-500">Your 6-digit SCOMS ID, email or mobile number — always in small letters.</p>}
                 </div>
 
                 <div>
@@ -599,19 +635,23 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
                   ) : null}
                 </div>
 
-                <div>
+                <div className="flex items-center gap-2">
                   <label className="flex cursor-pointer items-center gap-2.5">
                     <input
                       type="checkbox"
                       checked={rememberMe}
                       onChange={(e) => setRememberMe(e.target.checked)}
+                      aria-describedby="remember-help"
                       className="h-4 w-4 rounded border-slate-300 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
                     />
-                    <span className="text-sm font-medium text-slate-700">Remember me</span>
+                    <span className="text-sm font-medium text-slate-700">Keep me signed in</span>
                   </label>
-                  <p className="mt-1 pl-[26px] text-xs text-slate-500">
-                    Stay signed in on this device and remember your ID. Leave it unticked on a shared computer — you will be signed out when the browser closes.
-                  </p>
+                  <span className="group relative inline-flex">
+                    <Info className="h-4 w-4 text-slate-400" aria-hidden="true" />
+                    <span id="remember-help" role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 w-64 -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-xs leading-relaxed text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+                      Stay signed in on this device and remember your ID. Leave it unticked on a shared computer — you are signed out when the browser closes.
+                    </span>
+                  </span>
                 </div>
 
                 <button type="submit" disabled={loading} className={primaryButton} aria-busy={loading}>
@@ -630,8 +670,8 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
             )}
           </div>
 
-          <p className="mt-6 text-center text-xs text-slate-500">
-            Trouble signing in? Contact your institution administrator.
+          <p className="mt-6 text-center text-sm text-slate-500">
+            Need help signing in? <span className="font-medium text-slate-700">Contact your school or college office.</span>
           </p>
 
           {/* Quick Demo Pre-fill helper banner — dev builds only (import.meta.env.DEV: removed from production builds) */}
@@ -647,7 +687,8 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
           )}
 
         </div>
-      </div>
+        <p className="mt-8 text-center text-xs text-slate-400 lg:hidden">© {new Date().getFullYear()} SCOMS · All rights reserved</p>
+      </main>
     </div>
   );
 };

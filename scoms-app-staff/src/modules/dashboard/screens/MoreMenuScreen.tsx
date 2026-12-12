@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useLayoutEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -61,6 +61,17 @@ export function MoreMenuScreen({ navigation }: Props) {
       ],
     );
 
+  // a Sign out button at the top-right of the header (the one at the bottom of the list stays)
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <Pressable onPress={confirmLogout} style={styles.headerLogout} accessibilityRole="button" accessibilityLabel="Sign out" hitSlop={8} android_ripple={{ color: '#FECACA', borderless: true, radius: 22 }}>
+          <Icon name="logout" size={20} color={colors.danger} />
+        </Pressable>
+      ),
+    });
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <TouchableOpacity style={styles.profile} onPress={() => navigation.navigate('Profile')} accessibilityRole="button" activeOpacity={0.85}>
@@ -114,6 +125,7 @@ const styles = StyleSheet.create({
   content: { padding: spacing.md, paddingBottom: spacing.xl },
   profile: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, ...shadow(1) },
   profileText: { flex: 1, marginLeft: spacing.md },
+  headerLogout: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.dangerLight, alignItems: 'center', justifyContent: 'center' },
   profileName: { ...typography.h3, fontWeight: '700', color: colors.textPrimary },
   profileMeta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
   profileLink: { ...typography.caption, fontWeight: '700', color: colors.primary, marginTop: spacing.xs },

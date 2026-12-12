@@ -4,11 +4,12 @@
 // IntituteAdmin_Backend/src/app.js) — this prefix must match that mount exactly.
 
 import { renewAccessToken } from '../../../shared/components/sessionKeeper';
+import { shareInFlight } from '../../../shared/components/shareInFlight';
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5002';
 const API_PREFIX = '/api/v1/admin';
 
-export const apiCall = async (endpoint, options = {}) => {
+const request = async (endpoint, options = {}) => {
   const token = localStorage.getItem('scoms_admin_token');
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
@@ -68,5 +69,8 @@ export const apiCall = async (endpoint, options = {}) => {
     throw err;
   }
 };
+
+// identical reads made at the same moment share one call (shared/components/shareInFlight.js)
+export const apiCall = shareInFlight(request, () => localStorage.getItem('scoms_admin_token') || '');
 
 export default apiCall;

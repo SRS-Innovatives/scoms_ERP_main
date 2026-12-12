@@ -55,6 +55,7 @@ const MODULE_CATALOG = [
   { key: 'career_portfolio', label: 'Career Portfolio', description: 'Student resume builder and achievements/certificates portfolio', recommendedFor: ['COLLEGE', 'AUTONOMOUS_COLLEGE', 'UNIVERSITY'] },
   { key: 'counselling', label: 'Counselling Appointments', description: 'Student booking of counselling/mentoring appointments with staff', recommendedFor: ['SCHOOL', 'COLLEGE', 'AUTONOMOUS_COLLEGE', 'UNIVERSITY'] },
   { key: 'ptm', label: 'Parent-Teacher Meetings', description: 'Staff logging of parent-teacher meeting notes and follow-ups', recommendedFor: ['SCHOOL'] },
+  { key: 'online_meetings', label: 'Online Meetings (PTM)', description: 'Video parent-teacher meetings — a whole class or one student’s parents, with Join in the parent app and attendance', recommendedFor: ['SCHOOL', 'COLLEGE', 'AUTONOMOUS_COLLEGE', 'UNIVERSITY'] },
   { key: 'messaging', label: 'Internal Messaging', description: 'Direct chat between students, parents and staff', recommendedFor: ['SCHOOL', 'COLLEGE', 'AUTONOMOUS_COLLEGE', 'UNIVERSITY'] },
   { key: 'gallery', label: 'Photo Gallery', description: 'Event/campus photo albums — Institute Admin & Staff upload, everyone in the institution can view', recommendedFor: ['SCHOOL', 'COLLEGE', 'AUTONOMOUS_COLLEGE', 'UNIVERSITY'] },
   { key: 'pre_admission', label: 'Pre-Admission / Application Form', description: 'A public API your own website\'s admission form can submit into — applications land here for review, then one click converts a real student admission', recommendedFor: ['SCHOOL', 'COLLEGE', 'AUTONOMOUS_COLLEGE', 'UNIVERSITY'] },
@@ -66,6 +67,10 @@ const MODULE_CATALOG = [
 ];
 
 const OPTIONAL_MODULE_KEYS = MODULE_CATALOG.map((m) => m.key);
+
+// Modules added after schools were already running: never switched on by the "no list = every module"
+// default — only where the Super Admin ticks them (Institution → Modules) or a plan includes them.
+const OPT_IN_MODULE_KEYS = ['online_meetings'];
 
 /** Which of the catalog's module keys are recommended for a given institution type —
  * used to pre-check sensible defaults at onboarding. Every module stays freely toggleable
@@ -84,13 +89,14 @@ const resolveEnabledModules = (modules) => {
   if (Array.isArray(modules) && modules.length > 0) {
     return modules.filter((m) => OPTIONAL_MODULE_KEYS.includes(m));
   }
-  return OPTIONAL_MODULE_KEYS;
+  return OPTIONAL_MODULE_KEYS.filter((k) => !OPT_IN_MODULE_KEYS.includes(k));
 };
 
 module.exports = {
   CORE_MODULE_KEYS,
   MODULE_CATALOG,
   OPTIONAL_MODULE_KEYS,
+  OPT_IN_MODULE_KEYS,
   resolveEnabledModules,
   resolveStructureType,
   getRecommendedModules,

@@ -124,6 +124,7 @@ const WorkflowEnginePage = lazy(() => import('../pages/staff/WorkflowEnginePage'
 const EmailCenterPage = lazy(() => import('../pages/communication/EmailCenterPage'));
 const WhatsAppNoticePage = lazy(() => import('../pages/communication/WhatsAppNoticePage'));
 const TemplateLibraryPage = lazy(() => import('../pages/communication/TemplateLibraryPage'));
+const OnlineMeetingsPage = lazy(() => import('../pages/communication/OnlineMeetingsPage'));
 const EventNotificationsPage = lazy(() => import('../pages/communication/EventNotificationsPage'));
 const GrievanceManagementPage = lazy(() => import('../pages/communication/GrievanceManagementPage'));
 const GalleryManagementPage = lazy(() => import('../pages/communication/GalleryManagementPage'));
@@ -362,6 +363,7 @@ export const AppRoutes = () => {
         <Route path="communication/email-center" element={<EmailCenterPage />} />
         <Route path="communication/whatsapp" element={<WhatsAppNoticePage />} />
         <Route path="communication/templates" element={<TemplateLibraryPage />} />
+        <Route path="communication/meetings" element={<OnlineMeetingsPage />} />
         <Route path="communication/events" element={<EventNotificationsPage />} />
         <Route path="communication/grievances" element={<GrievanceManagementPage />} />
         <Route path="communication/gallery" element={<GalleryManagementPage />} />

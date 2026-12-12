@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,14 +10,12 @@ import { Button } from '../../../components/Button';
 import { TextField } from '../../../components/TextField';
 import { useParent } from '../../../store/ParentContext';
 import { queryKeys } from '../../../services/api/queryKeys';
-import { applyLeave, fetchLeaveTypes, fetchMyLeaves, LeaveRequest, LeaveType, leaveDays } from '../services/leaveService';
+import { applyLeave, fetchLeaveTypes, fetchMyLeaves, fetchOffDays, LeaveRequest, LeaveType, leaveDays, leaveRange, ymd } from '../services/leaveService';
 
 const tint = moduleColors.leave;
 const DAYS_AHEAD = 45;
 const MAX_DAYS = 30;
 
-/** Local calendar date as YYYY-MM-DD (not toISOString — that shifts to UTC). */
-const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const pretty = (iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }) => new Date(iso).toLocaleDateString(undefined, opts);
 
@@ -36,7 +34,22 @@ function ApplyForm({ types, onDone, onCancel }: { types: LeaveType[]; onDone: ()
   const [start, setStart] = useState(ymd(today));
   const [days, setDays] = useState(1);
   const [reason, setReason] = useState('');
-  const end = ymd(addDays(new Date(`${start}T00:00:00`), days - 1));
+
+  // Sundays and the school's holidays: greyed out, never a start day, and not counted as leave days.
+  // Fetched far enough ahead for the longest leave starting on the last day of the strip.
+  const offQuery = useQuery({
+    queryKey: ['leaveOffDays', ymd(today)],
+    queryFn: () => fetchOffDays(ymd(today), ymd(addDays(today, 110))),
+    staleTime: 30 * 60_000,
+  });
+  const off = useMemo(() => new Map((offQuery.data ?? []).map((d) => [d.date, d.label])), [offQuery.data]);
+  // today may be a Sunday / holiday: start on the next school day
+  useEffect(() => {
+    if (!off.has(start)) return;
+    const first = dates.map(ymd).find((d) => !off.has(d));
+    if (first) setStart(first);
+  }, [off]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { end, skipped } = useMemo(() => leaveRange(start, days, off), [start, days, off]);
 
   const mutation = useMutation({
     mutationFn: applyLeave,
@@ -73,17 +86,27 @@ function ApplyForm({ types, onDone, onCancel }: { types: LeaveType[]; onDone: ()
         {dates.map((d) => {
           const key = ymd(d);
           const on = key === start;
+          const offLabel = off.get(key); // a Sunday or a holiday — can't start leave on it
           return (
-            <TouchableOpacity key={key} onPress={() => setStart(key)} style={[styles.dateChip, on && { backgroundColor: tint.solid }]} accessibilityLabel={d.toDateString()}>
-              <Text style={[styles.dateDow, on && styles.chipTextOn]}>{d.toLocaleDateString(undefined, { weekday: 'short' })}</Text>
-              <Text style={[styles.dateNum, on && styles.chipTextOn]}>{d.getDate()}</Text>
-              <Text style={[styles.dateMon, on && styles.chipTextOn]}>{d.toLocaleDateString(undefined, { month: 'short' })}</Text>
+            <TouchableOpacity
+              key={key}
+              onPress={() => setStart(key)}
+              disabled={Boolean(offLabel)}
+              style={[styles.dateChip, offLabel ? styles.dateChipOff : null, on && { backgroundColor: tint.solid }]}
+              accessibilityLabel={offLabel ? `${d.toDateString()}, ${offLabel} — school closed` : d.toDateString()}
+              accessibilityState={{ disabled: Boolean(offLabel), selected: on }}
+            >
+              <Text style={[styles.dateDow, offLabel ? styles.offText : null, on && styles.chipTextOn]}>{d.toLocaleDateString(undefined, { weekday: 'short' })}</Text>
+              <Text style={[styles.dateNum, offLabel ? styles.offText : null, on && styles.chipTextOn]}>{d.getDate()}</Text>
+              <Text style={[styles.dateMon, offLabel ? styles.offLabel : null, on && styles.chipTextOn]} numberOfLines={1}>
+                {offLabel ? (offLabel === 'Sunday' ? 'Holiday' : offLabel) : d.toLocaleDateString(undefined, { month: 'short' })}
+              </Text>
             </TouchableOpacity>
           );
         })}
       </ScrollView>
 
-      <Text style={styles.label}>Number of days</Text>
+      <Text style={styles.label}>Number of school days</Text>
       <View style={styles.stepperRow}>
         <View style={styles.stepper}>
           <TouchableOpacity onPress={() => setDays((n) => Math.max(1, n - 1))} style={styles.stepBtn} accessibilityLabel="Fewer days">
@@ -96,14 +119,24 @@ function ApplyForm({ types, onDone, onCancel }: { types: LeaveType[]; onDone: ()
         </View>
         <Text style={styles.range}>
           {pretty(start, { weekday: 'short', day: 'numeric', month: 'short' })}
-          {days > 1 ? `  →  ${pretty(end, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}
+          {end !== start ? `  →  ${pretty(end, { weekday: 'short', day: 'numeric', month: 'short' })}` : ''}
         </Text>
       </View>
+      {skipped.length ? (
+        // the Sundays / holidays inside the leave: already off, so not counted
+        <View style={styles.skipNote}>
+          <Icon name="event-busy" size={16} color={colors.textSecondary} />
+          <Text style={styles.skipText}>
+            {skipped.map((o) => `${pretty(o.date, { weekday: 'short' })} ${Number(o.date.slice(8, 10))}${o.label === 'Sunday' ? '' : ` (${o.label})`}`).join(', ')}
+            {skipped.length === 1 ? ' is a holiday' : ' are holidays'} — not counted.
+          </Text>
+        </View>
+      ) : null}
 
       <TextField label="Reason" value={reason} onChangeText={setReason} multiline style={styles.reason} placeholder="e.g. Fever, family function…" maxLength={1000} />
 
       <Button
-        label={`Request ${days} day${days === 1 ? '' : 's'}`}
+        label={`Request ${days} school day${days === 1 ? '' : 's'}`}
         color={tint.solid}
         loading={mutation.isPending}
         disabled={!reason.trim()}
@@ -185,7 +218,9 @@ export function LeaveScreen() {
       }
       renderItem={({ item }) => {
         const st = STATUS[item.status] ?? STATUS.CANCELLED;
-        const n = leaveDays(item.startDate, item.endDate);
+        // school days (Sundays / holidays not counted); calendar days only if the server didn't say
+        const n = item.schoolDays ?? leaveDays(item.startDate, item.endDate);
+        const unit = item.schoolDays !== undefined ? 'school day' : 'day';
         return (
           <Card style={styles.card}>
             <View style={styles.cardTop}>
@@ -199,7 +234,7 @@ export function LeaveScreen() {
               <Icon name="date-range" size={16} color={colors.textSecondary} />
               <Text style={styles.dates}>
                 {pretty(item.startDate)}
-                {n > 1 ? ` – ${pretty(item.endDate)}` : ''} · {n} day{n === 1 ? '' : 's'}
+                {item.endDate.slice(0, 10) !== item.startDate.slice(0, 10) ? ` – ${pretty(item.endDate)}` : ''} · {n} {unit}{n === 1 ? '' : 's'}
               </Text>
             </View>
             <Text style={styles.reasonText} numberOfLines={3}>
@@ -250,6 +285,11 @@ const styles = StyleSheet.create({
   dateDow: { ...typography.caption, fontSize: 11, color: colors.textSecondary, fontWeight: '600' },
   dateNum: { fontSize: 20, fontWeight: '800', color: colors.textPrimary },
   dateMon: { ...typography.caption, fontSize: 11, color: colors.textSecondary },
+  dateChipOff: { backgroundColor: colors.surfaceMuted, shadowOpacity: 0, elevation: 0 },
+  offText: { color: colors.disabled },
+  offLabel: { color: colors.danger, fontWeight: '700', fontSize: 9 },
+  skipNote: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.surfaceMuted, borderRadius: radius.md, padding: spacing.sm, marginTop: -spacing.xs, marginBottom: spacing.md },
+  skipText: { ...typography.caption, color: colors.textSecondary, marginLeft: 6, flex: 1 },
   stepperRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md },
   stepper: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: radius.full, ...shadow(1) },
   stepBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

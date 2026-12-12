@@ -23,6 +23,7 @@ const RULES: [RegExp, ModuleKey][] = [
   [/^\/student\/discipline/, 'discipline'],
   [/^\/student\/health/, 'health'],
   [/^\/student\/ptm/, 'ptm'],
+  [/^\/student\/meetings/, 'online_meetings'],
   [/^\/student\/messages/, 'messages'],
   [/^\/student\/(appointments|counselling)/, 'appointments'],
   [/^\/student\/(grievances|feedback)/, 'grievance_feedback'],

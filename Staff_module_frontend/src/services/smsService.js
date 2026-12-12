@@ -6,6 +6,8 @@ export const smsService = {
   sendToParent: async (studentId, phone, message) => apiCall('/sms/send-to-parent', { method: 'POST', body: { studentId, phone, message } }),
   getMyHistory: async () => apiCall('/sms/history'),
   getParentContacts: async () => apiCall('/sms/parent-contacts'),
+  /** ready-made class messages + the school's own SMS templates */
+  getTemplates: async () => apiCall('/sms/templates'),
 };
 
 export default smsService;

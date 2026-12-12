@@ -180,9 +180,12 @@ export function FeesScreen() {
   if (selected) {
     return (
       <View style={styles.container}>
-        <View style={styles.content}>
+        <Card style={styles.payCard}>
           <Text style={styles.title}>{selected.feeStructure?.name}</Text>
-          <Text style={styles.meta}>Outstanding: ₹{selected.dueAmount.toLocaleString()}</Text>
+          <View style={styles.outstanding}>
+            <Text style={styles.label}>Outstanding</Text>
+            <Text style={[styles.value, { color: colors.danger }]}>₹{selected.dueAmount.toLocaleString()}</Text>
+          </View>
 
           <TextField
             label="Amount to pay"
@@ -197,10 +200,10 @@ export function FeesScreen() {
             loading={processing}
             disabled={!amount || Number(amount) <= 0 || Number(amount) > selected.dueAmount}
           />
-          <Text style={styles.cancel} onPress={() => setSelected(null)}>
-            Cancel
-          </Text>
-        </View>
+          <TouchableOpacity onPress={() => setSelected(null)} style={styles.cancelWrap} accessibilityRole="button">
+            <Text style={styles.cancel}>Cancel</Text>
+          </TouchableOpacity>
+        </Card>
       </View>
     );
   }
@@ -214,7 +217,7 @@ export function FeesScreen() {
       {dueAssignments.map((assignment) => (
         <Card key={assignment.id} style={styles.card}>
           <View style={styles.row}>
-            <Text style={styles.label}>{assignment.feeStructure?.name}</Text>
+            <Text style={[styles.label, styles.feeName]} numberOfLines={2}>{assignment.feeStructure?.name}</Text>
             <Text style={[styles.value, { color: colors.danger }]}>₹{assignment.dueAmount.toLocaleString()}</Text>
           </View>
           {assignment.feeStructure?.dueDate ? (
@@ -235,13 +238,17 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.md },
   card: { marginBottom: spacing.md },
-  row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xs },
+  // the fee name takes the free space and wraps; the amount stays on the right, centred beside it
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.xs },
+  feeName: { flex: 1, marginRight: spacing.sm, color: colors.textPrimary, fontWeight: '600' },
   label: { ...typography.body, color: colors.textSecondary },
-  value: { ...typography.h3 },
+  value: { ...typography.h3, textAlign: 'right' },
   due: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.sm },
   payButton: { marginTop: spacing.sm },
-  title: { ...typography.h2, color: colors.textPrimary, marginBottom: spacing.xs },
-  meta: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.md },
-  cancel: { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.md },
+  payCard: { margin: spacing.md },
+  title: { ...typography.h2, color: colors.textPrimary, marginBottom: spacing.sm },
+  outstanding: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.sm, marginBottom: spacing.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  cancelWrap: { alignSelf: 'center', marginTop: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
+  cancel: { ...typography.body, color: colors.textSecondary, textAlign: 'center' },
   link: { color: colors.primary, textAlign: 'center', marginTop: spacing.sm, ...typography.body },
 });

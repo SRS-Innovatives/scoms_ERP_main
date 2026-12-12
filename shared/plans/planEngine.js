@@ -258,7 +258,7 @@ const activeSubscription = (db, institutionId) => db.subscription.findFirst({ wh
 
 /** Modules an institution has now (null / empty modules = every module, as everywhere else). */
 const currentAccess = (inst) => ({
-  modules: Array.isArray(inst.modules) && inst.modules.length ? inst.modules.filter((m) => OPTIONAL_MODULE_KEYS.includes(m)) : [...OPTIONAL_MODULE_KEYS],
+  modules: require('../constants/institutionModules').resolveEnabledModules(inst.modules), // no list = every module except the opt-in ones
   disabledFeatures: list(inst.disabledFeatures).slice().sort(),
 });
 

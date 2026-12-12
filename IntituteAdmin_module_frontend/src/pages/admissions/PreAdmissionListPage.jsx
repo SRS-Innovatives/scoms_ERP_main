@@ -103,6 +103,9 @@ ${handOver.map((l) => `ID ${l.loginId}  —  temporary password ${l.temporaryPas
         p.rollNumber && `roll no. ${p.rollNumber}`,
         form.assignFees && `${(p.feesAssigned || []).length} fee structure(s) assigned`,
         p.credentialsSent && 'login sent by SMS / email',
+        // a brother / sister already here → linked to that parent's account (no second parent login)
+        res.data.parentLinked && `linked to the existing parent account of ${res.data.parentLinked.name}`,
+        login.parent?.phoneUsedElsewhere && `the parent's mobile signs in to another school, so this parent signs in with ${login.parent.loginId}`,
       ].filter(Boolean).join(', ');
       notifySuccess(`${application.studentFirstName} admitted as ${res.data.student.admissionNumber}${extras ? ` — ${extras}` : ''}`);
       onAdmitted();

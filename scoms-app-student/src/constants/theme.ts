@@ -61,6 +61,7 @@ export const moduleColors: Record<string, { solid: string; soft: string }> = {
   discipline: { solid: '#F97316', soft: '#FFEDD5' },
   health: { solid: '#E11D48', soft: '#FFE4E6' },
   ptm: { solid: '#C026D3', soft: '#FAE8FF' },
+  online_meetings: { solid: '#0D9488', soft: '#CCFBF1' },
   notifications: { solid: '#6366F1', soft: '#E0E7FF' },
   profile: { solid: '#64748B', soft: '#F1F5F9' },
 };

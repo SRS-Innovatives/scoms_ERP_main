@@ -20,6 +20,7 @@ import { AcademicCalendarScreen } from '../modules/calendar/screens/AcademicCale
 import { DisciplineScreen } from '../modules/parent/screens/DisciplineScreen';
 import { HealthRecordsScreen } from '../modules/parent/screens/HealthRecordsScreen';
 import { PtmNotesScreen } from '../modules/parent/screens/PtmNotesScreen';
+import { MeetingsScreen } from '../modules/meetings/screens/MeetingsScreen';
 import { MaterialsScreen } from '../modules/materials/screens/MaterialsScreen';
 import { GalleryScreen } from '../modules/gallery/screens/GalleryScreen';
 import { TransportScreen } from '../modules/transport/screens/TransportScreen';
@@ -106,6 +107,8 @@ export const MODULE_REGISTRY: ModuleEntry[] = [
   { ...entry('discipline', 'Discipline', 'Discipline', 'gavel', false, DisciplineScreen), section: 'parent' },
   { ...entry('health', 'Health', 'Health', 'favorite', false, HealthRecordsScreen), section: 'parent' },
   { ...entry('ptm', 'PtmNotes', 'PTM Notes', 'forum', false, PtmNotesScreen), section: 'parent' },
+  // video parent-teacher meetings — Join opens the meeting (shared/meetings)
+  { ...entry('online_meetings', 'Meetings', 'Online Meetings', 'videocam', false, MeetingsScreen), section: 'parent' },
 ];
 
 export interface ModuleLayout {

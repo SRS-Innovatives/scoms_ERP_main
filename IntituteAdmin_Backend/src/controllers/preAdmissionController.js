@@ -264,7 +264,7 @@ const admitApplication = async (req, res, next) => {
     delete result.credentials;
     result.login = {
       student: { loginId: credentials.student.loginId, sentTo: delivered.student?.sentTo || [], ...(reached(delivered.student) ? {} : { temporaryPassword: credentials.student.password }) },
-      ...(credentials.parent ? { parent: { loginId: credentials.parent.loginId, sentTo: delivered.parent?.sentTo || [], ...(reached(delivered.parent) ? {} : { temporaryPassword: credentials.parent.password }) } } : {}),
+      ...(credentials.parent ? { parent: { loginId: credentials.parent.loginId, sentTo: delivered.parent?.sentTo || [], ...(credentials.parent.phoneUsedElsewhere ? { phoneUsedElsewhere: true } : {}), ...(reached(delivered.parent) ? {} : { temporaryPassword: credentials.parent.password }) } } : {}),
     };
     if (result.user) delete result.user.password;
 

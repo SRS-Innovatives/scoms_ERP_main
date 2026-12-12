@@ -24,6 +24,7 @@ export type ModuleScreenName =
   | 'Notices'
   | 'AcademicCalendar'
   | 'PtmNotes'
+  | 'Meetings'
   | 'Materials'
   | 'ExamDuties'
   | 'Messages'

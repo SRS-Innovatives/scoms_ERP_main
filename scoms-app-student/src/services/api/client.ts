@@ -40,7 +40,8 @@ export function setActiveStudentId(id: string | null): void {
 
 apiClient.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   const tokens = await getTokens();
-  if (tokens?.accessToken) {
+  // a request may name another kept login's token itself (signing that login out — accountStore.ts)
+  if (tokens?.accessToken && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${tokens.accessToken}`;
   }
   // Not on the child list itself: a stale saved id (child unlinked since) would make the
