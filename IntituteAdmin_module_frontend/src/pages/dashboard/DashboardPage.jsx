@@ -27,7 +27,8 @@ import {
   Mail,
   Globe,
   Plus,
-  ImagePlus
+  ImagePlus,
+  Pencil
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAcademic } from '../../context/InstitutionContext';
@@ -49,7 +50,8 @@ const websiteHref = (w) => (/^https?:\/\//i.test(w) ? w : `https://${w}`);
 /** The school's identity at the top of its dashboard: its logo (or initials), name and what it has filled in
  * under Institute Profile — code, type, board / affiliation, year founded, place, contacts — then an
  * "at a glance" strip (academic year, principal, students, staff) and, while details are missing, a short
- * "Complete your profile" line whose buttons open Institute Profile. Nothing empty is shown. */
+ * "Complete your profile" line whose buttons open Institute Profile at that field (onComplete(key)); clicking the
+ * logo opens the logo upload there. Nothing empty is shown. */
 function InstitutionIdentity({ inst, students, staff, onComplete }) {
   if (!inst) return null;
   const place = [inst.city, inst.state].filter(Boolean).join(', ');
@@ -82,13 +84,22 @@ function InstitutionIdentity({ inst, students, staff, onComplete }) {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-4 sm:gap-5">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg shadow-black/20 ring-4 ring-white/20 flex items-center justify-center overflow-hidden shrink-0">
+        <button
+          type="button"
+          onClick={() => onComplete('logo')}
+          title={inst.logo ? 'Change logo' : 'Add your logo'}
+          aria-label={inst.logo ? 'Change logo' : 'Add your logo'}
+          className="group relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white shadow-lg shadow-black/20 ring-4 ring-white/20 hover:ring-white/50 focus:outline-none focus-visible:ring-white flex items-center justify-center overflow-hidden shrink-0 transition"
+        >
           {inst.logo ? (
             <img src={inst.logo} alt={`${inst.name} logo`} className="w-full h-full object-contain p-1.5" />
           ) : (
             <span className="text-2xl sm:text-3xl font-black text-[#4a3bb0]" aria-hidden="true">{initialsOf(inst.name)}</span>
           )}
-        </div>
+          <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity">
+            <Pencil className="w-5 h-5" />
+          </span>
+        </button>
         <div className="min-w-0 space-y-1.5">
           {chips.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -133,7 +144,7 @@ function InstitutionIdentity({ inst, students, staff, onComplete }) {
             <button
               key={m.key}
               type="button"
-              onClick={onComplete}
+              onClick={() => onComplete(m.key === 'web' ? 'website' : m.key)}
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-dashed border-white/40 text-white/90 hover:bg-white/15 hover:border-white/60 transition-colors"
             >
               <Plus className="w-3 h-3" />{m.text}
@@ -240,7 +251,7 @@ export const DashboardPage = () => {
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="min-w-0 flex-1 space-y-5">
             {/* The school's own identity first — logo, name, board, place, contacts — so it feels like its own site */}
-            <InstitutionIdentity inst={data.institution} students={data.totalStudents} staff={data.totalStaff} onComplete={() => navigate('/admin/setup/profile')} />
+            <InstitutionIdentity inst={data.institution} students={data.totalStudents} staff={data.totalStaff} onComplete={(key) => navigate(`/admin/setup/profile?focus=${key}`)} />
 
             <div className="pt-4 border-t border-white/15 space-y-2 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">

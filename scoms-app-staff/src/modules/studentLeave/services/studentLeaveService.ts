@@ -17,6 +17,10 @@ export interface StudentLeaveRequest {
   canDecide: boolean;
   /** set while it is in the school's approval chain — then decided in My Approvals, not here */
   approvalChain?: ChainInfo | null;
+  /** school days in it — Sundays and the school's holidays not counted (shared/academic/offDays.js) */
+  schoolDays?: number;
+  /** the Sundays / holidays inside it */
+  skipped?: { date: string; label: string }[];
   student: { firstName: string; lastName: string; rollNumber: string; sectionId: string; section: { name: string } | null } | null;
 }
 

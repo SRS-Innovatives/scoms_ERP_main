@@ -5,6 +5,7 @@ import { useNotification } from '../../context/NotificationContext';
 import studentLeaveService from '../../services/studentLeaveService';
 import ErrorState from '../../components/common/ErrorState';
 import { useAcademic } from '../../context/InstitutionContext';
+import { SchoolDays } from '../../../../shared/components/SchoolDays';
 
 const TYPE_LABELS = { MEDICAL: 'Medical', CASUAL: 'Casual', DUTY: 'On Duty', EARNED: 'Earned' };
 
@@ -52,6 +53,7 @@ export const LeaveReportPage = () => {
                 <th className="p-3">{academic.label('section')}</th>
                 <th className="p-3">Type</th>
                 <th className="p-3">Dates</th>
+                <th className="p-3">School days</th>
                 <th className="p-3">Status</th>
               </tr>
             </thead>
@@ -62,6 +64,7 @@ export const LeaveReportPage = () => {
                   <td className="p-3">{lv.student?.section?.name}</td>
                   <td className="p-3">{TYPE_LABELS[lv.type] || lv.type}</td>
                   <td className="p-3">{new Date(lv.startDate).toLocaleDateString()} – {new Date(lv.endDate).toLocaleDateString()}</td>
+                  <td className="p-3"><SchoolDays leave={lv} /></td>
                   <td className="p-3"><StatusBadge status={lv.status} size="sm" /></td>
                 </tr>
               ))}

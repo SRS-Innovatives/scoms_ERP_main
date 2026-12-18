@@ -53,4 +53,30 @@ const offDaysBetween = async (db, institutionId, from, to) => {
 /** school days in start..end (inclusive), given the off days Map */
 const schoolDaysIn = (start, end, off) => eachDay(start, end).filter((d) => !off.has(d)).length;
 
-module.exports = { offDaysBetween, schoolDaysIn, eachDay, dayKey };
+/**
+ * Adds schoolDays + skipped ([{ date, label }] — the Sundays / holidays inside) to each leave of a list.
+ * ONE holiday query for the whole list (earliest start → latest end), whatever its size. Mutates and returns it.
+ */
+const withSchoolDays = async (db, institutionId, leaves) => {
+  const list = (leaves || []).filter((l) => l?.startDate && l?.endDate);
+  if (!list.length) return leaves;
+  const keys = list.flatMap((l) => [dayKey(l.startDate), dayKey(l.endDate)]).sort();
+  const off = await offDaysBetween(db, institutionId, keys[0], keys[keys.length - 1]);
+  for (const l of list) {
+    const days = eachDay(l.startDate, l.endDate);
+    l.schoolDays = days.filter((d) => !off.has(d)).length;
+    l.skipped = days.filter((d) => off.has(d)).map((d) => ({ date: d, label: off.get(d) }));
+  }
+  return leaves;
+};
+
+/** "21 Dec – 24 Dec 2026 (2 school days)" for one leave — used in the decision notifications */
+const leaveDaysText = async (db, institutionId, startDate, endDate) => {
+  const fmt = (d) => new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const leave = { startDate, endDate };
+  await withSchoolDays(db, institutionId, [leave]).catch(() => {});
+  const range = dayKey(startDate) === dayKey(endDate) ? fmt(startDate) : `${fmt(startDate)} – ${fmt(endDate)}`;
+  return leave.schoolDays === undefined ? range : `${range} (${leave.schoolDays} school day${leave.schoolDays === 1 ? '' : 's'})`;
+};
+
+module.exports = { offDaysBetween, schoolDaysIn, eachDay, dayKey, withSchoolDays, leaveDaysText };

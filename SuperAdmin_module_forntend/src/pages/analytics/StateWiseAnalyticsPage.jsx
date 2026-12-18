@@ -36,7 +36,7 @@ export const StateWiseAnalyticsPage = () => {
           No institutions onboarded yet.
         </div>
       ) : (
-        <DataTable columns={columns} data={analytics.stateBreakdown} />
+        <DataTable columns={columns} data={analytics.stateBreakdown} keyField="state" />
       )}
     </div>
   );

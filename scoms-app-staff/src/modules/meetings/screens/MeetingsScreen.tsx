@@ -12,8 +12,9 @@ import { TextField } from '../../../components/TextField';
 import { queryKeys } from '../../../services/api/queryKeys';
 import { startOfToday, ymd } from '../../../utils/dates';
 import {
-  Meeting, cancelMeeting, fetchMeetingClasses, fetchMeetingStudents, fetchMeetings, scheduleMeeting, startMeeting, startOpen,
+  Meeting, cancelMeeting, fetchMeetingClasses, fetchMeetingStudents, fetchMeetings, fetchRequestCount, scheduleMeeting, startMeeting, startOpen,
 } from '../services/meetingsService';
+import { MeetingRequests } from '../components/MeetingRequests';
 
 const tint = moduleColor('online_meetings');
 const when = (d: string) => new Date(d).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -110,10 +111,38 @@ export function MeetingsScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [, setTick] = useState(0);
   const { data, isLoading, isError, refetch, isRefetching } = useQuery({ queryKey: queryKeys.meetings, queryFn: fetchMeetings, staleTime: 60_000 });
+  // parents' requests: the badge is one count; the list loads only on the Requests tab
+  const countQuery = useQuery({ queryKey: [...queryKeys.meetings, 'request-count'], queryFn: fetchRequestCount, staleTime: 30_000 });
+  const [tab, setTab] = useState<'meetings' | 'requests'>('meetings');
   useEffect(() => { const t = setInterval(() => setTick((n) => n + 1), 30_000); return () => clearInterval(t); }, []);
   const reload = () => queryClient.invalidateQueries({ queryKey: queryKeys.meetings });
 
   if (scheduling) return <ScheduleForm onCancel={() => setScheduling(false)} onDone={() => { setScheduling(false); reload(); }} />;
+  const waiting = countQuery.data ?? 0;
+  const tabs = (
+    <View style={styles.tabs}>
+      {([['meetings', 'Meetings'], ['requests', 'Parent requests']] as const).map(([k, l]) => (
+        <Pressable key={k} onPress={() => setTab(k)} style={[styles.tab, tab === k && styles.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}>
+          <Text style={[styles.tabText, tab === k && { color: tint.solid }]}>{l}</Text>
+          {k === 'requests' && waiting > 0 ? <View style={styles.badge}><Text style={styles.badgeText}>{waiting}</Text></View> : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+  if (tab === 'requests') {
+    return (
+      <MeetingRequests
+        onChanged={reload}
+        header={(
+          <View style={[styles.hero, { backgroundColor: tint.solid }]}>
+            <Text style={styles.heroTitle}>Online Meetings</Text>
+            <Text style={styles.heroText}>Parents asking you for a meeting — accept a time or decline with a reason.</Text>
+            {tabs}
+          </View>
+        )}
+      />
+    );
+  }
   if (isLoading) return <LoadingView />;
   if (isError || !data) return <ErrorView onRetry={refetch} />;
 
@@ -143,6 +172,7 @@ export function MeetingsScreen() {
             <Icon name="add" size={20} color={tint.solid} />
             <Text style={[styles.heroBtnText, { color: tint.solid }]}>Schedule meeting</Text>
           </Pressable>
+          {tabs}
         </View>
       }
       renderSectionHeader={({ section }) => <Text style={styles.section}>{section.title.toUpperCase()}</Text>}
@@ -207,4 +237,10 @@ const styles = StyleSheet.create({
   cancelBtn: { paddingHorizontal: spacing.md, minHeight: 44, borderRadius: radius.md, backgroundColor: colors.dangerLight, justifyContent: 'center' },
   cancelBtnText: { color: colors.danger, fontWeight: '700' },
   cancelled: { ...typography.caption, color: colors.danger, fontWeight: '700', marginTop: spacing.xs },
+  tabs: { flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: radius.md, padding: 3, marginTop: spacing.md },
+  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 38, borderRadius: radius.sm },
+  tabOn: { backgroundColor: '#fff' },
+  tabText: { fontWeight: '800', color: '#fff', fontSize: 13 },
+  badge: { minWidth: 18, paddingHorizontal: 5, height: 18, borderRadius: 9, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: '#fff', fontSize: 10, fontWeight: '800' },
 });

@@ -255,6 +255,18 @@ router.get('/meetings', requireModule('online_meetings'), async (req, res, next)
     return require('../../../shared').sendSuccess(res, data, 'Meetings');
   } catch (err) { next(err); }
 });
+// a parent asking a teacher for a meeting · shared/meetings/meetingRequestService.js
+const meetingRequestRoute = (fn, msg, code = 200) => [requireModule('online_meetings'), async (req, res, next) => {
+  try {
+    const data = await fn(require('../../../shared/database/client'), req);
+    return require('../../../shared').sendSuccess(res, data, msg, code);
+  } catch (err) { next(err); }
+}];
+const meetingRequests = () => require('../../../shared/meetings/meetingRequestService');
+router.get('/meetings/requests', ...meetingRequestRoute((db, req) => meetingRequests().listForParent(db, req.institutionId, req.user), 'Meeting requests'));
+router.get('/meetings/request-form', ...meetingRequestRoute((db, req) => meetingRequests().requestForm(db, req.institutionId, req.user, req.query.studentId), 'Meeting request form'));
+router.post('/meetings/requests', ...meetingRequestRoute((db, req) => meetingRequests().createRequest(db, { institutionId: req.institutionId, user: req.user, body: req.body || {} }), 'Request sent — the teacher has been told', 201));
+router.post('/meetings/requests/:id/cancel', ...meetingRequestRoute((db, req) => meetingRequests().cancelRequest(db, { institutionId: req.institutionId, user: req.user, id: req.params.id }), 'Request cancelled'));
 router.post('/meetings/:id/join', requireModule('online_meetings'), async (req, res, next) => {
   try {
     const db = require('../../../shared/database/client');

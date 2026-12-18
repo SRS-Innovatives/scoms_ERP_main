@@ -8,6 +8,7 @@
 const { prisma, sendSuccess, NotFoundError, ValidationError, AuthorizationError, teachingScope, pushNotificationToMany } = require('../../../shared');
 const { hasValue } = require('../../../shared/media/mediaUrl');
 const workflow = require('../../../shared/workflow/engine');
+const { withSchoolDays, leaveDaysText } = require('../../../shared/academic/offDays');
 
 const VALID_STATUSES = ['APPROVED', 'REJECTED'];
 
@@ -30,6 +31,8 @@ const getStudentLeaves = async (req, res, next) => {
     });
     const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
     leaves.forEach((l) => { l.hasAttachment = withAttachment.get(l.id) || false; });
+    // school days in each leave — Sundays and the school's holidays not counted; one holiday query for the list
+    await withSchoolDays(prisma, req.institutionId, leaves);
 
     // canDecide: true only where this staff member is the deciding authority — and never while
     // the request is in the school's approval chain (it is decided in My Approvals then)
@@ -71,7 +74,7 @@ const updateStudentLeaveStatus = async (req, res, next) => {
 
     // Let the student AND their linked parents know (a parent may have applied from the
     // parent app). Best-effort — never blocks the decision itself.
-    const days = `${new Date(leave.startDate).toLocaleDateString('en-IN')} – ${new Date(leave.endDate).toLocaleDateString('en-IN')}`;
+    const days = await leaveDaysText(prisma, req.institutionId, leave.startDate, leave.endDate);
     const parentUserIds = (leave.student?.parents || []).map((p) => p.parent?.userId).filter(Boolean);
     const title = `Leave ${status === 'APPROVED' ? 'Approved' : 'Rejected'}`;
     Promise.all([

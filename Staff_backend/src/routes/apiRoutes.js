@@ -210,6 +210,10 @@ router.use('/parent-meetings', requireModule('ptm'));
 const meetingController = require('../../../shared/meetings/meetingController');
 router.use('/meetings', requireModule('online_meetings'));
 router.get('/meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.list);
+router.get('/meetings/requests', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.requestList);
+router.get('/meetings/requests/count', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.requestCount);
+router.post('/meetings/requests/:id/accept', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.requestAccept);
+router.post('/meetings/requests/:id/decline', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.requestDecline);
 router.get('/meetings/options', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.options);
 router.get('/meetings/students', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.students);
 router.post('/meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), meetingController.create);
@@ -225,6 +229,7 @@ router.post('/parent-meetings', shadowPermission(PERMISSIONS.PTM_MANAGE), parent
 router.get('/sms/sections', smsController.getMySections); // classes I can message
 router.get('/sms/templates', smsController.getSmsTemplates); // ready-made class messages + the school's own
 router.get('/sms/preview', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.previewBroadcast); // how many SMS, before sending
+router.post('/sms/estimate', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.estimateBroadcast); // a template in each family's language: people per language + credits
 router.post('/sms/broadcast', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.broadcastToSection);
 router.post('/sms/send-to-parent', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), smsController.sendToParent);
 router.get('/sms/history', smsController.getMyHistory);

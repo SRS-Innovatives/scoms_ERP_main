@@ -584,6 +584,8 @@ router.delete('/circulars/:id', shadowPermission(PERMISSIONS.ANNOUNCEMENTS_CREAT
 require('../../../shared/meetings/meetingController').mountMeetingRoutes(router, { requireModule });
 router.use('/broadcast', requireModule('communication'));
 router.post('/broadcast/sms', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), broadcastController.broadcastSms);
+// a ready-made template in each family's language: people per language + credits, before sending
+router.post('/broadcast/sms/estimate', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), broadcastController.estimateSms);
 router.get('/broadcast/sms/logs', broadcastController.getSmsLogs);
 router.post('/broadcast/email', shadowPermission(PERMISSIONS.NOTIFICATIONS_SEND), broadcastController.broadcastEmail);
 router.get('/broadcast/email/logs', broadcastController.getEmailLogs);

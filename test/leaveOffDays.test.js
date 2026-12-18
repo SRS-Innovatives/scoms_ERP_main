@@ -2,7 +2,9 @@
  * Student leave and school off days (shared/academic/offDays.js + Student_Backend leaveController):
  *   - GET /leave/off-days lists every Sunday and every day of the school's HOLIDAY calendar entries;
  *   - a leave can't start on a Sunday or a holiday, nor be only holidays;
- *   - a leave across a Sunday / holiday counts only the school days (schoolDays in the leave list).
+ *   - a leave across a Sunday / holiday counts only the school days (schoolDays in the leave list) — also in
+ *     the class teacher's list (Staff) and the school's list (Institute Admin), with the skipped days named;
+ *   - those lists cost one holiday query however many leaves they have.
  * Uses the demo school's student Arun; the holiday and leaves it makes are removed.
  */
 const assert = require('assert');
@@ -29,6 +31,13 @@ const plus = (d, n) => new Date(d.getTime() + n * 86_400_000);
   const inst = await prisma.institution.findFirst({ where: { code: 'SCH-DELHI-001' }, select: { id: true } });
   const u = await prisma.user.findFirst({ where: { email: 'arun.kumar@student.dpis.edu.in' }, include: { student: true } });
   const STU = generateAccessToken({ id: u.id, email: u.email, role: u.role, institutionId: u.institutionId, studentId: u.student.id });
+  // the demo teacher is Arun's class teacher for the test (put back after)
+  const teacher = await prisma.user.findFirst({ where: { email: 'teacher@dpis-delhi.edu.in' }, include: { staff: true } });
+  const admin = await prisma.user.findFirst({ where: { institutionId: inst.id, role: 'INSTITUTE_ADMIN', status: 'ACTIVE' } });
+  const section = await prisma.section.findUnique({ where: { id: u.student.sectionId }, select: { id: true, classTeacherId: true } });
+  await prisma.section.update({ where: { id: section.id }, data: { classTeacherId: teacher.staff.id } });
+  const TEACH = generateAccessToken({ id: teacher.id, email: teacher.email, role: teacher.role, institutionId: inst.id, staffId: teacher.staff.id });
+  const ADM = generateAccessToken({ id: admin.id, email: admin.email, role: admin.role, institutionId: inst.id });
 
   // a Saturday two to three weeks ahead; the Sunday after it; a made-up holiday on the Tuesday
   const today = new Date(`${iso(new Date())}T00:00:00.000Z`);
@@ -73,10 +82,41 @@ const plus = (d, n) => new Date(d.getTime() + n * 86_400_000);
       const mine = list.body.data.find((l) => l.id === r.body.data.id);
       assert.strictEqual(mine.schoolDays, 3); // Sat, Mon, Wed
     });
+
+    await test('the class teacher and the office see the same 3 school days, with Sunday and the holiday named', async () => {
+      if (clash || !leaveIds.length) { results.push('       (skipped — no leave from the test above)'); return; }
+      const check = (row, who) => {
+        assert.ok(row, `${who}: leave listed`);
+        assert.strictEqual(row.schoolDays, 3, `${who}: school days`);
+        assert.deepStrictEqual(row.skipped.map((x) => x.label), ['Sunday', `Test Holiday ${RUN}`], `${who}: skipped`);
+      };
+      const st = await call('GET', '/api/v1/staff/student-leave', TEACH);
+      assert.strictEqual(st.status, 200, JSON.stringify(st.body));
+      check(st.body.data.find((l) => l.id === leaveIds[0]), 'staff');
+      const ad = await call('GET', '/api/v1/admin/student-leave?limit=100', ADM);
+      assert.strictEqual(ad.status, 200, JSON.stringify(ad.body));
+      check(ad.body.data.find((l) => l.id === leaveIds[0]), 'admin');
+      // through the staff app
+      const m = await call('GET', '/api/v1/mobile/staff/student-leave', TEACH);
+      check(m.body.data.find((l) => l.id === leaveIds[0]), 'staff app');
+    });
+
+    await test('one holiday query for a list of 1 or 50 leaves', async () => {
+      const { withSchoolDays } = require('../shared/academic/offDays');
+      let queries = 0;
+      const db = { academicCalendarEvent: { findMany: (args) => { queries += 1; return prisma.academicCalendarEvent.findMany(args); } } };
+      await withSchoolDays(db, inst.id, [{ startDate: sat, endDate: plus(sat, 4) }]);
+      assert.strictEqual(queries, 1);
+      const many = Array.from({ length: 50 }, (_, i) => ({ startDate: plus(sat, i % 5), endDate: plus(sat, (i % 5) + 3) }));
+      await withSchoolDays(db, inst.id, many);
+      assert.strictEqual(queries, 2);
+      assert.ok(many.every((l) => typeof l.schoolDays === 'number'));
+    });
   } finally {
     await prisma.workflowInstance?.deleteMany?.({ where: { entityId: { in: leaveIds } } }).catch(() => {});
     await prisma.leaveRequest.deleteMany({ where: { OR: [{ id: { in: leaveIds } }, { reason: `test ${RUN}` }] } });
     await prisma.academicCalendarEvent.delete({ where: { id: holiday.id } });
+    await prisma.section.update({ where: { id: section.id }, data: { classTeacherId: section.classTeacherId } });
     server.close();
     await prisma.$disconnect();
     console.log(`leaveOffDays\n${results.join('\n')}`);

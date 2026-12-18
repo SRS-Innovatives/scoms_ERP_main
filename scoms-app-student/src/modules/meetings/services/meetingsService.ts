@@ -43,3 +43,51 @@ export async function joinMeeting(id: string): Promise<{ url: string; mode: 'EXT
 /** Join works from 10 minutes before the start until 30 minutes after the planned end */
 export const joinOpen = (m: Meeting, now = Date.now()) =>
   m.state !== 'CANCELLED' && now >= new Date(m.scheduledAt).getTime() - 10 * 60_000 && now <= new Date(m.endsAt).getTime() + 30 * 60_000;
+
+// ---------------------------------------------------------------- asking a teacher for a meeting
+// shared/meetings/meetingRequestService.js on the server
+
+export type RequestStatus = 'WAITING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'EXPIRED';
+export interface MeetingRequest {
+  id: string;
+  status: RequestStatus;
+  topic: string;
+  topicLabel: string;
+  message: string | null;
+  preferredTimes: string[];
+  reason: string | null;
+  createdAt: string;
+  student: { id: string; name: string; className: string };
+  teacher: { id: string; name: string };
+  meeting: { id: string; title: string; scheduledAt: string; durationMins: number; status: string } | null;
+}
+export interface RequestTeacher { id: string; name: string; classTeacher: boolean; subjects: string[] }
+export interface RequestForm {
+  enabled: boolean;
+  child?: { id: string; name: string };
+  teachers: RequestTeacher[];
+  offDays: { date: string; label: string }[];
+  topics: Record<string, string>;
+  maxDaysAhead: number;
+}
+
+/** every child's requests — one call; `enabled` = the school lets parents ask */
+export async function fetchMeetingRequests(): Promise<{ enabled: boolean; requests: MeetingRequest[] }> {
+  const { data } = await apiClient.get<ApiEnvelope<{ enabled: boolean; requests: MeetingRequest[] }>>('/meetings/requests');
+  return data.data ?? { enabled: false, requests: [] };
+}
+
+/** the form for one child: teachers of the class, the off days ahead, the topics */
+export async function fetchRequestForm(studentId?: string): Promise<RequestForm> {
+  const { data } = await apiClient.get<ApiEnvelope<RequestForm>>('/meetings/request-form', { params: studentId ? { studentId } : undefined });
+  return data.data;
+}
+
+export async function sendMeetingRequest(body: { studentId?: string; staffId: string; topic: string; message?: string; preferredTimes: string[] }): Promise<string> {
+  const { data } = await apiClient.post<ApiEnvelope<MeetingRequest>>('/meetings/requests', body);
+  return (data as { message?: string }).message || 'Request sent';
+}
+
+export async function cancelMeetingRequest(id: string): Promise<void> {
+  await apiClient.post(`/meetings/requests/${id}/cancel`);
+}

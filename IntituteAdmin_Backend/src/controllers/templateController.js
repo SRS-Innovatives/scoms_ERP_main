@@ -26,7 +26,13 @@ const getTemplates = async (req, res, next) => {
     // {{school}} in the built-in texts → this school's name (shared/messaging/systemSmsTemplates.js)
     const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } });
     const { withSchool } = require('../../../shared/messaging/systemSmsTemplates');
-    return sendSuccess(res, templates.map((t) => ({ ...t, body: withSchool(t.body, inst?.name) })), 'Templates retrieved successfully');
+    // the built-in parent SMS also come in Tamil / Hindi (shared/messaging/smsTemplateLanguages.js)
+    const { translationsOf } = require('../../../shared/messaging/smsTemplateLanguages');
+    return sendSuccess(res, templates.map((t) => ({
+      ...t,
+      body: withSchool(t.body, inst?.name),
+      ...(t.isSystem && t.channel === 'SMS' && translationsOf(t.category, inst?.name) ? { translations: translationsOf(t.category, inst?.name) } : {}),
+    })), 'Templates retrieved successfully');
   } catch (err) {
     next(err);
   }

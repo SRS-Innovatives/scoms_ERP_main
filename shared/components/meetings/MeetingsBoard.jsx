@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Video, Plus, Loader2, Users, User, CalendarClock, Ban, X, ClipboardList, ExternalLink, Pencil } from 'lucide-react';
 import { MeetingRoom } from './MeetingRoom';
+import { MeetingRequestsPanel } from './MeetingRequestsPanel';
 
 /**
  * Online Meetings board — shared by the Staff portal (a teacher's own meetings) and the Institute Admin
@@ -13,6 +14,7 @@ import { MeetingRoom } from './MeetingRoom';
  *   notify    { success(msg, title), error(msg, title) }
  *   showHost  show the teacher column (admin)
  *   ptmNotesPath  where "Write PTM notes" goes (staff), optional
+ *   (when api has requests() — the "Parent requests" tab: MeetingRequestsPanel.jsx)
  */
 const fmt = (d) => new Date(d).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 const localInput = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16); };
@@ -56,6 +58,13 @@ export function MeetingsBoard({ api, notify, showHost = false, ptmNotesPath }) {
   const [att, setAtt] = useState(null);
   const [room, setRoom] = useState(null); // { embed, url, title } — the call inside the page (own Jitsi server)
   const [, setTick] = useState(0);
+  const [tab, setTab] = useState('meetings'); // meetings | requests
+  const [waiting, setWaiting] = useState(0); // the "Parent requests" badge
+  const hasRequests = typeof api.requests === 'function';
+  const loadCount = useCallback(() => {
+    if (hasRequests) api.requestCount().then((r) => setWaiting(r.data.waiting || 0)).catch(() => {});
+  }, [api, hasRequests]);
+  useEffect(() => { loadCount(); }, [loadCount]);
 
   const load = useCallback(() => {
     api.list().then((r) => setData(r.data)).catch((e) => { notify.error(e.message || 'Could not load meetings', 'Load Failed'); setData({ upcoming: [], past: [] }); });
@@ -177,8 +186,29 @@ export function MeetingsBoard({ api, notify, showHost = false, ptmNotesPath }) {
     </div>
   );
 
+  const tabs = hasRequests && (
+    <div className="flex gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl w-fit text-xs font-semibold">
+      {[['meetings', 'Meetings'], ['requests', 'Parent requests']].map(([k, l]) => (
+        <button key={k} type="button" onClick={() => setTab(k)} className={`flex items-center gap-1.5 px-4 py-2 rounded-lg ${tab === k ? 'bg-white dark:bg-slate-900 shadow text-slate-900 dark:text-white' : 'text-slate-500'}`}>
+          {l}
+          {k === 'requests' && waiting > 0 && <span className="min-w-[18px] px-1.5 py-0.5 rounded-full bg-danger-600 text-white text-[10px] leading-none">{waiting}</span>}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (hasRequests && tab === 'requests') {
+    return (
+      <div className="space-y-5">
+        {tabs}
+        <MeetingRequestsPanel api={api} notify={notify} showTeacher={showHost} onChanged={() => { load(); loadCount(); }} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
+      {tabs}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-slate-500 max-w-2xl">Video parent-teacher meetings — a whole class or one student's parents. Parents get a notification and join from the app or portal (10 minutes before the start). {data.videoInside ? 'Meetings open right here, and you are the host.' : 'Free Jitsi rooms open in their own tab'}; you can use your own Google Meet / Zoom link instead.</p>
         {classes.length > 0 && (
