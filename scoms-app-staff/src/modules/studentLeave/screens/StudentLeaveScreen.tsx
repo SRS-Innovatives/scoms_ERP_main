@@ -18,14 +18,24 @@ type Tab = 'pending' | 'decided';
 
 const dayCount = (l: StudentLeaveRequest) =>
   Math.round((new Date(l.endDate.slice(0, 10)).getTime() - new Date(l.startDate.slice(0, 10)).getTime()) / 86_400_000) + 1;
+/** "Sun 22 Dec" for a Sunday, "Christmas (25 Dec)" for a holiday */
+const skippedLabel = (s: { date: string; label: string }) => {
+  const d = new Date(`${s.date}T00:00:00Z`);
+  const day = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  return s.label === 'Sunday' ? `Sun ${day}` : `${s.label} (${day})`;
+};
 
 const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase().replace(/_/g, ' ');
 
 function LeaveCard({ item, onDecide, busy }: { item: StudentLeaveRequest; onDecide: (status: 'APPROVED' | 'REJECTED') => void; busy: boolean }) {
   const [open, setOpen] = useState(false);
   const name = item.student ? `${item.student.firstName} ${item.student.lastName}`.trim() : 'Student';
-  const days = dayCount(item);
-  const sameDay = days <= 1;
+  const calendar = dayCount(item);
+  const sameDay = calendar <= 1;
+  // school days: Sundays and holidays not counted (older server: the calendar days)
+  const days = typeof item.schoolDays === 'number' ? item.schoolDays : calendar;
+  const unit = typeof item.schoolDays === 'number' ? 'school day' : 'day';
+  const skipped = item.skipped ?? [];
   const pending = item.status === 'PENDING';
 
   return (
@@ -47,9 +57,10 @@ function LeaveCard({ item, onDecide, busy }: { item: StudentLeaveRequest; onDeci
           {sameDay ? shortDate(item.startDate) : `${shortDate(item.startDate)} → ${shortDate(item.endDate)}`}
         </Text>
         <View style={styles.daysPill}>
-          <Text style={styles.daysText}>{days} day{days === 1 ? '' : 's'}</Text>
+          <Text style={styles.daysText}>{days} {unit}{days === 1 ? '' : 's'}</Text>
         </View>
       </View>
+      {skipped.length ? <Text style={styles.skipped}>Not counted: {skipped.map(skippedLabel).join(', ')}</Text> : null}
 
       <Text style={styles.type}>{titleCase(item.type)}</Text>
       <Text style={styles.reason} numberOfLines={open ? undefined : 3} onPress={() => setOpen((v) => !v)}>
@@ -105,7 +116,7 @@ export function StudentLeaveScreen() {
     const name = item.student?.firstName ?? 'this student';
     Alert.alert(
       status === 'APPROVED' ? 'Approve leave?' : 'Reject leave?',
-      `${name} · ${shortDate(item.startDate)}${dayCount(item) > 1 ? ` → ${shortDate(item.endDate)}` : ''}. The student and their parents will be notified.`,
+      `${name} · ${shortDate(item.startDate)}${dayCount(item) > 1 ? ` → ${shortDate(item.endDate)}` : ''}${typeof item.schoolDays === 'number' ? ` (${item.schoolDays} school day${item.schoolDays === 1 ? '' : 's'})` : ''}. The student and their parents will be notified.`,
       [
         { text: 'Cancel', style: 'cancel' },
         { text: status === 'APPROVED' ? 'Approve' : 'Reject', style: status === 'REJECTED' ? 'destructive' : 'default', onPress: () => decide.mutate({ id: item.id, status }) },
@@ -172,6 +183,7 @@ const styles = StyleSheet.create({
   datesText: { ...typography.body, fontWeight: '700', color: colors.textPrimary, marginLeft: spacing.sm, flex: 1 },
   daysPill: { backgroundColor: colors.surfaceMuted, borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 2 },
   daysText: { ...typography.caption, fontWeight: '700', color: colors.textSecondary },
+  skipped: { ...typography.caption, color: colors.textSecondary, marginTop: 2, marginLeft: 26 },
   type: { ...typography.overline, color: colors.textSecondary, marginTop: spacing.sm },
   reason: { ...typography.body, color: colors.textPrimary, marginTop: 2, lineHeight: 21 },
   attach: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm },

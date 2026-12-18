@@ -74,9 +74,9 @@ export const DataTable = ({
           <table className="w-full text-left text-xs sm:text-sm">
             <thead className="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 uppercase text-[11px] font-semibold tracking-wider border-b border-slate-200 dark:border-slate-800">
               <tr>
-                {columns.map((col) => (
+                {columns.map((col, cIdx) => (
                   <th
-                    key={col.key || col.header}
+                    key={`${col.key || col.header}-${cIdx}`}
                     onClick={() => col.sortable !== false && handleSort(col.key)}
                     className={`px-4 py-3 ${col.sortable !== false ? 'cursor-pointer select-none hover:text-slate-900 dark:hover:text-slate-200' : ''}`}
                   >
@@ -93,8 +93,8 @@ export const DataTable = ({
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {paginatedData.map((row, idx) => (
                 <tr key={row[keyField] || idx} className="hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors">
-                  {columns.map((col) => (
-                    <td key={col.key || col.header} className="px-4 py-3">
+                  {columns.map((col, cIdx) => (
+                    <td key={`${col.key || col.header}-${cIdx}`} className="px-4 py-3">
                       {col.render ? col.render(row[col.key], row) : row[col.key]}
                     </td>
                   ))}

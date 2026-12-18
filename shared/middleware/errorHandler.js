@@ -6,6 +6,21 @@ const logger = require('../utils/logger');
 const { sendError } = require('../utils/responseFormatter');
 const { reportServerError } = require('../monitoring/alerts');
 
+// field names as the code spells them → as people say them (same list as shared/components/friendlyError.mjs)
+const FIELD_WORDS = {
+  dob: 'date of birth', dateofbirth: 'date of birth', doj: 'date of joining', dateofjoining: 'date of joining',
+  admissionno: 'admission number', admissionnumber: 'admission number', rollno: 'roll number', rollnumber: 'roll number',
+  regno: 'register number', registerno: 'register number', registrationnumber: 'registration number',
+  phone: 'phone number', mobile: 'mobile number', aadhaar: 'Aadhaar number', aadhaarnumber: 'Aadhaar number',
+  pan: 'PAN', ifsc: 'IFSC code', startdate: 'start date', enddate: 'end date', duedate: 'due date', establishedyear: 'established year',
+};
+const fieldWords = (name) => {
+  const raw = String(name || '').trim();
+  const key = raw.replace(/[\s_-]/g, '').toLowerCase();
+  if (FIELD_WORDS[key]) return FIELD_WORDS[key];
+  return raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/\s+id$/i, '').trim().toLowerCase();
+};
+
 const errorHandler = (err, req, res, next) => {
   logger.error(err.message, {
     code: err.code || 'INTERNAL_ERROR',
@@ -22,7 +37,11 @@ const errorHandler = (err, req, res, next) => {
 
   // Syntax or payload errors
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
-    return sendError(res, 'Malformed JSON payload', 400, 'INVALID_JSON');
+    return sendError(res, 'The details sent could not be read. Refresh the page and try again.', 400, 'INVALID_JSON');
+  }
+  // a file or form bigger than the server accepts
+  if (err.type === 'entity.too.large' || err.status === 413) {
+    return sendError(res, 'The file or data is too large. Choose a smaller file and try again.', 413, 'PAYLOAD_TOO_LARGE');
   }
 
   // Prisma Database Errors — bad or conflicting input is the caller's problem (4xx) with a
@@ -42,7 +61,7 @@ const errorHandler = (err, req, res, next) => {
       case 'P2002':
         return sendError(res, named ? `A record with this ${named} already exists.` : 'A record with these details already exists.', 409, 'DUPLICATE_ENTRY');
       case 'P2025':
-        return sendError(res, 'Record to update/delete was not found.', 404, 'NOT_FOUND');
+        return sendError(res, 'This item no longer exists. It may have been deleted. Refresh the page.', 404, 'NOT_FOUND');
       case 'P2003':
         return sendError(res, named ? `The selected ${named} does not exist or was removed. Please choose it again.` : 'A selected item does not exist or was removed.', 400, 'INVALID_REFERENCE');
       case 'P2014':
@@ -64,11 +83,16 @@ const errorHandler = (err, req, res, next) => {
 
   // Prisma rejected the shape of the data before it reached the database (e.g. an empty
   // string for a date, a word where a number belongs, an unknown enum value)
+  // — named in plain words: "Please check "date of birth": the value isn't in the right format."
   if (err.name === 'PrismaClientValidationError') {
-    const lines = String(err.message).split('\n').map((l) => l.trim()).filter(Boolean);
-    const reason = lines.reverse().find((l) => /^(Argument|Invalid value|Unknown argument|Expected)/.test(l)) || '';
-    const clean = reason.replace(/`/g, '').replace(/\s+/g, ' ').slice(0, 200);
-    return sendError(res, clean ? `Invalid input: ${clean}` : 'Some submitted values are not valid.', 400, 'VALIDATION_ERROR');
+    const text = String(err.message);
+    const arg = /Argument [`'"]?([A-Za-z_]\w*)[`'"]?\s*(?::|is missing)/.exec(text) || /Unknown argument [`'"]?([A-Za-z_]\w*)/.exec(text);
+    const field = arg ? fieldWords(arg[1]) : '';
+    const missing = arg && /is missing/.test(text.slice(arg.index, arg.index + 120));
+    let message = "Some details aren't in the right format. Check the form and try again.";
+    if (field && missing) message = `Please fill in "${field}".`;
+    else if (field) message = `Please check "${field}": the value isn't in the right format.`;
+    return sendError(res, message, 400, 'VALIDATION_ERROR');
   }
 
   // Database unreachable (server down, paused/deleted project, wrong DATABASE_URL) — an
@@ -82,7 +106,7 @@ const errorHandler = (err, req, res, next) => {
   reportServerError(err, req, { status: 500 });
   return sendError(
     res,
-    process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message,
+    process.env.NODE_ENV === 'production' ? 'Something went wrong on our side. Please try again. If it keeps happening, tell your administrator.' : err.message,
     500,
     'INTERNAL_SERVER_ERROR'
   );

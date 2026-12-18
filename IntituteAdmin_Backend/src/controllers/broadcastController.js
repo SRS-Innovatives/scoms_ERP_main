@@ -85,23 +85,66 @@ const resolveRecipients = async (institutionId, group, courseId) => {
   throw new ValidationError(`recipientGroup must be one of ${RECIPIENT_GROUPS.join(', ')}`);
 };
 
+const STUDENT_GROUPS = ['absentees', 'pending_fees', 'course', 'all_students'];
+
+/**
+ * A ready-made template in each family's language (shared/messaging/smsTemplateLanguages.js):
+ * body.template = { category, blanks, language: FAMILY | EN | TA | HI } → per recipient { lang, text }.
+ * Students' parents: their family's language; applicants: the school's default; staff: English.
+ * One query for the school name, one for all the families' languages.
+ */
+const templateMessages = async (req, recipients, group) => {
+  const langs = require('../../../shared/messaging/smsTemplateLanguages');
+  const request = langs.readTemplateRequest(req.body.template, { portal: 'ADMIN' });
+  const inst = await prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } });
+  const forStudents = STUDENT_GROUPS.includes(group);
+  const pick = await langs.languagePicker(prisma, req.institutionId, request, forStudents ? recipients.map((r) => r.id) : [], { noStudent: group === 'pre_admission' ? 'SCHOOL' : 'EN' });
+  const texts = {};
+  return recipients.map((r) => {
+    const lang = group === 'staff' && request.language === 'FAMILY' ? 'EN' : pick(forStudents ? r.id : null);
+    texts[lang] = texts[lang] || langs.render(request, lang, inst?.name);
+    return { ...r, lang, text: personalize(texts[lang], r.name) };
+  });
+};
+
 const broadcastSms = async (req, res, next) => {
   try {
-    const { recipientGroup, courseId, message } = req.body;
-    if (!message) throw new ValidationError('message is required');
-    // a ready-made template's [blanks] (date, time, reason…) must be filled in first
-    const blanks = require('../../../shared/messaging/systemSmsTemplates').blanksIn(message);
-    if (blanks.length) throw new ValidationError(`Fill in ${[...new Set(blanks)].join(', ')} before sending`);
+    const { recipientGroup, courseId, message, template } = req.body;
+    if (!template) {
+      if (!message) throw new ValidationError('message is required');
+      // a ready-made template's [blanks] (date, time, reason…) must be filled in first
+      const blanks = require('../../../shared/messaging/systemSmsTemplates').blanksIn(message);
+      if (blanks.length) throw new ValidationError(`Fill in ${[...new Set(blanks)].join(', ')} before sending`);
+    }
 
     const recipients = await resolveRecipients(req.institutionId, recipientGroup, courseId);
+    const outgoing = template
+      ? await templateMessages(req, recipients, recipientGroup)
+      : recipients.map((r) => ({ ...r, text: personalize(message, r.name) }));
     let sent = 0;
     let skipped = 0;
-    for (const r of recipients) {
+    const byLanguage = {};
+    for (const r of outgoing) {
       if (!r.phone) { skipped++; continue; }
-      const ok = await sendSMSNotification({ to: r.phone, message: personalize(message, r.name), institutionId: req.institutionId, purpose: 'BULK_BROADCAST', sentByStaffId: req.user.staffId || null });
-      if (ok) sent++; else skipped++;
+      const ok = await sendSMSNotification({ to: r.phone, message: r.text, institutionId: req.institutionId, purpose: 'BULK_BROADCAST', sentByStaffId: req.user.staffId || null });
+      if (ok) { sent++; if (r.lang) byLanguage[r.lang] = (byLanguage[r.lang] || 0) + 1; } else skipped++;
     }
-    return sendSuccess(res, { totalRecipients: recipients.length, sent, skipped }, `SMS sent to ${sent} of ${recipients.length} recipients`);
+    return sendSuccess(res, { totalRecipients: recipients.length, sent, skipped, ...(template ? { byLanguage } : {}) }, `SMS sent to ${sent} of ${recipients.length} recipients`);
+  } catch (err) {
+    next(err);
+  }
+};
+
+/** POST /broadcast/sms/estimate — before sending a template: how many people in each language, the credits */
+const estimateSms = async (req, res, next) => {
+  try {
+    const { recipientGroup, courseId } = req.body;
+    if (!req.body.template) throw new ValidationError('Choose a template');
+    const recipients = await resolveRecipients(req.institutionId, recipientGroup, courseId);
+    const outgoing = await templateMessages(req, recipients, recipientGroup);
+    const withPhone = outgoing.filter((r) => r.phone);
+    const est = require('../../../shared/messaging/smsTemplateLanguages').estimate(withPhone.map((r) => ({ lang: r.lang, text: r.text })));
+    return sendSuccess(res, { ...est, totalRecipients: recipients.length, noPhone: recipients.length - withPhone.length }, 'SMS estimate');
   } catch (err) {
     next(err);
   }
@@ -188,6 +231,7 @@ const getSmsLogs = listLogs('smsLog', ['recipientPhone', 'message'], 'SMS');
 const getEmailLogs = listLogs('emailLog', ['recipientEmail', 'subject'], 'Email');
 
 module.exports = {
+  estimateSms,
   broadcastSms,
   broadcastEmail,
   broadcastWhatsapp,

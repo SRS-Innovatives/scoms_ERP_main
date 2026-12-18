@@ -6,6 +6,7 @@ import courseService from '../../services/courseService';
 import templateService from '../../services/templateService';
 import { useAcademic } from '../../context/InstitutionContext';
 import { BlanksWarning, blanksIn, groupTemplates } from '../../../../shared/components/TemplateBlanks';
+import { TemplateLanguageFill, isMultiLanguage, blanksFilled } from '../../../../shared/components/TemplateLanguageFill';
 
 const RECIPIENT_OPTIONS = [
   { value: 'absentees', label: "Today's Absent Students' Parents" },
@@ -26,6 +27,27 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
   const [templateId, setTemplateId] = useState('');
   const [message, setMessage] = useState('');
   const [isSending, setIsSending] = useState(false);
+  // a ready-made parent template: blanks once, each family in their own language (shared/messaging/smsTemplateLanguages.js)
+  const [langTpl, setLangTpl] = useState(null);
+  const [values, setValues] = useState({});
+  const [language, setLanguage] = useState('FAMILY');
+  const [estimate, setEstimate] = useState(null);
+  const [estimating, setEstimating] = useState(false);
+  const templateBody = () => ({ category: langTpl.category, blanks: values, language });
+  const groupReady = recipientType !== 'course' || !!courseId;
+  const ready = langTpl ? blanksFilled(langTpl, values) && groupReady : !!message.trim() && blanksIn(message).length === 0;
+
+  // the credits before sending — once the blanks are filled (waits for typing to pause)
+  useEffect(() => {
+    setEstimate(null);
+    if (!langTpl || !blanksFilled(langTpl, values) || !groupReady) return undefined;
+    const t = setTimeout(() => {
+      setEstimating(true);
+      broadcastService.estimateSms({ recipientGroup: recipientType, courseId: recipientType === 'course' ? courseId : undefined, template: templateBody() })
+        .then((res) => setEstimate(res.data)).catch(() => setEstimate(null)).finally(() => setEstimating(false));
+    }, 600);
+    return () => clearTimeout(t);
+  }, [langTpl, values, language, recipientType, courseId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!isOpen) return;
@@ -36,20 +58,26 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
   const handleTemplateChange = (id) => {
     setTemplateId(id);
     const t = templates.find((tpl) => tpl.id === id);
+    setValues({});
+    if (t && isMultiLanguage(t)) { setLangTpl(t); setMessage(''); return; }
+    setLangTpl(null);
     if (t) setMessage(t.body);
   };
 
   if (!isOpen) return null;
 
   const handleSend = async () => {
-    if (!message.trim() || blanksIn(message).length) return;
+    if (!ready) return;
     if (recipientType === 'course' && !courseId) {
       showError('Select a course for this recipient group.', 'Course Required');
       return;
     }
     setIsSending(true);
     try {
-      const res = await broadcastService.broadcastSms({ recipientGroup: recipientType, courseId: recipientType === 'course' ? courseId : undefined, message });
+      const res = await broadcastService.broadcastSms({
+        recipientGroup: recipientType, courseId: recipientType === 'course' ? courseId : undefined,
+        ...(langTpl ? { template: templateBody() } : { message }),
+      });
       success(`SMS sent to ${res.data.sent} of ${res.data.totalRecipients} recipients (${res.data.skipped} had no phone on file).`, 'Broadcast Complete');
       onClose();
     } catch (err) {
@@ -61,7 +89,7 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs no-print">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/70 text-brand-600 dark:text-brand-400">
@@ -115,6 +143,19 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
             </select>
           </div>
 
+          {langTpl ? (
+            <TemplateLanguageFill
+              template={langTpl}
+              values={values}
+              setValue={(k, v) => setValues((x) => ({ ...x, [k]: v }))}
+              language={language}
+              setLanguage={setLanguage}
+              estimate={estimate}
+              estimating={estimating}
+              nameHint="each student’s name"
+              onEditText={() => { setMessage(langTpl.body.replace(/\[([^\]\n]{1,40})\]/g, (m, k) => values[k]?.trim() || m)); setLangTpl(null); }}
+            />
+          ) : (
           <div>
             <div className="flex justify-between items-center mb-1">
               <label className="font-semibold text-slate-700 dark:text-slate-300">Message Text</label>
@@ -132,6 +173,7 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
               <span className="font-mono">{'{{name}}'}</span> is filled in automatically for each person. Replace every <span className="font-mono">[blank]</span> (date, time, reason…) before sending.
             </p>
           </div>
+          )}
         </div>
 
         <div className="flex items-center justify-end gap-2 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
@@ -140,7 +182,7 @@ export const SMSComposeModal = ({ isOpen, onClose, defaultRecipientType = 'absen
           </button>
           <button
             onClick={handleSend}
-            disabled={isSending || !message.trim() || blanksIn(message).length > 0}
+            disabled={isSending || !ready}
             className="flex items-center gap-1.5 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-semibold shadow-sm disabled:opacity-50"
           >
             <Send className="w-4 h-4" />

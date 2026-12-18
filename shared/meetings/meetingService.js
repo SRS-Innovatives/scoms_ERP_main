@@ -434,7 +434,11 @@ const sendDueReminders = async (db = require('../database/client'), now = new Da
 let timer = null;
 const startMeetingReminderJob = (logger) => {
   if (timer) return;
-  const tick = () => sendDueReminders().catch((err) => logger?.warn?.(`Meeting reminders failed: ${err.message}`));
+  const tick = () => {
+    sendDueReminders().catch((err) => logger?.warn?.(`Meeting reminders failed: ${err.message}`));
+    // parents' meeting requests nobody answered in time → expired (meetingRequestService)
+    require('./meetingRequestService').expireDue().catch((err) => logger?.warn?.(`Meeting request expiry failed: ${err.message}`));
+  };
   timer = setInterval(tick, 60_000);
   timer.unref?.();
   setTimeout(tick, 15_000).unref?.();
@@ -444,4 +448,6 @@ module.exports = {
   createMeeting, updateMeeting, cancelMeeting, joinMeeting, attendance,
   listForStaff, listForInstitution, listForParent, invitedParents, allowedSectionIds,
   sendDueReminders, startMeetingReminderJob, canJoinNow, stateOf,
+  // used by meetingRequestService (accepting a parent's request makes a meeting)
+  notify, checkTime, cleanLink, withCounts, MEETING_SELECT,
 };

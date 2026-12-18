@@ -2,25 +2,30 @@ import React, { useState, useEffect, useCallback } from 'react';
 import DataTable from '../../components/common/DataTable';
 import StatusBadge from '../../components/common/StatusBadge';
 import { useNotification } from '../../context/NotificationContext';
-import { useInstitution } from '../../context/InstitutionContext';
+import { useInstitution, useAcademic } from '../../context/InstitutionContext';
 import affiliationService from '../../services/affiliationService';
 import { Building2, Loader2 } from 'lucide-react';
 import ErrorState from '../../components/common/ErrorState';
 
-const TYPE_LABELS = { COLLEGE: 'College', AUTONOMOUS_COLLEGE: 'Autonomous College' };
+const TYPE_LABELS = { SCHOOL: 'School', COLLEGE: 'College', AUTONOMOUS_COLLEGE: 'Autonomous College', UNIVERSITY: 'University' };
 
 /** A University's real, structural view of the Colleges affiliated to it — populated from
  * the actual affiliatedUniversityId link set at onboarding, not a text label. Only makes
- * sense for a UNIVERSITY-type institution; anyone else sees why this page doesn't apply. */
+ * sense for a UNIVERSITY-type institution; anyone else sees why this page doesn't apply — without asking the
+ * server first (the menu hides the page for them; this covers a typed or bookmarked address). */
 export const AffiliatedCollegesPage = () => {
   const { notifyError } = useNotification();
   const { institution } = useInstitution();
+  const academic = useAcademic();
+  const type = academic?.type || null; // SCHOOL | COLLEGE | UNIVERSITY, as the menu uses it
+  const isUniversity = type === 'UNIVERSITY';
   const [colleges, setColleges] = useState([]);
   const [loading, setLoading] = useState(true);
   const [notApplicable, setNotApplicable] = useState(false);
   const [error, setError] = useState(false);
 
   const fetchAll = useCallback(() => {
+    if (type && !isUniversity) { setNotApplicable(true); setLoading(false); return; }
     setLoading(true);
     setNotApplicable(false);
     setError(false);
@@ -31,7 +36,7 @@ export const AffiliatedCollegesPage = () => {
         else { notifyError(`Failed to load affiliated colleges: ${err.message}`); setError(true); }
       })
       .finally(() => setLoading(false));
-  }, [notifyError]);
+  }, [notifyError, type, isUniversity]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
@@ -62,7 +67,7 @@ export const AffiliatedCollegesPage = () => {
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-10 text-center text-xs text-slate-500 flex flex-col items-center gap-2">
         <Building2 className="w-8 h-8 text-slate-300" />
         Affiliated Colleges only applies to a University-type institution.
-        {institution?.type && <p className="mt-1">This institution is registered as <b>{TYPE_LABELS[institution.type] || institution.type}</b>.</p>}
+        {(type || institution?.type) && <p className="mt-1">This institution is registered as <b>{TYPE_LABELS[type || institution.type] || type || institution.type}</b>.</p>}
       </div>
     );
   }

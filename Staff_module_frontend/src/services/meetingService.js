@@ -10,6 +10,11 @@ export const meetingService = {
   cancel: async (id, reason) => apiCall(`/meetings/${id}/cancel`, { method: 'POST', body: { reason } }),
   join: async (id) => apiCall(`/meetings/${id}/join`, { method: 'POST' }),
   attendance: async (id) => apiCall(`/meetings/${id}/attendance`),
+  // parents' meeting requests (shared/meetings/meetingRequestService.js)
+  requests: async (staffId) => apiCall(`/meetings/requests${staffId ? `?staffId=${encodeURIComponent(staffId)}` : ''}`),
+  requestCount: async () => apiCall('/meetings/requests/count'),
+  acceptRequest: async (id, body) => apiCall(`/meetings/requests/${id}/accept`, { method: 'POST', body }),
+  declineRequest: async (id, reason) => apiCall(`/meetings/requests/${id}/decline`, { method: 'POST', body: { reason } }),
 };
 
 export default meetingService;

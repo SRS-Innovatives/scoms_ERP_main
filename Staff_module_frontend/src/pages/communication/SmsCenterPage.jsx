@@ -6,6 +6,7 @@ import smsService from '../../services/smsService';
 import ErrorState from '../../components/common/ErrorState';
 import { useAcademic } from '../../context/InstitutionContext';
 import { BlanksWarning, blanksIn, groupTemplates } from '../../../../shared/components/TemplateBlanks';
+import { TemplateLanguageFill, isMultiLanguage, blanksFilled } from '../../../../shared/components/TemplateLanguageFill';
 
 export const SmsCenterPage = () => {
   const academic = useAcademic();
@@ -18,6 +19,13 @@ export const SmsCenterPage = () => {
   const [error, setError] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [templateId, setTemplateId] = useState('');
+  // a ready-made class template: blanks once, each family in their own language (shared/messaging/smsTemplateLanguages.js)
+  const [langTpl, setLangTpl] = useState(null);
+  const [values, setValues] = useState({});
+  const [language, setLanguage] = useState('FAMILY');
+  const [estimate, setEstimate] = useState(null);
+  const [estimating, setEstimating] = useState(false);
+  const templateBody = () => ({ category: langTpl.category, blanks: values, language });
 
   const load = useCallback(() => {
     setLoading(true);
@@ -42,18 +50,35 @@ export const SmsCenterPage = () => {
   const pickTemplate = (id) => {
     setTemplateId(id);
     const t = templates.find((x) => x.id === id);
+    setValues({});
+    if (t && isMultiLanguage(t)) { setLangTpl(t); setMessage(''); return; }
+    setLangTpl(null);
     if (t) setMessage(t.body);
   };
   const blanksLeft = blanksIn(message).length > 0;
+  const ready = !!sectionId && (langTpl ? blanksFilled(langTpl, values) : !!message.trim() && !blanksLeft);
+
+  // the credits before sending — once the blanks are filled (waits for typing to pause)
+  useEffect(() => {
+    setEstimate(null);
+    if (!langTpl || !sectionId || !blanksFilled(langTpl, values)) return undefined;
+    const t = setTimeout(() => {
+      setEstimating(true);
+      smsService.estimateTemplate(sectionId, templateBody()).then((res) => setEstimate(res.data)).catch(() => setEstimate(null)).finally(() => setEstimating(false));
+    }, 600);
+    return () => clearTimeout(t);
+  }, [langTpl, values, language, sectionId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleSend = async () => {
-    if (!sectionId || !message.trim() || blanksLeft) return;
+    if (!ready) return;
     setSending(true);
     try {
-      const res = await smsService.broadcastToSection(sectionId, message.trim());
+      const res = langTpl ? await smsService.broadcastTemplate(sectionId, templateBody()) : await smsService.broadcastToSection(sectionId, message.trim());
       success(res.message, 'SMS Broadcast Sent');
       setMessage('');
       setTemplateId('');
+      setLangTpl(null);
+      setValues({});
     } catch (err) {
       showError(err.message || 'Failed to send SMS broadcast', 'Send Failed');
     } finally {
@@ -107,6 +132,19 @@ export const SmsCenterPage = () => {
         </div>
       )}
 
+      {langTpl ? (
+        <TemplateLanguageFill
+          template={langTpl}
+          values={values}
+          setValue={(k, v) => setValues((x) => ({ ...x, [k]: v }))}
+          language={language}
+          setLanguage={setLanguage}
+          estimate={estimate}
+          estimating={estimating}
+          nameHint="each child’s first name"
+          onEditText={() => { setMessage(langTpl.body.replace(/\[([^\]\n]{1,40})\]/g, (m, k) => values[k]?.trim() || m)); setLangTpl(null); }}
+        />
+      ) : (
       <div>
         <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Message</label>
         <textarea
@@ -119,10 +157,11 @@ export const SmsCenterPage = () => {
         <BlanksWarning text={message} />
         <p className="text-[10px] text-slate-400 mt-1"><span className="font-mono">{'{{name}}'}</span> becomes each child's first name. Replace every <span className="font-mono">[blank]</span> before sending.</p>
       </div>
+      )}
 
       <button
         onClick={handleSend}
-        disabled={sending || !message.trim() || blanksLeft}
+        disabled={sending || !ready}
         className="flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-danger-600 hover:bg-danger-700 rounded-xl disabled:opacity-50"
       >
         {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}

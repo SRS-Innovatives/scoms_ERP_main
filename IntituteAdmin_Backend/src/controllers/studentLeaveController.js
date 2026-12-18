@@ -11,6 +11,7 @@
 const { prisma, sendSuccess, NotFoundError, ValidationError, findList, pushNotification } = require('../../../shared');
 const { hasValue } = require('../../../shared/media/mediaUrl');
 const workflow = require('../../../shared/workflow/engine');
+const { withSchoolDays, leaveDaysText } = require('../../../shared/academic/offDays');
 
 const VALID_DECISIONS = ['APPROVED', 'REJECTED'];
 const VALID_FILTERS = ['PENDING', 'APPROVED', 'REJECTED', 'CANCELLED'];
@@ -52,7 +53,11 @@ const getStudentLeaves = async (req, res, next) => {
       orderBy: { createdAt: 'desc' },
     }, req);
 
-    const withAttachment = await hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id));
+    const [withAttachment] = await Promise.all([
+      hasValue(prisma, 'LeaveRequest', 'attachmentUrl', leaves.map((l) => l.id)),
+      // school days in each leave — Sundays and the school's holidays not counted; one holiday query for the page
+      withSchoolDays(prisma, req.institutionId, leaves),
+    ]);
     const rows = leaves.map((l) => {
       const section = l.student?.section;
       const teacher = section?.classTeacher;
@@ -100,7 +105,7 @@ const updateStudentLeaveStatus = async (req, res, next) => {
       userId: leave.student?.userId,
       institutionId: req.institutionId,
       title: `Leave ${status === 'APPROVED' ? 'Approved' : 'Rejected'}`,
-      message: `Your leave request for ${new Date(leave.startDate).toLocaleDateString('en-IN')} – ${new Date(leave.endDate).toLocaleDateString('en-IN')} was ${status.toLowerCase()} by the institution office.`,
+      message: `Your leave request for ${await leaveDaysText(prisma, req.institutionId, leave.startDate, leave.endDate)} was ${status.toLowerCase()} by the institution office.`,
       type: 'LEAVE',
       link: '/student/leave',
     }).catch(() => {});

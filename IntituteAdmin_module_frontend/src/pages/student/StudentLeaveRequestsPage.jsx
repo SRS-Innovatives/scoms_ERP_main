@@ -8,6 +8,7 @@ import { useNotification } from '../../context/NotificationContext';
 import { CalendarX, Check, X, Paperclip } from 'lucide-react';
 import studentLeaveService from '../../services/studentLeaveService';
 import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
+import { SchoolDays } from '../../../../shared/components/SchoolDays';
 
 const STATUS_OPTIONS = [
   { value: 'PENDING', label: 'Pending' },
@@ -84,6 +85,8 @@ export const StudentLeaveRequestsPage = () => {
       header: 'Dates', key: 'startDate', sortable: false,
       render: (_, row) => <span className="font-mono">{fmtDate(row.startDate)}{row.endDate && fmtDate(row.endDate) !== fmtDate(row.startDate) ? ` – ${fmtDate(row.endDate)}` : ''}</span>,
     },
+    // Sundays and the school's holidays are not counted (shared/academic/offDays.js)
+    { header: 'School days', key: 'schoolDays', sortable: false, render: (_, row) => <span className="text-xs"><SchoolDays leave={row} compact /></span> },
     {
       header: 'Reason', key: 'reason', sortable: false,
       render: (v, row) => (

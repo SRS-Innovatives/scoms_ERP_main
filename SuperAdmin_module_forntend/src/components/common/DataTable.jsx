@@ -146,9 +146,9 @@ export const DataTable = ({
                     </button>
                   </th>
                 )}
-                {columns.map((col) => (
+                {columns.map((col, cIdx) => (
                   <th
-                    key={col.key || col.header}
+                    key={`${col.key || col.header}-${cIdx}`}
                     onClick={() => col.sortable !== false && handleSort(col.key)}
                     className={`px-4 py-3 ${col.sortable !== false ? 'cursor-pointer select-none hover:text-slate-900 dark:hover:text-slate-200' : ''}`}
                   >
@@ -163,11 +163,11 @@ export const DataTable = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-              {paginatedData.map((row) => {
+              {paginatedData.map((row, rIdx) => {
                 const isSelected = selectedRows.includes(row[keyField]);
                 return (
                   <tr
-                    key={row[keyField]}
+                    key={row[keyField] ?? `row-${rIdx}`}
                     className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/50 transition-colors ${
                       isSelected ? 'bg-brand-50/40 dark:bg-brand-950/20' : ''
                     }`}
@@ -179,8 +179,8 @@ export const DataTable = ({
                         </button>
                       </td>
                     )}
-                    {columns.map((col) => (
-                      <td key={col.key || col.header} className="px-4 py-3">
+                    {columns.map((col, cIdx) => (
+                      <td key={`${col.key || col.header}-${cIdx}`} className="px-4 py-3">
                         {col.render ? col.render(row[col.key], row) : row[col.key]}
                       </td>
                     ))}

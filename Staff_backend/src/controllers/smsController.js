@@ -71,16 +71,55 @@ const getMySections = async (req, res, next) => {
 const audienceOf = async (sectionId) => {
   const students = await prisma.student.findMany({
     where: { sectionId, status: 'ACTIVE' },
-    select: { firstName: true, parents: { take: 1, select: { parent: { select: PARENT_PHONES } } } },
+    select: { id: true, firstName: true, parents: { take: 1, select: { parent: { select: PARENT_PHONES } } } },
   });
   const namesByPhone = new Map(); // one SMS per phone; brothers / sisters share it
+  const studentByPhone = new Map(); // the first child on that phone — whose family language a template uses
   let withoutPhone = 0;
   for (const s of students) {
     const phone = primaryPhone(s.parents[0]?.parent);
-    if (phone) namesByPhone.set(phone, [...(namesByPhone.get(phone) || []), s.firstName]);
-    else withoutPhone += 1;
+    if (phone) {
+      namesByPhone.set(phone, [...(namesByPhone.get(phone) || []), s.firstName]);
+      if (!studentByPhone.has(phone)) studentByPhone.set(phone, s.id);
+    } else withoutPhone += 1;
   }
-  return { totalStudents: students.length, withoutPhone, phones: [...namesByPhone.keys()], namesByPhone };
+  return { totalStudents: students.length, withoutPhone, phones: [...namesByPhone.keys()], namesByPhone, studentByPhone };
+};
+
+/**
+ * A ready-made template in each family's language (shared/messaging/smsTemplateLanguages.js):
+ * template = { category (CLASS_*), blanks, language: FAMILY | EN | TA | HI } → Map phone → { lang, text }.
+ */
+const templateTexts = async (req, template, { phones, namesByPhone, studentByPhone }) => {
+  const langs = require('../../../shared/messaging/smsTemplateLanguages');
+  const request = langs.readTemplateRequest(template, { portal: 'STAFF' });
+  const [inst, pick] = await Promise.all([
+    prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } }),
+    langs.languagePicker(prisma, req.institutionId, request, [...studentByPhone.values()]),
+  ]);
+  const base = {};
+  return new Map(phones.map((to) => {
+    const lang = pick(studentByPhone.get(to));
+    base[lang] = base[lang] || langs.render(request, lang, inst?.name);
+    return [to, { lang, text: personalize(base[lang], namesByPhone.get(to)) }];
+  }));
+};
+
+/** POST /sms/estimate { sectionId, template } — people per language and the credits, before sending */
+const estimateBroadcast = async (req, res, next) => {
+  try {
+    const { sectionId, template } = req.body || {};
+    if (!sectionId) throw new ValidationError('sectionId is required');
+    if (!template) throw new ValidationError('Choose a template');
+    const sectionIds = await getTaughtSectionIds(req.user.staffId);
+    if (!sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
+    const audience = await audienceOf(sectionId);
+    const texts = await templateTexts(req, template, audience);
+    const est = require('../../../shared/messaging/smsTemplateLanguages').estimate([...texts.values()]);
+    return sendSuccess(res, { ...est, totalStudents: audience.totalStudents, noPhone: audience.withoutPhone }, 'SMS estimate');
+  } catch (err) {
+    next(err);
+  }
 };
 
 /** GET /sms/preview?sectionId= — what a broadcast to this class would do, before it is sent. */
@@ -110,15 +149,18 @@ const previewBroadcast = async (req, res, next) => {
 /** Sends a real SMS to the parents of one of the staff member's own sections — one per phone number. */
 const broadcastToSection = async (req, res, next) => {
   try {
-    const { sectionId } = req.body;
+    const { sectionId, template } = req.body;
     if (!sectionId) throw new ValidationError('sectionId and message are required');
-    const message = cleanMessage(req.body.message);
+    const message = template ? null : cleanMessage(req.body.message);
 
     const sectionIds = await getTaughtSectionIds(req.user.staffId);
     if (!sectionIds.includes(sectionId)) throw new BusinessRuleError('You are not assigned to this section');
 
-    const { totalStudents, withoutPhone, phones, namesByPhone } = await audienceOf(sectionId);
+    const audience = await audienceOf(sectionId);
+    const { totalStudents, withoutPhone, phones, namesByPhone } = audience;
     if (phones.length === 0) throw new BusinessRuleError('No parent in this class has a phone number on file');
+    // a ready-made template: each family in their own language; typed text goes as typed
+    const texts = template ? await templateTexts(req, template, audience) : null;
 
     const remaining = Math.max(0, dailyLimit() - (await sentToday(req.user.staffId)));
     if (phones.length > remaining) {
@@ -129,7 +171,7 @@ const broadcastToSection = async (req, res, next) => {
     for (let i = 0; i < phones.length; i += PARALLEL) {
       const results = await Promise.all(
         phones.slice(i, i + PARALLEL).map((to) =>
-          sendSMSNotification({ to, message: personalize(message, namesByPhone.get(to)), institutionId: req.institutionId, purpose: 'STAFF_BROADCAST', sentByStaffId: req.user.staffId }).catch(() => false),
+          sendSMSNotification({ to, message: texts ? texts.get(to).text : personalize(message, namesByPhone.get(to)), institutionId: req.institutionId, purpose: 'STAFF_BROADCAST', sentByStaffId: req.user.staffId }).catch(() => false),
         ),
       );
       sentCount += results.filter(Boolean).length;
@@ -241,7 +283,13 @@ const getSmsTemplates = async (req, res, next) => {
       }),
       prisma.institution.findUnique({ where: { id: req.institutionId }, select: { name: true } }),
     ]);
-    return sendSuccess(res, templates.map((t) => ({ ...t, body: withSchool(t.body, inst?.name) })), 'SMS templates');
+    // the built-in class messages also come in Tamil / Hindi (shared/messaging/smsTemplateLanguages.js)
+    const { translationsOf } = require('../../../shared/messaging/smsTemplateLanguages');
+    return sendSuccess(res, templates.map((t) => ({
+      ...t,
+      body: withSchool(t.body, inst?.name),
+      ...(t.isSystem && translationsOf(t.category, inst?.name) ? { translations: translationsOf(t.category, inst?.name) } : {}),
+    })), 'SMS templates');
   } catch (err) {
     next(err);
   }
@@ -263,4 +311,4 @@ const getMyHistory = async (req, res, next) => {
 };
 
 module.exports = {
-  getSmsTemplates, personalize, broadcastToSection, sendToParent, getMyHistory, getParentContacts, getMySections, previewBroadcast, MAX_LENGTH };
+  getSmsTemplates, estimateBroadcast, personalize, broadcastToSection, sendToParent, getMyHistory, getParentContacts, getMySections, previewBroadcast, MAX_LENGTH };

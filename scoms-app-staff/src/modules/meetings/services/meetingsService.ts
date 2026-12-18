@@ -61,3 +61,42 @@ export async function startMeeting(id: string): Promise<{ url: string }> {
 /** the host can open the room from 30 minutes before the start until 30 minutes after the end */
 export const startOpen = (m: Meeting, now = Date.now()) =>
   m.state !== 'CANCELLED' && now >= new Date(m.scheduledAt).getTime() - 30 * 60_000 && now <= new Date(m.endsAt).getTime() + 30 * 60_000;
+
+// ---------------------------------------------------------------- parents' meeting requests
+// shared/meetings/meetingRequestService.js on the server
+
+export type RequestStatus = 'WAITING' | 'ACCEPTED' | 'DECLINED' | 'CANCELLED' | 'EXPIRED';
+export interface MeetingRequest {
+  id: string;
+  status: RequestStatus;
+  topic: string;
+  topicLabel: string;
+  message: string | null;
+  preferredTimes: string[];
+  reason: string | null;
+  createdAt: string;
+  student: { id: string; name: string; rollNumber: string | null; className: string };
+  teacher: { id: string; name: string };
+  parent?: { name: string; phone: string | null };
+  meeting: { id: string; title: string; scheduledAt: string; durationMins: number; status: string } | null;
+}
+export interface RequestList { enabled: boolean; waiting: MeetingRequest[]; answered: MeetingRequest[] }
+
+export async function fetchMeetingRequests(): Promise<RequestList> {
+  const { data } = await apiClient.get<ApiEnvelope<RequestList>>('/meetings/requests');
+  return data.data ?? { enabled: true, waiting: [], answered: [] };
+}
+/** the badge — one count */
+export async function fetchRequestCount(): Promise<number> {
+  const { data } = await apiClient.get<ApiEnvelope<{ waiting: number }>>('/meetings/requests/count');
+  return data.data?.waiting ?? 0;
+}
+/** slot 1–3 = one of the parent's times; or scheduledAt = another time */
+export async function acceptMeetingRequest(id: string, body: { slot?: number; scheduledAt?: string; durationMins: number }): Promise<string> {
+  const { data } = await apiClient.post<ApiEnvelope<MeetingRequest>>(`/meetings/requests/${id}/accept`, { ...body, provider: 'JITSI' });
+  return (data as { message?: string }).message || 'Accepted';
+}
+export async function declineMeetingRequest(id: string, reason: string): Promise<string> {
+  const { data } = await apiClient.post<ApiEnvelope<MeetingRequest>>(`/meetings/requests/${id}/decline`, { reason });
+  return (data as { message?: string }).message || 'Declined';
+}

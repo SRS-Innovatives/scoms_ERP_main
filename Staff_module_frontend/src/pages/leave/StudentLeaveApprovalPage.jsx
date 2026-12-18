@@ -6,10 +6,10 @@ import studentLeaveService from '../../services/studentLeaveService';
 import ErrorState from '../../components/common/ErrorState';
 import { useAcademic } from '../../context/InstitutionContext';
 import { ApprovalChainBadge } from '../../../../shared/components/ApprovalChainBadge';
+import { SchoolDays } from '../../../../shared/components/SchoolDays';
 
 const TYPE_LABELS = { MEDICAL: 'Medical Leave', CASUAL: 'Casual / Personal Leave', DUTY: 'On Duty (OD)', EARNED: 'Earned Leave' };
 
-const daysBetween = (start, end) => Math.round((new Date(end) - new Date(start)) / 86400000) + 1;
 
 export const StudentLeaveApprovalPage = () => {
   const academic = useAcademic();
@@ -78,7 +78,7 @@ export const StudentLeaveApprovalPage = () => {
                   <td className="p-3 font-semibold">{lv.student?.firstName} {lv.student?.lastName} <span className="text-slate-400 font-normal">#{lv.student?.rollNumber}</span></td>
                   <td className="p-3 text-slate-500">{lv.student?.section?.name || '—'}</td>
                   <td className="p-3">{TYPE_LABELS[lv.type] || lv.type}</td>
-                  <td className="p-3 text-slate-500">{new Date(lv.startDate).toLocaleDateString()} – {new Date(lv.endDate).toLocaleDateString()} ({daysBetween(lv.startDate, lv.endDate)}d)</td>
+                  <td className="p-3 text-slate-500">{new Date(lv.startDate).toLocaleDateString()} – {new Date(lv.endDate).toLocaleDateString()}<br /><SchoolDays leave={lv} compact /></td>
                   <td className="p-3 max-w-[220px] truncate">{lv.reason}</td>
                   <td className="p-3"><StatusBadge status={lv.status} size="sm" /></td>
                   <td className="p-3 text-right">
