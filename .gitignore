@@ -28,3 +28,5 @@ scoms-app-backend/src/generated
 *.njsproj
 *.sln
 *.sw?
+.vercel
+.env*

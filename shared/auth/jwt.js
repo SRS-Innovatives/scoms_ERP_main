@@ -18,22 +18,42 @@ const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
 const JWT_ACCESS_EXPIRES = process.env.JWT_ACCESS_EXPIRES || '1d';
 const JWT_REFRESH_EXPIRES = process.env.JWT_REFRESH_EXPIRES || '7d';
 
-if (!JWT_ACCESS_SECRET || !JWT_REFRESH_SECRET) {
-  throw new Error(
-    'JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be set in the environment — refusing to start with an insecure default secret.'
-  );
-}
+const MAKE_KEY = 'node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"';
 
-// On a live server, a placeholder ("CHANGE_ME" from .do/app.yaml), a short secret or the same secret twice would let
-// anyone who guesses it sign in as any user — refuse to start instead (docs/digitalocean.md says how to make one).
-if (process.env.NODE_ENV === 'production') {
-  const weak = (s) => s.length < 32 || /^change[_-]?me$/i.test(s) || /^(secret|password|scoms)/i.test(s);
-  if (weak(JWT_ACCESS_SECRET) || weak(JWT_REFRESH_SECRET) || JWT_ACCESS_SECRET === JWT_REFRESH_SECRET) {
-    throw new Error(
-      'JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be two different random values of at least 32 characters — refusing to start. '
-      + 'Make one with: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'hex\'))"'
-    );
+/**
+ * Lists every problem with the two login keys, in plain words, naming the key but never showing its value.
+ * A placeholder ("CHANGE_ME" from .do/app.yaml), a short key or the same key twice would let anyone who guesses it
+ * sign in as any user, so on a live server these stop the start. Exported for tests.
+ */
+const checkJwtSecrets = (env = process.env) => {
+  const problems = [];
+  const live = env.NODE_ENV === 'production';
+  for (const name of ['JWT_ACCESS_SECRET', 'JWT_REFRESH_SECRET']) {
+    const raw = env[name];
+    if (raw === undefined || raw === '') { problems.push(`${name} is not set.`); continue; }
+    const s = String(raw);
+    if (!live) continue;
+    if (s.length < 32) problems.push(`${name} is only ${s.length} characters long (needs at least 32).`);
+    if (/^change[_-]?me$/i.test(s)) problems.push(`${name} is still the placeholder "CHANGE_ME".`);
+    else {
+      const m = s.match(/^(secret|password|scoms)/i);
+      if (m) problems.push(`${name} starts with "${m[1].toLowerCase()}", which looks like an old default or guessable key.`);
+    }
   }
+  const a = env.JWT_ACCESS_SECRET, r = env.JWT_REFRESH_SECRET;
+  if (live && a && r && a === r) problems.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET are the same — they must be two different keys.');
+  return problems;
+};
+
+const jwtSecretError = (problems) =>
+  'Login keys problem — refusing to start:\n'
+  + problems.map((p) => `  • ${p}`).join('\n')
+  + `\nFix: make a new key with  ${MAKE_KEY}  (run it twice for two keys), put them in this service's environment settings, `
+  + 'and use the SAME pair on every SCOMS server. Everyone will need to sign in again once.';
+
+{
+  const problems = checkJwtSecrets();
+  if (problems.length) throw new Error(jwtSecretError(problems));
 }
 
 const generateAccessToken = (payload) => {
@@ -57,4 +77,5 @@ module.exports = {
   generateRefreshToken,
   verifyAccessToken,
   verifyRefreshToken,
+  checkJwtSecrets,
 };
