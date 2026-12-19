@@ -454,13 +454,13 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
         </div>
 
         <div className="relative max-w-md py-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#5EEAD4]">Schools · Colleges · Universities</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#5EEAD4]">Best ERP platform in South Tamil Nadu</p>
           <h2 className="mt-5 font-serif text-[2.6rem] xl:text-[3.25rem] font-semibold leading-[1.08] tracking-tight">
-            Everything your campus does,<span className="block italic text-[#5EEAD4]">in one place.</span>
+            Your whole campus,<span className="block italic text-[#5EEAD4]">in one place.</span>
           </h2>
           <div className="mt-7 h-px w-16 bg-[#5EEAD4]/60" aria-hidden="true" />
           <p className="mt-7 text-[15px] leading-relaxed text-slate-300">
-            One secure sign-in for management, staff, students and parents.
+            For schools, colleges and universities. One secure sign-in for management, staff, students and parents.
           </p>
         </div>
 
