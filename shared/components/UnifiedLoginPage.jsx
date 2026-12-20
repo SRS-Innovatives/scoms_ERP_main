@@ -449,7 +449,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
           <ScomsMark className="h-10 w-10" />
           <div className="leading-tight">
             <p className="text-lg font-semibold tracking-[0.22em]">SCOMS</p>
-            <p className="text-[11px] text-slate-300/80">Smart Campus Operations Management System</p>
+            <p className="text-[11px] text-slate-300/80">Smart Campus Organization Management System</p>
           </div>
         </div>
 
@@ -475,7 +475,7 @@ export const UnifiedLoginPage = ({ defaultRole = 'INSTITUTE_ADMIN', onCustomLogi
         <ScomsMark className="h-9 w-9" />
         <div className="leading-tight">
           <p className="text-base font-semibold tracking-[0.2em]">SCOMS</p>
-          <p className="text-[11px] text-slate-300/80">Smart Campus Operations Management System</p>
+          <p className="text-[11px] text-slate-300/80">Smart Campus Organization Management System</p>
         </div>
       </header>
 

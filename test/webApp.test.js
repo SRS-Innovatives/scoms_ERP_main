@@ -143,7 +143,8 @@ const withApp = async (root, fn) => {
   });
 
   await test('.do/app.yaml: Bangalore, 1 GB, health check, migrations first, portals built with the app address', () => {
-    const spec = fs.readFileSync(path.join(__dirname, '../.do/app.yaml'), 'utf8');
+    // Windows checkouts (core.autocrlf) can give the file CRLF line endings; the patterns below expect LF.
+    const spec = fs.readFileSync(path.join(__dirname, '../.do/app.yaml'), 'utf8').replace(/\r\n/g, '\n');
     assert.ok(/^region: blr$/m.test(spec));
     assert.ok(/instance_size_slug: apps-s-1vcpu-1gb/.test(spec));
     assert.ok(/http_path: \/health/.test(spec));
